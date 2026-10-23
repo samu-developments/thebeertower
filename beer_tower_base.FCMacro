@@ -1,0 +1,654 @@
+"""
+Beer tower base ("Trefoil Pedestal") - parametric FreeCAD macro.
+
+Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
+  - foot    : trefoil foot with goat-head inlays, ballast pockets, column seat and LED post
+  - column  : twisted, fluted hourglass column (printed upside down)
+  - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets
+  - cup     : rotating socket the tower collar drops into, clear light window, goat + CAPRA inlay
+  - fit test: thin slice of the socket for checking collar fit and key alignment
+
+Usage:
+  GUI      : Macro > Macros... > Execute
+  headless : freecadcmd beer_tower_base.FCMacro
+Edit the parameters below and re-run. STL + STEP files are written to ./out,
+the model document to ./out/beer_tower_base.FCStd.
+
+Multi-colour parts are exported as one STL per colour (e.g. cup_body + cup_window + cup_inlay).
+In Bambu Studio select all files of one part and import together, answer "Yes" to
+"load as a single object with multiple parts", then assign a filament per part.
+"""
+import math
+import os
+from functools import reduce
+
+import FreeCAD as App
+import MeshPart
+import Part
+
+Vec = App.Vector
+
+# ----------------------------------------------------------------------------------------------
+# Parameters (mm / degrees)
+# ----------------------------------------------------------------------------------------------
+
+# Tower interface
+COLLAR_D = 104.0
+SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
+COLLAR_WALL = 3.0               # wall thickness of the collar (key radial depth)
+NOTCH_COUNT = 4
+KEY_W = 9.0                     # notches are ~10 mm wide
+KEY_H = 2.5                     # notches are ~3 mm deep
+TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
+SOCKET_DEPTH = 46.0             # collar is 50 mm, leaves 4 mm under the tower shoulder
+TOWER_D = 140.0
+RAISE = 155.0                   # height of the collar rest (cup floor) above the table
+SPOUT_HEIGHT = 13.0             # spout tip above collar bottom (only used for the ghost check)
+SPOUT_RADIUS = 118.0            # horizontal distance tower centre -> spout (ghost check only)
+TAP_REACH = 65.0                # tap extends this far from the tower body (ghost only)
+TAP_SHANK_Z = 62.0              # tap shank height above collar bottom, estimated from photo (ghost only)
+
+# Foot
+FOOT_H = 18.0
+LOBE_R = 50.0
+LOBE_DIST = 70.0                # lobe tips at LOBE_DIST + LOBE_R = 120 -> D240, fits P2S bed (256)
+HUB_R = 72.0
+LOBE_BLEND = 15.0               # concave blend radius between lobes and hub
+EDGE_FILLET = 5.0
+COLUMN_SEAT = 1.5               # depth of the recess the column sits in
+SEAT_CLEARANCE = 0.4
+BALLAST_SKIN = 4.0
+LOBE_POCKET_R = 36.0
+LOBE_POCKET_DIST = 66.0
+HUB_POCKET_RI = 22.0
+HUB_POCKET_RO = 50.0
+HUB_POCKET_DEPTH = 12.0
+INLAY_DEPTH = 0.6
+INLAY_POS_R = 92.0              # goat heads on the lobes, horns pointing outward
+FOOT_GOAT_H = 40.0
+
+# Foot <-> column bolts (M5 from below into heat-set inserts)
+BOLT_POS_R = 60.0
+BOLT_CLEAR_D = 5.5
+BOLT_CBORE_D = 9.5
+BOLT_CBORE_DEPTH = 6.0
+INSERT_M5_D = 6.4
+INSERT_M5_DEPTH = 10.0
+BOSS_R = 6.0
+BOSS_H = 14.0
+
+# Column
+COLUMN_R_END = TOWER_D / 2.0
+COLUMN_R_MID = 63.0
+COLUMN_WALL = 3.5
+FLUTES = 18
+FLUTE_AMP = 1.6
+FLUTE_FADE = 0.12               # fraction of height over which flutes fade out at both ends
+TWIST_DEG = 40.0
+COLUMN_SECTIONS = 13
+FLUTE_POINTS = 180
+PLATE_T = 9.0                   # top plate of the column (bearing mount)
+
+# Bearing (round aluminium turntable bearing). VERIFY all values on the real part.
+BEARING_OD = 100.0
+BEARING_ID = 50.0
+BEARING_H = 8.0
+WASHER_T = 1.0                  # one M3 washer per screw lifts each ring off the opposite part
+INNER_HOLE_PCD = 62.0           # inner ring -> column
+INNER_HOLE_N = 4
+OUTER_HOLE_PCD = 88.0           # outer ring -> cup
+OUTER_HOLE_N = 4
+OUTER_HOLE_ANGLE = 45.0
+INSERT_M3_D = 4.0
+INSERT_M3_DEPTH = 5.5
+
+# Halo ring + magnetic detents
+HALO_RI = 63.0
+HALO_CLEARANCE = 0.6            # gap between halo top and the rotating cup
+HALO_SEAT = 1.0                 # groove depth in the column top for the halo ring
+MAGNET_D = 6.0
+MAGNET_H = 3.0
+MAGNET_FIT = 0.2
+MAGNET_POS_R = 66.5
+DETENTS = 3
+LED_WIRE_D = 5.0
+LED_WIRE_POS_R = 57.0
+
+# LED post (uplight ring sits on top)
+POST_R = 16.0
+POST_WALL = 2.5
+CAP_R = 27.0
+CAP_T = 2.0
+CAP_WIRE_D = 12.0
+LED_RING_H = 3.5
+TIE_SLOT_W = 6.0
+TIE_SLOT_H = 3.0
+
+# Electronics openings in the column (at the back, over a lobe)
+PORT_ANGLE = 0.0
+USB_W = 9.5
+USB_H = 3.6
+USB_Z = 35.0
+SWITCH_D = 6.2
+SWITCH_Z = 52.0
+
+# Cup
+CUP_FLOOR = 8.0
+WINDOW_R = BEARING_ID / 2.0 - 2.0
+ACCENT_Z = 20.0                 # above cup bottom
+ACCENT_H = 3.0
+ACCENT_DEPTH = 0.8
+MARKER_H = 8.0
+MARKER_W = 10.0
+
+# Branding (goat + name wrapped around the cup, opposite the tap marker)
+BRAND_TEXT = "CAPRA"
+FONT_FILE = "/usr/share/fonts/noto/NotoSans-Black.ttf"
+LOGO_ANGLE = 180.0              # first copy; the others follow every 360 / LOGO_COUNT degrees
+LOGO_COUNT = 3
+LOGO_Z = 37.5                   # vertical centre above cup bottom
+LOGO_GOAT_H = 24.0
+LOGO_TEXT_H = 13.0              # cap height
+LOGO_TRACKING = 1.5
+LOGO_GAP = 5.0
+LOGO_DEPTH = 0.8
+RIM_CHAMFER = 1.5
+
+# Fit test ring
+TEST_H = 10.0
+TEST_FLOOR = 2.0
+TEST_WALL = 5.0
+
+# ----------------------------------------------------------------------------------------------
+# Derived heights
+# ----------------------------------------------------------------------------------------------
+SOCKET_R = (COLLAR_D + SOCKET_CLEARANCE) / 2.0
+Z_CUP0 = RAISE - CUP_FLOOR
+BEARING_GAP = BEARING_H + 2.0 * WASHER_T
+Z_COL_TOP = Z_CUP0 - BEARING_GAP
+Z_COL_BOT = FOOT_H - COLUMN_SEAT
+Z_PLATE = Z_COL_TOP - PLATE_T
+Z_POST_TOP = Z_PLATE - LED_RING_H - 0.5
+HALO_H = BEARING_GAP - HALO_CLEARANCE + HALO_SEAT
+CUP_H = CUP_FLOOR + SOCKET_DEPTH
+LOBE_ANGLES = [i * 360.0 / 3 for i in range(3)]
+GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
+
+# ----------------------------------------------------------------------------------------------
+# Helpers
+# ----------------------------------------------------------------------------------------------
+
+
+def polar(r, deg):
+    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
+
+
+def cyl(r, h, x, y, z):
+    return Part.makeCylinder(r, h, Vec(x, y, z))
+
+
+def ring(ro, ri, h, z):
+    return cyl(ro, h, 0, 0, z).cut(cyl(ri, h, 0, 0, z))
+
+
+def rotated(shape, deg):
+    copy = shape.copy()
+    copy.rotate(Vec(0, 0, 0), Vec(0, 0, 1), deg)
+    return copy
+
+
+def fuse_all(shapes):
+    return reduce(lambda a, b: a.fuse(b), shapes)
+
+
+def cut_all(shape, cutters):
+    return shape.cut(fuse_all(cutters)) if cutters else shape
+
+
+def disc_face(r, x, y):
+    return Part.Face(Part.Wire(Part.makeCircle(r, Vec(x, y, 0))))
+
+
+def holes_on_circle(r_hole, depth, pcd, n, angle0, z):
+    return [cyl(r_hole, depth, *polar(pcd / 2.0, angle0 + i * 360.0 / n), z) for i in range(n)]
+
+
+def smoothstep(x):
+    c = max(0.0, min(1.0, x))
+    return c * c * (3.0 - 2.0 * c)
+
+
+# ----------------------------------------------------------------------------------------------
+# Branding: low-poly goat head and wrapped text
+# ----------------------------------------------------------------------------------------------
+
+# Right half of a front-facing goat head in a 100-unit box (beard tip at y=0, horn tips at y=100)
+GOAT_HALF = [(0, 70), (5, 75), (10, 84), (17, 93), (26, 99), (34, 100), (29, 94), (22, 86), (17, 76), (16, 70),
+             (24, 70), (36, 68), (46, 62), (36, 58), (24, 58), (18, 55), (17, 46), (14, 36),
+             (12, 28), (10, 22), (7, 19), (6, 12), (3, 4), (0, 0)]
+GOAT_EYE = [(6, 48), (12, 51), (13, 47), (8, 45)]
+GOAT_NOSTRIL = [(3, 24), (6, 26), (6, 23)]
+
+
+def mirrored(points):
+    return [(-x, y) for x, y in reversed(points)]
+
+
+def prism(points, scale, depth):
+    pts = [Vec(x * scale, (y - 50.0) * scale, 0) for x, y in points]
+    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vec(0, 0, depth))
+
+
+def goat_solid(height, depth):
+    """
+    Goat head centred on the origin in XY, horns toward +Y, extruded +Z.
+    Eyes and nostrils are cut out so the base colour shows through.
+    """
+    scale = height / 100.0
+    outline = GOAT_HALF + mirrored(GOAT_HALF[1:-1])
+    holes = [GOAT_EYE, mirrored(GOAT_EYE), GOAT_NOSTRIL, mirrored(GOAT_NOSTRIL)]
+    return cut_all(prism(outline, scale, depth), [prism(h, scale, depth) for h in holes])
+
+
+def text_glyphs(text, cap_height):
+    """
+    One face per glyph, scaled to the requested cap height and centred on the origin.
+    """
+    def build(size):
+        chars = Part.makeWireString(text, FONT_FILE, size, LOGO_TRACKING)
+        return [Part.makeFace(wires, "Part::FaceMakerBullseye") for wires in chars if wires]
+
+    probe = build(10.0)
+    measured = Part.makeCompound(probe).BoundBox.YLength
+    glyphs = build(10.0 * cap_height / measured)
+    bb = Part.makeCompound(glyphs).BoundBox
+    [g.translate(Vec(-bb.Center.x, -bb.Center.y, 0)) for g in glyphs]
+    return glyphs
+
+
+# Maps flat (u, v, w) logo space onto the cup surface frame (radial x, tangent y, up z)
+CUP_FRAME = App.Matrix(0, 0, 1, 0,
+                       1, 0, 0, 0,
+                       0, 1, 0, 0,
+                       0, 0, 0, 1)
+
+
+def wrap_on_cup(flat, u_offset, z_world):
+    """
+    Bends one flat logo element onto the cup: it is placed tangent to the
+    surface at its own angle, so small elements wrap without distortion.
+    """
+    shape = flat.copy()
+    u_center = shape.BoundBox.Center.x
+    shape.translate(Vec(-u_center, 0, 0))
+    shape.transformShape(CUP_FRAME)
+    shape.translate(Vec(COLUMN_R_END - LOGO_DEPTH - 0.5, 0, z_world))
+    skin = ring(COLUMN_R_END, COLUMN_R_END - LOGO_DEPTH, CUP_H, Z_CUP0)
+    angle = LOGO_ANGLE + math.degrees((u_center + u_offset) / COLUMN_R_END)
+    return rotated(shape.common(skin), angle)
+
+
+def cup_logo():
+    """
+    Goat head followed by the brand name, centred on LOGO_ANGLE and repeated
+    LOGO_COUNT times evenly around the cup.
+    """
+    goat = goat_solid(LOGO_GOAT_H, LOGO_DEPTH + 1.0)
+    glyphs = [g.extrude(Vec(0, 0, LOGO_DEPTH + 1.0)) for g in text_glyphs(BRAND_TEXT, LOGO_TEXT_H)]
+    goat_w = goat.BoundBox.XLength
+    text_w = Part.makeCompound(glyphs).BoundBox.XLength
+    start = -(goat_w + LOGO_GAP + text_w) / 2.0
+    goat_offset = start + goat_w / 2.0
+    text_offset = start + goat_w + LOGO_GAP + text_w / 2.0
+    z_world = Z_CUP0 + LOGO_Z
+    logo = fuse_all([wrap_on_cup(goat, goat_offset, z_world)] +
+                    [wrap_on_cup(g, text_offset, z_world) for g in glyphs])
+    return fuse_all([rotated(logo, i * 360.0 / LOGO_COUNT) for i in range(LOGO_COUNT)])
+
+
+# ----------------------------------------------------------------------------------------------
+# Column geometry
+# ----------------------------------------------------------------------------------------------
+
+
+def column_radius(t):
+    """
+    Hourglass profile: COLUMN_R_END at both ends, COLUMN_R_MID at the waist,
+    so a glass standing in a lobe gap clears the column.
+    """
+    return COLUMN_R_MID + (COLUMN_R_END - COLUMN_R_MID) * (2.0 * t - 1.0) ** 2
+
+
+def flute_amplitude(t):
+    """
+    Flutes fade to zero at both ends so the column meets the foot seat and
+    the halo ring with a clean circle.
+    """
+    return FLUTE_AMP * smoothstep(min(t, 1.0 - t) / FLUTE_FADE)
+
+
+def fluted_wire(z, r, amp, phase):
+    angles = [2.0 * math.pi * i / FLUTE_POINTS for i in range(FLUTE_POINTS)]
+    pts = [
+        Vec((r + amp * math.cos(FLUTES * (a - phase))) * math.cos(a),
+            (r + amp * math.cos(FLUTES * (a - phase))) * math.sin(a),
+            z)
+        for a in angles
+    ]
+    curve = Part.BSplineCurve()
+    curve.interpolate(pts, PeriodicFlag=True)
+    return Part.Wire(curve.toShape())
+
+
+def circle_wire(z, r):
+    return Part.Wire(Part.makeCircle(r, Vec(0, 0, z)))
+
+
+def column_outer():
+    h = Z_COL_TOP - Z_COL_BOT
+    ts = [i / (COLUMN_SECTIONS - 1) for i in range(COLUMN_SECTIONS)]
+    wires = [
+        fluted_wire(Z_COL_BOT + t * h, column_radius(t), flute_amplitude(t), math.radians(TWIST_DEG) * t)
+        for t in ts
+    ]
+    return Part.makeLoft(wires, True, False)
+
+
+def column_bore():
+    h = Z_PLATE - Z_COL_BOT
+    full_h = Z_COL_TOP - Z_COL_BOT
+    ts = [i / (COLUMN_SECTIONS - 1) for i in range(COLUMN_SECTIONS)]
+    wires = [
+        circle_wire(Z_COL_BOT + t * h, column_radius(t * h / full_h) - COLUMN_WALL - FLUTE_AMP)
+        for t in ts
+    ]
+    return Part.makeLoft(wires, True, False)
+
+
+def column_bosses():
+    """
+    Bosses for the M5 inserts, ending in a cone so they print without
+    support when the column is printed upside down.
+    """
+    def boss(deg):
+        x, y = polar(BOLT_POS_R, deg)
+        body = cyl(BOSS_R, BOSS_H, x, y, Z_COL_BOT)
+        tip = Part.makeCone(BOSS_R, 0.5, BOSS_R, Vec(x, y, Z_COL_BOT + BOSS_H))
+        return body.fuse(tip)
+
+    return [boss(a) for a in LOBE_ANGLES]
+
+
+def make_column():
+    outer = column_outer()
+    shell = outer.cut(column_bore())
+    with_bosses = shell.fuse(fuse_all(column_bosses()).common(outer))
+
+    insert_holes = [cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, *polar(BOLT_POS_R, a), Z_COL_BOT) for a in LOBE_ANGLES]
+    light_hole = [cyl(BEARING_ID / 2.0 - 1.0, PLATE_T, 0, 0, Z_PLATE)]
+    bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, INNER_HOLE_PCD, INNER_HOLE_N, 0.0,
+                                      Z_COL_TOP - INSERT_M3_DEPTH)
+    halo_groove = [ring(COLUMN_R_END + 1.0, HALO_RI - 0.2, HALO_SEAT, Z_COL_TOP - HALO_SEAT)]
+    led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, 90.0), Z_PLATE)]
+
+    usb = rotated(Part.makeBox(30.0, USB_W, USB_H, Vec(45.0, -USB_W / 2.0, USB_Z - USB_H / 2.0)), PORT_ANGLE)
+    switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)), PORT_ANGLE)
+
+    return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + led_wire + [usb, switch])
+
+
+# ----------------------------------------------------------------------------------------------
+# Halo ring
+# ----------------------------------------------------------------------------------------------
+
+
+def make_halo():
+    z0 = Z_COL_TOP - HALO_SEAT
+    body = ring(COLUMN_R_END, HALO_RI, HALO_H, z0)
+    magnets = [
+        cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, a), z0 + HALO_H - MAGNET_H - 0.1)
+        for a in GAP_ANGLES
+    ]
+    return cut_all(body, magnets)
+
+
+# ----------------------------------------------------------------------------------------------
+# Foot
+# ----------------------------------------------------------------------------------------------
+
+
+def trefoil_face():
+    """
+    Three lobes plus hub; offset out and back in to round the concave corners.
+    """
+    discs = [disc_face(LOBE_R, *polar(LOBE_DIST, a)) for a in LOBE_ANGLES] + [disc_face(HUB_R, 0, 0)]
+    merged = fuse_all(discs).removeSplitter()
+    return merged.Faces[0].makeOffset2D(LOBE_BLEND).makeOffset2D(-LOBE_BLEND)
+
+
+def foot_inlays():
+    """
+    Goat heads on top of each lobe, horns pointing toward the lobe tip.
+    """
+    def placed(deg):
+        goat = goat_solid(FOOT_GOAT_H, INLAY_DEPTH)
+        goat.rotate(Vec(0, 0, 0), Vec(0, 0, 1), -90.0)
+        goat.translate(Vec(INLAY_POS_R, 0, FOOT_H - INLAY_DEPTH))
+        return rotated(goat, deg)
+
+    return [placed(a) for a in LOBE_ANGLES]
+
+
+def make_post():
+    base_z = FOOT_H - COLUMN_SEAT
+    cone_h = CAP_R - POST_R
+    tube = cyl(POST_R, Z_POST_TOP - base_z, 0, 0, base_z)
+    cone = Part.makeCone(POST_R, CAP_R, cone_h, Vec(0, 0, Z_POST_TOP - CAP_T - cone_h))
+    cap = cyl(CAP_R, CAP_T, 0, 0, Z_POST_TOP - CAP_T)
+    bore = cyl(POST_R - POST_WALL, Z_POST_TOP - CAP_T - base_z, 0, 0, base_z)
+    wire_hole = cyl(CAP_WIRE_D / 2.0, CAP_T, 0, 0, Z_POST_TOP - CAP_T)
+    wire_exit = Part.makeBox(POST_R + 1.0, 10.0, 12.0, Vec(0, -5.0, base_z + 2.0))
+    tie_slots = [
+        Part.makeBox(2.0 * POST_R + 2.0, TIE_SLOT_W, TIE_SLOT_H, Vec(-POST_R - 1.0, -TIE_SLOT_W / 2.0, z))
+        for z in [base_z + 35.0, base_z + 75.0]
+    ]
+    return cut_all(fuse_all([tube, cone, cap]), [bore, wire_hole, wire_exit] + tie_slots)
+
+
+def make_foot():
+    solid = trefoil_face().extrude(Vec(0, 0, FOOT_H))
+    top_edges = [e for e in solid.Edges if abs(e.BoundBox.ZMin - FOOT_H) < 1e-6 and abs(e.BoundBox.ZMax - FOOT_H) < 1e-6]
+    rounded = solid.makeFillet(EDGE_FILLET, top_edges)
+
+    seat = [cyl(COLUMN_R_END + SEAT_CLEARANCE, COLUMN_SEAT, 0, 0, FOOT_H - COLUMN_SEAT)]
+    lobe_pockets = [
+        cyl(LOBE_POCKET_R, FOOT_H - BALLAST_SKIN, *polar(LOBE_POCKET_DIST, a), 0)
+        .cut(cyl(HUB_R, FOOT_H, 0, 0, 0))
+        for a in LOBE_ANGLES
+    ]
+    hub_pocket = [ring(HUB_POCKET_RO, HUB_POCKET_RI, HUB_POCKET_DEPTH, 0)]
+    bolts = [cyl(BOLT_CLEAR_D / 2.0, FOOT_H, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
+    cbores = [cyl(BOLT_CBORE_D / 2.0, BOLT_CBORE_DEPTH, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
+
+    body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays())
+    return body.fuse(make_post())
+
+
+# ----------------------------------------------------------------------------------------------
+# Cup
+# ----------------------------------------------------------------------------------------------
+
+
+def cup_keys():
+    """
+    Keys sit on the socket floor against the wall. Rotated so that the tap
+    lines up with the marker at cup angle 0.
+    """
+    key = Part.makeBox(COLLAR_WALL + 1.0, KEY_W, KEY_H,
+                       Vec(SOCKET_R - COLLAR_WALL + 0.5, -KEY_W / 2.0, RAISE))
+    return [rotated(key, -TAP_FROM_NOTCH_DEG + i * 360.0 / NOTCH_COUNT) for i in range(NOTCH_COUNT)]
+
+
+def cup_marker_prism():
+    pts = [Vec(0, -MARKER_W / 2.0, 0), Vec(0, MARKER_W / 2.0, 0), Vec(0, 0, MARKER_H), Vec(0, -MARKER_W / 2.0, 0)]
+    face = Part.Face(Part.makePolygon(pts))
+    prism = face.extrude(Vec(4.0, 0, 0))
+    prism.translate(Vec(COLUMN_R_END - 2.0, 0, Z_CUP0 + CUP_H - MARKER_H - 6.0))
+    return prism
+
+
+def make_cup():
+    outer = cyl(COLUMN_R_END, CUP_H, 0, 0, Z_CUP0)
+    top_edge = [e for e in outer.Edges
+                if abs(e.BoundBox.ZMin - (Z_CUP0 + CUP_H)) < 1e-6 and abs(e.Curve.Radius - COLUMN_R_END) < 1e-6]
+    chamfered = outer.makeChamfer(RIM_CHAMFER, top_edge)
+    socket = cyl(SOCKET_R, SOCKET_DEPTH, 0, 0, RAISE)
+    body = chamfered.cut(socket).fuse(fuse_all(cup_keys()))
+
+    window = cyl(WINDOW_R, CUP_FLOOR, 0, 0, Z_CUP0)
+    accent = ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, ACCENT_H, Z_CUP0 + ACCENT_Z)
+    marker = cup_marker_prism().common(ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, CUP_H, Z_CUP0))
+
+    magnets = [cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, i * 360.0 / DETENTS), Z_CUP0)
+               for i in range(DETENTS)]
+    bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, OUTER_HOLE_PCD, OUTER_HOLE_N,
+                                      OUTER_HOLE_ANGLE, Z_CUP0)
+
+    inlay = fuse_all([accent, marker, cup_logo()])
+    cup_body = cut_all(body, [window, inlay] + magnets + bearing_inserts)
+    return cup_body, window, inlay
+
+
+# ----------------------------------------------------------------------------------------------
+# Fit test ring
+# ----------------------------------------------------------------------------------------------
+
+
+def make_fit_test():
+    """
+    Socket slice printed flat at z=0. Drop the tower in, read where the tap
+    points relative to the V notch (= cup marker) and set TAP_FROM_NOTCH_DEG.
+    """
+    ro = SOCKET_R + TEST_WALL
+    body = cyl(ro, TEST_H, 0, 0, 0).cut(cyl(SOCKET_R, TEST_H, 0, 0, TEST_FLOOR))
+    body = body.cut(cyl(SOCKET_R - COLLAR_WALL - 8.0, TEST_FLOOR, 0, 0, 0))
+    keys = [k.copy() for k in cup_keys()]
+    [k.translate(Vec(0, 0, TEST_FLOOR - RAISE)) for k in keys]
+    v_notch = Part.Face(Part.makePolygon([Vec(ro + 1, -3, TEST_H + 0.1), Vec(ro + 1, 3, TEST_H + 0.1),
+                                          Vec(ro - 3, 0, TEST_H + 0.1), Vec(ro + 1, -3, TEST_H + 0.1)]))
+    notch = v_notch.extrude(Vec(0, 0, -4.0))
+    return body.fuse(fuse_all(keys)).cut(notch)
+
+
+# ----------------------------------------------------------------------------------------------
+# Ghosts (visual clearance check only, not exported)
+# ----------------------------------------------------------------------------------------------
+
+
+def rod(r, start, end):
+    """
+    Cylinder between two points in the radial (x) / height (z) plane.
+    """
+    direction = end.sub(start)
+    return Part.makeCylinder(r, direction.Length, start, direction)
+
+
+def make_tap():
+    """
+    Approximation of the Carlsberg tap from the photos, built along +X and
+    rotated to the first lobe gap: shank out of the body, valve block, chrome
+    knob, spout angled down to SPOUT_HEIGHT and a lever pointing up and out.
+    """
+    body_r = TOWER_D / 2.0
+    shank_z = RAISE + TAP_SHANK_Z
+    valve = Vec(body_r + 30.0, 0, shank_z)
+    tip = Vec(SPOUT_RADIUS, 0, RAISE + SPOUT_HEIGHT)
+    lever_end = Vec(body_r + TAP_REACH - 8.0, 0, shank_z + 55.0)
+
+    shank = rod(6.0, Vec(body_r - 2.0, 0, shank_z), valve)
+    block = Part.makeSphere(10.0, valve)
+    knob = rod(5.0, valve, valve.add(Vec(22.0, 0, 0)))
+    spout = rod(5.0, valve, tip.add(Vec(0, 0, 8.0)))
+    nozzle = rod(4.0, tip.add(Vec(0, 0, 8.0)), tip)
+    lever = rod(4.5, valve, lever_end)
+    paddle = Part.makeBox(10.0, 16.0, 40.0, Vec(-5.0, -8.0, -20.0))
+    paddle.rotate(Vec(0, 0, 0), Vec(0, 1, 0), math.degrees(math.atan2(lever_end.x - valve.x, lever_end.z - valve.z)))
+    paddle.translate(valve.add(lever_end.sub(valve).multiply(0.8)))
+    return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, paddle]), GAP_ANGLES[0])
+
+
+def make_ghosts():
+    collar = cyl(COLLAR_D / 2.0, 50.0, 0, 0, RAISE)
+    body = cyl(TOWER_D / 2.0, 260.0, 0, 0, RAISE + 50.0)
+    gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
+    glass = cyl(40.0, 155.0, gx, gy, 0).cut(cyl(37.0, 152.0, gx, gy, 3.0))
+    return collar.fuse(body), make_tap(), glass
+
+
+# ----------------------------------------------------------------------------------------------
+# Build, show, export
+# ----------------------------------------------------------------------------------------------
+
+
+def output_dir():
+    try:
+        base = os.path.dirname(os.path.abspath(__file__))
+    except NameError:
+        base = os.getcwd()
+    path = os.path.join(base, "out")
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def export_part(shape, name, out):
+    mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.05, AngularDeflection=0.2, Relative=False)
+    mesh.write(os.path.join(out, name + ".stl"))
+    shape.exportStep(os.path.join(out, name + ".step"))
+
+
+def main():
+    out = output_dir()
+    cup_body, cup_window, cup_inlay = make_cup()
+    foot = make_foot()
+
+    parts = [
+        ("foot_body", foot, (0.10, 0.22, 0.15), True),
+        ("foot_inlay", fuse_all(foot_inlays()), (0.95, 0.95, 0.95), True),
+        ("column_body", make_column(), (0.10, 0.22, 0.15), True),
+        ("halo_ring", make_halo(), (0.85, 0.95, 1.00), True),
+        ("cup_body", cup_body, (0.10, 0.22, 0.15), True),
+        ("cup_window", cup_window, (0.85, 0.95, 1.00), True),
+        ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
+        ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),
+    ]
+    tower, tap, glass = make_ghosts()
+    ghosts = [("ghost_tower", tower, (0.3, 0.3, 0.3), False),
+              ("ghost_tap", tap, (0.08, 0.08, 0.08), False),
+              ("ghost_glass", glass, (0.9, 0.8, 0.3), False)]
+    transparency = {"ghost_tower": 80, "ghost_glass": 60}
+
+    doc = App.newDocument("BeerTowerBase")
+    objects = [(doc.addObject("Part::Feature", name), name, shape, colour, export)
+               for name, shape, colour, export in parts + ghosts]
+    [setattr(obj, "Shape", shape) for obj, _, shape, _, _ in objects]
+    doc.recompute()
+
+    if App.GuiUp:
+        import FreeCADGui
+        [setattr(obj.ViewObject, "ShapeColor", colour) for obj, _, _, colour, _ in objects]
+        [setattr(obj.ViewObject, "Transparency", transparency[name]) for obj, name, _, _, _ in objects if name in transparency]
+        doc.getObject("fit_test_ring").ViewObject.Visibility = False
+        FreeCADGui.SendMsgToActiveView("ViewFit")
+        FreeCADGui.activeDocument().activeView().viewIsometric()
+
+    [export_part(shape, name, out) for _, name, shape, _, export in objects if export]
+    doc.saveAs(os.path.join(out, "beer_tower_base.FCStd"))
+
+    App.Console.PrintMessage(
+        "Beer tower base built. Cup floor at {:.1f} mm, spout at {:.1f} mm, glass clearance {:.1f} mm.\n"
+        "Column print height {:.1f} mm, foot D{:.0f} mm. Files in {}\n".format(
+            RAISE, RAISE + SPOUT_HEIGHT, RAISE + SPOUT_HEIGHT - 155.0,
+            Z_COL_TOP - Z_COL_BOT, 2 * (LOBE_DIST + LOBE_R), out))
+
+
+main()
