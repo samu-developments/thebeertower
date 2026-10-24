@@ -36,12 +36,16 @@ Vec = App.Vector
 # Tower interface
 COLLAR_D = 104.0
 SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
-COLLAR_WALL = 3.0               # wall thickness of the collar (key radial depth)
-NOTCH_COUNT = 4
-KEY_W = 9.0                     # notches are ~10 mm wide
-KEY_H = 2.5                     # notches are ~3 mm deep
-TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
+COLLAR_WALL = 3.0               # wall thickness of the collar
 SOCKET_DEPTH = 46.0             # collar is 50 mm, leaves 4 mm under the tower shoulder
+NOTCH_COUNT = 4                 # the collar has four grooves on the outside, in a square, running rim to shoulder
+KEY_W = 9.0                     # grooves are ~10 mm wide
+KEY_DEPTH = 2.0                 # how far the key ribs stick out of the socket wall (grooves are at most ~3 mm deep)
+KEY_H = SOCKET_DEPTH            # key ribs run the full socket height, since the grooves do too
+KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guides the tower in
+TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
+                                # The tower fits in NOTCH_COUNT orientations, so only 0 .. 360 / NOTCH_COUNT matters;
+                                # always seat it the same way round (tap over the cup marker).
 TOWER_D = 140.0
 SPOUT_HEIGHT = 13.0             # spout tip above collar bottom. Sets RAISE, so measure it on the real tower.
 SPOUT_RADIUS = 118.0            # horizontal distance tower centre -> spout (ghost check only)
@@ -166,7 +170,16 @@ MARKER_W = 10.0
 
 # Branding (goat + name wrapped around the cup, opposite the tap marker)
 BRAND_TEXT = "CAPRA"
-FONT_FILE = "/usr/share/fonts/noto/NotoSans-Black.ttf"
+FONT_FILE = ""                  # path to a bold .ttf/.otf; leave empty to pick the first of FONT_CANDIDATES found
+FONT_CANDIDATES = [
+    "/usr/share/fonts/noto/NotoSans-Black.ttf",                     # Linux (Arch, Fedora)
+    "/usr/share/fonts/truetype/noto/NotoSans-Black.ttf",            # Linux (Debian, Ubuntu)
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/Library/Fonts/Arial Black.ttf",                               # macOS
+    "/System/Library/Fonts/Supplemental/Arial Black.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+]
 LOGO_ANGLE = 180.0              # first copy; the others follow every 360 / LOGO_COUNT degrees
 LOGO_COUNT = 3
 LOGO_Z = 37.5                   # vertical centre above cup bottom
@@ -275,12 +288,23 @@ def goat_solid(height, depth):
     return cut_all(prism(outline, scale, depth), [prism(h, scale, depth) for h in holes])
 
 
+def font_file():
+    candidates = [FONT_FILE] if FONT_FILE else FONT_CANDIDATES
+    for path in candidates:
+        if os.path.isfile(os.path.expanduser(path)):
+            return os.path.expanduser(path)
+    raise FileNotFoundError("No font found, set FONT_FILE to a .ttf/.otf on this machine. Tried: "
+                            + ", ".join(candidates))
+
+
 def text_glyphs(text, cap_height):
     """
     One face per glyph, scaled to the requested cap height and centred on the origin.
     """
+    font = font_file()
+
     def build(size):
-        chars = Part.makeWireString(text, FONT_FILE, size, LOGO_TRACKING)
+        chars = Part.makeWireString(text, font, size, LOGO_TRACKING)
         return [Part.makeFace(wires, "Part::FaceMakerBullseye") for wires in chars if wires]
 
     probe = build(10.0)
@@ -572,11 +596,15 @@ def make_glass_plate():
 
 def cup_keys():
     """
-    Keys sit on the socket floor against the wall. Rotated so that the tap
-    lines up with the marker at cup angle 0.
+    Key ribs run up the socket wall from the floor and slide into the collar grooves.
+    The top of each rib slopes back into the wall as a lead-in. Rotated so that the
+    tap lines up with the marker at cup angle 0.
     """
-    key = Part.makeBox(COLLAR_WALL + 1.0, KEY_W, KEY_H,
-                       Vec(SOCKET_R - COLLAR_WALL + 0.5, -KEY_W / 2.0, RAISE))
+    r_in, r_out = SOCKET_R - KEY_DEPTH, SOCKET_R + 1.0
+    z0, z1 = RAISE, RAISE + KEY_H
+    profile = [Vec(r_in, -KEY_W / 2.0, z0), Vec(r_out, -KEY_W / 2.0, z0), Vec(r_out, -KEY_W / 2.0, z1),
+               Vec(SOCKET_R, -KEY_W / 2.0, z1), Vec(r_in, -KEY_W / 2.0, z1 - KEY_LEAD), Vec(r_in, -KEY_W / 2.0, z0)]
+    key = Part.Face(Part.makePolygon(profile)).extrude(Vec(0, KEY_W, 0))
     return [rotated(key, -TAP_FROM_NOTCH_DEG + i * 360.0 / NOTCH_COUNT) for i in range(NOTCH_COUNT)]
 
 
@@ -628,6 +656,7 @@ def make_fit_test():
     body = body.cut(cyl(SOCKET_R - COLLAR_WALL - 8.0, TEST_FLOOR, 0, 0, 0))
     keys = [k.copy() for k in cup_keys()]
     [k.translate(Vec(0, 0, TEST_FLOOR - RAISE)) for k in keys]
+    keys = [k.common(cyl(ro, TEST_H, 0, 0, 0)) for k in keys]
     v_notch = Part.Face(Part.makePolygon([Vec(ro + 1, -3, TEST_H + 0.1), Vec(ro + 1, 3, TEST_H + 0.1),
                                           Vec(ro - 3, 0, TEST_H + 0.1), Vec(ro + 1, -3, TEST_H + 0.1)]))
     notch = v_notch.extrude(Vec(0, 0, -4.0))
