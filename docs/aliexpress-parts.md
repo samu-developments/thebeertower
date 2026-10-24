@@ -13,49 +13,49 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 
 ## Mechanical
 
-| Part | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
-|---|---|---|---|---|---|---|---|
-| Turntable bearing | 1 | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005010572758428.html) | 4inch | 39,6 kr | 4.9 (74) | 900+ | Listed as **OD ≈120, ID ≈70, 8.5 mm tall**, with 3 countersunk holes per ring. The seller warns of 5-10 mm size error, and no hole PCD is given. See [Bearing size](#bearing-size). |
-| | | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005008132825370.html) | 4inch | 48,98 kr (166) | 4.7 (78) | 900+ | Same bearing, second store. |
-| M3 heat-set inserts | 8 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (2471) | 50,000+ | OD 4.5 mm suits the Ø4.0 hole (`INSERT_M3_D`), and 4 mm is shorter than the 5.5 mm depth. |
-| | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (674) | 10,000+ | Same size. |
-| M5 heat-set inserts | 9 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M5 (OD 7) × 8 mm, 30 pcs | 12,85 kr | 4.9 (2471) | 50,000+ | OD 7 mm suits the Ø6.4 hole (`INSERT_M5_D`), and 8 mm is shorter than the 10 mm depth. |
-| | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
-| M3×10 socket head | 8 | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | Bearing screws. |
-| | | [HZYUEGOU black 304 DIN912](https://www.aliexpress.com/item/1005001785690381.html) | M3×10, 50 pcs, black | 10,58 kr (33) | 4.9 (616) | 10,000+ | Black, if you'd rather they didn't show. |
-| M5×12 button head | 9 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column to foot and glass plates. One pack covers 9; get two for spares. |
-| | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | Same. |
-| M3 washers | 8 | [HZYUEGOU DIN125 A2-70 304](https://www.aliexpress.com/item/32975752411.html) | M3×7×0.5, 50 pcs | 10,58 kr | 4.9 (117) | 1,000+ | **0.5 mm thick**, but `WASHER_T` is 1.0. Use two per screw, or set `WASHER_T` 0.5. |
-| | | [ScrewMax DIN125 304](https://www.aliexpress.com/item/1005011840506400.html) | M3×7×0.5, 100 pcs | 10,58 kr | 4.9 (199) | 1,000+ | Same. |
-| Detent magnets | 6 | [YDJK N52 disc magnets](https://www.aliexpress.com/item/1005010805205054.html) | D6×3, 10 pcs | 18,84 kr | 5.0 (9) | 228 | Fits the Ø6.2 × 3 mm pockets (`MAGNET_*`). No 6×3 N52 listing has 1000+ sold. Buy 2 packs. |
-| Cork sheet | 1 | [2 mm adhesive cork roll 12×24"](https://www.aliexpress.com/item/1005008108065039.html) | 305×610 mm | 22,93 kr | 4.9 (15) | 204 | One 305 mm wide piece covers the 240 mm foot. Check the photos for the variant; the 24 cm one is too narrow. |
-| | | [1 m self-adhesive cork roll 2 mm](https://www.aliexpress.com/item/1005012096712186.html) | 40 cm × 1 m | 60,7 kr | 5.0 (3) | 43 | More cork than you need. |
-| Ballast | ~1.5 kg | Buy locally | | | | | AliExpress only has small fishing split-shot packs, not bulk shot. Try a fishing or hunting shop. |
+| Part | Why you need it | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
+|---|---|---|---|---|---|---|---|---|
+| Turntable bearing | Lets the cup and tower turn on the column between the three tap positions. | 1 | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005010572758428.html) | 4inch | 39,6 kr | 4.9 (74) | 900+ | Listed as **OD ≈120, ID ≈70, 8.5 mm tall**, with 3 countersunk holes per ring. The seller warns of 5-10 mm size error, and no hole PCD is given. See [Bearing size](#bearing-size). |
+| | | | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005008132825370.html) | 4inch | 48,98 kr (166) | 4.7 (78) | 900+ | Same bearing, second store. |
+| M3 heat-set inserts | Brass threads melted into the print, so the bearing screws hold in PETG and can come out again. | 8 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (2471) | 50,000+ | OD 4.5 mm suits the Ø4.0 hole (`INSERT_M3_D`), and 4 mm is shorter than the 5.5 mm depth. |
+| | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (674) | 10,000+ | Same size. |
+| M5 heat-set inserts | Threads for bolting the column and the glass plates to the foot. | 9 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M5 (OD 7) × 8 mm, 30 pcs | 12,85 kr | 4.9 (2471) | 50,000+ | OD 7 mm suits the Ø6.4 hole (`INSERT_M5_D`), and 8 mm is shorter than the 10 mm depth. |
+| | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
+| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup. | 8 | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | Bearing screws. |
+| | | | [HZYUEGOU black 304 DIN912](https://www.aliexpress.com/item/1005001785690381.html) | M3×10, 50 pcs, black | 10,58 kr (33) | 4.9 (616) | 10,000+ | Black, if you'd rather they didn't show. |
+| M5×12 button head | Bolt the column to the foot (3) and the glass plates under the foot (6). | 9 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column to foot and glass plates. One pack covers 9; get two for spares. |
+| | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | Same. |
+| M3 washers | Spacers under the bearing rings, so each ring only touches its own part and turns freely. | 8 | [HZYUEGOU DIN125 A2-70 304](https://www.aliexpress.com/item/32975752411.html) | M3×7×0.5, 50 pcs | 10,58 kr | 4.9 (117) | 1,000+ | **0.5 mm thick**, but `WASHER_T` is 1.0. Use two per screw, or set `WASHER_T` 0.5. |
+| | | | [ScrewMax DIN125 304](https://www.aliexpress.com/item/1005011840506400.html) | M3×7×0.5, 100 pcs | 10,58 kr | 4.9 (199) | 1,000+ | Same. |
+| Detent magnets | Pairs in the halo and cup that click the tower into each of the three tap positions. | 6 | [YDJK N52 disc magnets](https://www.aliexpress.com/item/1005010805205054.html) | D6×3, 10 pcs | 18,84 kr | 5.0 (9) | 228 | Fits the Ø6.2 × 3 mm pockets (`MAGNET_*`). No 6×3 N52 listing has 1000+ sold. Buy 2 packs. |
+| Cork sheet | Glued under the foot and plates. It closes the ballast pockets and stops the base sliding. | 1 | [2 mm adhesive cork roll 12×24"](https://www.aliexpress.com/item/1005008108065039.html) | 305×610 mm | 22,93 kr | 4.9 (15) | 204 | One 305 mm wide piece covers the 240 mm foot. Check the photos for the variant; the 24 cm one is too narrow. |
+| | | | [1 m self-adhesive cork roll 2 mm](https://www.aliexpress.com/item/1005012096712186.html) | 40 cm × 1 m | 60,7 kr | 5.0 (3) | 43 | More cork than you need. |
+| Ballast | Weight in the foot pockets, so the base doesn't tip when you pull the tap. | ~1.5 kg | Buy locally | | | | | AliExpress only has small fishing split-shot packs, not bulk shot. Try a fishing or hunting shop. |
 
 ## Electronics and lighting
 
-| Part | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
-|---|---|---|---|---|---|---|---|
-| ESP32-C3 SuperMini | 1 (buy 2) | [TENSTAR ROBOT ESP32-C3 SuperMini](https://www.aliexpress.com/item/1005005967641936.html) | single | 10,58 kr (92) | 4.9 (624) | 10,000+ | 22.5×18 mm, zip-ties to the post. |
-| | | [Estardyn ESP32-C3 SuperMini](https://www.aliexpress.com/item/1005007987843178.html) | ESP32-C3 MINI | 10,58 kr | 4.9 (1882) | 50,000+ | Same board. |
-| Charge/boost module | 1 (buy 2) | [Type-C USB 5V 2A charge/discharge module](https://www.aliexpress.com/item/1005006042308018.html) | single | 10,58 kr (56,67) | 4.9 (179) | 1,000+ | USB-C in, 5 V 2 A out, 2.4 A charge, so it does the IP5306's job. The listing doesn't name the chip. USB-C fits the 9.5×3.6 mm slot (`USB_W/H`). |
-| | | [IP5306 charge/discharge module](https://www.aliexpress.com/item/1005012295411792.html) | 1 pc, 25×16 mm | 6,11 kr | 4.5 (11) | 136 | A real IP5306, but **no USB socket**, only pads, so you'd need a separate USB-C breakout. No small IP5306 board with USB-C was in stock. |
-| 18650 cells | 2 | [LiitoKala 34B-PCB NCR18650B](https://www.aliexpress.com/item/32855314823.html) | 2 pcs, protected | 57,38 kr | 4.8 (788) | 3,000+ | Protected, about 69 mm long. Most LiitoKala listings (HG2, 34B, 34B-JT, Lii-35A) are **unprotected**, so make sure the variant says PCB. |
-| | | [LiitoKala NCR18650B F1L](https://www.aliexpress.com/item/32855382122.html) | NCR18650B-PCB | 10,58 kr (65) | 4.7 (28) | 500+ | Same cell. Not every country accepts cells from AliExpress; if yours doesn't, buy locally. |
-| 18650 holder | 1 | [JKEE 18650 parallel holder](https://www.aliexpress.com/item/1005005449039449.html) | 2×18650 parallel 3.7 V | 10,58 kr | 4.8 (1639) | 10,000+ | Wired parallel, as the charger needs. About 78×42×20 mm; check it fits beside the post. |
-| | | [18650 parallel battery box](https://www.aliexpress.com/item/1005003099547301.html) | 2× parallel | 2,04 kr | 4.8 (35) | 2,000+ | Same. |
-| Uplight ring | 1 | [YX WS2812 5050 ring](https://www.aliexpress.com/item/1005007580679026.html) | 12 bit | 10,58 kr (48,5) | 4.9 (163) | 4,000+ | The listing gives a 50 mm OD but no ID. The common 12-LED ring is Ø37 × Ø21.5. Either fits the Ø54 cap (`CAP_R`) and the Ø46 window. |
-| | | [WCMCU WS2812 ring](https://www.aliexpress.com/item/32953186414.html) | 12 bit | 5,05 kr | 4.9 (109) | 2,000+ | Same. |
-| Halo light | 1 | [WS2812B 45-LED ring](https://www.aliexpress.com/item/1005002304069758.html) | 45 LEDs | 27,54-30,62 kr | 4.9 (206) | 5,000+ | **120 OD × 102 ID**, 9 mm wide. It fits between a Ø100 bearing and the halo, but **not beside the 120 mm bearing above**. See [Bearing size](#bearing-size). 57 LEDs in total with the uplight; the 1.2 A cap still holds. |
-| | | [Xnbada WS2812B pixel ring](https://www.aliexpress.com/item/1005002286128420.html) | 45 LEDs | 45,15 kr | 4.9 (49) | 2,000+ | Same size, second store. |
-| Toggle switch | 1 | [DQLZV MTS-102 toggle switch](https://www.aliexpress.com/item/1005008322436920.html) | MTS-102, 3 pcs (MTS-101 also listed) | 10,58 kr | 4.8 (158) | 1,000+ | 6 mm thread fits the Ø6.2 hole (`SWITCH_D`). MTS-101 is ON-OFF, which is all you need. |
-| | | [MTS-102 toggle switch 5 pcs](https://www.aliexpress.com/item/1005002461701337.html) | MTS-102, 5 pcs | 10,58 kr (28) | 4.8 (102) | 1,000+ | Same. |
-| Capacitor | 1 | [ZLH (Rubycon) electrolytic, 10 pcs](https://www.aliexpress.com/item/1005010683427820.html) | 16 V 1000 µF, 10×16 mm | 12,26 kr | 5.0 (75) | 600+ | Across 5 V and GND at the LED input. |
-| | | [16 V 1000 µF low ESR, 20 pcs](https://www.aliexpress.com/item/1005003012636265.html) | 8×16 mm | 10,58 kr | 4.9 (64) | 442 | Smaller. |
-| Resistor | 1 | [600 pcs 1/4 W 1% metal film kit](https://www.aliexpress.com/item/1005006186890215.html) | 600 pcs, 30 values | 10,58 kr (59) | 4.9 (2459) | 10,000+ | Includes 330 Ω, for the data line. |
-| | | [300/600 pcs 1% resistor set](https://www.aliexpress.com/item/1005007714306585.html) | 300 pcs with box | 10,58 kr | 4.8 (2615) | 10,000+ | Same. |
-| Wire | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`) and the Ø12 cap hole. |
-| | | [22 AWG silicone wire, 5 colours](https://www.aliexpress.com/item/1005007206094421.html) | 5 m each | 55,05 kr | 4.8 (1683) | 10,000+ | More wire. |
+| Part | Why you need it | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
+|---|---|---|---|---|---|---|---|---|
+| ESP32-C3 SuperMini | Runs WLED, which drives the LEDs and lets you set colours and effects from your phone. | 1 (buy 2) | [TENSTAR ROBOT ESP32-C3 SuperMini](https://www.aliexpress.com/item/1005005967641936.html) | single | 10,58 kr (92) | 4.9 (624) | 10,000+ | 22.5×18 mm, zip-ties to the post. |
+| | | | [Estardyn ESP32-C3 SuperMini](https://www.aliexpress.com/item/1005007987843178.html) | ESP32-C3 MINI | 10,58 kr | 4.9 (1882) | 50,000+ | Same board. |
+| Charge/boost module | Charges the cells over USB-C and boosts their 3.7 V to the 5 V the LEDs and ESP32 need. | 1 (buy 2) | [Type-C USB 5V 2A charge/discharge module](https://www.aliexpress.com/item/1005006042308018.html) | single | 10,58 kr (56,67) | 4.9 (179) | 1,000+ | USB-C in, 5 V 2 A out, 2.4 A charge, so it does the IP5306's job. The listing doesn't name the chip. USB-C fits the 9.5×3.6 mm slot (`USB_W/H`). |
+| | | | [IP5306 charge/discharge module](https://www.aliexpress.com/item/1005012295411792.html) | 1 pc, 25×16 mm | 6,11 kr | 4.5 (11) | 136 | A real IP5306, but **no USB socket**, only pads, so you'd need a separate USB-C breakout. No small IP5306 board with USB-C was in stock. |
+| 18650 cells | The battery, so the tower needs no cable while you pour. | 2 | [LiitoKala 34B-PCB NCR18650B](https://www.aliexpress.com/item/32855314823.html) | 2 pcs, protected | 57,38 kr | 4.8 (788) | 3,000+ | Protected, about 69 mm long. Most LiitoKala listings (HG2, 34B, 34B-JT, Lii-35A) are **unprotected**, so make sure the variant says PCB. |
+| | | | [LiitoKala NCR18650B F1L](https://www.aliexpress.com/item/32855382122.html) | NCR18650B-PCB | 10,58 kr (65) | 4.7 (28) | 500+ | Same cell. Not every country accepts cells from AliExpress; if yours doesn't, buy locally. |
+| 18650 holder | Holds the two cells and wires them in parallel. | 1 | [JKEE 18650 parallel holder](https://www.aliexpress.com/item/1005005449039449.html) | 2×18650 parallel 3.7 V | 10,58 kr | 4.8 (1639) | 10,000+ | Wired parallel, as the charger needs. About 78×42×20 mm; check it fits beside the post. |
+| | | | [18650 parallel battery box](https://www.aliexpress.com/item/1005003099547301.html) | 2× parallel | 2,04 kr | 4.8 (35) | 2,000+ | Same. |
+| Uplight ring | Shines up through the cup window into the beer. | 1 | [YX WS2812 5050 ring](https://www.aliexpress.com/item/1005007580679026.html) | 12 bit | 10,58 kr (48,5) | 4.9 (163) | 4,000+ | The listing gives a 50 mm OD but no ID. The common 12-LED ring is Ø37 × Ø21.5. Either fits the Ø54 cap (`CAP_R`) and the Ø46 window. |
+| | | | [WCMCU WS2812 ring](https://www.aliexpress.com/item/32953186414.html) | 12 bit | 5,05 kr | 4.9 (109) | 2,000+ | Same. |
+| Halo light | Makes the clear halo ring around the bearing glow. | 1 | [WS2812B 45-LED ring](https://www.aliexpress.com/item/1005002304069758.html) | 45 LEDs | 27,54-30,62 kr | 4.9 (206) | 5,000+ | **120 OD × 102 ID**, 9 mm wide. It fits between a Ø100 bearing and the halo, but **not beside the 120 mm bearing above**. See [Bearing size](#bearing-size). 57 LEDs in total with the uplight; the 1.2 A cap still holds. |
+| | | | [Xnbada WS2812B pixel ring](https://www.aliexpress.com/item/1005002286128420.html) | 45 LEDs | 45,15 kr | 4.9 (49) | 2,000+ | Same size, second store. |
+| Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 1 | [DQLZV MTS-102 toggle switch](https://www.aliexpress.com/item/1005008322436920.html) | MTS-102, 3 pcs (MTS-101 also listed) | 10,58 kr | 4.8 (158) | 1,000+ | 6 mm thread fits the Ø6.2 hole (`SWITCH_D`). MTS-101 is ON-OFF, which is all you need. |
+| | | | [MTS-102 toggle switch 5 pcs](https://www.aliexpress.com/item/1005002461701337.html) | MTS-102, 5 pcs | 10,58 kr (28) | 4.8 (102) | 1,000+ | Same. |
+| Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 1 | [ZLH (Rubycon) electrolytic, 10 pcs](https://www.aliexpress.com/item/1005010683427820.html) | 16 V 1000 µF, 10×16 mm | 12,26 kr | 5.0 (75) | 600+ | Across 5 V and GND at the LED input. |
+| | | | [16 V 1000 µF low ESR, 20 pcs](https://www.aliexpress.com/item/1005003012636265.html) | 8×16 mm | 10,58 kr | 4.9 (64) | 442 | Smaller. |
+| Resistor | 330 Ω in the data line from the ESP32, which protects the first LED and stops flicker. | 1 | [600 pcs 1/4 W 1% metal film kit](https://www.aliexpress.com/item/1005006186890215.html) | 600 pcs, 30 values | 10,58 kr (59) | 4.9 (2459) | 10,000+ | Includes 330 Ω, for the data line. |
+| | | | [300/600 pcs 1% resistor set](https://www.aliexpress.com/item/1005007714306585.html) | 300 pcs with box | 10,58 kr | 4.8 (2615) | 10,000+ | Same. |
+| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG carries the ~1.2 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`) and the Ø12 cap hole. |
+| | | | [22 AWG silicone wire, 5 colours](https://www.aliexpress.com/item/1005007206094421.html) | 5 m each | 55,05 kr | 4.8 (1683) | 10,000+ | More wire. |
 
 ## Total price
 
@@ -68,21 +68,21 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | Bearing | 4inch | 39,60 kr |
 | M3 inserts | 50 pcs | 10,58 kr |
 | M5 inserts | 30 pcs | 12,85 kr |
-| M3×10 socket head | 50 pcs | 10,58 kr (57,75) |
-| M5×12 button head | 10 pcs | 10,58 kr (22) |
-| M3 washers | 50 pcs | 10,58 kr |
+| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup. | 50 pcs | 10,58 kr (57,75) |
+| M5×12 button head | Bolt the column to the foot (3) and the glass plates under the foot (6). | 10 pcs | 10,58 kr (22) |
+| M3 washers | Spacers under the bearing rings, so each ring only touches its own part and turns freely. | 50 pcs | 10,58 kr |
 | Magnets | 10 pcs | 18,84 kr |
 | Cork | 305×610 mm | 22,93 kr |
-| ESP32-C3 SuperMini | 1 | 10,58 kr (92) |
-| Charge/boost module | 1 | 10,58 kr (56,67) |
-| 18650 cells | 2 pcs | 57,38 kr |
-| 18650 holder | 1 | 10,58 kr |
-| Uplight ring | 12 LEDs | 10,58 kr (48,5) |
+| ESP32-C3 SuperMini | Runs WLED, which drives the LEDs and lets you set colours and effects from your phone. | 1 | 10,58 kr (92) |
+| Charge/boost module | Charges the cells over USB-C and boosts their 3.7 V to the 5 V the LEDs and ESP32 need. | 1 | 10,58 kr (56,67) |
+| 18650 cells | The battery, so the tower needs no cable while you pour. | 2 pcs | 57,38 kr |
+| 18650 holder | Holds the two cells and wires them in parallel. | 1 | 10,58 kr |
+| Uplight ring | Shines up through the cup window into the beer. | 12 LEDs | 10,58 kr (48,5) |
 | Halo ring | 45 LEDs | 27,54 kr |
-| Toggle switch | 3 pcs | 10,58 kr |
-| Capacitor | 10 pcs | 12,26 kr |
+| Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 3 pcs | 10,58 kr |
+| Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 10 pcs | 12,26 kr |
 | Resistor kit | 600 pcs | 10,58 kr (59) |
-| Wire | 10 colours × 3 m | 35,23 kr |
+| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG carries the ~1.2 A LED current. One colour each for 5 V, GND and data keeps it readable. | 10 colours × 3 m | 35,23 kr |
 | **Total** | | **≈332 kr (≈605 kr at list price)** |
 
 Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK.
