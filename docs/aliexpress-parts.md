@@ -52,8 +52,20 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | | | | [16 V 1000 µF low ESR, 20 pcs](https://www.aliexpress.com/item/1005003012636265.html) | 8×16 mm | 10,58 kr | 4.9 (64) | 442 | Smaller. |
 | Resistor | 330 Ω in the data line from the ESP32, which protects the first LED and stops flicker. | 1 | [600 pcs 1/4 W 1% metal film kit](https://www.aliexpress.com/item/1005006186890215.html) | 600 pcs, 30 values | 10,58 kr (59) | 4.9 (2459) | 10,000+ | Includes 330 Ω, for the data line. |
 | | | | [300/600 pcs 1% resistor set](https://www.aliexpress.com/item/1005007714306585.html) | 300 pcs with box | 10,58 kr | 4.8 (2615) | 10,000+ | Same. |
-| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`) and the Ø12 cap hole. |
+| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`), and they share the Ø10.6 cap hole with the slip ring leads. |
 | | | | [22 AWG silicone wire, 5 colours](https://www.aliexpress.com/item/1005007206094421.html) | 5 m each | 55,05 kr | 4.8 (1683) | 10,000+ | More wire. |
+
+## Tap sensor
+
+For the [tap sensor](09-tap-sensor.md). **Not live-checked yet:** AliExpress couldn't be opened from this session, so
+these are what to search for and what to check, with the links a web search found. Pick by the same rule as above.
+
+| Part | Why you need it | Need | Search for | What to check | Leads |
+|---|---|---|---|---|---|
+| Linear hall sensor | Measures how close the lever magnet is, so the light can follow how far the tap is open. | 1 (buy a 10-pack) | "SS49E" or "49E linear hall" | **TO-92S through-hole** (4 × 3 × 1.5 mm body, three legs), not the SOT-23 SMD version. Linear (analog), not a hall *switch* like the A3144 or KY-003. | [eBay 10-pack, for the look of the part](https://www.ebay.com/itm/263552492471) |
+| Capsule slip ring | Carries the sensor's 3 wires from the turning cup to the ESP32, so the tower can still turn all the way round. | 1 | "capsule slip ring 12.5mm 6 wires" (also sold as SNM012) | 12.5 mm body, 6 circuits, flange on the housing and a short rotor stub. Note the flange diameter, length and stub size and set `SLIP_*`. Prefer the longest lead option (≥200 mm). | [12.5 mm 6-wire capsule ring](https://www.aliexpress.us/item/2255800988142187.html), [SNM012 capsule ring](https://www.aliexpress.us/item/2251832789418552.html), [2-18 channel capsule rings](https://www.aliexpress.us/item/3256802536205352.html) |
+| VHB tape | Holds the sensor arm on the tower body without drilling it. | ~10 cm | "3M VHB 4910" | Clear, about 1 mm thick, 10 mm or wider. Genuine 3M sells well; cheap no-name foam tape lets go. | |
+| Magnet | Glued to the lever; the sensor reads its distance. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20, the base needs 6). | |
 
 ## Total price
 
@@ -66,23 +78,25 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | Bearing | 4inch | 39,60 kr |
 | M3 inserts | 50 pcs | 10,58 kr |
 | M5 inserts | 30 pcs | 12,85 kr |
-| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup. | 50 pcs | 10,58 kr (57,75) |
-| M5×12 button head | Bolt the column to the foot (3) and the glass plates under the foot (6). | 10 pcs | 10,58 kr (22) |
-| M3 washers | Spacers under the bearing rings, so each ring only touches its own part and turns freely. | 50 pcs | 10,58 kr |
+| M3×10 socket head | 50 pcs | 10,58 kr (57,75) |
+| M5×12 button head | 10 pcs | 10,58 kr (22) |
+| M3 washers | 50 pcs | 10,58 kr |
 | Magnets | 10 pcs | 18,84 kr |
 | Cork | 305×610 mm | 22,93 kr |
-| ESP32-C3 SuperMini | Runs WLED, which drives the LEDs and lets you set colours and effects from your phone. | 1 | 10,58 kr (92) |
-| Charge/boost module | Charges the cells over USB-C and boosts their 3.7 V to the 5 V the LEDs and ESP32 need. | 1 | 10,58 kr (56,67) |
-| 18650 cells | The battery, so the tower needs no cable while you pour. | 2 pcs | 57,38 kr |
-| 18650 holder | Holds the two cells and wires them in parallel. | 1 | 10,58 kr |
-| Uplight ring | Shines up through the cup window into the beer. | 12 LEDs | 10,58 kr (48,5) |
-| Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 3 pcs | 10,58 kr |
-| Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 10 pcs | 12,26 kr |
+| ESP32-C3 SuperMini | 1 | 10,58 kr (92) |
+| Charge/boost module | 1 | 10,58 kr (56,67) |
+| 18650 cells | 2 pcs | 57,38 kr |
+| 18650 holder | 1 | 10,58 kr |
+| Uplight ring | 12 LEDs | 10,58 kr (48,5) |
+| Toggle switch | 3 pcs | 10,58 kr |
+| Capacitor | 10 pcs | 12,26 kr |
 | Resistor kit | 600 pcs | 10,58 kr (59) |
-| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | 10 colours × 3 m | 35,23 kr |
+| Wire | 10 colours × 3 m | 35,23 kr |
 | **Total** | | **≈305 kr (≈577 kr at list price)** |
 
-Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK.
+Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
+[tap sensor](#tap-sensor) parts aren't in this total yet, since their listings haven't been checked live; they add
+roughly 40-80 NOK.
 
 ## Integrated options
 

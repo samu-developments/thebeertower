@@ -18,9 +18,11 @@ the bed.
 ## Floor
 
 - `cup_window`: a clear disc in the floor that lets the uplight LED ring shine up into the beer. It fuses into the
-  floor when printed, so it stays watertight.
+  floor when printed, so it stays watertight once the slip ring wire hole in its middle is sealed with hot glue.
 - 4× M3 inserts for the bearing outer ring, 3 detent magnets, a screw access hole and a groove for the screw heads.
   See [halo ring and bearing](04-halo-and-bearing.md).
+- Tap sensor: a wire channel down the socket wall and across the floor to a hole in the middle of the window, and
+  a pocket under the window for the slip ring flange. See [tap sensor](09-tap-sensor.md).
 
 ## Decoration (`cup_inlay`)
 

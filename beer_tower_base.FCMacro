@@ -8,6 +8,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets
   - cup     : rotating socket the tower collar drops into, clear light window, goat + CAPRA inlay
   - fit test: thin slice of the socket for checking collar fit and key alignment
+  - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
 
 Usage:
   GUI      : Macro > Macros... > Execute
@@ -49,8 +50,10 @@ TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen
 TOWER_D = 140.0
 SPOUT_HEIGHT = 13.0             # spout tip above collar bottom. Sets RAISE, so measure it on the real tower.
 SPOUT_RADIUS = 118.0            # horizontal distance tower centre -> spout (ghost check only)
-TAP_REACH = 65.0                # tap extends this far from the tower body (ghost only)
-TAP_SHANK_Z = 62.0              # tap shank height above collar bottom, estimated from photo (ghost only)
+TAP_SHANK_Z = 62.0              # tap shank height above collar bottom, estimated from photo. Also sets the sensor arm height.
+LEVER_PIVOT_R = 100.0           # tower centre -> tap lever pivot. Sets the sensor arm reach, so measure it.
+LEVER_LEAN = 0.49               # the closed lever leans out this many mm per mm up (27 mm over its 55 mm)
+LEVER_T = 9.0                   # lever thickness, front to back, where the magnet is glued
 
 # Glass and spout clearance. RAISE (height of the collar rest above the table) follows from these.
 GLASS_H = 155.0                 # tallest glass to fill
@@ -197,6 +200,36 @@ LOGO_GAP = 5.0
 LOGO_DEPTH = 0.8
 RIM_CHAMFER = 1.5
 
+# Tap sensor: an SS49E linear hall sensor on an arm taped to the tower body, behind the tap lever. A 6x3 magnet
+# glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open.
+SENSOR_Z = 30.0                 # magnet and sensor height above the tap shank
+SENSOR_GAP = 2.0                # sensor face to magnet with the tap closed
+ARM_W = 10.0
+ARM_H = 8.0
+PAD_W = 40.0                    # curved pad that sits on the tower body with VHB tape
+PAD_H = 30.0
+PAD_T = 3.0
+HALL_W = 4.4                    # SS49E body is 4.0 x 3.0 x 1.5, plus fit
+HALL_H = 3.4
+HALL_T = 1.8
+HALL_SKIN = 0.8                 # wall between the sensor face and the magnet
+SENSOR_WIRE_W = 3.5             # channel for the 3-wire lead under the arm, down the socket wall and across the floor
+SENSOR_WIRE_DEPTH = 2.5
+
+# Slip ring: carries the 3 sensor wires from the turning cup down to the ESP32. A 12.5 mm capsule slip ring:
+# its flange is glued under the cup window, and its rotor stub, in a printed key, drops into a slotted socket on
+# the LED post. VERIFY on the real part.
+SLIP_FLANGE_D = 24.0
+SLIP_FLANGE_T = 1.5
+SLIP_L = 15.0                   # flange top to rotor tip
+SLIP_ROTOR_D = 7.0
+SLIP_ROTOR_L = 4.0              # rotor stub length out of the housing
+SLIP_WIRE_HOLE_D = 5.0          # housing leads go up through the cup floor here
+SLIP_KEY_WALL = 1.5
+SLIP_TAB_W = 2.0
+SLIP_SOCKET_WALL = 1.6
+SLIP_FIT = 0.3
+
 # Fit test ring
 TEST_H = 10.0
 TEST_FLOOR = 2.0
@@ -217,6 +250,12 @@ Z_POST_TOP = Z_PLATE - LED_RING_H - 0.5
 HALO_H = BEARING_GAP - HALO_CLEARANCE + HALO_SEAT
 CUP_H = CUP_FLOOR + SOCKET_DEPTH
 LOBE_ANGLES = [i * 360.0 / 3 for i in range(3)]
+SLIP_TIP_Z = Z_CUP0 + SLIP_FLANGE_T - SLIP_L
+SLIP_KEY_R = SLIP_ROTOR_D / 2.0 + SLIP_KEY_WALL
+SLIP_SOCKET_RI = SLIP_KEY_R + SLIP_FIT
+SLIP_SOCKET_RO = SLIP_SOCKET_RI + SLIP_SOCKET_WALL
+SLIP_SOCKET_TOP = SLIP_TIP_Z + SLIP_ROTOR_L - 0.5
+assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the LED ring"
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 
 # ----------------------------------------------------------------------------------------------
@@ -532,13 +571,37 @@ def make_post():
     cone = Part.makeCone(POST_R, CAP_R, cone_h, Vec(0, 0, Z_POST_TOP - CAP_T - cone_h))
     cap = cyl(CAP_R, CAP_T, 0, 0, Z_POST_TOP - CAP_T)
     bore = cyl(POST_R - POST_WALL, Z_POST_TOP - CAP_T - base_z, 0, 0, base_z)
-    wire_hole = cyl(CAP_WIRE_D / 2.0, CAP_T, 0, 0, Z_POST_TOP - CAP_T)
+    wire_hole = cyl(min(CAP_WIRE_D / 2.0, SLIP_SOCKET_RI), CAP_T, 0, 0, Z_POST_TOP - CAP_T)
     wire_exit = Part.makeBox(POST_R + 1.0, 10.0, 12.0, Vec(0, -5.0, base_z + 2.0))
     tie_slots = [
         Part.makeBox(2.0 * POST_R + 2.0, TIE_SLOT_W, TIE_SLOT_H, Vec(-POST_R - 1.0, -TIE_SLOT_W / 2.0, z))
         for z in [base_z + 35.0, base_z + 75.0]
     ]
-    return cut_all(fuse_all([tube, cone, cap]), [bore, wire_hole, wire_exit] + tie_slots)
+    return cut_all(fuse_all([tube, cone, cap, slip_socket()]), [bore, wire_hole, wire_exit] + tie_slots)
+
+
+def slip_socket():
+    """
+    Tube on the post cap that the slip ring key drops into. Its two slots hold the key's
+    tabs so the rotor stays still while the housing turns with the cup. A notch at the
+    base lets the LED ring wires in, down through the cap hole with the slip ring leads.
+    """
+    tube = ring(SLIP_SOCKET_RO, SLIP_SOCKET_RI, SLIP_SOCKET_TOP - Z_POST_TOP, Z_POST_TOP)
+    slot_h = SLIP_SOCKET_TOP - (SLIP_TIP_Z - 1.0)
+    slot = Part.makeBox(2.0 * SLIP_SOCKET_RO + 2.0, SLIP_TAB_W + 2.0 * SLIP_FIT, slot_h,
+                        Vec(-SLIP_SOCKET_RO - 1.0, -SLIP_TAB_W / 2.0 - SLIP_FIT, SLIP_TIP_Z - 1.0))
+    notch = Part.makeBox(5.0, SLIP_SOCKET_RO + 1.0, 3.0, Vec(-2.5, 0, Z_POST_TOP))
+    return cut_all(tube, [slot, notch])
+
+
+def make_slip_key():
+    """
+    Sleeve glued onto the slip ring rotor stub, with two tabs that ride in the socket slots.
+    """
+    sleeve = ring(SLIP_KEY_R, SLIP_ROTOR_D / 2.0 + 0.1, SLIP_ROTOR_L, SLIP_TIP_Z)
+    tabs = Part.makeBox(2.0 * (SLIP_SOCKET_RO - 0.4), SLIP_TAB_W, SLIP_ROTOR_L,
+                        Vec(-(SLIP_SOCKET_RO - 0.4), -SLIP_TAB_W / 2.0, SLIP_TIP_Z))
+    return sleeve.fuse(tabs.cut(cyl(SLIP_ROTOR_D / 2.0 + 0.1, SLIP_ROTOR_L, 0, 0, SLIP_TIP_Z)))
 
 
 def make_foot():
@@ -603,7 +666,9 @@ def make_glass_plate():
     core = Part.Face(Part.makePolygon([Vec(x0, -half_w, 0), Vec(x1, -half_w, 0), Vec(x1, half_w, 0),
                                        Vec(x0, half_w, 0), Vec(x0, -half_w, 0)]))
     foot = rotated(trefoil_face(), -GAP_ANGLES[0])
-    merged = foot.fuse(core.makeOffset2D(c)).removeSplitter().Faces[0]
+    # fused as solids: a fuse of two faces stays split into several faces in FreeCAD 1.0
+    slab = foot.extrude(Vec(0, 0, 1)).fuse(core.makeOffset2D(c).extrude(Vec(0, 0, 1))).removeSplitter()
+    merged = [f for f in slab.Faces if f.BoundBox.ZMax < 1e-6][0]
     outline = merged.makeOffset2D(GLASS_PLATE_BLEND).makeOffset2D(-GLASS_PLATE_BLEND)
     keepout = foot.makeOffset2D(GLASS_PLATE_GAP).extrude(Vec(0, 0, GLASS_PLATE_T))
     pieces = outline.extrude(Vec(0, 0, GLASS_PLATE_T)).cut(keepout.cut(glass_plate_tongue(0.0))).Solids
@@ -644,6 +709,35 @@ def cup_marker_prism():
     return prism
 
 
+def sensor_channel_angle():
+    """
+    Cup angle (tap marker at 0) of the sensor wire channel: within 45 deg of the tap, as far
+    as possible from the key ribs, the bearing inserts under the floor and the tap shank.
+    """
+    keep_clear = ([-TAP_FROM_NOTCH_DEG + i * 360.0 / NOTCH_COUNT for i in range(NOTCH_COUNT)]
+                  + [OUTER_HOLE_ANGLE + i * 360.0 / OUTER_HOLE_N for i in range(OUTER_HOLE_N)] + [0.0])
+
+    def clearance(a):
+        return min(abs((a - k + 180.0) % 360.0 - 180.0) for k in keep_clear)
+
+    return max(range(-45, 46), key=lambda a: (clearance(a), -abs(a)))
+
+
+def sensor_wire_cuts():
+    """
+    Channel for the sensor lead: down the socket wall from the rim, across the floor under
+    the collar to the middle, then a hole down to the slip ring. A pocket under the window
+    takes the slip ring flange.
+    """
+    w, d = SENSOR_WIRE_W, SENSOR_WIRE_DEPTH
+    wall = Part.makeBox(d + 0.5, w, SOCKET_DEPTH + d, Vec(SOCKET_R - 0.5, -w / 2.0, RAISE - d))
+    floor = Part.makeBox(SOCKET_R + w / 2.0, w, d, Vec(-w / 2.0, -w / 2.0, RAISE - d))
+    channel = rotated(wall.fuse(floor), sensor_channel_angle())
+    hole = cyl(SLIP_WIRE_HOLE_D / 2.0, CUP_FLOOR, 0, 0, Z_CUP0)
+    flange = cyl(SLIP_FLANGE_D / 2.0 + 0.2, SLIP_FLANGE_T, 0, 0, Z_CUP0)
+    return [channel, hole, flange]
+
+
 def make_cup():
     outer = cyl(COLUMN_R_END, CUP_H, 0, 0, Z_CUP0)
     top_edge = [e for e in outer.Edges
@@ -653,6 +747,7 @@ def make_cup():
     body = chamfered.cut(socket).fuse(fuse_all(cup_keys()))
 
     window = cyl(WINDOW_R, CUP_FLOOR, 0, 0, Z_CUP0)
+    wire_cuts = sensor_wire_cuts()
     accent = ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, ACCENT_H, Z_CUP0 + ACCENT_Z)
     marker = cup_marker_prism().common(ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, CUP_H, Z_CUP0))
 
@@ -665,7 +760,8 @@ def make_cup():
     head_relief = [screw_head_relief(INNER_HOLE_PCD, Z_CUP0)]
 
     inlay = fuse_all([accent, marker, cup_logo()])
-    cup_body = cut_all(body, [window, inlay] + magnets + bearing_inserts + access + head_relief)
+    cup_body = cut_all(body, [window, inlay] + magnets + bearing_inserts + access + head_relief + wire_cuts)
+    window = cut_all(window, wire_cuts)
     # Built with the tap marker at 0 deg; turned into its first detent so the
     # marker, magnets and logos line up with the tap ghost over GAP_ANGLES[0].
     return [rotated(shape, GAP_ANGLES[0]) for shape in (cup_body, window, inlay)]
@@ -694,6 +790,43 @@ def make_fit_test():
 
 
 # ----------------------------------------------------------------------------------------------
+# Tap sensor arm (built along +X, then turned to the tap)
+# ----------------------------------------------------------------------------------------------
+
+
+def lever_back_r(z_above_shank):
+    """
+    Distance from the tower axis to the back of the closed lever, at a height above the shank.
+    """
+    return LEVER_PIVOT_R + LEVER_LEAN * z_above_shank - LEVER_T / 2.0
+
+
+def make_sensor_arm():
+    """
+    Curved pad taped to the tower body above the tap, with an arm reaching out to just behind
+    the lever. The sensor drops into a pocket in the arm tip, flat face toward the magnet,
+    legs down into the wire channel under the arm. Pad and arm bottoms are flush, so it
+    prints upright without support.
+    """
+    body_r = TOWER_D / 2.0
+    z0 = RAISE + TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0
+    face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
+    half_deg = math.degrees(PAD_W / 2.0 / body_r)
+    pad = ring(body_r + PAD_T, body_r, PAD_H, z0).common(
+        Part.makeBox(body_r + PAD_T + 1.0, 2.0 * body_r, PAD_H, Vec(0, -body_r, z0)))
+    pad = pad.common(rotated(Part.makeBox(body_r + PAD_T + 1.0, body_r, PAD_H, Vec(0, 0, z0)), -half_deg)
+                     .common(rotated(Part.makeBox(body_r + PAD_T + 1.0, body_r, PAD_H, Vec(0, -body_r, z0)), half_deg)))
+    arm = Part.makeBox(face_r - body_r - 1.0, ARM_W, ARM_H, Vec(body_r + 1.0, -ARM_W / 2.0, z0))
+    pocket_r = face_r - HALL_SKIN - HALL_T
+    pocket = Part.makeBox(HALL_T, HALL_W, ARM_H, Vec(pocket_r, -HALL_W / 2.0, z0 + ARM_H / 2.0 - HALL_H / 2.0))
+    legs = Part.makeBox(HALL_T, HALL_W, ARM_H, Vec(pocket_r, -HALL_W / 2.0, z0))
+    channel = Part.makeBox(pocket_r - body_r + 1.0, SENSOR_WIRE_W, SENSOR_WIRE_DEPTH,
+                           Vec(body_r - 1.0, -SENSOR_WIRE_W / 2.0, z0))
+    solid = cut_all(pad.fuse(arm).removeSplitter(), [pocket, legs, channel])
+    return rotated(solid, GAP_ANGLES[0])
+
+
+# ----------------------------------------------------------------------------------------------
 # Ghosts (visual clearance check only, not exported)
 # ----------------------------------------------------------------------------------------------
 
@@ -714,20 +847,22 @@ def make_tap():
     """
     body_r = TOWER_D / 2.0
     shank_z = RAISE + TAP_SHANK_Z
-    valve = Vec(body_r + 30.0, 0, shank_z)
+    valve = Vec(LEVER_PIVOT_R, 0, shank_z)
     tip = Vec(SPOUT_RADIUS, 0, RAISE + SPOUT_HEIGHT)
-    lever_end = Vec(body_r + TAP_REACH - 8.0, 0, shank_z + 55.0)
+    lever_end = valve.add(Vec(55.0 * LEVER_LEAN, 0, 55.0))
 
     shank = rod(6.0, Vec(body_r - 2.0, 0, shank_z), valve)
     block = Part.makeSphere(10.0, valve)
     knob = rod(5.0, valve, valve.add(Vec(22.0, 0, 0)))
     spout = rod(5.0, valve, tip.add(Vec(0, 0, 8.0)))
     nozzle = rod(4.0, tip.add(Vec(0, 0, 8.0)), tip)
-    lever = rod(4.5, valve, lever_end)
+    lever = rod(LEVER_T / 2.0, valve, lever_end)
     paddle = Part.makeBox(10.0, 16.0, 40.0, Vec(-5.0, -8.0, -20.0))
     paddle.rotate(Vec(0, 0, 0), Vec(0, 1, 0), math.degrees(math.atan2(lever_end.x - valve.x, lever_end.z - valve.z)))
     paddle.translate(valve.add(lever_end.sub(valve).multiply(0.8)))
-    return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, paddle]), GAP_ANGLES[0])
+    magnet = Part.makeBox(MAGNET_H, MAGNET_D, MAGNET_D,
+                          Vec(lever_back_r(SENSOR_Z) - MAGNET_H, -MAGNET_D / 2.0, shank_z + SENSOR_Z - MAGNET_D / 2.0))
+    return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, paddle, magnet]), GAP_ANGLES[0])
 
 
 def make_ghosts():
@@ -775,6 +910,8 @@ def main():
         ("cup_window", cup_window, (0.85, 0.95, 1.00), True),
         ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
         ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),
+        ("tap_sensor_arm", make_sensor_arm(), (0.10, 0.22, 0.15), True),
+        ("slip_ring_key", make_slip_key(), (0.95, 0.60, 0.10), True),
     ]
     plate = make_glass_plate() if GLASS_PLATE_GAPS else None
     parts += [("glass_plate" if n == 0 else "glass_plate_{}".format(n + 1),
@@ -811,6 +948,9 @@ def main():
         "Column print height {:.1f} mm, foot D{:.0f} mm. Files in {}\n".format(
             RAISE, spout_z, GLASS_H, spout_z - GLASS_Z - GLASS_H, spout_z - tilted_rim_z,
             Z_COL_TOP - Z_COL_BOT, 2 * (LOBE_DIST + LOBE_R), out))
+    App.Console.PrintMessage(
+        "Tap sensor arm reaches {:.1f} mm from the tower axis. Sensor wire channel {:+d} deg from the tap marker.\n"
+        .format(lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP, sensor_channel_angle()))
 
 
 main()

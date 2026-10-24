@@ -19,6 +19,8 @@ That's two screw sizes in total, M3×10 socket head and M5×12 button head.
 - IP5306 USB-C charge/boost module (5 V 2.1 A)
 - 2× protected 18650 cells (parallel) + holders
 - Mini toggle switch (Ø6 mm mount), 330 Ω resistor, 1000 µF capacitor, wire
+- Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, ~10 cm VHB tape. One spare
+  6×3 magnet goes on the lever. See [tap sensor](09-tap-sensor.md).
 - Ballast: lead shot (~230 cm³ of pockets → ~1.5 kg; steel shot gives only ~1 kg)
 - 2 mm cork or rubber sheet cut to the foot + plates outline. It seals the ballast pockets and stops sliding.
 
@@ -32,12 +34,15 @@ That's two screw sizes in total, M3×10 socket head and M5×12 button head.
    Hot-glue the USB-C module behind the slot. Zip-tie the electronics to the post.
 4. Bolt the column to the foot with M5 from below, and the three glass plates into their recesses with the button heads.
    Fill the ballast pockets, then glue on the cork sheet so it covers foot and plates.
-5. Glue the halo into its groove. With the cup upside down on the bench, screw the bearing outer ring to it
+5. Glue the halo into its groove. Glue the slip ring into the pocket under the cup window and its key onto the rotor
+   (see [tap sensor](09-tap-sensor.md#assembly)). With the cup upside down on the bench, screw the bearing outer ring to it
    (heads on the bearing side, a washer between ring and cup on each screw).
-   Set cup and bearing on the column and drive the inner-ring screws from above through the access hole in the
+   Feed the slip ring's rotor leads down into the post, set cup and bearing on the column (key tabs in the socket
+   slots), and drive the inner-ring screws from above through the access hole in the
    cup floor, turning the cup a quarter turn for each (again a washer between ring and column).
    The screw heads run in relief grooves in the cup floor and the column top, so the rings turn freely.
 6. In WLED, set 12 LEDs and cap the current at 0.7 A.
+7. Fit the tap sensor: magnet on the lever, arm on the tower, then calibrate. See [tap sensor](09-tap-sensor.md).
 
 ## Open items
 
@@ -45,3 +50,5 @@ That's two screw sizes in total, M3×10 socket head and M5×12 button head.
 - Set `TAP_FROM_NOTCH_DEG` using the fit test ring, so that the cup marker shows the tap direction.
 - Measure `SPOUT_HEIGHT` (spout tip above the collar bottom, estimated 13 mm). It sets the raise.
 - Check `SPOUT_RADIUS` (default 118 mm). It only moves the ghost glass used for the clearance check.
+- Measure the tap lever (`LEVER_PIVOT_R`, `LEVER_LEAN`, `LEVER_T`, `TAP_SHANK_Z`) before printing the sensor arm,
+  and the slip ring (`SLIP_*`) before printing the cup.

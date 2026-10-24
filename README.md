@@ -1,6 +1,7 @@
 # Beer tower – THE GOAT
 
 A rotating, LED-lit, battery-powered base for a 3.5 L beer tower ("Trefoil Pedestal"), plus a goat-logo top cover.
+A hall sensor behind the tap lever makes the light follow the pour: the further the tap is open, the stronger the effect.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
 The base lifts the tower 173 mm so the spout clears a 155 mm glass by 25 mm (about 14 mm with the glass tilted 45°).
@@ -18,13 +19,14 @@ From the table up:
 | 4 | [Halo ring and bearing](docs/04-halo-and-bearing.md) | Turntable bearing, glowing ring and magnetic detents | `halo_ring` |
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with window and CAPRA logos | `cup_body` + `cup_window` + `cup_inlay`, `fit_test_ring` |
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with the goat and "GOAT" | `cover_body` + `cover_inlay`, `cover_fit_test` |
+| 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
-Also: [electronics and lighting](docs/07-electronics.md), the [buy list and assembly](docs/08-assembly.md), and [AliExpress parts](docs/aliexpress-parts.md) (suggested listings for the buy list).
+Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)), the [buy list and assembly](docs/08-assembly.md), and [AliExpress parts](docs/aliexpress-parts.md) (suggested listings for the buy list).
 
 ## Building
 
 ```
-freecadcmd beer_tower_base.FCMacro    # layers 1-5
+freecadcmd beer_tower_base.FCMacro    # layers 1-5 and 7
 freecadcmd beer_tower_cover.FCMacro   # layer 6
 ```
 
@@ -40,3 +42,4 @@ Print the fit test rings first.
 - The bearing (`BEARING_*` and the screw-hole circles).
 - The tap direction, using the fit test ring (`TAP_FROM_NOTCH_DEG`).
 - The tower top for the cover (`TOWER_D`, `GLASS_WALL_OD`, `GLASS_WALL_H`).
+- The tap lever, for the sensor arm (`LEVER_PIVOT_R`, `LEVER_LEAN`, `LEVER_T`, `TAP_SHANK_Z`), and the slip ring (`SLIP_*`).
