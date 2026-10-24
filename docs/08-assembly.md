@@ -14,7 +14,6 @@ Suggested AliExpress listings for each part: [AliExpress parts](aliexpress-parts
 
 That's two screw sizes in total, M3×10 socket head and M5×12 button head.
 - 6× 6×3 mm neodymium magnets
-- WS2812B strip 60/m, ~0.4 m (≈22 LEDs around the bearing, under the halo)
 - WS2812 12-LED ring, Ø50 mm (uplight through the cup window into the beer)
 - ESP32-C3 Super Mini running WLED
 - IP5306 USB-C charge/boost module (5 V 2.1 A)
@@ -29,8 +28,7 @@ That's two screw sizes in total, M3×10 socket head and M5×12 button head.
    4× M3 in cup underside.
 2. Magnets: glue 3 into the cup underside and 3 into the halo top, **with opposite poles facing each other**.
    This gives 3 detents with the tap over a lobe gap.
-3. Wiring: IP5306 → switch → 5 V rail. Wire ESP32 GPIO → 330 Ω → LED ring DIN → ring DOUT → strip DIN.
-   Run the strip through the wire hole and stick it flat on the column top, between the bearing and the halo.
+3. Wiring: IP5306 → switch → 5 V rail. Wire ESP32 GPIO → 330 Ω → LED ring DIN.
    Hot-glue the USB-C module behind the slot. Zip-tie the electronics to the post.
 4. Bolt the column to the foot with M5 from below, and the three glass plates into their recesses with the button heads.
    Fill the ballast pockets, then glue on the cork sheet so it covers foot and plates.
@@ -39,7 +37,7 @@ That's two screw sizes in total, M3×10 socket head and M5×12 button head.
    Set cup and bearing on the column and drive the inner-ring screws from above through the access hole in the
    cup floor, turning the cup a quarter turn for each (again a washer between ring and column).
    The screw heads run in relief grooves in the cup floor and the column top, so the rings turn freely.
-6. In WLED, cap the current at 1.2 A (34 LEDs).
+6. In WLED, set 12 LEDs and cap the current at 0.7 A.
 
 ## Open items
 

@@ -46,21 +46,19 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | | | | [18650 parallel battery box](https://www.aliexpress.com/item/1005003099547301.html) | 2× parallel | 2,04 kr | 4.8 (35) | 2,000+ | Same. |
 | Uplight ring | Shines up through the cup window into the beer. | 1 | [YX WS2812 5050 ring](https://www.aliexpress.com/item/1005007580679026.html) | 12 bit | 10,58 kr (48,5) | 4.9 (163) | 4,000+ | The listing gives a 50 mm OD but no ID. The common 12-LED ring is Ø37 × Ø21.5. Either fits the Ø54 cap (`CAP_R`) and the Ø46 window. |
 | | | | [WCMCU WS2812 ring](https://www.aliexpress.com/item/32953186414.html) | 12 bit | 5,05 kr | 4.9 (109) | 2,000+ | Same. |
-| Halo light | Makes the clear halo ring around the bearing glow. | 1 | [WS2812B 45-LED ring](https://www.aliexpress.com/item/1005002304069758.html) | 45 LEDs | 27,54-30,62 kr | 4.9 (206) | 5,000+ | **120 OD × 102 ID**, 9 mm wide. It fits between a Ø100 bearing and the halo, but **not beside the 120 mm bearing above**. See [Bearing size](#bearing-size). 57 LEDs in total with the uplight; the 1.2 A cap still holds. |
-| | | | [Xnbada WS2812B pixel ring](https://www.aliexpress.com/item/1005002286128420.html) | 45 LEDs | 45,15 kr | 4.9 (49) | 2,000+ | Same size, second store. |
 | Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 1 | [DQLZV MTS-102 toggle switch](https://www.aliexpress.com/item/1005008322436920.html) | MTS-102, 3 pcs (MTS-101 also listed) | 10,58 kr | 4.8 (158) | 1,000+ | 6 mm thread fits the Ø6.2 hole (`SWITCH_D`). MTS-101 is ON-OFF, which is all you need. |
 | | | | [MTS-102 toggle switch 5 pcs](https://www.aliexpress.com/item/1005002461701337.html) | MTS-102, 5 pcs | 10,58 kr (28) | 4.8 (102) | 1,000+ | Same. |
 | Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 1 | [ZLH (Rubycon) electrolytic, 10 pcs](https://www.aliexpress.com/item/1005010683427820.html) | 16 V 1000 µF, 10×16 mm | 12,26 kr | 5.0 (75) | 600+ | Across 5 V and GND at the LED input. |
 | | | | [16 V 1000 µF low ESR, 20 pcs](https://www.aliexpress.com/item/1005003012636265.html) | 8×16 mm | 10,58 kr | 4.9 (64) | 442 | Smaller. |
 | Resistor | 330 Ω in the data line from the ESP32, which protects the first LED and stops flicker. | 1 | [600 pcs 1/4 W 1% metal film kit](https://www.aliexpress.com/item/1005006186890215.html) | 600 pcs, 30 values | 10,58 kr (59) | 4.9 (2459) | 10,000+ | Includes 330 Ω, for the data line. |
 | | | | [300/600 pcs 1% resistor set](https://www.aliexpress.com/item/1005007714306585.html) | 300 pcs with box | 10,58 kr | 4.8 (2615) | 10,000+ | Same. |
-| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG carries the ~1.2 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`) and the Ø12 cap hole. |
+| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`) and the Ø12 cap hole. |
 | | | | [22 AWG silicone wire, 5 colours](https://www.aliexpress.com/item/1005007206094421.html) | 5 m each | 55,05 kr | 4.8 (1683) | 10,000+ | More wire. |
 
 ## Total price
 
-The first pick of each part, one pack each, comes to about **330 NOK** at the prices above. The 10,58 kr
-new-shopper prices only apply to a first order, so at list price it's closer to **600 NOK**. The real total falls
+The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr
+new-shopper prices only apply to a first order, so at list price it's closer to **580 NOK**. The real total falls
 between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg).
 
 | Part | Pick | Price |
@@ -78,12 +76,11 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | 18650 cells | The battery, so the tower needs no cable while you pour. | 2 pcs | 57,38 kr |
 | 18650 holder | Holds the two cells and wires them in parallel. | 1 | 10,58 kr |
 | Uplight ring | Shines up through the cup window into the beer. | 12 LEDs | 10,58 kr (48,5) |
-| Halo ring | 45 LEDs | 27,54 kr |
 | Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 3 pcs | 10,58 kr |
 | Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 10 pcs | 12,26 kr |
 | Resistor kit | 600 pcs | 10,58 kr (59) |
-| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG carries the ~1.2 A LED current. One colour each for 5 V, GND and data keeps it readable. | 10 colours × 3 m | 35,23 kr |
-| **Total** | | **≈332 kr (≈605 kr at list price)** |
+| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | 10 colours × 3 m | 35,23 kr |
+| **Total** | | **≈305 kr (≈577 kr at list price)** |
 
 Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK.
 
@@ -102,14 +99,31 @@ No LED ring or strip comes with a connector, resistor and capacitor on board. A 
 
 ## Couldn't verify
 
-- **S-shape bendable WS2812B strip:** none found, so the 45-LED ring is the only halo option.
 - **Bulk lead shot:** not sold on AliExpress. Buy it locally.
 - **Bearing hole PCD** and the **12-LED ring's ID:** not given in any listing. Measure them on arrival.
 
 ## Bearing size
 
-The only well-rated 4" round bearing is listed as about Ø120 × Ø70 × 8.5 mm, not the Ø100 × Ø50 × 8 the macro
-assumes (`BEARING_*`). It still clears the halo (Ø126), only just, but it takes the space where the 45-LED ring was
-meant to sit, between the bearing and the halo. So once it arrives and is measured, the halo needs a decision:
-grow `HALO_RI` so the ring fits outside the bearing, or move the halo LEDs. Order the bearing first, and leave the
-macro until it's measured.
+The only well-rated 4" round bearing on AliExpress is listed at about Ø120 × Ø70 × 8.5 mm, not the Ø100 × Ø50 × 8
+the macro assumes (`BEARING_*`). It still clears the halo (Ø126), only just. The halo LEDs are dropped, so nothing
+else competes for that space. Order the bearing first, and leave the macro until it's measured.
+
+## Leads to check
+
+These turned up in a web search but haven't been checked live, so they aren't in the tables yet.
+
+- **IP5306 board with USB-C:** these exist. [done.land](https://done.land/components/power/powersupplies/battery/chargers/charge-discharge/ip5306/x-150/)
+  documents a 20 × 25 mm IP5306 board with a USB-C input, 5 V 2.4 A output pads and 4 charge LEDs.
+  [ElectroPeak](https://electropeak.com/ip5306-lithium-battery-boost-charging-module-5v-2a-with-type-c) listed an
+  IP5306 board with USB-C as in stock for $0.90 on 2026-10-24, and ships to Europe. No AliExpress listing was
+  confirmed to use the chip. Until one is, the bare IP5306 board above plus a USB-C breakout with 5.1 kΩ CC
+  resistors does the same job.
+- **Thin-section ball bearing instead of a lazy susan:** a 61814-2RS (70 × 90 × 10 mm) from SKF or FAG has exact,
+  known dimensions and runs smoother. 61812-2RS (60 × 78 × 10) and 61813-2RS (65 × 85 × 10) are the same idea. They
+  press-fit instead of screwing on, so the macro would need a printed seat on the column and a bore in the cup.
+- **Not a fit:** the Triangle 4" bearing (101.6 × 56.7 × 7.9 mm) is the size the macro assumes, but it's square, and
+  a 4" square is too wide across the corners.
+
+## Lighting
+
+The halo LEDs are dropped. The only LEDs are the 12-LED uplight ring inside the post, under the cup window.

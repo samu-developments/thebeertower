@@ -18,7 +18,7 @@ The `BEARING_*` and `*_HOLE_PCD` values are placeholders until the real bearing 
 
 ## Halo ring
 
-- A clear ring around the bearing that hides the gap between column and cup and glows from the LED strip behind it.
+- A clear ring around the bearing that hides the gap between column and cup. It's unlit; there's no LED strip behind it.
   It is glued into a groove in the column top and stops 0.6 mm below the cup (`HALO_CLEARANCE`).
 - **Detents:** 3 magnets in the halo and 3 in the cup underside, opposite poles facing. The cup clicks into place
   with the tap over each of the three glass plates (`DETENTS`, `MAGNET_*`).
