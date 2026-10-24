@@ -55,6 +55,9 @@ TAP_SHANK_Z = 62.0              # tap shank height above collar bottom, estimate
 # Glass and spout clearance. RAISE (height of the collar rest above the table) follows from these.
 GLASS_H = 155.0                 # tallest glass to fill
 GLASS_D = 80.0                  # its rim diameter (ghost and tilted-glass check)
+GLASS_FOOT_D = 61.0             # its bottom diameter; it stands in a recess on the plate under the spout
+GLASS_RECESS_CLEARANCE = 1.5    # diametral clearance between glass bottom and recess
+GLASS_RECESS_DEPTH = 2.0        # the recess wall flares out 1 mm over this depth so the glass drops in
 SPOUT_CLEARANCE = 25.0          # spout tip above the rim of the upright glass. Tilting it 45 deg for the
                                 # first pour uses about 11 mm of this, the rest is room to slide it in.
 
@@ -199,7 +202,7 @@ TEST_WALL = 5.0
 # Derived heights
 # ----------------------------------------------------------------------------------------------
 SOCKET_R = (COLLAR_D + SOCKET_CLEARANCE) / 2.0
-GLASS_Z = GLASS_PLATE_T if GLASS_PLATE_GAPS else 0.0     # the glass stands on the plate
+GLASS_Z = GLASS_PLATE_T - GLASS_RECESS_DEPTH if GLASS_PLATE_GAPS else 0.0     # the glass stands in the plate recess
 RAISE = GLASS_H + GLASS_Z + SPOUT_CLEARANCE - SPOUT_HEIGHT
 Z_CUP0 = RAISE - CUP_FLOOR
 BEARING_GAP = BEARING_H + 2.0 * WASHER_T
@@ -584,9 +587,12 @@ def make_glass_plate():
     slab = slab.makeFillet(GLASS_PLATE_CORNER, vertical)
     keepout = rotated(trefoil_face().makeOffset2D(GLASS_PLATE_GAP).extrude(Vec(0, 0, GLASS_PLATE_T)), -GAP_ANGLES[0])
     plate = slab.cut(keepout.cut(glass_plate_tongue(0.0)))
+    recess_r = (GLASS_FOOT_D + GLASS_RECESS_CLEARANCE) / 2.0
+    recess = Part.makeCone(recess_r, recess_r + 1.0, GLASS_RECESS_DEPTH,
+                           Vec(SPOUT_RADIUS, 0, GLASS_PLATE_T - GLASS_RECESS_DEPTH))
     bolts = [cyl(BOLT_CLEAR_D / 2.0, GLASS_PLATE_T, x, y, 0) for x, y in glass_plate_bolts()]
     cbores = [cyl(BOLT_CBORE_D / 2.0, GLASS_PLATE_CBORE_DEPTH, x, y, 0) for x, y in glass_plate_bolts()]
-    return rotated(cut_all(plate, bolts + cbores), GAP_ANGLES[0])
+    return rotated(cut_all(plate, [recess] + bolts + cbores), GAP_ANGLES[0])
 
 
 # ----------------------------------------------------------------------------------------------
@@ -704,8 +710,9 @@ def make_ghosts():
     collar = cyl(COLLAR_D / 2.0, 50.0, 0, 0, RAISE)
     body = cyl(TOWER_D / 2.0, 260.0, 0, 0, RAISE + 50.0)
     gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
-    glass = cyl(GLASS_D / 2.0, GLASS_H, gx, gy, GLASS_Z).cut(
-        cyl(GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, gx, gy, GLASS_Z + 3.0))
+    outer = Part.makeCone(GLASS_FOOT_D / 2.0, GLASS_D / 2.0, GLASS_H, Vec(gx, gy, GLASS_Z))
+    inner = Part.makeCone(GLASS_FOOT_D / 2.0 - 3.0, GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, Vec(gx, gy, GLASS_Z + 3.0))
+    glass = outer.cut(inner)
     return collar.fuse(body), make_tap(), glass
 
 

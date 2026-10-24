@@ -15,7 +15,7 @@ parameters at the top of the macro. Output goes to `out/`.
 |---|---|---|---|
 | `fit_test_ring` | any | as is | **Print first.** Checks collar fit and measures `TAP_FROM_NOTCH_DEG` |
 | `foot_body` + `foot_inlay` (goat heads) | green + white | as is | Ballast pockets bridge ~35 mm; enable thick bridges |
-| `glass_plate` (print 3) | green | as is | One per tap position; the glass stands on it. Its tongue bolts into a recess under the foot |
+| `glass_plate` (print 3) | green | as is | One per tap position; the glass stands in its Ø62.5 recess. Its tongue bolts into a recess under the foot |
 | `column_body` | green | **upside down** (top plate on bed) | No supports needed |
 | `halo_ring` | clear / translucent white | as is | |
 | `cup_body` + `cup_window` + `cup_inlay` (goat + CAPRA, accent ring, tap marker) | green, clear, white | as is (floor on bed) | Clear window fuses into floor, so it's watertight |
