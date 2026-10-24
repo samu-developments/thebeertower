@@ -85,7 +85,7 @@ BOSS_H = 14.0
 
 # Glass plate: the glass stands on it, and it moves the tipping edge under the tap from 72 to ~160 mm.
 # Its tongue fits a recess under the foot and is bolted up into it (M5 from below into heat-set inserts).
-GLASS_PLATE_GAPS = [0]          # which lobe gaps get a plate (0 = the one the tap parks over); [0, 1, 2] for all
+GLASS_PLATE_GAPS = [0, 1, 2]    # lobe gaps that get a plate, one per tap position. [0] = only the first detent
 GLASS_PLATE_T = 8.0             # thick enough not to flex when the base leans on its outer edge
 GLASS_PLATE_R_IN = 54.0         # inner end of the tongue, clear of the hub ballast ring
 GLASS_PLATE_R_OUT = 162.0
@@ -550,8 +550,9 @@ def glass_plate_bolts():
 
 def make_glass_plate():
     """
-    Rounded slab in the lobe gap that the glass stands on, cut back to clear
-    the foot except for the tongue that goes into the recess under it.
+    Rounded slab in the first lobe gap that the glass stands on, cut back to
+    clear the foot except for the tongue that goes into the recess under it.
+    All plates are identical, so one is exported; print one per entry in GLASS_PLATE_GAPS.
     """
     length = GLASS_PLATE_R_OUT - GLASS_PLATE_R_IN
     slab = Part.makeBox(length, GLASS_PLATE_W, GLASS_PLATE_T, Vec(GLASS_PLATE_R_IN, -GLASS_PLATE_W / 2.0, 0))
@@ -561,8 +562,7 @@ def make_glass_plate():
     plate = slab.cut(keepout.cut(glass_plate_tongue(0.0)))
     bolts = [cyl(BOLT_CLEAR_D / 2.0, GLASS_PLATE_T, x, y, 0) for x, y in glass_plate_bolts()]
     cbores = [cyl(BOLT_CBORE_D / 2.0, GLASS_PLATE_CBORE_DEPTH, x, y, 0) for x, y in glass_plate_bolts()]
-    plate = cut_all(plate, bolts + cbores)
-    return fuse_all([rotated(plate, GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS])
+    return rotated(cut_all(plate, bolts + cbores), GAP_ANGLES[0])
 
 
 # ----------------------------------------------------------------------------------------------
@@ -716,7 +716,10 @@ def main():
         ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
         ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),
     ]
-    parts += [("glass_plate", make_glass_plate(), (0.10, 0.22, 0.15), True)] if GLASS_PLATE_GAPS else []
+    plate = make_glass_plate() if GLASS_PLATE_GAPS else None
+    parts += [("glass_plate" if n == 0 else "glass_plate_{}".format(n + 1),
+               rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0]), (0.10, 0.22, 0.15), n == 0)
+              for n, i in enumerate(GLASS_PLATE_GAPS)]
     tower, tap, glass = make_ghosts()
     ghosts = [("ghost_tower", tower, (0.3, 0.3, 0.3), False),
               ("ghost_tap", tap, (0.08, 0.08, 0.08), False),
