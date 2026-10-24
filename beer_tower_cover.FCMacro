@@ -1,11 +1,11 @@
 """
 Beer tower top cover ("The GOAT") - parametric FreeCAD macro.
 
-Push-fit replacement for the round cap on top of the tower. No thread: a plug under the cap slides into the
-tower's top opening and small crush ribs on the plug hold it by friction.
-  - cover_body  : cap + plug, with the goat head, "The GOAT" and an accent ring recessed into the top
+Push-fit replacement for the round cap on top of the tower. No thread: the cap slides down over the outside of the
+glass wall that sticks up out of the tower body, and small crush ribs inside the cap hold it by friction.
+  - cover_body  : cap with the socket for the glass wall, goat head, "GOAT" and an accent ring recessed into the top
   - cover_inlay : the white logo that fills those recesses flush (second filament)
-  - cover_fit_test : just the plug with a thin flange, for dialling in the push fit before the full print
+  - cover_fit_test : a short ring of just the socket, for dialling in the push fit before the full print
 
 The dimensions in "Tower top" are placeholders until the real tower is measured.
 
@@ -32,38 +32,38 @@ Vec = App.Vector
 
 # Tower top (PLACEHOLDERS: measure the real tower and replace)
 TOWER_D = 140.0                 # outside diameter of the tower body at the top
-OPENING_D = 128.0               # inside diameter of the opening the plug pushes into
-OPENING_DEPTH = 15.0            # usable depth of that opening (plug must not be longer)
+GLASS_WALL_OD = 132.0           # outside diameter of the glass wall the cover slides over
+GLASS_WALL_H = 15.0             # how far that wall sticks up above the body rim
 
 # Cap (the visible part above the tower)
 COVER_D = TOWER_D               # flush with the body, like the original cap
-COVER_H = 22.0                  # height above the tower rim
+COVER_H = 22.0                  # height above the body rim; the cap's bottom edge sits on the rim
 TOP_T = 3.0                     # top plate thickness (logo recess comes out of this)
-WALL = 3.0                      # outer skirt wall
+TOP_GAP = 1.0                   # gap between the top of the glass wall and the underside of the top plate
+WALL = 3.0                      # outer skirt wall, used when the socket is much smaller than the cap
 TOP_FILLET = 4.0                # round-over on the top outer edge
 BOTTOM_CHAMFER = 0.8            # small break on the skirt bottom edge, also hides elephant's foot
 PRY_NOTCH_W = 14.0              # thumbnail notch in the skirt bottom edge for lifting the cover off; 0 = none
 PRY_NOTCH_H = 1.5
 PRY_NOTCH_ANGLE = 270.0         # where the notch sits, CCW from +X seen from above (logo reads upright from -Y)
 
-# Plug (push fit)
-PLUG_CLEARANCE = 0.4            # diametral clearance between plug and opening; the ribs make the grip
-PLUG_DEPTH = 12.0               # how far the plug goes into the opening
-PLUG_WALL = 2.5
-PLUG_LEAD = 1.5                 # chamfer on the plug's bottom edge so it finds the opening
-RIB_COUNT = 12                  # vertical crush ribs around the plug
+# Socket (push fit over the glass wall)
+SOCKET_CLEARANCE = 0.4          # diametral clearance between socket and glass wall; the ribs make the grip
+SOCKET_WALL = 2.5               # sleeve around the socket, used when the socket is much smaller than the cap
+SOCKET_LEAD = 1.5               # chamfer on the socket mouth so it finds the wall
+RIB_COUNT = 12                  # vertical crush ribs inside the socket
 RIB_W = 2.5
-RIB_PROUD = 0.35                # how far a rib stands off the plug; interference per side = RIB_PROUD - PLUG_CLEARANCE / 2
-RIB_LEAD = 3.0                  # ribs ramp up over this height from the plug bottom
+RIB_PROUD = 0.35                # how far a rib stands in from the socket wall; interference per side = RIB_PROUD - SOCKET_CLEARANCE / 2
+RIB_LEAD = 3.0                  # ribs ramp up over this height above the socket mouth
 
 # Logo (flush white inlay in the top)
 INLAY_DEPTH = 0.6               # 3 layers at 0.2 mm
-GOAT_H = 64.0                   # goat head height, horns to beard
-GOAT_Y = 8.0                    # goat centre, +Y is "up" when reading the text
-TEXT = "The GOAT"
-TEXT_H = 12.0                   # cap height
-TEXT_ARC_R = 46.0               # text curves along the bottom like a badge, glyph centres on this radius; 0 = straight
-TEXT_Y = -38.0                  # centre of the text when it is straight
+GOAT_H = 62.0                   # goat head height, horns to beard
+GOAT_Y = 12.0                   # goat centre, +Y is "up" when reading the text
+TEXT = "GOAT"
+TEXT_H = 15.0                   # cap height
+TEXT_ARC_R = 0.0                # > 0 curves the text along the bottom like a badge, glyph centres on this radius
+TEXT_Y = -36.0                  # centre of the text when it is straight
 TEXT_TRACKING = 1.0
 ACCENT_RING_W = 2.0             # thin ring just inside the top edge; 0 = none
 ACCENT_RING_INSET = 4.0         # gap between the ring and the start of the top fillet
@@ -79,17 +79,18 @@ FONT_CANDIDATES = [
 ]
 
 # Fit test
-TEST_FLANGE_T = 1.6
+TEST_H = 10.0
 
 # ----------------------------------------------------------------------------------------------
 # Derived
 # ----------------------------------------------------------------------------------------------
 
 COVER_R = COVER_D / 2.0
-PLUG_R = (OPENING_D - PLUG_CLEARANCE) / 2.0
+SOCKET_R = (GLASS_WALL_OD + SOCKET_CLEARANCE) / 2.0
+SOCKET_DEPTH = GLASS_WALL_H + TOP_GAP
 FLAT_R = COVER_R - TOP_FILLET   # radius of the flat top the logo has to fit in
-assert PLUG_DEPTH <= OPENING_DEPTH, "plug is longer than the opening is deep"
-assert PLUG_R + RIB_PROUD < COVER_R - WALL / 2.0, "plug and ribs must sit inside the cap skirt"
+assert SOCKET_DEPTH + TOP_T <= COVER_H, "cap is too short for the glass wall, raise COVER_H"
+assert COVER_R - SOCKET_R >= 2.0, "less than 2 mm of wall around the socket"
 
 # ----------------------------------------------------------------------------------------------
 # Helpers
@@ -116,10 +117,6 @@ def fuse_all(shapes):
 
 def cut_all(shape, cutters):
     return shape.cut(fuse_all(cutters)) if cutters else shape
-
-
-def cone_ring(r_bottom, r_top, r_in, h, z):
-    return Part.makeCone(r_bottom, r_top, h, Vec(0, 0, z)).cut(cyl(r_in, h, z))
 
 
 # ----------------------------------------------------------------------------------------------
@@ -227,36 +224,31 @@ def logo():
 # ----------------------------------------------------------------------------------------------
 
 
-def plug_ribs():
+def socket_ribs(height):
     """
-    Vertical crush ribs on the plug OD. Each rib ramps from flush at the plug bottom to full height over RIB_LEAD,
-    so the plug starts in easily and the ribs shave/compress as it goes home.
+    Vertical crush ribs on the socket wall, pointing in. Each rib ramps from flush at the top of the mouth chamfer
+    to full height over RIB_LEAD, so the cover starts on easily and the ribs compress as it goes home.
     """
-    r0 = PLUG_R - 0.5                     # root buried in the plug wall
-    r1 = PLUG_R + RIB_PROUD
-    lead_z = -PLUG_DEPTH + PLUG_LEAD
-    pts = [Vec(r0, 0, -PLUG_DEPTH + PLUG_LEAD), Vec(PLUG_R, 0, lead_z), Vec(r1, 0, lead_z + RIB_LEAD),
-           Vec(r1, 0, 0), Vec(r0, 0, 0)]
+    r0 = SOCKET_R + 0.5                   # root buried in the socket wall
+    r1 = SOCKET_R - RIB_PROUD
+    pts = [Vec(r0, 0, SOCKET_LEAD), Vec(SOCKET_R, 0, SOCKET_LEAD), Vec(r1, 0, SOCKET_LEAD + RIB_LEAD),
+           Vec(r1, 0, height), Vec(r0, 0, height)]
     profile = Part.Face(Part.makePolygon(pts + [pts[0]]))
     profile.translate(Vec(0, -RIB_W / 2.0, 0))
     rib = profile.extrude(Vec(0, RIB_W, 0))
     return [rotated(rib, i * 360.0 / RIB_COUNT) for i in range(RIB_COUNT)]
 
 
-def plug(depth):
+def socket_cut(height):
     """
-    Plug ring from z=-depth up to the underside of the top plate, chamfered at the bottom, with crush ribs.
+    The socket bore from z=0 up to height, with the mouth chamfer.
     """
-    ri = PLUG_R - PLUG_WALL
-    body = cyl(PLUG_R, depth - PLUG_LEAD, -depth + PLUG_LEAD).fuse(
-        cone_ring(PLUG_R - PLUG_LEAD, PLUG_R, ri, PLUG_LEAD, -depth))
-    body = body.cut(cyl(ri, depth, -depth))
-    return fuse_all([body] + plug_ribs())
+    return cyl(SOCKET_R, height, 0).fuse(Part.makeCone(SOCKET_R + SOCKET_LEAD, SOCKET_R, SOCKET_LEAD, Vec(0, 0, 0)))
 
 
 def cap_shell():
     """
-    Cap: closed top, outer skirt down to the tower rim (z=0), filleted top edge, chamfered bottom edge.
+    Solid cap from the body rim (z=0) up, filleted top edge, chamfered bottom edge.
     """
     solid = cyl(COVER_R, COVER_H, 0)
     top_edge = [e for e in solid.Edges if abs(e.BoundBox.ZMin - COVER_H) < 1e-6]
@@ -265,17 +257,22 @@ def cap_shell():
     if BOTTOM_CHAMFER > 0:
         bottom_edge = [e for e in solid.Edges if abs(e.BoundBox.ZMax) < 1e-6 and e.Curve.TypeId == "Part::GeomCircle"]
         solid = solid.makeChamfer(BOTTOM_CHAMFER, bottom_edge)
-    return solid.cut(cyl(COVER_R - WALL, COVER_H - TOP_T, 0))
+    return solid
 
 
 def pry_notch():
-    box = Part.makeBox(WALL * 3, PRY_NOTCH_W, PRY_NOTCH_H, Vec(COVER_R - WALL * 2, -PRY_NOTCH_W / 2.0, 0))
+    box = Part.makeBox(COVER_R - SOCKET_R + 2.0, PRY_NOTCH_W, PRY_NOTCH_H, Vec(SOCKET_R - 1.0, -PRY_NOTCH_W / 2.0, 0))
     return rotated(box, PRY_NOTCH_ANGLE)
 
 
 def make_cover():
-    # the plug wall carries on up inside the cap to the top plate, so it is tied in over its full height
-    body = cap_shell().fuse(plug(PLUG_DEPTH)).fuse(ring(PLUG_R, PLUG_R - PLUG_WALL, COVER_H - TOP_T, 0))
+    body = cap_shell().cut(socket_cut(SOCKET_DEPTH))
+    # when the socket is much smaller than the cap, hollow out the ring between them from below to save plastic
+    pocket_ri = SOCKET_R + SOCKET_WALL
+    pocket_ro = COVER_R - WALL
+    if pocket_ro - pocket_ri >= 2.0:
+        body = body.cut(ring(pocket_ro, pocket_ri, COVER_H - TOP_T, 0))
+    body = body.fuse(socket_ribs(SOCKET_DEPTH))
     if PRY_NOTCH_W > 0:
         body = body.cut(pry_notch())
     inlay = logo()
@@ -284,10 +281,10 @@ def make_cover():
 
 def make_fit_test():
     """
-    The plug plus a thin flange the size of the cover, for testing the push fit in a few minutes of printing.
+    A TEST_H tall slice of the socket wall with its ribs, for testing the push fit in a few minutes of printing.
     """
-    flange = cyl(COVER_R, TEST_FLANGE_T, 0).cut(cyl(PLUG_R - PLUG_WALL, TEST_FLANGE_T, 0))
-    return flange.fuse(plug(PLUG_DEPTH)).removeSplitter()
+    band = cyl(COVER_R, TEST_H, 0).cut(socket_cut(TEST_H))
+    return band.fuse(socket_ribs(TEST_H)).removeSplitter()
 
 
 # ----------------------------------------------------------------------------------------------
@@ -336,9 +333,9 @@ def main():
     doc.saveAs(os.path.join(out, "beer_tower_cover.FCStd"))
 
     App.Console.PrintMessage(
-        "Beer tower cover built: D{:.0f} x {:.0f} mm cap, D{:.2f} mm plug {:.0f} mm deep, "
+        "Beer tower cover built: D{:.0f} x {:.0f} mm cap, D{:.2f} mm socket {:.0f} mm deep, "
         "rib interference {:.2f} mm per side. Files in {}\n".format(
-            COVER_D, COVER_H, 2 * PLUG_R, PLUG_DEPTH, RIB_PROUD - PLUG_CLEARANCE / 2.0, out))
+            COVER_D, COVER_H, 2 * SOCKET_R, SOCKET_DEPTH, RIB_PROUD - SOCKET_CLEARANCE / 2.0, out))
 
 
 main()
