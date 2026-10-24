@@ -1,4 +1,4 @@
-# The beer tower
+# Beer tower – THE GOAT
 
 A rotating, LED-lit, battery-powered base for a 3.5 L beer tower ("Trefoil Pedestal"), plus a goat-logo top cover.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
