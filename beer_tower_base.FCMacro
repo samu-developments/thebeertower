@@ -3,6 +3,7 @@ Beer tower base ("Trefoil Pedestal") - parametric FreeCAD macro.
 
 Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - foot    : trefoil foot with goat-head inlays, ballast pockets, column seat and LED post
+  - plate   : glass plate in the lobe gap under the tap, bolted into a recess under the foot
   - column  : twisted, fluted hourglass column (printed upside down)
   - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets
   - cup     : rotating socket the tower collar drops into, clear light window, goat + CAPRA inlay
@@ -42,14 +43,19 @@ KEY_H = 2.5                     # notches are ~3 mm deep
 TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
 SOCKET_DEPTH = 46.0             # collar is 50 mm, leaves 4 mm under the tower shoulder
 TOWER_D = 140.0
-RAISE = 155.0                   # height of the collar rest (cup floor) above the table
-SPOUT_HEIGHT = 13.0             # spout tip above collar bottom (only used for the ghost check)
+SPOUT_HEIGHT = 13.0             # spout tip above collar bottom. Sets RAISE, so measure it on the real tower.
 SPOUT_RADIUS = 118.0            # horizontal distance tower centre -> spout (ghost check only)
 TAP_REACH = 65.0                # tap extends this far from the tower body (ghost only)
 TAP_SHANK_Z = 62.0              # tap shank height above collar bottom, estimated from photo (ghost only)
 
+# Glass and spout clearance. RAISE (height of the collar rest above the table) follows from these.
+GLASS_H = 155.0                 # tallest glass to fill
+GLASS_D = 80.0                  # its rim diameter (ghost and tilted-glass check)
+SPOUT_CLEARANCE = 25.0          # spout tip above the rim of the upright glass. Tilting it 45 deg for the
+                                # first pour uses about 11 mm of this, the rest is room to slide it in.
+
 # Foot
-FOOT_H = 18.0
+FOOT_H = 24.0                   # deeper ballast pockets (~230 cm3, ~1.5 kg lead shot) and room for the plate recess
 LOBE_R = 50.0
 LOBE_DIST = 70.0                # lobe tips at LOBE_DIST + LOBE_R = 120 -> D240, fits P2S bed (256)
 HUB_R = 72.0
@@ -62,7 +68,7 @@ LOBE_POCKET_R = 36.0
 LOBE_POCKET_DIST = 66.0
 HUB_POCKET_RI = 22.0
 HUB_POCKET_RO = 50.0
-HUB_POCKET_DEPTH = 12.0
+HUB_POCKET_DEPTH = FOOT_H - COLUMN_SEAT - BALLAST_SKIN
 INLAY_DEPTH = 0.6
 INLAY_POS_R = 92.0              # goat heads on the lobes, horns pointing outward
 FOOT_GOAT_H = 40.0
@@ -76,6 +82,20 @@ INSERT_M5_D = 6.4
 INSERT_M5_DEPTH = 10.0
 BOSS_R = 6.0
 BOSS_H = 14.0
+
+# Glass plate: the glass stands on it, and it moves the tipping edge under the tap from 72 to ~160 mm.
+# Its tongue fits a recess under the foot and is bolted up into it (M5 from below into heat-set inserts).
+GLASS_PLATE_GAPS = [0]          # which lobe gaps get a plate (0 = the one the tap parks over); [0, 1, 2] for all
+GLASS_PLATE_T = 8.0             # thick enough not to flex when the base leans on its outer edge
+GLASS_PLATE_R_IN = 54.0         # inner end of the tongue, clear of the hub ballast ring
+GLASS_PLATE_R_OUT = 162.0
+GLASS_PLATE_W = 110.0
+GLASS_PLATE_CORNER = 20.0
+GLASS_PLATE_GAP = 0.5           # clearance between plate and foot outline
+GLASS_PLATE_TONGUE_W = 36.0     # leaves ~3 mm walls to the lobe ballast pockets
+GLASS_PLATE_BOLT_R = 63.0
+GLASS_PLATE_BOLT_SPREAD = 22.0  # distance between the two bolts, across the tongue
+GLASS_PLATE_CBORE_DEPTH = 3.5   # M5 button heads sit flush underneath
 
 # Column
 COLUMN_R_END = TOWER_D / 2.0
@@ -101,6 +121,9 @@ OUTER_HOLE_N = 4
 OUTER_HOLE_ANGLE = 45.0
 INSERT_M3_D = 4.0
 INSERT_M3_DEPTH = 5.5
+SCREW_HEAD_D = 5.5              # M3 socket head. Heads face the opposite part, which gets a relief groove.
+SCREW_HEAD_H = 3.0
+ACCESS_ANGLE = 180.0            # cup-floor hole for driving the inner-ring screws from above (hidden under the collar)
 
 # Halo ring + magnetic detents
 HALO_RI = 63.0
@@ -163,6 +186,8 @@ TEST_WALL = 5.0
 # Derived heights
 # ----------------------------------------------------------------------------------------------
 SOCKET_R = (COLLAR_D + SOCKET_CLEARANCE) / 2.0
+GLASS_Z = GLASS_PLATE_T if GLASS_PLATE_GAPS else 0.0     # the glass stands on the plate
+RAISE = GLASS_H + GLASS_Z + SPOUT_CLEARANCE - SPOUT_HEIGHT
 Z_CUP0 = RAISE - CUP_FLOOR
 BEARING_GAP = BEARING_H + 2.0 * WASHER_T
 Z_COL_TOP = Z_CUP0 - BEARING_GAP
@@ -398,6 +423,15 @@ def column_bosses():
     return [boss(a) for a in LOBE_ANGLES]
 
 
+def screw_head_relief(pcd, z):
+    """
+    Groove for the bearing screw heads that face this part. The heads turn
+    with the other ring, so the groove runs all the way round.
+    """
+    half_w = SCREW_HEAD_D / 2.0 + 0.75
+    return ring(pcd / 2.0 + half_w, pcd / 2.0 - half_w, SCREW_HEAD_H, z)
+
+
 def make_column():
     outer = column_outer()
     shell = outer.cut(column_bore())
@@ -408,12 +442,14 @@ def make_column():
     bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, INNER_HOLE_PCD, INNER_HOLE_N, 0.0,
                                       Z_COL_TOP - INSERT_M3_DEPTH)
     halo_groove = [ring(COLUMN_R_END + 1.0, HALO_RI - 0.2, HALO_SEAT, Z_COL_TOP - HALO_SEAT)]
+    head_relief = [screw_head_relief(OUTER_HOLE_PCD, Z_COL_TOP - SCREW_HEAD_H)]
     led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, 90.0), Z_PLATE)]
 
     usb = rotated(Part.makeBox(30.0, USB_W, USB_H, Vec(45.0, -USB_W / 2.0, USB_Z - USB_H / 2.0)), PORT_ANGLE)
     switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)), PORT_ANGLE)
 
-    return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + led_wire + [usb, switch])
+    return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
+                   + [usb, switch])
 
 
 # ----------------------------------------------------------------------------------------------
@@ -482,15 +518,51 @@ def make_foot():
     seat = [cyl(COLUMN_R_END + SEAT_CLEARANCE, COLUMN_SEAT, 0, 0, FOOT_H - COLUMN_SEAT)]
     lobe_pockets = [
         cyl(LOBE_POCKET_R, FOOT_H - BALLAST_SKIN, *polar(LOBE_POCKET_DIST, a), 0)
-        .cut(cyl(HUB_R, FOOT_H, 0, 0, 0))
+        .cut(cyl(HUB_R + 0.01, FOOT_H, 0, 0, 0))   # exactly HUB_R gives an invalid foot in recent FreeCAD
         for a in LOBE_ANGLES
     ]
     hub_pocket = [ring(HUB_POCKET_RO, HUB_POCKET_RI, HUB_POCKET_DEPTH, 0)]
     bolts = [cyl(BOLT_CLEAR_D / 2.0, FOOT_H, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
     cbores = [cyl(BOLT_CBORE_D / 2.0, BOLT_CBORE_DEPTH, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
 
-    body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays())
+    plate_recess = [rotated(glass_plate_tongue(GLASS_PLATE_GAP), GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS]
+    plate_inserts = [rotated(cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, x, y, GLASS_PLATE_T), GAP_ANGLES[i])
+                     for i in GLASS_PLATE_GAPS for x, y in glass_plate_bolts()]
+
+    body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays()
+                   + plate_recess + plate_inserts)
     return body.fuse(make_post())
+
+
+# ----------------------------------------------------------------------------------------------
+# Glass plate (built along +X, then turned to its lobe gap)
+# ----------------------------------------------------------------------------------------------
+
+
+def glass_plate_tongue(grow):
+    return Part.makeBox(LOBE_DIST + LOBE_R - GLASS_PLATE_R_IN + grow, GLASS_PLATE_TONGUE_W + 2.0 * grow,
+                        GLASS_PLATE_T, Vec(GLASS_PLATE_R_IN - grow, -GLASS_PLATE_TONGUE_W / 2.0 - grow, 0))
+
+
+def glass_plate_bolts():
+    return [(GLASS_PLATE_BOLT_R, s * GLASS_PLATE_BOLT_SPREAD / 2.0) for s in (-1, 1)]
+
+
+def make_glass_plate():
+    """
+    Rounded slab in the lobe gap that the glass stands on, cut back to clear
+    the foot except for the tongue that goes into the recess under it.
+    """
+    length = GLASS_PLATE_R_OUT - GLASS_PLATE_R_IN
+    slab = Part.makeBox(length, GLASS_PLATE_W, GLASS_PLATE_T, Vec(GLASS_PLATE_R_IN, -GLASS_PLATE_W / 2.0, 0))
+    vertical = [e for e in slab.Edges if abs(e.BoundBox.ZLength - GLASS_PLATE_T) < 1e-6]
+    slab = slab.makeFillet(GLASS_PLATE_CORNER, vertical)
+    keepout = rotated(trefoil_face().makeOffset2D(GLASS_PLATE_GAP).extrude(Vec(0, 0, GLASS_PLATE_T)), -GAP_ANGLES[0])
+    plate = slab.cut(keepout.cut(glass_plate_tongue(0.0)))
+    bolts = [cyl(BOLT_CLEAR_D / 2.0, GLASS_PLATE_T, x, y, 0) for x, y in glass_plate_bolts()]
+    cbores = [cyl(BOLT_CBORE_D / 2.0, GLASS_PLATE_CBORE_DEPTH, x, y, 0) for x, y in glass_plate_bolts()]
+    plate = cut_all(plate, bolts + cbores)
+    return fuse_all([rotated(plate, GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS])
 
 
 # ----------------------------------------------------------------------------------------------
@@ -533,8 +605,11 @@ def make_cup():
     bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, OUTER_HOLE_PCD, OUTER_HOLE_N,
                                       OUTER_HOLE_ANGLE, Z_CUP0)
 
+    access = [cyl(SCREW_HEAD_D / 2.0 + 0.75, CUP_FLOOR, *polar(INNER_HOLE_PCD / 2.0, ACCESS_ANGLE), Z_CUP0)]
+    head_relief = [screw_head_relief(INNER_HOLE_PCD, Z_CUP0)]
+
     inlay = fuse_all([accent, marker, cup_logo()])
-    cup_body = cut_all(body, [window, inlay] + magnets + bearing_inserts)
+    cup_body = cut_all(body, [window, inlay] + magnets + bearing_inserts + access + head_relief)
     return cup_body, window, inlay
 
 
@@ -600,7 +675,8 @@ def make_ghosts():
     collar = cyl(COLLAR_D / 2.0, 50.0, 0, 0, RAISE)
     body = cyl(TOWER_D / 2.0, 260.0, 0, 0, RAISE + 50.0)
     gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
-    glass = cyl(40.0, 155.0, gx, gy, 0).cut(cyl(37.0, 152.0, gx, gy, 3.0))
+    glass = cyl(GLASS_D / 2.0, GLASS_H, gx, gy, GLASS_Z).cut(
+        cyl(GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, gx, gy, GLASS_Z + 3.0))
     return collar.fuse(body), make_tap(), glass
 
 
@@ -640,6 +716,7 @@ def main():
         ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
         ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),
     ]
+    parts += [("glass_plate", make_glass_plate(), (0.10, 0.22, 0.15), True)] if GLASS_PLATE_GAPS else []
     tower, tap, glass = make_ghosts()
     ghosts = [("ghost_tower", tower, (0.3, 0.3, 0.3), False),
               ("ghost_tap", tap, (0.08, 0.08, 0.08), False),
@@ -663,10 +740,13 @@ def main():
     [export_part(shape, name, out) for _, name, shape, _, export in objects if export]
     doc.saveAs(os.path.join(out, "beer_tower_base.FCStd"))
 
+    spout_z = RAISE + SPOUT_HEIGHT
+    tilted_rim_z = GLASS_Z + (GLASS_H + GLASS_D) * math.sqrt(0.5)
     App.Console.PrintMessage(
-        "Beer tower base built. Cup floor at {:.1f} mm, spout at {:.1f} mm, glass clearance {:.1f} mm.\n"
+        "Beer tower base built. Cup floor at {:.1f} mm, spout at {:.1f} mm.\n"
+        "Spout clearance over the {:.0f} mm glass: {:.1f} mm upright, {:.1f} mm tilted 45 deg.\n"
         "Column print height {:.1f} mm, foot D{:.0f} mm. Files in {}\n".format(
-            RAISE, RAISE + SPOUT_HEIGHT, RAISE + SPOUT_HEIGHT - 155.0,
+            RAISE, spout_z, GLASS_H, spout_z - GLASS_Z - GLASS_H, spout_z - tilted_rim_z,
             Z_COL_TOP - Z_COL_BOT, 2 * (LOBE_DIST + LOBE_R), out))
 
 
