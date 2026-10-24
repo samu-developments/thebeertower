@@ -1,0 +1,34 @@
+# 1. Foot
+
+The bottom layer, and most of what keeps the tower from tipping over. Made by `beer_tower_base.FCMacro`.
+
+**Prints:** `foot_body` (green) + `foot_inlay` (white goat heads), as one multi-colour object, flat side down.
+Enable thick bridges: the ballast pockets bridge about 35 mm.
+
+## Shape
+
+- Trefoil: three round lobes (R50 at 70 mm from the centre), 240 mm across, which just fits the P2S bed.
+  The concave corners between the lobes and the hub are rounded (`LOBE_BLEND`).
+- 24 mm tall (`FOOT_H`). The top edge is rounded.
+- A 14 mm concave flare (`FOOT_FLARE_R`) sweeps from the foot top up to the column, so the column seems to grow out
+  of the foot. A bigger flare would hit the glass.
+- A white goat head is inlaid flush on each lobe, horns pointing outward (`INLAY_POS_R`, `FOOT_GOAT_H`).
+
+## Inside
+
+- **Ballast pockets**, open underneath: a crescent in each lobe plus a ring around the centre, about 230 cm³ in all.
+  Filled with lead shot that is about 1.5 kg. Steel shot only gives about 1 kg. The cork sheet glued underneath
+  closes them.
+- **Column seat**: a 1.5 mm recess on top that centres the column.
+- **Column bolts**: 3× M5 from below, counterbored, into heat-set inserts in the column (`BOLT_*`).
+- **Plate recesses**: three slots underneath, one per lobe gap, where the glass plate tongues fit. Each has two M5
+  heat-set inserts. See [glass plates](02-glass-plates.md).
+- **LED post**: a hollow tube in the middle that carries the uplight LED ring up to just under the cup window, with
+  zip-tie slots for the electronics. See [electronics](07-electronics.md).
+
+## Stability
+
+Tipping is the main design driver. With only the trefoil, the weak direction is out over a lobe gap, where the tipping
+edge is just 85 mm from the centre. That is also where the tap sits. The glass plates move that edge out to about
+160 mm, which roughly doubles the force it takes to tip it by pulling the tap lever (about 44 N full, 28 N nearly
+empty, estimated).

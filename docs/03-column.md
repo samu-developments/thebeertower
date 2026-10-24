@@ -1,0 +1,23 @@
+# 3. Column
+
+The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
+
+**Prints:** `column_body` (green), **upside down** with the top plate on the bed. No supports.
+
+## Shape
+
+- 140 mm across at both ends, matching the tower body, and narrowing to 104 mm at the waist (`COLUMN_R_MID` 52).
+  The waist gives the glass room next to it.
+- 12 flutes (`FLUTES`, `FLUTE_AMP`) twisted 150° from bottom to top (`TWIST_DEG`). They fade out at both ends, so
+  the column meets the foot and the halo in clean circles. The worst overhang when printed upside down is about 42°.
+  Going past 150° of twist pushes it over 45°.
+- Height comes out of the raise: 132.5 mm with the current settings.
+
+## Inside and on top
+
+- Hollow, 3.5 mm wall. It slides down over the LED post on the foot.
+- Three bosses at the bottom for the M5 heat-set inserts that bolt it to the foot. They end in cones so they print
+  without supports.
+- A 9 mm top plate (`PLATE_T`) carries the bearing: 4× M3 inserts for the inner ring, a 48 mm light hole for the
+  uplight, a wire hole for the LED strip, a groove that seats the halo, and a relief groove for the bearing screw heads.
+- A USB-C slot and a switch hole at the back, over a lobe (`PORT_ANGLE`, `USB_*`, `SWITCH_*`).
