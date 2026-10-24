@@ -81,11 +81,12 @@ INLAY_DEPTH = 0.6
 INLAY_POS_R = 100.0             # goat heads on the lobes, horns pointing outward, clear of the flare
 FOOT_GOAT_H = 30.0
 
-# Foot <-> column bolts (M5 from below into heat-set inserts)
+# Foot <-> column bolts (M5 from below into heat-set inserts). Same M5x12 button heads as the glass plates:
+# the deep counterbore leaves 4.5 mm under the head and ~7.5 mm of thread in the insert.
 BOLT_POS_R = 60.0
 BOLT_CLEAR_D = 5.5
-BOLT_CBORE_D = 9.5
-BOLT_CBORE_DEPTH = 6.0
+BOLT_CBORE_D = 10.5              # M5 button head is 9.5 across
+BOLT_CBORE_DEPTH = 18.0
 INSERT_M5_D = 6.4
 INSERT_M5_DEPTH = 10.0
 BOSS_R = 6.0

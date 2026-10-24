@@ -20,7 +20,8 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
   Filled with lead shot that is about 1.5 kg. Steel shot only gives about 1 kg. The cork sheet glued underneath
   closes them.
 - **Column seat**: a 1.5 mm recess on top that centres the column.
-- **Column bolts**: 3× M5 from below, counterbored, into heat-set inserts in the column (`BOLT_*`).
+- **Column bolts**: 3× M5×12 button heads from below, in 18 mm deep counterbores, into heat-set inserts in the
+  column (`BOLT_*`). They're the same screws as the glass plates.
 - **Plate recesses**: three slots underneath, one per lobe gap, where the glass plate tongues fit. Each has two M5
   heat-set inserts. See [glass plates](02-glass-plates.md).
 - **LED post**: a hollow tube in the middle that carries the uplight LED ring up to just under the cup window, with

@@ -10,8 +10,9 @@ Suggested AliExpress listings for each part: [AliExpress parts](aliexpress-parts
 - Round aluminium turntable bearing, ~Ø100 mm OD, ~Ø50 mm bore, ~8 mm thick. Measure it and update the `BEARING_*`
   parameters, including the screw-hole PCDs.
 - 8× M3 heat-set inserts (Ø4 hole), 8× M3×10 screws and 8× M3 washers (spacers so each ring touches only its own part)
-- 3× M5 heat-set inserts (Ø6.4), 3× M5×25 socket head (column to foot)
-- 6× M5 heat-set inserts (Ø6.4), 6× M5×12 button head (glass plates to foot)
+- 9× M5 heat-set inserts (Ø6.4) and 9× M5×12 button head: 3 for column to foot, 6 for the glass plates to foot
+
+That's two screw sizes in total, M3×10 socket head and M5×12 button head.
 - 6× 6×3 mm neodymium magnets
 - WS2812B strip 60/m, ~0.4 m (≈22 LEDs around the bearing, under the halo)
 - WS2812 12-LED ring, Ø50 mm (uplight through the cup window into the beer)
