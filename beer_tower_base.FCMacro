@@ -68,6 +68,7 @@ LOBE_DIST = 70.0                # lobe tips at LOBE_DIST + LOBE_R = 120 -> D240,
 HUB_R = 72.0
 LOBE_BLEND = 15.0               # concave blend radius between lobes and hub
 EDGE_FILLET = 5.0
+FOOT_FLARE_R = 14.0             # concave flare from the foot top up to the column; larger hits the glass
 COLUMN_SEAT = 1.5               # depth of the recess the column sits in
 SEAT_CLEARANCE = 0.4
 BALLAST_SKIN = 4.0
@@ -77,8 +78,8 @@ HUB_POCKET_RI = 22.0
 HUB_POCKET_RO = 50.0
 HUB_POCKET_DEPTH = FOOT_H - COLUMN_SEAT - BALLAST_SKIN
 INLAY_DEPTH = 0.6
-INLAY_POS_R = 92.0              # goat heads on the lobes, horns pointing outward
-FOOT_GOAT_H = 40.0
+INLAY_POS_R = 100.0             # goat heads on the lobes, horns pointing outward, clear of the flare
+FOOT_GOAT_H = 30.0
 
 # Foot <-> column bolts (M5 from below into heat-set inserts)
 BOLT_POS_R = 60.0
@@ -107,7 +108,7 @@ GLASS_PLATE_CBORE_DEPTH = 3.5   # M5 button heads sit flush underneath
 
 # Column
 COLUMN_R_END = TOWER_D / 2.0
-COLUMN_R_MID = 63.0
+COLUMN_R_MID = 52.0                # deep hourglass waist; the bore still clears the LED post cap (r 27)
 COLUMN_WALL = 3.5
 FLUTES = 12                     # fewer, wider flutes read as a bolder spiral
 FLUTE_AMP = 3.0                 # peak-to-valley flute depth is 2 x FLUTE_AMP
@@ -559,7 +560,18 @@ def make_foot():
 
     body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays()
                    + plate_recess + plate_inserts)
-    return body.fuse(make_post())
+    return body.fuse(foot_flare()).fuse(make_post())
+
+
+def foot_flare():
+    """
+    Quarter-round cove from the foot top up the column, so the column seems
+    to flow out of the foot. Clipped to the foot outline.
+    """
+    r0 = COLUMN_R_END + SEAT_CLEARANCE
+    block = ring(r0 + FOOT_FLARE_R, r0, FOOT_FLARE_R, FOOT_H)
+    cove = Part.makeTorus(r0 + FOOT_FLARE_R, FOOT_FLARE_R, Vec(0, 0, FOOT_H + FOOT_FLARE_R))
+    return block.cut(cove).common(trefoil_face().extrude(Vec(0, 0, FOOT_H + FOOT_FLARE_R)))
 
 
 # ----------------------------------------------------------------------------------------------
