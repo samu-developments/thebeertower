@@ -64,3 +64,20 @@ parts" → assign filaments.
 - Set `TAP_FROM_NOTCH_DEG` using the fit test ring, so that the cup marker shows the tap direction.
 - Measure `SPOUT_HEIGHT` (spout tip above the collar bottom, estimated 13 mm). It sets the raise.
 - Check `SPOUT_RADIUS` (default 118 mm). It only moves the ghost glass used for the clearance check.
+
+# Top cover – "The GOAT"
+
+Push-fit replacement for the round cap on top of the tower, made by `beer_tower_cover.FCMacro`
+(`freecadcmd beer_tower_cover.FCMacro`, output in `out/`). There is no thread: a plug under the cap slides into the
+tower's top opening and 12 small crush ribs hold it. The top has a flush white inlay with the goat head, "The GOAT"
+curved along the bottom like a badge, and a thin ring near the edge. There is a thumbnail notch in the bottom edge
+for lifting it off.
+
+| File(s) | Colour | Orientation | Notes |
+|---|---|---|---|
+| `cover_fit_test` | any | flange on bed | **Print first** once the dimensions are in. Push it into the tower to check the grip |
+| `cover_body` + `cover_inlay` | green + white | **upside down** (logo on bed) | No supports. The inlay comes out on the smooth bed side |
+
+The tower dimensions are placeholders until measured: `TOWER_D` (outside diameter at the top), `OPENING_D` (inside
+diameter of the opening the plug goes into) and `OPENING_DEPTH`, plus `COVER_H` (how tall the cap stands).
+If the fit test is too loose, raise `RIB_PROUD` by 0.1 mm. If it is too tight, lower it.
