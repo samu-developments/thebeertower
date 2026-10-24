@@ -98,6 +98,7 @@ GLASS_PLATE_R_IN = 54.0         # inner end of the tongue, clear of the hub ball
 GLASS_PLATE_R_OUT = 162.0
 GLASS_PLATE_W = 110.0
 GLASS_PLATE_CORNER = 20.0
+GLASS_PLATE_BLEND = 35.0        # concave sweep from the plate sides into the lobes
 GLASS_PLATE_GAP = 0.5           # clearance between plate and foot outline
 GLASS_PLATE_TONGUE_W = 36.0     # leaves ~3 mm walls to the lobe ballast pockets
 GLASS_PLATE_BOLT_R = 63.0
@@ -577,16 +578,23 @@ def glass_plate_bolts():
 
 def make_glass_plate():
     """
-    Rounded slab in the first lobe gap that the glass stands on, cut back to
-    clear the foot except for the tongue that goes into the recess under it.
+    Rounded slab in the first lobe gap that the glass stands on. Its sides
+    sweep into the neighbouring lobes in concave curves, so foot and plates
+    read as one outline. Cut back to clear the foot except for the tongue
+    that goes into the recess under it.
     All plates are identical, so one is exported; print one per entry in GLASS_PLATE_GAPS.
     """
-    length = GLASS_PLATE_R_OUT - GLASS_PLATE_R_IN
-    slab = Part.makeBox(length, GLASS_PLATE_W, GLASS_PLATE_T, Vec(GLASS_PLATE_R_IN, -GLASS_PLATE_W / 2.0, 0))
-    vertical = [e for e in slab.Edges if abs(e.BoundBox.ZLength - GLASS_PLATE_T) < 1e-6]
-    slab = slab.makeFillet(GLASS_PLATE_CORNER, vertical)
-    keepout = rotated(trefoil_face().makeOffset2D(GLASS_PLATE_GAP).extrude(Vec(0, 0, GLASS_PLATE_T)), -GAP_ANGLES[0])
-    plate = slab.cut(keepout.cut(glass_plate_tongue(0.0)))
+    c = GLASS_PLATE_CORNER
+    x0, x1, half_w = GLASS_PLATE_R_IN + c, GLASS_PLATE_R_OUT - c, GLASS_PLATE_W / 2.0 - c
+    core = Part.Face(Part.makePolygon([Vec(x0, -half_w, 0), Vec(x1, -half_w, 0), Vec(x1, half_w, 0),
+                                       Vec(x0, half_w, 0), Vec(x0, -half_w, 0)]))
+    foot = rotated(trefoil_face(), -GAP_ANGLES[0])
+    merged = foot.fuse(core.makeOffset2D(c)).removeSplitter().Faces[0]
+    outline = merged.makeOffset2D(GLASS_PLATE_BLEND).makeOffset2D(-GLASS_PLATE_BLEND)
+    keepout = foot.makeOffset2D(GLASS_PLATE_GAP).extrude(Vec(0, 0, GLASS_PLATE_T))
+    pieces = outline.extrude(Vec(0, 0, GLASS_PLATE_T)).cut(keepout.cut(glass_plate_tongue(0.0))).Solids
+    # the blend also fills the other lobe gaps; keep only the piece under this spout
+    plate = [p for p in pieces if p.isInside(Vec(SPOUT_RADIUS, 0, GLASS_PLATE_T / 2.0), 0.01, True)][0]
     recess_r = (GLASS_FOOT_D + GLASS_RECESS_CLEARANCE) / 2.0
     recess = Part.makeCone(recess_r, recess_r + 1.0, GLASS_RECESS_DEPTH,
                            Vec(SPOUT_RADIUS, 0, GLASS_PLATE_T - GLASS_RECESS_DEPTH))
