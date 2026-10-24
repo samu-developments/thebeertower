@@ -57,6 +57,36 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | Wire | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | Three wires fit the Ø5 wire hole (`LED_WIRE_D`) and the Ø12 cap hole. |
 | | | [22 AWG silicone wire, 5 colours](https://www.aliexpress.com/item/1005007206094421.html) | 5 m each | 55,05 kr | 4.8 (1683) | 10,000+ | More wire. |
 
+## Total price
+
+The first pick of each part, one pack each, comes to about **330 NOK** at the prices above. The 10,58 kr
+new-shopper prices only apply to a first order, so at list price it's closer to **600 NOK**. The real total falls
+between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg).
+
+| Part | Pick | Price |
+|---|---|---|
+| Bearing | 4inch | 39,60 kr |
+| M3 inserts | 50 pcs | 10,58 kr |
+| M5 inserts | 30 pcs | 12,85 kr |
+| M3×10 socket head | 50 pcs | 10,58 kr (57,75) |
+| M5×12 button head | 10 pcs | 10,58 kr (22) |
+| M3 washers | 50 pcs | 10,58 kr |
+| Magnets | 10 pcs | 18,84 kr |
+| Cork | 305×610 mm | 22,93 kr |
+| ESP32-C3 SuperMini | 1 | 10,58 kr (92) |
+| Charge/boost module | 1 | 10,58 kr (56,67) |
+| 18650 cells | 2 pcs | 57,38 kr |
+| 18650 holder | 1 | 10,58 kr |
+| Uplight ring | 12 LEDs | 10,58 kr (48,5) |
+| Halo ring | 45 LEDs | 27,54 kr |
+| Toggle switch | 3 pcs | 10,58 kr |
+| Capacitor | 10 pcs | 12,26 kr |
+| Resistor kit | 600 pcs | 10,58 kr (59) |
+| Wire | 10 colours × 3 m | 35,23 kr |
+| **Total** | | **≈332 kr (≈605 kr at list price)** |
+
+Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK.
+
 ## Integrated options
 
 None of these beats the separate parts, so the tables above don't use them.
