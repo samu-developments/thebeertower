@@ -185,7 +185,8 @@ FONT_CANDIDATES = [
     "/System/Library/Fonts/Supplemental/Arial Black.ttf",
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
 ]
-LOGO_ANGLE = 180.0              # first copy; the others follow every 360 / LOGO_COUNT degrees
+LOGO_ANGLE = 180.0              # from the tap marker; the others follow every 360 / LOGO_COUNT degrees,
+                                # so 3 copies sit opposite the tap and 60 deg either side of it, never behind it
 LOGO_COUNT = 3
 LOGO_Z = 37.5                   # vertical centre above cup bottom
 LOGO_GOAT_H = 24.0
@@ -664,7 +665,9 @@ def make_cup():
 
     inlay = fuse_all([accent, marker, cup_logo()])
     cup_body = cut_all(body, [window, inlay] + magnets + bearing_inserts + access + head_relief)
-    return cup_body, window, inlay
+    # Built with the tap marker at 0 deg; turned into its first detent so the
+    # marker, magnets and logos line up with the tap ghost over GAP_ANGLES[0].
+    return [rotated(shape, GAP_ANGLES[0]) for shape in (cup_body, window, inlay)]
 
 
 # ----------------------------------------------------------------------------------------------
