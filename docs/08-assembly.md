@@ -5,6 +5,8 @@ For the base (layers 1 to 5 and the electronics). The top cover is a single push
 
 ## Buy list
 
+Suggested AliExpress listings for each part: [AliExpress parts](aliexpress-parts.md).
+
 - Round aluminium turntable bearing, ~Ø100 mm OD, ~Ø50 mm bore, ~8 mm thick. Measure it and update the `BEARING_*`
   parameters, including the screw-hole PCDs.
 - 8× M3 heat-set inserts (Ø4 hole), 8× M3×10 screws and 8× M3 washers (spacers so each ring touches only its own part)

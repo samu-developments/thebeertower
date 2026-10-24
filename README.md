@@ -19,7 +19,7 @@ From the table up:
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with window and CAPRA logos | `cup_body` + `cup_window` + `cup_inlay`, `fit_test_ring` |
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with the goat and "GOAT" | `cover_body` + `cover_inlay`, `cover_fit_test` |
 
-Also: [electronics and lighting](docs/07-electronics.md) and the [buy list and assembly](docs/08-assembly.md).
+Also: [electronics and lighting](docs/07-electronics.md), the [buy list and assembly](docs/08-assembly.md), and [AliExpress parts](docs/aliexpress-parts.md) (suggested listings for the buy list).
 
 ## Building
 
