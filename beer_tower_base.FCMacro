@@ -81,11 +81,11 @@ BOSS_H = 14.0
 COLUMN_R_END = TOWER_D / 2.0
 COLUMN_R_MID = 63.0
 COLUMN_WALL = 3.5
-FLUTES = 18
-FLUTE_AMP = 1.6
+FLUTES = 12                     # fewer, wider flutes read as a bolder spiral
+FLUTE_AMP = 3.0                 # peak-to-valley flute depth is 2 x FLUTE_AMP
 FLUTE_FADE = 0.12               # fraction of height over which flutes fade out at both ends
-TWIST_DEG = 40.0
-COLUMN_SECTIONS = 13
+TWIST_DEG = 150.0               # total twist bottom -> top. 150 gives a worst overhang of ~42 deg; 180 passes 45
+COLUMN_SECTIONS = 25
 FLUTE_POINTS = 180
 PLATE_T = 9.0                   # top plate of the column (bearing mount)
 
@@ -327,17 +327,20 @@ def flute_amplitude(t):
     return FLUTE_AMP * smoothstep(min(t, 1.0 - t) / FLUTE_FADE)
 
 
-def fluted_wire(z, r, amp, phase):
-    angles = [2.0 * math.pi * i / FLUTE_POINTS for i in range(FLUTE_POINTS)]
-    pts = [
-        Vec((r + amp * math.cos(FLUTES * (a - phase))) * math.cos(a),
-            (r + amp * math.cos(FLUTES * (a - phase))) * math.sin(a),
+def fluted_section(t):
+    """
+    Points of one horizontal section at height fraction t. They turn with the
+    twist, so point i stays on the same flute in every section.
+    """
+    r, amp, phase = column_radius(t), flute_amplitude(t), math.radians(TWIST_DEG) * t
+    z = Z_COL_BOT + t * (Z_COL_TOP - Z_COL_BOT)
+    steps = [2.0 * math.pi * i / FLUTE_POINTS for i in range(FLUTE_POINTS)]
+    return [
+        Vec((r + amp * math.cos(FLUTES * s)) * math.cos(phase + s),
+            (r + amp * math.cos(FLUTES * s)) * math.sin(phase + s),
             z)
-        for a in angles
+        for s in steps
     ]
-    curve = Part.BSplineCurve()
-    curve.interpolate(pts, PeriodicFlag=True)
-    return Part.Wire(curve.toShape())
 
 
 def circle_wire(z, r):
@@ -345,13 +348,29 @@ def circle_wire(z, r):
 
 
 def column_outer():
-    h = Z_COL_TOP - Z_COL_BOT
+    """
+    Skins the twisted sections into one B-spline surface. Part.makeLoft fails
+    on strong twists, so the sections are interpolated with the same
+    parameters and their poles are interpolated again from bottom to top.
+    """
     ts = [i / (COLUMN_SECTIONS - 1) for i in range(COLUMN_SECTIONS)]
-    wires = [
-        fluted_wire(Z_COL_BOT + t * h, column_radius(t), flute_amplitude(t), math.radians(TWIST_DEG) * t)
-        for t in ts
-    ]
-    return Part.makeLoft(wires, True, False)
+    u_params = [i / FLUTE_POINTS for i in range(FLUTE_POINTS + 1)]
+    sections = [Part.BSplineCurve() for _ in ts]
+    [c.interpolate(fluted_section(t), PeriodicFlag=True, Parameters=u_params) for c, t in zip(sections, ts)]
+    risers = [Part.BSplineCurve() for _ in range(sections[0].NbPoles)]
+    [v.interpolate([c.getPole(k + 1) for c in sections], Parameters=ts) for k, v in enumerate(risers)]
+
+    u, v = sections[0], risers[0]
+    surface = Part.BSplineSurface()
+    surface.buildFromPolesMultsKnots([r.getPoles() for r in risers], u.getMultiplicities(), v.getMultiplicities(),
+                                     u.getKnots(), v.getKnots(), True, False, u.Degree, v.Degree)
+    side = surface.toShape()
+    caps = [Part.Face(Part.Wire(e)) for e in side.Edges if e.isClosed() and e.BoundBox.ZLength < 1e-6]
+    solid = Part.Solid(Part.Shell([side] + caps))
+    if solid.Volume < 0:
+        solid.reverse()
+    solid.fix(1e-7, 1e-7, 1e-7)
+    return solid
 
 
 def column_bore():
