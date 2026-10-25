@@ -77,11 +77,12 @@ ESP32-C3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
    the slip ring. See [assembly](08-assembly.md#8-cup-onto-the-column).
 6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 30 mm above the shank.
 7. Solder the sensor to the wire, push it into the arm pocket, and stick the arm to the tower with VHB tape so its tip
-   sits 2 mm behind the magnet with the tap closed. Run the wire down the tower body (clear tape holds it) into the
-   cup channel, and splice it to the slip ring leads.
+   sits 2 mm behind the magnet with the tap closed. Run the wire down the tower body (clear tape holds it) to a small
+   3-pin plug just above the cup rim. A short lead with the matching socket goes from the rim down the cup channel
+   and is spliced to the slip ring leads.
 
-The tower comes out of the cup with the wire attached, so leave a little slack at the rim, or put a small 3-pin
-plug in the wire there.
+The tower is not screwed in, so it lifts out of the cup for cleaning once the plug at the rim is pulled apart. The
+arm stays on the tower; keep it dry when washing. See [assembly](08-assembly.md#lifting-the-tower-off).
 
 ## WLED setup
 

@@ -6,6 +6,7 @@ Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
 The base lifts the tower 173 mm so the spout clears a 155 mm glass by 25 mm (about 14 mm with the glass tilted 45°).
 The tower turns on a bearing and clicks into three positions, each with a glass plate under the tap.
+It isn't screwed in: unplug the sensor at the cup rim and it lifts straight out for cleaning.
 
 ## Layers
 

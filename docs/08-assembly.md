@@ -57,8 +57,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
   See [tap sensor](09-tap-sensor.md).
-- One 3-pin plug and socket (a Dupont or JST-SH pair) for the sensor wire at the post, and a second one if you want
-  the tower to come off with the sensor wire attached
+- Two 3-pin plug and socket pairs (Dupont or JST-SH): one for the sensor wire at the post, one at the cup rim so
+  the tower lifts off for cleaning
 - About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 283 × 321 mm, so a
   305 mm wide roll works if you lay it the right way round.
 
@@ -227,11 +227,14 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 3. **Sensor:** solder the SS49E to the thin 3-core wire, flat face toward the lever, and push it into the pocket in
    the tip of `tap_sensor_arm`, legs down into the channel. Stick the arm to the tower with VHB tape so the tip sits
    2 mm behind the magnet with the tap closed.
-4. **Wire:** run it down the tower body under clear tape to the cup rim, then down the channel in the socket wall
-   (next to the tap, the collar covers it) and across the floor to the hole in the window. Join it to the slip ring's
-   housing leads there: same colours as the rotor plug, so 3V3 goes to sensor pin 1, GND to pin 2 and GPIO3 to pin 3.
+4. **Wire:** cut the sensor wire about 2 cm below the cup rim and put the second 3-pin plug and socket in the cut,
+   so the tower can come off (see [Lifting the tower off](#lifting-the-tower-off)). The sensor half runs down the
+   tower body under clear tape and ends in the plug just above the rim. The cup half runs from the rim down the
+   channel in the socket wall (next to the tap, the collar covers it) and across the floor to the hole in the window,
+   with about 3 cm sticking up out of the channel at the rim. Join it to the slip ring's housing leads at the hole:
+   same colours as the rotor plug, so 3V3 goes to sensor pin 1, GND to pin 2 and GPIO3 to pin 3.
 5. Seal the hole in the window with a drop of hot glue. The window then keeps spills out of the base.
-6. If you want the tower to lift out with the sensor attached, put the second 3-pin plug in the wire at the cup rim.
+6. Plug the rim connector together and tuck it against the tower body, behind the tap.
 
 ## 10. Switch on
 
@@ -241,6 +244,20 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 4. Fit the [top cover](06-top-cover.md).
 
 ![Finished](img/assembly/final.png)
+
+## Lifting the tower off
+
+The tower is not screwed in. Its collar just drops into the cup and the four key ribs stop it turning, so it lifts
+straight up for cleaning:
+
+1. Empty the tower first. Full, it is about 3.5 kg of beer on a narrow collar.
+2. Unplug the sensor connector at the cup rim and push the cup's short tail down into its channel.
+3. Lift the tower straight up. The ribs run the full 46 mm of the socket, so keep it upright until the collar is
+   clear, or it can catch on them.
+4. The top cover is a push fit, so it pulls off too. The sensor arm and its wire stay taped to the tower. Wash by
+   hand and keep the sensor end and plug out of the water, or slip a small bag over them. Don't put the tower in the
+   dishwasher with the arm on, as the heat lets go of the VHB tape.
+5. To put it back, line the tap up with the triangle marker, lower it in and plug the sensor back in.
 
 ## Check during the dry fit
 
