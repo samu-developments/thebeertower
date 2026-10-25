@@ -21,7 +21,14 @@ From the table up:
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with the goat and "GOAT" | `cover_body` + `cover_inlay`, `cover_fit_test` |
 | 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
-Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)), the [buy list and assembly](docs/08-assembly.md), and [AliExpress parts](docs/aliexpress-parts.md) (suggested listings for the buy list).
+Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)), and [AliExpress parts](docs/aliexpress-parts.md) (suggested listings for the buy list).
+
+## Putting it together
+
+- [Assembly manual](docs/08-assembly.md): parts and screw list, then step by step with pictures: inserts, magnets,
+  wiring, electronics on the post, column, plates and ballast, bearing, cup and tap sensor.
+- [ESP32 setup](docs/10-esp32-setup.md): building WLED with the `tap_pour` usermod, flashing, Wi-Fi, LED settings,
+  presets and tap sensor calibration.
 
 ## Building
 

@@ -164,9 +164,9 @@ TIE_SLOT_H = 3.0
 PORT_ANGLE = 0.0
 USB_W = 9.5
 USB_H = 3.6
-USB_Z = 35.0
+USB_Z = 50.0                     # above the column bolt boss under it (boss + cone end at 42.5)
 SWITCH_D = 6.2
-SWITCH_Z = 52.0
+SWITCH_Z = 66.0
 
 # Cup
 CUP_FLOOR = 8.0

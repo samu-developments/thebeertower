@@ -1,0 +1,120 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  body { margin: 0; background: #fff; font-family: "DejaVu Sans", sans-serif; }
+  #wrap { width: 1400px; height: 860px; }
+  text { font-size: 15px; fill: #1b1b1b; }
+  .t { font-size: 17px; font-weight: bold; }
+  .s { font-size: 13px; fill: #555; }
+  .pin { font-size: 13px; fill: #1b1b1b; }
+  rect.box { fill: #f6f7f8; stroke: #444; stroke-width: 1.5; rx: 8; }
+  rect.zone { fill: none; stroke: #9ab; stroke-width: 1.5; stroke-dasharray: 7 5; rx: 14; }
+  .w { fill: none; stroke-width: 3.2; stroke-linejoin: round; }
+  .r { stroke: #d23b2f; } .k { stroke: #262626; } .y { stroke: #d6a800; } .b { stroke: #2f6fd0; } .g { stroke: #2e9d57; } .o { stroke: #e0662a; }
+</style></head><body><div id="wrap">
+<svg width="1400" height="860" viewBox="0 0 1400 860">
+  <!-- zones -->
+  <rect class="zone" x="20" y="40" width="880" height="800"/>
+  <text x="36" y="66" class="s">Fixed: inside the column (on the post and in the column wall)</text>
+  <rect class="zone" x="930" y="40" width="450" height="800"/>
+  <text x="946" y="66" class="s">Turning: cup and tower</text>
+
+  <!-- battery -->
+  <rect class="box" x="50" y="110" width="200" height="120"/>
+  <text x="66" y="140" class="t">Battery holder</text>
+  <text x="66" y="164" class="s">2× 18650, in parallel</text>
+  <text x="66" y="184" class="s">3.7 V nominal</text>
+  <text x="200" y="208" class="pin">+</text><text x="230" y="208" class="pin">−</text>
+
+  <!-- charger -->
+  <rect class="box" x="330" y="90" width="240" height="160"/>
+  <text x="346" y="120" class="t">USB-C charge /</text>
+  <text x="346" y="140" class="t">boost module</text>
+  <text x="346" y="162" class="s">in the column slot</text>
+  <text x="340" y="196" class="pin">B+</text><text x="340" y="232" class="pin">B−</text>
+  <text x="530" y="196" class="pin">5V+</text><text x="530" y="232" class="pin">5V−</text>
+  <rect x="440" y="230" width="34" height="14" rx="5" fill="#bbb"/><text x="420" y="268" class="s">USB-C (charging)</text>
+
+  <!-- switch -->
+  <rect class="box" x="640" y="110" width="160" height="80"/>
+  <text x="656" y="140" class="t">Toggle switch</text>
+  <text x="656" y="164" class="s">on/off, column wall</text>
+
+  <!-- ESP32 -->
+  <rect class="box" x="330" y="420" width="250" height="300"/>
+  <text x="346" y="450" class="t">ESP32-C3 SuperMini</text>
+  <text x="346" y="472" class="s">zip-tied to the post</text>
+  <text x="530" y="512" class="pin">5V</text>
+  <text x="530" y="552" class="pin">GND</text>
+  <text x="530" y="592" class="pin">3V3</text>
+  <text x="530" y="632" class="pin">GPIO4</text>
+  <text x="530" y="672" class="pin">GPIO3</text>
+  <text x="346" y="700" class="s">all six on one header</text>
+
+  <!-- LED ring -->
+  <rect class="box" x="650" y="300" width="210" height="120"/>
+  <text x="666" y="330" class="t">12-LED WS2812 ring</text>
+  <text x="666" y="352" class="s">on the post cap</text>
+  <text x="656" y="408" class="pin">5V</text><text x="718" y="408" class="pin">GND</text><text x="788" y="408" class="pin">DIN</text>
+  <!-- capacitor, across 5V and GND at the ring's leads -->
+  <line x1="686" y1="492" x2="714" y2="492" stroke="#333" stroke-width="3"/>
+  <path d="M 686 502 Q 700 497 714 502" stroke="#333" stroke-width="3" fill="none"/>
+  <text x="722" y="500" class="s">1000 µF 16 V</text>
+  <!-- resistor -->
+  <rect x="742" y="610" width="60" height="18" rx="3" fill="#e8d9b5" stroke="#333"/>
+  <text x="746" y="650" class="s">330 Ω</text>
+
+  <!-- slip ring -->
+  <rect class="box" x="860" y="560" width="140" height="190" style="fill:#fbf3df"/>
+  <text x="876" y="590" class="t">Slip ring</text>
+  <text x="876" y="612" class="s">rotor leads ←</text>
+  <text x="876" y="630" class="s">→ housing leads</text>
+  <text x="876" y="652" class="s">use 3 of 6</text>
+
+  <!-- sensor -->
+  <rect class="box" x="1110" y="560" width="230" height="190"/>
+  <text x="1126" y="590" class="t">SS49E hall sensor</text>
+  <text x="1126" y="612" class="s">in the arm tip,</text>
+  <text x="1126" y="630" class="s">flat face to the magnet</text>
+  <text x="1126" y="672" class="pin">1 Vcc</text><text x="1126" y="702" class="pin">2 GND</text><text x="1126" y="732" class="pin">3 Out</text>
+
+  <!-- wires: battery -> charger -->
+  <path class="w r" d="M 205 230 L 205 270 L 300 270 L 300 192 L 330 192"/>
+  <path class="w k" d="M 235 230 L 235 290 L 315 290 L 315 228 L 330 228"/>
+  <!-- charger 5V+ -> switch -> rail -->
+  <path class="w r" d="M 570 192 L 610 192 L 610 150 L 640 150"/>
+  <path class="w r" d="M 800 150 L 880 150 L 880 270 L 610 270 L 610 508 L 580 508"/>
+  <path class="w r" d="M 610 460 L 700 460"/>
+  <path class="w r" d="M 670 460 L 670 420"/>
+  <!-- ground -->
+  <path class="w k" d="M 570 228 L 595 228 L 595 548 L 580 548"/>
+  <path class="w k" d="M 595 530 L 735 530 L 735 420"/>
+  <!-- cap across 5V/GND at LED -->
+  <path class="w r" d="M 700 460 L 700 492" style="stroke-width:2"/>
+  <path class="w k" d="M 700 502 L 700 530" style="stroke-width:2"/>
+  <!-- data -->
+  <path class="w y" d="M 580 628 L 742 628"/>
+  <path class="w y" d="M 802 619 L 805 619 L 805 420"/>
+  <!-- sensor via slip ring -->
+  <path class="w o" d="M 580 588 L 860 588"/>
+  <path class="w k" d="M 580 548 L 600 548 L 600 603 L 860 603" style="stroke-width:2.5"/>
+  <path class="w b" d="M 580 668 L 860 668"/>
+  <path class="w o" d="M 1000 588 L 1060 588 L 1060 668 L 1110 668"/>
+  <path class="w k" d="M 1000 603 L 1045 603 L 1045 698 L 1110 698" style="stroke-width:2.5"/>
+  <path class="w b" d="M 1000 668 L 1030 668 L 1030 728 L 1110 728"/>
+  <text x="620" y="582" class="s">3V3 → Vcc (never 5 V)</text>
+  <text x="620" y="662" class="s">sensor out → GPIO3 (ADC)</text>
+  <text x="620" y="760" class="s">tower wire: down the tower body, through the cup channel,</text>
+  <text x="620" y="778" class="s">into the slip ring's housing leads (plug at the cup rim)</text>
+
+  <!-- legend -->
+  <g transform="translate(50,790)">
+    <line x1="0" y1="0" x2="30" y2="0" class="w r"/><text x="38" y="5" class="s">5 V</text>
+    <line x1="90" y1="0" x2="120" y2="0" class="w k"/><text x="128" y="5" class="s">GND</text>
+    <line x1="190" y1="0" x2="220" y2="0" class="w y"/><text x="228" y="5" class="s">LED data</text>
+    <line x1="310" y1="0" x2="340" y2="0" class="w o"/><text x="348" y="5" class="s">3V3</text>
+    <line x1="400" y1="0" x2="430" y2="0" class="w b"/><text x="438" y="5" class="s">sensor signal</text>
+  </g>
+</svg></div>
+<script>document.title = "done";</script>
+</body></html>

@@ -69,10 +69,12 @@ ESP32-C3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
 1. Print the cup, the arm and the key. Check that the sensor drops into the arm pocket.
 2. Glue the slip ring flange into the pocket under the cup window, threading the housing leads up through the hole.
 3. Glue `slip_ring_key` onto the rotor stub, tabs out.
-4. Do the bearing as in [assembly](08-assembly.md) step 5, but before setting the cup on the column, feed the rotor
-   leads down through the post socket and the cap into the post. Turn the cup until the key tabs drop into the socket
-   slots. The key floats a little up and down, so bearing play doesn't load the slip ring.
-5. Solder the rotor leads to the ESP32 (3V3, GND, GPIO3).
+4. Cut the rotor leads to about 6 cm and put a 3-pin plug on them. Before the column goes on, a lead from the ESP32
+   (3V3, GND, GPIO3) with the matching socket is run up the inside of the post and out of the cap hole; once the
+   column is on, nothing inside it can be reached. See [assembly](08-assembly.md#3-wiring).
+5. Plug the rotor leads into that socket, push the plug down into the post, and set the cup on the column. Turn it
+   until the key tabs drop into the socket slots. The key floats a little up and down, so bearing play doesn't load
+   the slip ring. See [assembly](08-assembly.md#8-cup-onto-the-column).
 6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 30 mm above the shank.
 7. Solder the sensor to the wire, push it into the arm pocket, and stick the arm to the tower with VHB tape so its tip
    sits 2 mm behind the magnet with the tap closed. Run the wire down the tower body (clear tape holds it) into the
@@ -87,49 +89,4 @@ Stock WLED can't do this well. Its analog input only sets one value straight fro
 uses part of the range, so the light would never go dark or reach full. The `tap_pour` usermod handles calibration,
 the preset switch and the scaling.
 
-### Build the firmware
-
-The usermod uses the `custom_usermods` build system in current WLED (`main`, 0.16).
-
-1. Clone [WLED](https://github.com/wled/WLED) and copy `firmware/usermods/tap_pour` into its `usermods/` folder.
-2. Add a `platformio_override.ini` next to `platformio.ini`:
-
-   ```ini
-   [platformio]
-   default_envs = beer_tower_c3
-
-   [env:beer_tower_c3]
-   extends = env:esp32c3dev
-   custom_usermods = tap_pour
-   ```
-
-3. Build and flash with PlatformIO (`pio run -e beer_tower_c3 -t upload`), or build it and upload the `.bin`
-   through WLED's own update page.
-
-### Presets
-
-1. **Preset 1, "Idle":** what the tower shows normally, for example a slow amber Breathe. Make it the boot preset
-   (Config → LED Preferences → Apply preset at boot).
-2. **Preset 2, "Pour":** an effect whose speed and intensity matter, for example Fire 2012 or Rain with an amber or
-   gold palette.
-
-### Usermod settings (Config → Usermods → TapPour)
-
-| Setting | Default | What it does |
-|---|---|---|
-| `pin` | 3 | ADC pin the sensor output is on. |
-| `restRaw` | −1 | Closed reading. −1 learns it in the first second after boot, so keep the tap closed when you switch on. |
-| `fullRaw` | 1000 | Reading with the tap fully open. Set this once, see calibration below. |
-| `openPercent` | 10 | How far open counts as pouring. Raise it if the light flickers to "pour" by itself. |
-| `closeDelay` | 1500 | Milliseconds closed before going back. Stops it flipping between pulls. |
-| `pourPreset` | 2 | Preset applied when the tap opens. |
-| `idlePreset` | 0 | Preset applied when it closes. 0 goes back to whatever ran before the pour. |
-| `briMin` / `briMax` | 60 / 255 | Brightness when barely open and when fully open. |
-| `fxMin` / `fxMax` | 60 / 255 | Effect speed and intensity, barely open and fully open. |
-| `curve` | 1.0 | Above 1 keeps it calm until the tap is well open. Below 1 makes it jump up sooner. |
-
-**Calibration:** open the WLED Info page. It shows "Tap raw (closed / full)" and "Tap open". Hold the tap fully open,
-read the raw number, enter it as `fullRaw` and save. "Tap open" should now go from 0 % closed to 100 % fully open. If
-it stays at 0 % whichever way you pull, the magnet is too far away; move the arm closer.
-
-The brightness cap you set in WLED (0.7 A) still applies at full pour.
+Building, flashing, the presets, the usermod settings and the calibration are all in [ESP32 setup](10-esp32-setup.md).

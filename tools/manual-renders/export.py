@@ -1,0 +1,133 @@
+"""
+Exports the base parts and simple stand-ins for the bought parts (screws, inserts, bearing, magnets, electronics)
+as STL meshes in their assembled positions, for the assembly manual renders. Run with
+  freecadcmd tools/manual-renders/export.py
+then render with `node shoot.js` (see README.md).
+"""
+import json
+import math
+import os
+import sys
+
+try:
+    HERE = os.path.dirname(os.path.abspath(__file__))
+except NameError:
+    HERE = os.path.dirname(os.path.abspath(sys.argv[-1]))
+MACRO = os.path.join(HERE, "..", "..", "beer_tower_base.FCMacro")
+OUT = os.path.join(HERE, "meshes")
+os.makedirs(OUT, exist_ok=True)
+src = open(MACRO).read().rsplit("\nmain()", 1)[0]
+g = {"__file__": MACRO, "__name__": "m"}
+exec(src, g)
+globals().update({k: v for k, v in g.items() if not k.startswith("__")})
+import Part, MeshPart
+
+def save(name, shape):
+    mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.15, AngularDeflection=0.3, Relative=False)
+    mesh.write(os.path.join(OUT, name + ".stl"))
+
+cup_body, cup_window, cup_inlay = make_cup()
+parts = {
+    "foot_body": make_foot(), "foot_inlay": fuse_all(foot_inlays()), "column_body": make_column(),
+    "halo_ring": make_halo(), "cup_body": cup_body, "cup_window": cup_window, "cup_inlay": cup_inlay,
+    "tap_sensor_arm": make_sensor_arm(), "slip_ring_key": make_slip_key(),
+}
+plate = make_glass_plate()
+for n, i in enumerate(GLASS_PLATE_GAPS):
+    parts["glass_plate_%d" % n] = rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0])
+tower, tap, glass = make_ghosts()
+parts.update({"ghost_tower": tower, "ghost_tap": tap, "ghost_glass": glass})
+CUP_ROT = GAP_ANGLES[0]
+
+def zcyl(r, h, x, y, z):
+    return Part.makeCylinder(r, h, Vec(x, y, z))
+
+def screw_down(x, y, z_head_top, length, d, head_d, head_h, button=False):
+    """head on top at z_head_top, shank pointing down"""
+    head = zcyl(head_d / 2, head_h, x, y, z_head_top - head_h)
+    if button:
+        head = Part.makeSphere(head_d / 2 * 1.05, Vec(x, y, z_head_top - head_d / 2 * 1.05)).common(head)
+    return head.fuse(zcyl(d / 2, length, x, y, z_head_top - head_h - length))
+
+def screw_up(x, y, z_head_bot, length, d, head_d, head_h, button=False):
+    head = zcyl(head_d / 2, head_h, x, y, z_head_bot)
+    if button:
+        head = Part.makeSphere(head_d / 2 * 1.05, Vec(x, y, z_head_bot + head_d / 2 * 1.05)).common(head)
+    return head.fuse(zcyl(d / 2, length, x, y, z_head_bot + head_h))
+
+hw = {}
+# M5 column bolts, from below, head top at counterbore depth
+hw["m5_column"] = fuse_all([screw_up(*polar(BOLT_POS_R, a), BOLT_CBORE_DEPTH - 2.75, 12, 5, 9.5, 2.75, True) for a in LOBE_ANGLES])
+hw["ins_m5_column"] = fuse_all([zcyl(3.4, 8, *polar(BOLT_POS_R, a), Z_COL_BOT).cut(zcyl(2.5, 8, *polar(BOLT_POS_R, a), Z_COL_BOT))
+                               for a in LOBE_ANGLES])
+pb, pi = [], []
+for i in GLASS_PLATE_GAPS:
+    for x, y in glass_plate_bolts():
+        bx, by = x * math.cos(math.radians(GAP_ANGLES[i])) - y * math.sin(math.radians(GAP_ANGLES[i])), x * math.sin(math.radians(GAP_ANGLES[i])) + y * math.cos(math.radians(GAP_ANGLES[i]))
+        pb.append(screw_up(bx, by, GLASS_PLATE_CBORE_DEPTH - 2.75, 12, 5, 9.5, 2.75, True))
+        pi.append(zcyl(3.4, 8, bx, by, GLASS_PLATE_T).cut(zcyl(2.5, 8, bx, by, GLASS_PLATE_T)))
+hw["m5_plates"] = fuse_all(pb); hw["ins_m5_plates"] = fuse_all(pi)
+
+# bearing
+r_split = (BEARING_ID / 2 + BEARING_OD / 2) / 2
+zb = Z_COL_TOP + WASHER_T
+inner = ring(r_split - 0.5, BEARING_ID / 2, BEARING_H, zb)
+outer = ring(BEARING_OD / 2, r_split + 0.5, BEARING_H, zb)
+inner = cut_all(inner, holes_on_circle(1.7, BEARING_H, INNER_HOLE_PCD, INNER_HOLE_N, 0.0, zb))
+outer = cut_all(outer, holes_on_circle(1.7, BEARING_H, OUTER_HOLE_PCD, OUTER_HOLE_N, OUTER_HOLE_ANGLE + CUP_ROT, zb))
+hw["bearing_inner"] = inner; hw["bearing_outer"] = outer
+# inner-ring screws: head on top of inner ring (in cup relief), down into column inserts
+hw["m3_inner"] = fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2, i * 90.0), zb + BEARING_H + SCREW_HEAD_H, 10, 3, 5.5, 3) for i in range(4)])
+hw["washer_inner"] = fuse_all([zcyl(3.5, WASHER_T, *polar(INNER_HOLE_PCD / 2, i * 90.0), Z_COL_TOP).cut(zcyl(1.6, 1, *polar(INNER_HOLE_PCD / 2, i * 90.0), Z_COL_TOP)) for i in range(4)])
+hw["ins_m3_column"] = fuse_all([zcyl(2.25, 4, *polar(INNER_HOLE_PCD / 2, i * 90.0), Z_COL_TOP - 4).cut(zcyl(1.5, 4, *polar(INNER_HOLE_PCD / 2, i * 90.0), Z_COL_TOP - 4)) for i in range(4)])
+oa = [OUTER_HOLE_ANGLE + CUP_ROT + i * 90.0 for i in range(4)]
+hw["m3_outer"] = fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2, a), zb - SCREW_HEAD_H, 10, 3, 5.5, 3) for a in oa])
+hw["washer_outer"] = fuse_all([zcyl(3.5, WASHER_T, *polar(OUTER_HOLE_PCD / 2, a), Z_CUP0 - WASHER_T).cut(zcyl(1.6, 1, *polar(OUTER_HOLE_PCD / 2, a), Z_CUP0 - WASHER_T)) for a in oa])
+hw["ins_m3_cup"] = fuse_all([zcyl(2.25, 4, *polar(OUTER_HOLE_PCD / 2, a), Z_CUP0).cut(zcyl(1.5, 4, *polar(OUTER_HOLE_PCD / 2, a), Z_CUP0)) for a in oa])
+# magnets
+z_halo_top = Z_COL_TOP - HALO_SEAT + HALO_H
+hw["magnets_halo"] = fuse_all([zcyl(3, 3, *polar(MAGNET_POS_R, a), z_halo_top - 3) for a in GAP_ANGLES])
+hw["magnets_cup"] = fuse_all([zcyl(3, 3, *polar(MAGNET_POS_R, CUP_ROT + i * 120.0), Z_CUP0) for i in range(3)])
+# LED ring on the post cap
+hw["led_ring"] = ring(25, 16, 1.6, Z_POST_TOP)
+hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, Z_POST_TOP + 1.6)).translate(Vec(*polar(20.5, i * 30.0), 0)) for i in range(12)])
+# slip ring
+housing_top = Z_CUP0 + SLIP_FLANGE_T
+hw["slip_ring"] = fuse_all([zcyl(SLIP_FLANGE_D / 2, SLIP_FLANGE_T, 0, 0, Z_CUP0),
+                            zcyl(6.25, SLIP_L - SLIP_ROTOR_L - SLIP_FLANGE_T, 0, 0, SLIP_TIP_Z + SLIP_ROTOR_L),
+                            zcyl(SLIP_ROTOR_D / 2, SLIP_ROTOR_L, 0, 0, SLIP_TIP_Z)])
+# battery holder: 2 cells vertical side by side at 180 deg, back against the post
+bx0 = -(POST_R + 1.0)
+holder = Part.makeBox(21, 42, 78, Vec(bx0 - 21, -21, 28)).cut(Part.makeBox(19, 39, 70, Vec(bx0 - 22, -19.5, 32)))
+hw["battery_holder"] = holder
+hw["cells"] = fuse_all([zcyl(9.2, 66, bx0 - 11.0, s * 10.0, 34) for s in (-1, 1)])
+# ESP32-C3 SuperMini at 90 deg, low on the post, USB down
+ex = POST_R + 1.0
+hw["esp32_board"] = Part.makeBox(18, 1.2, 22.5, Vec(-9, ex, 40))
+hw["esp32_parts"] = fuse_all([Part.makeBox(9, 3.2, 7.5, Vec(-4.5, ex + 1.2, 40 - 1.0)),     # USB-C
+                              Part.makeBox(7, 1.0, 7, Vec(-3.5, ex + 1.2, 50)),             # chip
+                              Part.makeBox(14, 0.8, 3, Vec(-7, ex + 1.2, 59))])               # antenna
+# charger at 0 deg, USB-C in the column slot
+cx_out = 50.5
+charger_board = Part.makeBox(22, 18, 1.6, Vec(cx_out - 22, -9, USB_Z - 1.6 - 1.6))
+charger_usb = Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out - 1.5, -4.45, USB_Z - 1.6))
+hw["charger_board"] = charger_board; hw["charger_usb"] = charger_usb
+# toggle switch through the column at SWITCH_Z
+sw_r = 46.5
+sw = Part.makeBox(10, 13, 10, Vec(sw_r - 10, -6.5, SWITCH_Z - 5)).fuse(
+     Part.makeCylinder(3, 9, Vec(sw_r, 0, SWITCH_Z), Vec(1, 0, 0))).fuse(
+     Part.makeCylinder(1.5, 11, Vec(sw_r + 9, 0, SWITCH_Z), Vec(1, 0, 0.25)))
+hw["switch"] = sw
+# lead shot + cork
+foot2d = trefoil_face()
+hw["cork"] = foot2d.extrude(Vec(0, 0, 2)).fuse(fuse_all([parts["glass_plate_%d" % n].common(Part.makeBox(400, 400, 2, Vec(-200, -200, 0))) for n in range(3)])).translate(Vec(0, 0, -2))
+
+for k, v in list(parts.items()) + list(hw.items()):
+    save(k, v)
+
+info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT, Z_POST_TOP=Z_POST_TOP,
+            Z_PLATE=Z_PLATE, USB_Z=USB_Z, SWITCH_Z=SWITCH_Z, CUP_ROT=CUP_ROT, GAP_ANGLES=GAP_ANGLES,
+            ACCESS=ACCESS_ANGLE + CUP_ROT, INNER_PCD=INNER_HOLE_PCD, channel=sensor_channel_angle() + CUP_ROT,
+            SOCKET_R=SOCKET_R, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
+json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
+print("OK", info)

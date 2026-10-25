@@ -1,48 +1,259 @@
-# 8. Buy list and assembly
+# 8. Assembly manual
 
-For the base (layers 1 to 5 and the electronics). The top cover is a single push-fit print, see
-[top cover](06-top-cover.md).
+Step by step, from printed parts to a working tower. It covers the base (layers 1 to 5), the electronics and the
+tap sensor. The top cover is a single push-fit print, see [top cover](06-top-cover.md). The ESP32 firmware has its
+own page: [ESP32 setup](10-esp32-setup.md).
 
-## Buy list
+![All parts, exploded](img/assembly/overview.png)
 
-Suggested AliExpress listings for each part: [AliExpress parts](aliexpress-parts.md).
+The pictures are rendered from `beer_tower_base.FCMacro`, so they follow the parameters. Screws, inserts, the
+bearing and the electronics in them are stand-ins at the right size and place. To render them again after a change,
+see [`tools/manual-renders`](../tools/manual-renders/README.md).
 
-- Round aluminium turntable bearing, ~Ø100 mm OD, ~Ø50 mm bore, ~8 mm thick. Measure it and update the `BEARING_*`
-  parameters, including the screw-hole PCDs.
-- 8× M3 heat-set inserts (Ø4 hole), 8× M3×10 screws and 8× M3 washers (spacers so each ring touches only its own part)
-- 9× M5 heat-set inserts (Ø6.4) and 9× M5×12 button head: 3 for column to foot, 6 for the glass plates to foot
+## What you need
 
-That's two screw sizes in total, M3×10 socket head and M5×12 button head.
-- 6× 6×3 mm neodymium magnets
-- WS2812 12-LED ring, Ø50 mm (uplight through the cup window into the beer)
-- ESP32-C3 Super Mini running WLED
-- IP5306 USB-C charge/boost module (5 V 2.1 A)
-- 2× protected 18650 cells (parallel) + holders
-- Mini toggle switch (Ø6 mm mount), 330 Ω resistor, 1000 µF capacitor, wire
-- Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, ~10 cm VHB tape. One spare
-  6×3 magnet goes on the lever. See [tap sensor](09-tap-sensor.md).
-- Ballast: lead shot (~230 cm³ of pockets → ~1.5 kg; steel shot gives only ~1 kg)
-- 2 mm cork or rubber sheet cut to the foot + plates outline. It seals the ballast pockets and stops sliding.
+### Printed parts
 
-## Assembly
+| Part | Colour | Count | Notes |
+|---|---|---|---|
+| `foot_body` + `foot_inlay` | green + white | 1 | Flat side down, thick bridges on. See [foot](01-foot.md). |
+| `glass_plate` | green | 3 | The same STL three times. |
+| `column_body` | green | 1 | Upside down, top plate on the bed. |
+| `halo_ring` | clear | 1 | |
+| `cup_body` + `cup_window` + `cup_inlay` | green + clear + white | 1 | Floor on the bed. |
+| `tap_sensor_arm` | green | 1 | Upright as exported. |
+| `slip_ring_key` | any | 1 | Tiny. |
+| `fit_test_ring` | any | 1 | Print this first, see [before you start](#before-you-start). |
 
-1. Heat-set the inserts: 3× M5 in column bosses, 6× M5 in the plate recesses under the foot, 4× M3 in column top,
-   4× M3 in cup underside.
-2. Magnets: glue 3 into the cup underside and 3 into the halo top, **with opposite poles facing each other**.
-   This gives 3 detents with the tap over a lobe gap.
-3. Wiring: IP5306 → switch → 5 V rail. Wire ESP32 GPIO → 330 Ω → LED ring DIN.
-   Hot-glue the USB-C module behind the slot. Zip-tie the electronics to the post.
-4. Bolt the column to the foot with M5 from below, and the three glass plates into their recesses with the button heads.
-   Fill the ballast pockets, then glue on the cork sheet so it covers foot and plates.
-5. Glue the halo into its groove. Glue the slip ring into the pocket under the cup window and its key onto the rotor
-   (see [tap sensor](09-tap-sensor.md#assembly)). With the cup upside down on the bench, screw the bearing outer ring to it
-   (heads on the bearing side, a washer between ring and cup on each screw).
-   Feed the slip ring's rotor leads down into the post, set cup and bearing on the column (key tabs in the socket
-   slots), and drive the inner-ring screws from above through the access hole in the
-   cup floor, turning the cup a quarter turn for each (again a washer between ring and column).
-   The screw heads run in relief grooves in the cup floor and the column top, so the rings turn freely.
-6. In WLED, set 12 LEDs and cap the current at 0.7 A.
-7. Fit the tap sensor: magnet on the lever, arm on the tower, then calibrate. See [tap sensor](09-tap-sensor.md).
+### Screws and inserts
+
+Only two screw sizes go into the base.
+
+| Screw | Count | Where | Into |
+|---|---|---|---|
+| **M5×12 button head** | 3 | Foot to column, from below | M5 heat-set inserts in the column bosses |
+| **M5×12 button head** | 6 | Glass plates to foot, 2 per plate, from below | M5 heat-set inserts in the plate recesses |
+| **M3×10 socket head** | 4 | Bearing outer ring to cup | M3 heat-set inserts in the cup underside |
+| **M3×10 socket head** | 4 | Bearing inner ring to column | M3 heat-set inserts in the column top |
+
+- 9× M5 heat-set inserts (OD 7 × 8 mm, for the Ø6.4 holes) and 8× M3 heat-set inserts (OD 4.5 × 4 mm, for the
+  Ø4.0 holes).
+- 8× M3 washers. The macro leaves 1 mm for a washer (`WASHER_T`), but standard DIN125 M3 washers are 0.5 mm, so use
+  two per screw (16 in all), or set `WASHER_T` to 0.5 before printing.
+- The M5 button heads take a 3 mm hex key and the M3 socket heads a 2.5 mm one.
+
+### Bought parts
+
+Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
+
+- Round aluminium turntable bearing, about Ø100-120 mm. The `BEARING_*` parameters and the screw-hole circles are
+  placeholders until the real bearing is measured, so measure it before printing the column and cup.
+- 6× 6×3 mm neodymium magnets, plus one spare for the tap lever
+- ESP32-C3 SuperMini
+- USB-C 5 V charge/boost module (IP5306 type)
+- 2× protected 18650 cells and a 2-cell **parallel** holder
+- 12-LED WS2812 ring
+- Mini toggle switch (6 mm thread), 330 Ω resistor, 1000 µF 16 V capacitor
+- 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
+- Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
+  See [tap sensor](09-tap-sensor.md).
+- One 3-pin plug and socket (a Dupont or JST-SH pair) for the sensor wire at the post, and a second one if you want
+  the tower to come off with the sensor wire attached
+- About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 283 × 321 mm, so a
+  305 mm wide roll works if you lay it the right way round.
+
+### Tools and glue
+
+Soldering iron with a heat-set insert tip, heat-shrink, zip ties (3 mm wide), superglue, 5-minute epoxy, hot glue,
+clear tape, a 3 mm and a 2.5 mm hex key.
+
+## Before you start
+
+1. **Fit test.** Push the tower collar into `fit_test_ring`. It should slide in with the four ribs in the collar
+   grooves. Read the angle from the V-notch to the tap and set `TAP_FROM_NOTCH_DEG` (see [cup](05-cup.md#fit-test-ring)).
+2. **Measure** the bearing, the slip ring and the tap lever, set their parameters and re-run the macro. The list is
+   in [open items](#open-items).
+3. **Flash the ESP32** while it's still loose on the bench. Once it's in the column you can only update it over
+   Wi-Fi. See [ESP32 setup](10-esp32-setup.md).
+
+## 1. Heat-set inserts
+
+![Where the inserts go](img/assembly/inserts.png)
+
+Press each insert in with the iron until it sits flush. Keep it square, and let it cool before you touch it.
+
+| Part | Inserts | Where |
+|---|---|---|
+| Foot, underside | 6× M5 | Two in the ceiling of each plate recess |
+| Column, underside | 3× M5 | In the three bolt bosses inside the bottom rim |
+| Column, top plate | 4× M3 | On the inner circle, for the bearing's inner ring |
+| Cup, underside | 4× M3 | On the outer circle, for the bearing's outer ring |
+
+The other holes in the cup underside are the three magnet pockets and the screw access hole. Leave those empty.
+
+## 2. Detent magnets
+
+![Magnets in the halo and the cup](img/assembly/magnets.png)
+
+The magnets make the cup click into the three tap positions. Each halo magnet must **attract** the cup magnet that
+passes over it.
+
+1. Stack the six magnets into one column, so they all stick together. Mark the top face of the stack with a pen.
+2. Glue three of them into the pockets on top of the halo ring, **marked face up**, with a drop of superglue.
+3. Glue the other three into the pockets in the cup underside, **marked face up as well** (with the cup standing
+   upright, the marked face points up into the pocket, away from the halo). With the cup upside down on the bench,
+   that means marked face in first. Facing the halo magnets, they now attract.
+4. Hold the cup over the halo before the glue sets and check that it pulls in, not away.
+
+## 3. Wiring
+
+![Wiring](img/assembly/wiring.png)
+
+Solder the harness on the bench first and test it, then mount it in the base. The pins are on one side of the
+ESP32: 5V, GND, 3V3, GPIO4 and GPIO3.
+
+| From | To | Wire |
+|---|---|---|
+| Battery holder + / − | Charger B+ / B− | Red / black, about 15 cm |
+| Charger 5V+ | Switch, middle pin | Red, about 10 cm |
+| Switch, outer pin | ESP32 5V and LED ring 5V | Red |
+| Charger 5V− | ESP32 GND and LED ring GND | Black |
+| ESP32 GPIO4 | 330 Ω resistor, then LED ring DIN | Yellow, resistor close to the ESP32 |
+| 1000 µF capacitor | Across LED ring 5V and GND, at the ring | Long leg (+) to 5V |
+| ESP32 3V3, GND, GPIO3 | Sensor socket (3-pin, female), about 25 cm | 3-core |
+
+Leave the wires to the charger and the switch about 15 cm long. They sit in the column wall, and the column has to
+come down over the post after they're connected.
+
+The sensor socket is the end of a short lead that runs **up** the inside of the post and out of the hole in the post
+cap. The slip ring plugs into it at step 8, which is the only way to connect it once the column is on.
+
+**Test before mounting:** insert the cells (check the polarity), switch on, and the LED ring should light up in WLED's
+default orange. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you haven't yet. Switch off again.
+
+**Don't** plug a USB cable into the ESP32 while the switch is on. The SuperMini's 5V pin is joined straight to its
+USB socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
+which is fine with the switch on or off.
+
+## 4. Electronics on the post
+
+![Electronics on the post](img/assembly/electronics.png)
+
+The post in the middle of the foot carries everything except the charger and the switch, which sit in the column
+wall. In the picture the column is cut away to show where things go.
+
+1. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
+   the middle, then down through the cap hole. They come out of the slot at the foot of the post. Fix the ring with
+   a few dots of hot glue at its edge.
+2. **Sensor socket lead:** push it up through the post from the bottom slot and out of the cap hole, next to the LED
+   wires. Leave the socket lying on the cap for now.
+3. **Battery holder** against the post on the side facing away from the USB slot (the slot is over one lobe; the
+   holder goes over the lobe gap opposite it). Hold it with two zip ties through the slots in the post. Cells in.
+4. **ESP32** flat against the post, a quarter turn round from the battery, low down near the bottom slot, antenna end
+   up. One zip tie round the post holds it. Keep it off the battery holder's metal contacts.
+5. Tuck the spare wire round the post so nothing sticks out past the battery holder. The column's waist is only 91 mm
+   across inside.
+
+## 5. Column onto the foot
+
+![Column onto the foot](img/assembly/column.png)
+
+1. Push the charger's USB-C socket into the slot in the column wall from inside, so its mouth sits flush with the
+   outside, and fix the board with hot glue. The board sits flat, under the socket.
+2. Put the switch through its hole above the slot and tighten the nut on the outside. The wall there is thicker than
+   a panel because of the flutes. If the nut can't catch, glue the switch in from inside with epoxy.
+3. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm
+   seat on top of the foot.
+4. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
+5. Bolt the foot to the column with **3× M5×12** button heads through the deep counterbores near the middle.
+   Snug, not tight; the inserts are in plastic.
+
+## 6. Glass plates, ballast and cork
+
+![Glass plates, ballast and cork](img/assembly/plates.png)
+
+With the base still upside down:
+
+1. Drop each glass plate's tongue into its recess, recess side of the plate (glass side) facing the table, i.e. down
+   in this position.
+2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores.
+3. Fill the ballast pockets with lead shot, level with the rim. That's about 230 cm³, or 1.5 kg. A few drops of
+   superglue or a thin coat of epoxy on top stops it rattling.
+4. Cut the cork sheet to the outline of foot and plates (trace round them) and stick it on. It closes the pockets and
+   stops the base sliding on the table.
+5. Turn the base back upright.
+
+## 7. Halo, slip ring and bearing on the cup
+
+![Halo, slip ring and bearing](img/assembly/cupbearing.png)
+
+1. **Halo:** glue the clear halo ring into the groove round the column top, magnets up. Use a thin bead of epoxy in
+   the groove and keep it off the top face, which has to stay 0.6 mm below the cup.
+2. **Washers for the inner ring:** put a drop of superglue on each of the four M3 inserts in the column top and stick
+   the washers (two per insert if they're 0.5 mm) on, centred over the holes. They're impossible to place later.
+3. **Slip ring:** turn the cup upside down on the bench. Glue the slip ring's flange into the round pocket under the
+   window with epoxy, threading its housing leads up through the hole in the window.
+4. **Key:** push `slip_ring_key` onto the rotor stub, tabs out, and glue it with superglue. Cut the rotor leads to
+   about 6 cm and crimp or solder the 3-pin plug onto the three you use. Note which colours they are.
+5. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
+   ring with **4× M3×10**, a washer under the ring on each screw, so the ring stands off the cup. The screw heads end
+   up on the bearing side, facing the column. They run in a groove in the column top.
+
+## 8. Cup onto the column
+
+![Cup onto the column](img/assembly/cupon.png)
+
+1. Plug the slip ring's rotor plug into the sensor socket lying on the post cap, and push the plug and the slack
+   down through the cap hole into the post.
+2. Set the cup on the column. The key tabs drop into the slots of the small socket on the post cap. The bearing's
+   inner ring lands on the washers you glued on.
+3. Look down through the access hole in the cup floor (next to the window). Turn the bearing's inner ring until a
+   hole lines up with an insert under it, then drive an **M3×10** through the access hole. Turn the cup a quarter turn
+   and do the next one, four in all. The heads run in a groove in the cup floor.
+4. The cup should now turn freely all the way round and click into the three detents. If it rubs, a screw head
+   is catching: loosen it and check its washers.
+
+The right picture is a section through the joint: the inner ring is fixed to the column, the outer ring to the cup,
+and the slip ring hangs from the cup window with its keyed rotor held still by the post.
+
+## 9. Tower and tap sensor
+
+![Tap sensor and wire route](img/assembly/sensor.png)
+
+1. Seat the tower in the cup with the **tap over the triangle marker**. The four ribs only let it in four ways, and
+   only one of them puts the tap over the marker.
+2. **Magnet:** glue the spare 6×3 magnet to the back of the tap lever (the side facing the tower), 30 mm above the
+   shank, with epoxy.
+3. **Sensor:** solder the SS49E to the thin 3-core wire, flat face toward the lever, and push it into the pocket in
+   the tip of `tap_sensor_arm`, legs down into the channel. Stick the arm to the tower with VHB tape so the tip sits
+   2 mm behind the magnet with the tap closed.
+4. **Wire:** run it down the tower body under clear tape to the cup rim, then down the channel in the socket wall
+   (next to the tap, the collar covers it) and across the floor to the hole in the window. Join it to the slip ring's
+   housing leads there: same colours as the rotor plug, so 3V3 goes to sensor pin 1, GND to pin 2 and GPIO3 to pin 3.
+5. Seal the hole in the window with a drop of hot glue. The window then keeps spills out of the base.
+6. If you want the tower to lift out with the sensor attached, put the second 3-pin plug in the wire at the cup rim.
+
+## 10. Switch on
+
+1. Switch on. The uplight comes on with the boot preset.
+2. Calibrate the tap sensor: [ESP32 setup](10-esp32-setup.md#5-calibrate-the-tap-sensor).
+3. Charge through the USB-C socket at the back. Switch off when the tower is put away, or the cells run down.
+4. Fit the [top cover](06-top-cover.md).
+
+![Finished](img/assembly/final.png)
+
+## Check during the dry fit
+
+These come from the parts list and the macro and haven't been tried on real parts yet.
+
+- **Bearing screws:** with a thin bearing ring and two 0.5 mm washers under the head, an M3×10 reaches about 7.5 mm
+  past the washers, but the insert holes are 5.5 mm deep (`INSERT_M3_DEPTH`). If a screw bottoms out before the ring
+  is tight, add a washer or deepen the column holes. The cup floor is too thin to deepen.
+- **Bearing holes:** the macro assumes 4 holes per ring on fixed circles. The listed bearing has 3 per ring. Set
+  `INNER_HOLE_*` and `OUTER_HOLE_*` from the real bearing.
+- **Switch:** if the 6 mm thread is too short for the column wall, glue it in from inside.
+- **Battery holder:** the 78 × 42 × 20 mm holder clears the column waist by about 3 mm with its back on the post.
+  A bigger holder won't fit.
 
 ## Open items
 

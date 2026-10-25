@@ -1,0 +1,259 @@
+// Scene definitions for the assembly manual renders. World coordinates are the macro's (mm, Z up),
+// with the tap over GAP_ANGLES[0] = 60 deg.
+const G = 0x3c7a5a, W = 0xf2f2f2, CLR = 0x9fd3ea, BR = 0xd1a32a, ST = 0xa7b0ba, MAG = 0x7d7f90, HL = 0xe0662a;
+const RED = 0xd23b2f, BLK = 0x262626, YEL = 0xe8c21c, BLU = 0x2f6fd0, GRY = 0x8a8a8a;
+
+const rad = d => d * Math.PI / 180;
+const pol = (r, deg, z) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg)), z];
+// camera at distance d from target, azimuth az (deg, from +X), elevation el (deg)
+const cam = (at, d, az, el) => ({ at, cam: [at[0] + d * Math.cos(rad(el)) * Math.cos(rad(az)),
+  at[1] + d * Math.cos(rad(el)) * Math.sin(rad(az)), at[2] + d * Math.sin(rad(el))] });
+const P = (n, c, extra = {}) => ({ n, c, ...extra });
+const off = (list, o, extra = {}) => list.map(p => ({ ...p, o: p.o ? p.o.map((v, i) => v + o[i]) : o, ...extra }));
+
+const foot = () => [P("foot_body", G, { id: "foot" }), P("foot_inlay", W)];
+const plates = () => [0, 1, 2].map(i => P(`glass_plate_${i}`, G));
+const column = () => [P("column_body", G, { id: "col" })];
+const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_window", CLR, { op: 0.6 }), P("cup_inlay", W)];
+const halo = () => [P("halo_ring", CLR, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 })];
+const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1 })];
+const postElectronics = () => [
+  P("battery_holder", BLK), P("cells", BLU), P("esp32_board", 0x1f3d7a), P("esp32_parts", 0xb8b8b8, { metal: 1 }),
+  P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }),
+];
+const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a)];
+
+// wires as point lists (world)
+const WIRES = {
+  batPlus: { c: RED, pts: [[-27, -6, 106], [-27, -12, 110], [-20, -24, 96], [0, -30, 72], [22, -20, 54], [30, -3, 49]] },
+  batMinus: { c: BLK, pts: [[-27, 6, 106], [-27, 0, 111], [-22, -20, 98], [2, -27, 72], [24, -17, 54], [30, 0, 49]] },
+  out5v: { c: RED, pts: [[30, 4, 49], [32, 8, 54], [36, 6, 61], [37, 3, 64]] },
+  sw5v: { c: RED, pts: [[37, -3, 64], [30, -8, 60], [20, 4, 58], [10, 17, 58], [6, 18.6, 60]] },
+  gnd: { c: BLK, pts: [[30, 7, 49], [24, 14, 50], [12, 19, 52], [6, 18.6, 56]] },
+  led: { c: YEL, r: 1.4, pts: [[0, 3, 142.5], [0, 2, 130], [0, 2, 40], [6, 0, 31], [19, 0, 31], [18, 10, 38], [-5, 18.8, 46]] },
+  sensor: { c: GRY, r: 1.4, pts: [[0, 0, 151.5], [-2, -3, 135], [-2, -3, 40], [6, -3, 30], [20, -3, 30], [22, 12, 36], [-6, 18.8, 50]] },
+};
+const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
+
+export const SCENES = {
+  // 0. Everything, exploded
+  overview: {
+    w: 1000, h: 1350, panels: [{
+      ...cam([0, 0, 165], 1750, -60, 14), fov: 22,
+      parts: [
+        ...off(plates(), [0, 0, -70]),
+        ...foot(), ...off(postElectronics(), [0, 0, 0]),
+        ...off([...column(), ...wallElectronics()], [0, 0, 90]),
+        ...off(halo(), [0, 0, 130]), ...off(bearing(), [0, 0, 165]), P("slip_ring", 0xc9a227, { o: [0, 0, 200], metal: 1 }),
+        ...off(cup(), [0, 0, 200]),
+      ],
+      labels: [
+        { t: "Glass plates ×3", p: pol(135, 300, -62), dx: 120, dy: 40 },
+        { t: "Foot with LED post", p: [-100, 30, 20], dx: -110, dy: 10 },
+        { t: "Battery, ESP32 and LED ring\non the post", p: [-20, -10, 80], dx: 230, dy: 20 },
+        { t: "Column", p: [-60, -40, 180], dx: -150, dy: -10 },
+        { t: "Halo ring", p: [-60, -40, 292], dx: -160, dy: 0 },
+        { t: "Bearing", p: [-40, -30, 330], dx: -190, dy: 0 },
+        { t: "Slip ring", p: [0, -10, 360], dx: 200, dy: 40 },
+        { t: "Cup", p: [-62, -36, 400], dx: -160, dy: -10 },
+      ],
+    }],
+  },
+
+  // 1. Heat-set inserts
+  inserts: {
+    w: 1400, h: 1000, panels: [
+      { rect: [0, 0, 700, 500], caption: "Foot, from below: 6× M5 (plate recesses)", ...cam([0, 0, 0], 470, -90, -62),
+        parts: [...foot(), P("ins_m5_plates", HL, {})],
+        labels: [{ t: "M5 insert", p: pol(63, 180, 9), dx: -40, dy: -70 }, { t: "M5 insert", p: pol(63, 300, 9), dx: 60, dy: 60 }] },
+      { rect: [700, 0, 700, 500], caption: "Column, from below: 3× M5 (bolt bosses)", ...cam([0, 0, 40], 450, -90, -55),
+        parts: [...column(), P("ins_m5_column", HL, {})],
+        labels: [{ t: "M5 insert", p: pol(60, 0, 22.5), dx: 80, dy: 40 }] },
+      { rect: [0, 500, 700, 500], caption: "Column, from above: 4× M3 (bearing inner ring)", ...cam([0, 0, 150], 330, -90, 58),
+        parts: [...column(), P("ins_m3_column", HL, {})],
+        labels: [{ t: "M3 insert", p: pol(31, 0, 155), dx: 120, dy: -60 }, { t: "halo groove", p: pol(66, 135, 155), dx: -60, dy: -70 }] },
+      { rect: [700, 500, 700, 500], caption: "Cup, from below: 4× M3 (bearing outer ring)", ...cam([0, 0, 180], 330, -90, -58),
+        parts: [...cup(), P("ins_m3_cup", HL, {})],
+        labels: [{ t: "M3 insert", p: pol(44, 285, 165), dx: 90, dy: 60 }, { t: "access hole", p: pol(31, 240, 165), dx: -120, dy: 60 },
+                 { t: "magnet pockets", p: pol(66.5, 180, 165), dx: -80, dy: -60 }] },
+    ],
+  },
+
+  // 2. Magnets
+  magnets: {
+    w: 1400, h: 600, panels: [
+      { rect: [0, 0, 700, 600], caption: "Halo: 3 magnets, same pole UP", ...cam([0, 0, 160], 380, -90, 60),
+        parts: [P("halo_ring", CLR, { op: 0.7 }), P("magnets_halo", HL, {})],
+        labels: [{ t: "6×3 magnet\nall the same way up", p: pol(66.5, 300, 162), dx: 80, dy: 60 }] },
+      { rect: [700, 0, 700, 600], caption: "Cup underside: 3 magnets, the OTHER pole down", ...cam([0, 0, 180], 520, -90, -58),
+        parts: [...cup(), P("magnets_cup", HL, {})],
+        labels: [{ t: "attracts the halo magnets\n(test before gluing)", p: pol(66.5, 300, 165), dx: 70, dy: 50 }] },
+    ],
+  },
+
+  // 3. Electronics on the post (column cut away)
+  electronics: {
+    w: 1400, h: 900, panels: [
+      { rect: [0, 0, 700, 900], caption: "Back of the post (battery side)", ...cam([0, 0, 85], 470, 200, 14),
+        clip: { n: [-Math.cos(rad(200)), -Math.sin(rad(200)), 0], d: 0 },
+        parts: [...foot(), ...postElectronics(), P("column_body", G, { clip: 1 })],
+        wires: wires(["batPlus", "batMinus", "led", "sensor"]),
+        labels: [
+          { t: "2× 18650 holder\n(parallel)", p: [-38, 0, 75], dx: -110, dy: 0 },
+          { t: "zip ties through\nthe post slots", p: [-17, 0, 97.5], dx: -120, dy: -90 },
+          { t: "LED ring on the post cap", p: [-20, -10, 144], dx: -40, dy: -80 },
+          { t: "battery leads to charger", p: [-12, -28, 80], dx: 120, dy: 50 },
+        ] },
+      { rect: [700, 0, 700, 900], caption: "Front of the post (ESP32, charger, switch)", ...cam([0, 0, 75], 380, 55, 14),
+        clip: { n: [-Math.cos(rad(55)), -Math.sin(rad(55)), 0], d: 0 },
+        parts: [...foot(), ...postElectronics(), ...wallElectronics(), P("column_body", G, { clip: 1 })],
+        wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor"]),
+        labels: [
+          { t: "ESP32-C3 on the post", p: [0, 19.5, 50], dx: 90, dy: 120 },
+          { t: "USB-C charger, its socket\nin the column slot", p: [44, 0, 50], dx: -120, dy: 60 },
+          { t: "toggle switch", p: [42, 0, 66], dx: -110, dy: -60 },
+          { t: "LED + slip ring wires\nleave the post here", p: [17, 0, 31], dx: -60, dy: 130 },
+          { t: "LED ring", p: [10, 22, 144], dx: 90, dy: -40 },
+        ] },
+    ],
+  },
+
+  // 4. Column onto foot, then turn it over and bolt it
+  column: {
+    w: 1400, h: 950, panels: [
+      { rect: [0, 0, 700, 950], caption: "Lower the column over the post", ...cam([0, 0, 120], 900, -50, 14),
+        parts: [...foot(), ...postElectronics(), ...off([...column(), ...wallElectronics()], [0, 0, 110])],
+        guides: [{ pts: [pol(100, 200, 260), pol(100, 200, 160)], arrow: 1 }],
+        labels: [
+          { t: "USB slot and switch over a lobe", p: pol(64, 0, 270), dx: 90, dy: -60 },
+          { t: "connect the charger and switch\nwires before it goes on", p: [45, 0, 160], dx: 90, dy: 40 },
+          { t: "post with the electronics", p: [-30, 0, 90], dx: -90, dy: 60 },
+        ] },
+      { rect: [700, 0, 700, 950], caption: "Turn it over onto the column top, bolt from above", flip: 155,
+        ...cam([0, 0, 120], 820, -60, 38),
+        parts: [...foot(), ...column(), P("m5_column", HL, { o: [0, 0, 60] })],
+        guides: [0, 120, 240].map(a => ({ raw: 1, pts: [[...pol(60, -a, 230)], [...pol(60, -a, 142)]], arrow: 1 })),
+        labels: [
+          { t: "3× M5×12 button head\ninto the column inserts", raw: 1, p: pol(60, -240, 222), dx: 80, dy: -50 },
+          { t: "ballast pockets", p: pol(70, 0, 20), dx: 40, dy: 120 },
+          { t: "plate recess (next step)", p: pol(95, 60, 8), dx: -60, dy: 150 },
+          { t: "column top rests on the bench", raw: 1, p: [-70, 0, 5], dx: -60, dy: 50 },
+        ] },
+    ],
+  },
+
+  // 5. Glass plates, ballast, cork (still upside down)
+  plates: {
+    w: 1400, h: 950, panels: [
+      { rect: [0, 0, 700, 950], caption: "Plates into the recesses, 2× M5×12 each", flip: 155, ...cam([0, 0, 150], 900, -60, 40),
+        parts: [...foot(), ...column(), P("m5_column", ST, { metal: 1 }),
+                ...off(plates(), [0, 0, 45]), P("m5_plates", HL, { o: [0, 0, 95] })],
+        guides: [-11, 11].map(s => {
+          const a = -180, x = 63 * Math.cos(rad(a)) - s * Math.sin(rad(a)), y = 63 * Math.sin(rad(a)) + s * Math.cos(rad(a));
+          return { raw: 1, pts: [[x, y, 250], [x, y, 160]], arrow: 1 };
+        }),
+        labels: [
+          { t: "glass plate (print 3)", raw: 1, p: pol(140, -300, 199), dx: -20, dy: 130 },
+          { t: "M5×12 button heads", raw: 1, p: pol(63, -60, 248), dx: 70, dy: -40 },
+        ] },
+      { rect: [700, 0, 700, 950], caption: "Fill the pockets, then glue on the cork", flip: 155, ...cam([0, 0, 170], 980, -60, 40),
+        parts: [...foot(), ...column(), ...plates(), P("m5_column", ST, { metal: 1 }), P("m5_plates", ST, { metal: 1 }),
+                P("cork", 0xb98a55, { o: [0, 0, 120], op: 0.55 })],
+        labels: [
+          { t: "lead shot in every pocket\n(~1.5 kg in all)", p: pol(70, 0, 20), dx: 30, dy: 170 },
+          { t: "2 mm cork, cut to the outline\nof foot + plates", raw: 1, p: [0, 0, 277], dx: 120, dy: -170 },
+        ] },
+    ],
+  },
+
+  // 6. Halo + bearing + cup (cup upside down on the bench)
+  cupbearing: {
+    w: 1400, h: 900, panels: [
+      { rect: [0, 0, 560, 900], caption: "Glue the halo into the column groove", ...cam([0, 0, 150], 520, -70, 35),
+        parts: [...column(), ...off(halo(), [0, 0, 40])],
+        labels: [{ t: "halo ring (clear)", p: pol(70, 20, 200), dx: -30, dy: -130 },
+                 { t: "magnets on top", p: pol(66.5, 300, 205), dx: 40, dy: 80 },
+                 { t: "glue into this groove", p: pol(66, 330, 155), dx: 10, dy: 150 }] },
+      { rect: [560, 0, 840, 900], caption: "Cup upside down: slip ring, then bearing outer ring", fov: 26,
+        ...cam([0, 0, -130], 820, -70, 40),
+        parts: [
+          ...off(cup(), [0, 0, 0]).map(p => ({ ...p, rx: 180, o: [0, 0, 70] })),
+          P("slip_ring", 0xc9a227, { rx: 180, o: [0, 0, 110], metal: 1 }),
+          P("slip_ring_key", HL, { rx: 180, o: [0, 0, 135] }),
+          P("washer_outer", ST, { rx: 180, o: [0, 0, 120], metal: 1 }),
+          P("bearing_outer", 0xc3c9cf, { rx: 180, o: [0, 0, 140], metal: 1 }),
+          P("bearing_inner", ST, { rx: 180, o: [0, 0, 140], metal: 1 }),
+          P("m3_outer", HL, { rx: 180, o: [0, 0, 170], metal: 1 }),
+        ],
+        labels: [
+          { t: "cup, upside down", p: [-70, 0, -165], dx: -80, dy: 60 },
+          { t: "slip ring flange in the\npocket under the window", p: [12, 0, -55], dx: 200, dy: 140 },
+          { t: "key glued on the rotor", p: [0, 0, -12], dx: 190, dy: 30 },
+          { t: "M3 washer between\nring and cup", p: pol(44, 255, -46), dx: -150, dy: 50 },
+          { t: "bearing", p: pol(50, 200, -26), dx: -130, dy: -20 },
+          { t: "4× M3×10, heads on\nthe bearing side", p: pol(44, 75, 2), dx: 110, dy: -50 },
+        ] },
+    ],
+  },
+
+  // 7. Cup onto column, inner screws through the access hole
+  cupon: {
+    w: 1400, h: 900, panels: [
+      { rect: [0, 0, 700, 900], caption: "Inner-ring screws through the access hole", ...cam([0, 0, 170], 520, -110, 55),
+        parts: [...foot(), ...plates(), ...column(), ...halo(), ...bearing(), ...cup(), P("m3_inner", HL, {})],
+        guides: [{ pts: [pol(31, 240, 300), pol(31, 240, 175)], arrow: 1 }],
+        labels: [
+          { t: "M3×10 + washer through the hole,\nturn the cup 90° for the next one", p: pol(31, 240, 290), dx: -40, dy: -40 },
+          { t: "tap marker", p: pol(70, 60, 211), dx: 60, dy: -50 },
+        ] },
+      { rect: [700, 0, 700, 900], caption: "Section through the joint", ...cam([0, 0, 150], 400, -90, 8),
+        clip: { n: [0, 1, 0], d: 0 },
+        parts: [...column().map(p => ({ ...p, clip: 1 })), P("halo_ring", CLR, { op: 0.6, clip: 1 }),
+                P("bearing_inner", ST, { metal: 1, clip: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1, clip: 1 }),
+                ...cup().map(p => ({ ...p, clip: 1 })), P("m3_inner", HL, { metal: 1, clip: 1 }), P("m3_outer", HL, { metal: 1, clip: 1 }),
+                P("washer_inner", ST, { clip: 1 }), P("washer_outer", ST, { clip: 1 }),
+                P("foot_body", G, { clip: 1 }), P("led_ring", 0x1a1a1a, { clip: 1 }), P("led_chips", 0xfff6d0, { glow: 1, clip: 1 }),
+                P("slip_ring", 0xc9a227, { metal: 1, clip: 1 }), P("slip_ring_key", HL, { clip: 1 })],
+        labels: [
+          { t: "inner ring → column", p: [31, 0, 157], dx: -60, dy: 140 },
+          { t: "outer ring → cup", p: [-44, 0, 160], dx: -40, dy: -170 },
+          { t: "slip ring", p: [0, 0, 160], dx: -120, dy: -80 },
+          { t: "key in the post socket", p: [0, 0, 153], dx: -130, dy: 40 },
+          { t: "LED ring", p: [-20, 0, 144], dx: -100, dy: 80 },
+          { t: "cup window", p: [-15, 0, 169], dx: -80, dy: -100 },
+        ] },
+    ],
+  },
+
+  // 8. Tower, sensor arm and wire route
+  sensor: {
+    w: 1400, h: 950, panels: [
+      { rect: [0, 0, 760, 950], caption: "Sensor arm on the tower, wire into the cup", fov: 24, ...cam([50, 60, 230], 620, 15, 18),
+        parts: [P("ghost_tower", 0xbfbfbf, { op: 0.35 }), P("ghost_tap", 0x333333), P("tap_sensor_arm", HL), ...cup(), ...halo(), ...column()],
+        wires: [{ c: GRY, r: 1.3, pts: [[...pol(76, 60, 265)].map((v, i) => i < 2 ? v : v), pol(71.5, 60, 262), pol(70.6, 55, 245), pol(70.5, 45, 228), pol(70.4, 38, 222), pol(54, 38, 220), pol(54, 38, 205)] }],
+        labels: [
+          { t: "sensor arm (VHB tape)\nSS49E in the tip", p: pol(90, 60, 266), dx: -170, dy: -40 },
+          { t: "magnet on the lever back", p: pol(103, 60, 265), dx: 60, dy: -90 },
+          { t: "wire down the tower\n(clear tape)", p: pol(70.6, 52, 240), dx: -150, dy: 60 },
+          { t: "into the cup channel at the rim", p: pol(70.4, 38, 220), dx: 60, dy: 70 },
+        ] },
+      { rect: [760, 0, 640, 950], caption: "Cup channel, tower lifted out", ...cam([0, 0, 180], 520, -80, 62),
+        parts: [...cup(), ...halo(), ...column()],
+        wires: [{ c: GRY, r: 1.3, pts: [pol(56, 38, 225), pol(54, 38, 218), pol(54, 38, 176), pol(50, 38, 172), pol(20, 38, 172), pol(3, 38, 172), [0, 0, 170]] }],
+        labels: [
+          { t: "channel down the wall", p: pol(54, 38, 200), dx: -60, dy: -80 },
+          { t: "across the floor to the\nhole above the slip ring", p: pol(20, 38, 172), dx: 20, dy: 200 },
+          { t: "hot glue seals the hole", p: [0, 0, 172], dx: -150, dy: 80 },
+        ] },
+    ],
+  },
+
+  // 9. Finished
+  final: {
+    w: 1000, h: 1200, panels: [{
+      ...cam([20, 20, 200], 1300, -55, 14), fov: 24,
+      parts: [...foot(), ...plates(), ...column(), ...halo(), ...cup(), P("ghost_tower", 0xbfbfbf, { op: 0.3 }), P("ghost_tap", 0x333333),
+              P("tap_sensor_arm", HL), P("ghost_glass", 0xe9c46a, { op: 0.5 })],
+    }],
+  },
+};

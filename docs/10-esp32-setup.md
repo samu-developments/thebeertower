@@ -1,0 +1,131 @@
+# 10. ESP32 setup
+
+The ESP32-C3 SuperMini runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
+[`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the 12-LED uplight ring and gives you an app
+and a web page for colours and effects. The usermod reads the tap sensor and makes the light follow the pour.
+See [tap sensor](09-tap-sensor.md) for how the sensor works and [assembly](08-assembly.md#3-wiring) for the wiring.
+
+Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that, updates go over Wi-Fi.
+
+| Pin | Use |
+|---|---|
+| 5V, GND | Power from the switch and the charger module |
+| GPIO4 | LED ring data, through a 330 Ω resistor |
+| 3V3 | Hall sensor supply (never 5 V) |
+| GPIO3 | Hall sensor output (ADC1) |
+| GPIO8 | The board's own blue LED. Leave it free. |
+| GPIO9 | The BOOT button. Leave it free. |
+
+## 1. Build the firmware
+
+Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. That's the VS Code extension or the
+`pio` command line tool.
+
+1. Clone WLED: `git clone https://github.com/wled/WLED`. The usermod uses the `custom_usermods` build system in
+   current WLED (`main`, 0.16).
+2. Copy `firmware/usermods/tap_pour` from this repo into WLED's `usermods/` folder.
+3. Add a `platformio_override.ini` next to WLED's `platformio.ini`:
+
+   ```ini
+   [platformio]
+   default_envs = beer_tower_c3
+
+   [env:beer_tower_c3]
+   extends = env:esp32c3dev
+   custom_usermods = tap_pour
+   ```
+
+   `esp32c3dev` already has the settings the SuperMini needs: USB serial on the native USB port and the Wi-Fi fix
+   for these small boards.
+4. Build: `pio run -e beer_tower_c3`. The first build downloads the toolchain and takes a few minutes.
+
+## 2. Flash it
+
+1. Plug the SuperMini into the computer with a USB-C **data** cable. Nothing else connected, battery switch off.
+2. `pio run -e beer_tower_c3 -t upload`.
+3. If the upload can't find the board: hold **BOOT**, tap **RESET**, let go of BOOT, and try again. That forces the
+   C3 into download mode. Some boards need this the first time only.
+
+For a quick LED test before the build works, the [WLED web installer](https://install.wled.me) can flash stock WLED
+for ESP32-C3 straight from Chrome. It has no `tap_pour`, so flash your own build over it afterwards: through
+**Config → Security & Updates → Manual OTA update**, upload `.pio/build/beer_tower_c3/firmware.bin`.
+
+## 3. Wi-Fi
+
+1. After flashing, the ESP32 opens a Wi-Fi network called **WLED-AP**, password **wled1234**.
+2. Join it with your phone. The setup page opens by itself, or go to `http://4.3.2.1`.
+3. Under **Wi-Fi Setup**, enter your home network and save. The ESP32 restarts and joins it.
+4. Find it with the WLED app (iOS or Android), or open the address your router gives it, or the mDNS address shown
+   under Wi-Fi Setup. Give it a name under Config → User Interface, for example "Beer tower".
+
+## 4. LED settings
+
+**Config → LED Preferences**:
+
+| Setting | Value | Why |
+|---|---|---|
+| LED type | WS281x | The ring is WS2812B. |
+| Colour order | GRB | WS2812 standard. If red and green are swapped, this is wrong. |
+| Length | 12 | The uplight ring. There are no other LEDs (the halo LEDs were dropped). |
+| GPIO | 4 | The data pin. |
+| Automatic brightness limiter | On | |
+| Maximum current | 700 mA | Keeps the 2 A boost module and the cells comfortable. 12 LEDs at full white could draw about 720 mA. |
+| Apply preset at boot | 1 | The "Idle" preset from step 6. Set it once the preset exists. |
+
+Save. The ring should light up, and the colour wheel on the main page should change it.
+
+## 5. Calibrate the tap sensor
+
+Do this with the base assembled, the tower seated and the sensor arm fitted
+(see [assembly](08-assembly.md#9-tower-and-tap-sensor)).
+
+1. Switch on with the tap **closed**. The usermod learns the closed reading in the first second (`restRaw` = −1).
+2. Open the WLED **Info** page. It shows "Tap raw (closed / full)" and "Tap open".
+3. Hold the tap **fully open** and note the raw number.
+4. Enter it as `fullRaw` under **Config → Usermods → TapPour**, and save.
+5. Check: "Tap open" now goes from 0 % with the tap closed to 100 % fully open.
+
+If it stays at 0 % whichever way you pull, the magnet is too far away; move the arm closer. If it jumps to "pour" by
+itself, raise `openPercent`.
+
+### Usermod settings (Config → Usermods → TapPour)
+
+| Setting | Default | What it does |
+|---|---|---|
+| `pin` | 3 | ADC pin the sensor output is on. |
+| `restRaw` | −1 | Closed reading. −1 learns it in the first second after boot, so keep the tap closed when you switch on. |
+| `fullRaw` | 1000 | Reading with the tap fully open. Set this once, see above. |
+| `openPercent` | 10 | How far open counts as pouring. Raise it if the light flickers to "pour" by itself. |
+| `closeDelay` | 1500 | Milliseconds closed before going back. Stops it flipping between pulls. |
+| `pourPreset` | 2 | Preset applied when the tap opens. |
+| `idlePreset` | 0 | Preset applied when it closes. 0 goes back to whatever ran before the pour. |
+| `briMin` / `briMax` | 60 / 255 | Brightness when barely open and when fully open. |
+| `fxMin` / `fxMax` | 60 / 255 | Effect speed and intensity, barely open and fully open. |
+| `curve` | 1.0 | Above 1 keeps it calm until the tap is well open. Below 1 makes it jump up sooner. |
+
+The brightness limit from step 4 (700 mA) still applies at full pour.
+
+## 6. Presets
+
+Make these on the main page, then save each with **Presets → + Preset**:
+
+1. **Preset 1, "Idle":** what the tower shows normally, for example a slow amber Breathe. Set it as the boot preset
+   (step 4).
+2. **Preset 2, "Pour":** an effect whose speed and intensity matter, for example Fire 2012 or Rain with an amber or
+   gold palette. The usermod switches to it when the tap opens and scales it with the opening.
+
+## 7. Updates later
+
+The ESP32 is inside the column, so update it over Wi-Fi: build again, then upload
+`.pio/build/beer_tower_c3/firmware.bin` under **Config → Security & Updates → Manual OTA update**. Settings and
+presets stay. Back them up first under **Config → Security & Updates → Backup**.
+
+## Troubleshooting
+
+| Problem | Check |
+|---|---|
+| No WLED-AP network | The board isn't running WLED. Flash again in download mode (step 2). |
+| Weak or dropping Wi-Fi | The SuperMini's antenna is small. Keep its end up and away from the battery. |
+| First LED flickers or wrong colours | The 330 Ω resistor and the 1000 µF capacitor are missing, or colour order isn't GRB. |
+| Everything switches off after a while | The boost module turns off when the load drops under about 50 mA. Leave a little light on in the idle preset. |
+| "Tap open" stuck at 0 % | Magnet too far from the sensor, sensor in the wrong way round (flat face to the magnet), or a slip ring wire swapped. |

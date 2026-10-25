@@ -1,0 +1,8 @@
+{
+  "name": "beer-tower-manual-renders",
+  "private": true,
+  "description": "Renders the assembly manual images from the FreeCAD macro",
+  "dependencies": {
+    "three": "0.169.0"
+  }
+}

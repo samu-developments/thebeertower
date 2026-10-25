@@ -1,0 +1,154 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #fff; font-family: "DejaVu Sans", sans-serif; }
+  #wrap { position: relative; }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .lbl { font-size: 15px; fill: #1b1b1b; }
+  .cap { font-size: 17px; font-weight: bold; fill: #333; }
+</style>
+<script type="importmap">{"imports": {"three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="wrap"></div>
+<script type="module">
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { SCENES } from "./scenes.js";
+
+const name = new URLSearchParams(location.search).get("s");
+const S = SCENES[name];
+const W = S.w || 1400, H = S.h || 900;
+const wrap = document.getElementById("wrap");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.localClippingEnabled = true;
+renderer.setClearColor(0xffffff);
+renderer.autoClear = false;
+wrap.style.width = W + "px"; wrap.style.height = H + "px";
+wrap.appendChild(renderer.domElement);
+const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+svg.setAttribute("width", W); svg.setAttribute("height", H);
+wrap.appendChild(svg);
+
+const loader = new STLLoader();
+const cache = {};
+async function geom(n) {
+  if (!cache[n]) cache[n] = new Promise(res => loader.load(`meshes/${n}.stl`, g => { g.computeVertexNormals(); res(g); }));
+  return cache[n];
+}
+
+let XF = null;
+function partMatrix(p) {
+  const m = new THREE.Matrix4();
+  if (XF) m.premultiply(XF);
+  if (p.rx) m.premultiply(new THREE.Matrix4().makeRotationX(THREE.MathUtils.degToRad(p.rx)));
+  if (p.rz) m.premultiply(new THREE.Matrix4().makeRotationZ(THREE.MathUtils.degToRad(p.rz)));
+  if (p.xf) m.premultiply(p.xf);
+  const o = p.o || [0, 0, 0];
+  m.premultiply(new THREE.Matrix4().makeTranslation(o[0], o[1], o[2]));
+  return m;
+}
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text;
+  svg.appendChild(e);
+  return e;
+}
+
+async function panel(P) {
+  const [px, py, pw, ph] = P.rect || [0, 0, W, H];
+  const flip = P.flip ? new THREE.Matrix4().makeTranslation(0, 0, P.flip).multiply(new THREE.Matrix4().makeRotationX(Math.PI)) : null;
+  const scene = new THREE.Scene();
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xb0b0b0, 1.7));
+  const key = new THREE.DirectionalLight(0xffffff, 1.6);
+  const cam = new THREE.PerspectiveCamera(P.fov || 28, pw / ph, 5, 5000);
+  cam.up.set(0, 0, 1);
+  cam.position.set(...P.cam);
+  cam.lookAt(new THREE.Vector3(...P.at));
+  key.position.copy(cam.position).add(new THREE.Vector3(0, 0, 200));
+  scene.add(key);
+  const fill = new THREE.DirectionalLight(0xffffff, 0.5);
+  fill.position.set(-300, 300, -200);
+  scene.add(fill);
+
+  const clip = P.clip ? [new THREE.Plane(new THREE.Vector3(...P.clip.n), P.clip.d)] : [];
+  const mats = {};
+  for (const p of P.parts) {
+    const g = await geom(p.n);
+    const mat = new THREE.MeshStandardMaterial({
+      color: p.c, roughness: p.metal ? 0.35 : 0.65, metalness: p.metal ? 0.7 : 0.05,
+      transparent: (p.op ?? 1) < 1, opacity: p.op ?? 1, depthWrite: (p.op ?? 1) >= 1,
+      side: THREE.DoubleSide, clippingPlanes: p.clip ? clip : [],
+      emissive: p.glow ? p.c : 0x000000, emissiveIntensity: p.glow ? 0.6 : 0,
+    });
+    const mesh = new THREE.Mesh(g, mat);
+    if (flip) p.xf = flip;
+    mesh.applyMatrix4(partMatrix(p));
+    mesh.renderOrder = (p.op ?? 1) < 1 ? 2 : 1;
+    scene.add(mesh);
+    if (p.id) mats[p.id] = p;
+  }
+  const toWorld = a => {
+    const v = new THREE.Vector3(...a.p);
+    if (a.on) v.applyMatrix4(partMatrix(mats[a.on]));
+    else if (flip && !a.raw) v.applyMatrix4(flip);
+    return v;
+  };
+  for (const w of P.wires || []) {
+    const pts = w.pts.map(p => toWorld(Array.isArray(p) ? { p, raw: w.raw } : p));
+    const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.1);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 200, w.r || 1.0, 8, false),
+      new THREE.MeshStandardMaterial({ color: w.c, roughness: 0.5, clippingPlanes: w.clip ? clip : [] }));
+    tube.renderOrder = 1;
+    scene.add(tube);
+  }
+  for (const gd of P.guides || []) {
+    const pts = gd.pts.map(p => toWorld(Array.isArray(p) ? { p, raw: gd.raw } : p));
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineDashedMaterial({ color: gd.c || 0xd04a02, dashSize: 4, gapSize: 3, depthTest: false }));
+    line.computeLineDistances();
+    line.renderOrder = 5;
+    scene.add(line);
+  }
+  renderer.setViewport(px, H - py - ph, pw, ph);
+  renderer.setScissor(px, H - py - ph, pw, ph);
+  renderer.setScissorTest(true);
+  renderer.render(scene, cam);
+
+  const proj = a => {
+    const v = toWorld(a).project(cam);
+    return [px + (v.x + 1) / 2 * pw, py + (1 - v.y) / 2 * ph];
+  };
+  for (const gd of P.guides || []) {
+    if (!gd.arrow) continue;
+    const pts = gd.pts.map(p => proj(Array.isArray(p) ? { p, raw: gd.raw } : p));
+    const [a, b] = [pts[pts.length - 2], pts[pts.length - 1]];
+    const ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    const s = 11;
+    el("polygon", { points: `${b[0]},${b[1]} ${b[0] - s * Math.cos(ang - 0.4)},${b[1] - s * Math.sin(ang - 0.4)} ${b[0] - s * Math.cos(ang + 0.4)},${b[1] - s * Math.sin(ang + 0.4)}`, fill: "#d04a02" });
+  }
+  for (const L of P.labels || []) {
+    const [x, y] = proj(L.on ? L : { p: L.p, raw: L.raw });
+    const lx = x + (L.dx || 0), ly = y + (L.dy || 0);
+    el("line", { x1: x, y1: y, x2: lx, y2: ly, stroke: "#444", "stroke-width": 1.2 });
+    el("circle", { cx: x, cy: y, r: 4, fill: "#d04a02", stroke: "#fff", "stroke-width": 1.5 });
+    const lines = L.t.split("\n");
+    const anchor = (L.dx || 0) < 0 ? "end" : "start";
+    const tx = lx + (anchor === "end" ? -5 : 5);
+    lines.forEach((t, i) => {
+      const e = el("text", { x: tx, y: ly + 5 + i * 18 - (lines.length - 1) * 9, class: "lbl", "text-anchor": anchor,
+        stroke: "#fff", "stroke-width": 4, "paint-order": "stroke" }, t);
+    });
+  }
+  if (P.caption) el("text", { x: px + 14, y: py + 26, class: "cap" }, P.caption);
+  if (P.rect && S.panels.length > 1) el("rect", { x: px + 0.5, y: py + 0.5, width: pw - 1, height: ph - 1, fill: "none", stroke: "#ddd" });
+}
+
+(async () => {
+  renderer.clear();
+  for (const P of S.panels) await panel(P);
+  document.title = "done";
+})();
+</script></body></html>

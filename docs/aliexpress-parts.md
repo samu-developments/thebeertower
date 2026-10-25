@@ -1,6 +1,6 @@
 # AliExpress parts
 
-Verified AliExpress listings for each part on the [buy list](08-assembly.md) that is not printed.
+Verified AliExpress listings for each part on the [buy list](08-assembly.md#what-you-need) that is not printed.
 Checked live on **2026-10-25**, shipping to Norway, prices in NOK. Every listing was open and in stock for the
 variant shown.
 
