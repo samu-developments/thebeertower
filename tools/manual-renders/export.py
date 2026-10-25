@@ -112,11 +112,12 @@ cx_out = 50.5
 charger_board = Part.makeBox(22, 18, 1.6, Vec(cx_out - 22, -9, USB_Z - 1.6 - 1.6))
 charger_usb = Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out - 1.5, -4.45, USB_Z - 1.6))
 hw["charger_board"] = charger_board; hw["charger_usb"] = charger_usb
-# toggle switch through the column at SWITCH_Z
-sw_r = 46.5
+# toggle switch through the column at SWITCH_Z, beside the USB slot
+sw_r = column_radius((SWITCH_Z - Z_COL_BOT) / (Z_COL_TOP - Z_COL_BOT)) - COLUMN_WALL - FLUTE_AMP - 1.0
 sw = Part.makeBox(10, 13, 10, Vec(sw_r - 10, -6.5, SWITCH_Z - 5)).fuse(
-     Part.makeCylinder(3, 9, Vec(sw_r, 0, SWITCH_Z), Vec(1, 0, 0))).fuse(
-     Part.makeCylinder(1.5, 11, Vec(sw_r + 9, 0, SWITCH_Z), Vec(1, 0, 0.25)))
+     Part.makeCylinder(3, 12, Vec(sw_r, 0, SWITCH_Z), Vec(1, 0, 0))).fuse(
+     Part.makeCylinder(1.5, 11, Vec(sw_r + 12, 0, SWITCH_Z), Vec(1, 0, 0.25)))
+sw = rotated(sw, PORT_ANGLE + SWITCH_ANGLE)
 hw["switch"] = sw
 # lead shot + cork
 foot2d = trefoil_face()

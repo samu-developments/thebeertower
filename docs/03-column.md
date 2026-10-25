@@ -20,5 +20,7 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
   without supports.
 - A 9 mm top plate (`PLATE_T`) carries the bearing: 4× M3 inserts for the inner ring, a 48 mm light hole for the
   uplight, a wire hole for the LED strip, a groove that seats the halo, and a relief groove for the bearing screw heads.
-- A USB-C slot (50 mm up) and a switch hole (66 mm up) at the back, over a lobe (`PORT_ANGLE`, `USB_*`, `SWITCH_*`).
-  The slot sits above the bolt boss on that side; lower than about 45 mm it cuts into the boss.
+- A USB-C slot at the back, over a lobe, 50 mm up (`PORT_ANGLE`, `USB_*`). It sits above the bolt boss on that
+  side; lower than about 45 mm it cuts into the boss.
+- The switch hole beside it, 25° round and as low as it goes, 42 mm up (`SWITCH_*`). Lower, the toggle lever would
+  hit the foot flare. Closer to the slot, the switch body hits the charger board inside.

@@ -166,7 +166,8 @@ USB_W = 9.5
 USB_H = 3.6
 USB_Z = 50.0                     # above the column bolt boss under it (boss + cone end at 42.5)
 SWITCH_D = 6.2
-SWITCH_Z = 66.0
+SWITCH_Z = 42.0                 # as low as it goes: lower, the toggle lever hits the foot flare
+SWITCH_ANGLE = 25.0             # beside the USB slot, round from PORT_ANGLE, clear of the charger board inside
 
 # Cup
 CUP_FLOOR = 8.0
@@ -516,7 +517,8 @@ def make_column():
     led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, 90.0), Z_PLATE)]
 
     usb = rotated(Part.makeBox(30.0, USB_W, USB_H, Vec(45.0, -USB_W / 2.0, USB_Z - USB_H / 2.0)), PORT_ANGLE)
-    switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)), PORT_ANGLE)
+    switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)),
+                     PORT_ANGLE + SWITCH_ANGLE)
 
     return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
                    + [usb, switch])
