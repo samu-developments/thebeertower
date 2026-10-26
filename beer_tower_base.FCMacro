@@ -50,6 +50,11 @@ TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen
                                 # always seat it the same way round (tap over the cup marker).
 TOWER_D = 146.5                 # outside of the green shell above the collar
 TOWER_H = 380.0                 # collar bottom to the top rim, cover off
+TUBE_D = 139.0                  # clear inner tube (beer goes in it), seen through the windows (measured)
+WINDOW_ARC = 72.0               # each of the 2 windows in the green shell spans this angle (3D scan, 2026-10-26).
+                                # One is centred on the tap and the tap comes out through it; the other faces away.
+WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
+WINDOW_H = 299.0                # (measured)
 SPOUT_HEIGHT = 13.0             # spout tip above collar bottom (measured). Sets RAISE.
 SPOUT_RADIUS = 135.0            # tower centre -> spout tip (measured 187.5 from the far collar edge). Places the glass.
 TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
@@ -205,14 +210,14 @@ LOGO_GAP = 5.0
 LOGO_DEPTH = 0.8
 RIM_CHAMFER = 1.5
 
-# Tap sensor: an SS49E linear hall sensor on an arm taped to the tower body, behind the tap lever. A 6x3 magnet
+# Tap sensor: an SS49E linear hall sensor on an arm taped to the clear tube, behind the tap lever. A 6x3 magnet
 # glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open.
 SENSOR_Z = 15.0                 # magnet and sensor height above the pivot. Low, so the 90 deg lever swing
                                 # moves the magnet away slowly; at 30 the signal is gone ~20 deg open
 SENSOR_GAP = 2.0                # sensor face to magnet with the tap closed
 ARM_W = 10.0
 ARM_H = 8.0
-PAD_W = 40.0                    # curved pad that sits on the tower body with VHB tape
+PAD_W = 40.0                    # curved pad that sits on the clear tube, inside the tap window, with VHB tape
 PAD_H = 30.0
 PAD_T = 3.0
 HALL_W = 4.4                    # SS49E body is 4.0 x 3.0 x 1.5, plus fit
@@ -263,6 +268,7 @@ SLIP_SOCKET_RO = SLIP_SOCKET_RI + SLIP_SOCKET_WALL
 SLIP_SOCKET_TOP = SLIP_TIP_Z + SLIP_ROTOR_L - 0.5
 assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the LED ring"
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
+assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 
 # ----------------------------------------------------------------------------------------------
 # Helpers
@@ -802,12 +808,12 @@ def lever_back_r(z_above_shank):
 
 def make_sensor_arm():
     """
-    Curved pad taped to the tower body above the tap, with an arm reaching out to just behind
-    the lever. The sensor drops into a pocket in the arm tip, flat face toward the magnet,
+    Curved pad taped to the clear tube above the tap (the tap comes out through a window in
+    the green shell), with an arm reaching out to just behind the lever. The sensor drops into a pocket in the arm tip, flat face toward the magnet,
     legs down into the wire channel under the arm. Pad and arm bottoms are flush, so it
     prints upright without support.
     """
-    body_r = TOWER_D / 2.0
+    body_r = TUBE_D / 2.0
     z0 = RAISE + TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0
     face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
     half_deg = math.degrees(PAD_W / 2.0 / body_r)
@@ -869,7 +875,13 @@ def make_tap():
 
 def make_ghosts():
     collar = cyl(COLLAR_D / 2.0, COLLAR_H, 0, 0, RAISE)
-    body = cyl(TOWER_D / 2.0, TOWER_H - COLLAR_H, 0, 0, RAISE + COLLAR_H)
+    shell = ring(TOWER_D / 2.0, TUBE_D / 2.0, TOWER_H - COLLAR_H, RAISE + COLLAR_H)
+    half = WINDOW_ARC / 2.0
+    wedge = rotated(Part.makeBox(TOWER_D, TOWER_D, WINDOW_H, Vec(0, 0, RAISE + WINDOW_Z0)), -half).common(
+        rotated(Part.makeBox(TOWER_D, TOWER_D, WINDOW_H, Vec(0, -TOWER_D, RAISE + WINDOW_Z0)), half))
+    windows = [rotated(wedge, GAP_ANGLES[0] + a) for a in (0.0, 180.0)]
+    tube = cyl(TUBE_D / 2.0, TOWER_H - COLLAR_H, 0, 0, RAISE + COLLAR_H)
+    body = cut_all(shell, windows).fuse(tube)
     gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
     outer = Part.makeCone(GLASS_FOOT_D / 2.0, GLASS_D / 2.0, GLASS_H, Vec(gx, gy, GLASS_Z))
     inner = Part.makeCone(GLASS_FOOT_D / 2.0 - 3.0, GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, Vec(gx, gy, GLASS_Z + 3.0))

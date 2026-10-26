@@ -55,3 +55,9 @@ The tower and tap were measured on 2026-10-26: collar Ø105 × 50 with four half
 without the cover, green shell Ø146.5 over a Ø139 clear tube (3.5 mm wall) that sticks up 7 mm, spout 135 mm and
 lever pivot 99.5 mm from the axis, shank 76 mm and spout tip 13 mm above the collar bottom, and a 109 mm lever that
 stands upright when closed and tips 90° out to open.
+
+A 3D scan of the tower (2026-10-26) places the two 299 × 72° windows in the green shell: one centred on the tap,
+which comes out through it, and one straight opposite. The ghost tower shows them. Scaled by the collar height and
+the 380 mm total, the scan agrees with the collar, the heights and the lever pivot, but reads the green shell as
+Ø141 at the bottom to Ø144 at the top (measured 146.5) and the spout tip about 128 mm out (measured 135; the end
+of the tap body is at 135). Both are being re-measured.

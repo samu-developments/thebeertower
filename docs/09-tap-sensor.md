@@ -32,7 +32,7 @@ the tap, so it can't be fitted without taking the tap apart.
 
 | Where | What | Parameters |
 |---|---|---|
-| `tap_sensor_arm` | A 40 × 30 mm pad curved to the Ø146.5 green shell, with an arm out to 86.5 mm from the tower axis. The sensor drops into a pocket at the tip, flat (marked) face toward the lever, legs down into a 3.5 mm wire channel under the arm. | `SENSOR_*`, `ARM_*`, `PAD_*`, `HALL_*` |
+| `tap_sensor_arm` | A 40 × 30 mm pad curved to the Ø139 clear tube (the tap comes out through a window in the green shell, so the pad sits in that window), with an arm out to 86.5 mm from the tower axis. The sensor drops into a pocket at the tip, flat (marked) face toward the lever, legs down into a 3.5 mm wire channel under the arm. | `SENSOR_*`, `ARM_*`, `PAD_*`, `HALL_*` |
 | Cup | A 3.5 × 2.5 mm channel down the socket wall and across the floor to a Ø5 hole in the middle of the window. It sits next to the tap (the macro prints the angle, −22° with `TAP_FROM_NOTCH_DEG` 0), clear of the key ribs and the bearing inserts. The tower collar covers it. | `SENSOR_WIRE_*`, `SLIP_WIRE_HOLE_D` |
 | Cup window, underside | A Ø24.4 × 1.5 mm pocket for the slip ring flange. The ring hangs down through the bearing and the column's light hole. | `SLIP_FLANGE_*` |
 | LED post | A slotted socket on the cap, in the hole of the LED ring. The key on the slip ring's rotor drops into its slots, so the rotor stays still while the housing turns with the cup. A notch at its foot lets the LED ring wires in. | `SLIP_SOCKET_*`, `SLIP_TAB_W` |
@@ -41,8 +41,10 @@ the tap, so it can't be fitted without taking the tap apart.
 The arm's reach comes from the tap: `LEVER_PIVOT_R` (tower axis to lever pivot, 99.5), `LEVER_LEAN` (0, the closed
 lever is upright), `LEVER_T` (16, the thickness of its flat cam foot) and `TAP_SHANK_Z` (76), all measured on
 2026-10-26. The foot of the lever is a cam that lifts the gate, pinned 5 mm up, so the lever tips about its foot
-rather than a fixed pin; check the 2 mm gap on the real tap before taping the arm down. The pad may sit over one of
-the windows in the green shell. The ghost tap in the model shows the magnet, so you can check the gap.
+rather than a fixed pin; check the 2 mm gap on the real tap before taping the arm down. The tap comes out through
+the front window of the green shell (3D scan), so the pad is curved to the clear tube (`TUBE_D` 139) and tapes onto
+it inside that window, 3.75 mm deeper than the shell. The ghost tap in the model shows the magnet, so you can check
+the gap.
 
 The slip ring sizes (`SLIP_*`) are typical for a 12.5 mm capsule ring, but listings differ. Measure yours: flange
 diameter and thickness, overall length from the flange top to the rotor tip, and the rotor stub's diameter and
