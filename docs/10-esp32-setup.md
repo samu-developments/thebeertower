@@ -2,7 +2,8 @@
 
 The ESP32-C3 SuperMini runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
 [`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the 12-LED uplight ring and gives you an app
-and a web page for colours and effects. The usermod reads the tap sensor and makes the light follow the pour.
+and a web page for colours and effects. The usermod reads the tap sensor, makes the light follow the pour and plays
+a sound through the speaker when the lever is pulled.
 See [tap sensor](09-tap-sensor.md) for how the sensor works and [assembly](08-assembly.md#3-wiring) for the wiring.
 
 Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that, updates go over Wi-Fi.
@@ -13,6 +14,7 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 | GPIO4 | LED ring data, through a 330 Ω resistor |
 | 3V3 | Hall sensor supply (never 5 V) |
 | GPIO3 | Hall sensor output (ADC1) |
+| GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN (on the other header). See [sound](11-sound.md). |
 | GPIO8 | The board's own blue LED. Leave it free. |
 | GPIO9 | The BOOT button. Leave it free. |
 
@@ -36,7 +38,8 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
    ```
 
    `esp32c3dev` already has the settings the SuperMini needs: USB serial on the native USB port and the Wi-Fi fix
-   for these small boards.
+   for these small boards. Its own `custom_usermods` line adds audioreactive, which would also want the I2S port;
+   the `custom_usermods = tap_pour` line replaces it, so keep it as it is.
 4. Build: `pio run -e beer_tower_c3`. The first build downloads the toolchain and takes a few minutes.
 
 ## 2. Flash it
@@ -106,6 +109,9 @@ itself, raise `openPercent`.
 
 The brightness limit from step 4 (700 mA) still applies at full pour.
 
+The sound settings (`sound`, `volume`, `soundGap`, `closeSound` and the amp pins) are on the same page, described in
+[sound](11-sound.md#usermod-settings).
+
 ## 6. Presets
 
 Make these on the main page, then save each with **Presets → + Preset**:
@@ -115,7 +121,12 @@ Make these on the main page, then save each with **Presets → + Preset**:
 2. **Preset 2, "Pour":** an effect whose speed and intensity matter, for example Fire 2012 or Rain with an amber or
    gold palette. The usermod switches to it when the tap opens and scales it with the opening.
 
-## 7. Updates later
+## 7. Sounds
+
+Upload `pull1.wav`, `close1.wav` and so on at `http://<tower address>/edit`. The starter sounds are in
+`firmware/sounds`. Formats, names and how much fits: [sound](11-sound.md#sound-files).
+
+## 8. Updates later
 
 The ESP32 is inside the column, so update it over Wi-Fi: build again, then upload
 `.pio/build/beer_tower_c3/firmware.bin` under **Config → Security & Updates → Manual OTA update**. Settings and

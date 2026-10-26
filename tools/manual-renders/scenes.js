@@ -20,8 +20,10 @@ const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 
 const postElectronics = () => [
   P("battery_holder", BLK), P("cells", BLU), P("esp32_board", 0x1f3d7a), P("esp32_parts", 0xb8b8b8, { metal: 1 }),
   P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }),
+  P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57),
 ];
-const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a)];
+const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a),
+  P("speaker", 0x3a3a3a, { metal: 1 })];
 
 // wires as point lists (world)
 const WIRES = {
@@ -32,6 +34,8 @@ const WIRES = {
   gnd: { c: BLK, pts: [[30, 7, 49], [24, 14, 50], [12, 19, 52], [6, 18.6, 56]] },
   led: { c: YEL, r: 1.4, pts: [[0, 3, 142.5], [0, 2, 130], [0, 2, 40], [6, 0, 31], [19, 0, 31], [18, 10, 38], [-5, 18.8, 46]] },
   sensor: { c: GRY, r: 1.4, pts: [[0, 0, 151.5], [-2, -3, 135], [-2, -3, 40], [6, -3, 30], [20, -3, 30], [22, 12, 36], [-6, 18.8, 50]] },
+  spkPlus: { c: RED, r: 1.2, pts: [pol(21, 90, 84), pol(20, 45, 86), pol(20, 0, 84), pol(20, 330, 82), pol(20.5, 305, 82)] },
+  spkMinus: { c: BLK, r: 1.2, pts: [pol(21, 95, 82), pol(19.5, 45, 83), pol(19.5, 0, 81), pol(19.5, 330, 79), pol(20.5, 305, 79)] },
 };
 const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
 
@@ -107,14 +111,32 @@ export const SCENES = {
       { rect: [700, 0, 700, 900], caption: "Front of the post (ESP32, charger, switch)", ...cam([0, 0, 75], 380, 55, 14),
         clip: { n: [-Math.cos(rad(55)), -Math.sin(rad(55)), 0], d: 0 },
         parts: [...foot(), ...postElectronics(), ...wallElectronics(), P("column_body", G, { clip: 1 })],
-        wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor"]),
+        wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor", "spkPlus", "spkMinus"]),
         labels: [
           { t: "ESP32-C3 on the post", p: [0, 19.5, 50], dx: 90, dy: 120 },
+          { t: "MAX98357A amp,\nabove the ESP32", p: [0, 19.5, 76], dx: 110, dy: -60 },
           { t: "USB-C charger, its socket\nin the column slot", p: [44, 0, 50], dx: -120, dy: 60 },
           { t: "toggle switch, beside the USB slot", p: pol(52, 25, 42), dx: -150, dy: 40 },
           { t: "LED + slip ring wires\nleave the post here", p: [17, 0, 31], dx: -60, dy: 130 },
           { t: "LED ring", p: [10, 22, 144], dx: 90, dy: -40 },
         ] },
+    ],
+  },
+
+  // 4b. Speaker in the column wall
+  speaker: {
+    w: 1400, h: 800, panels: [
+      { rect: [0, 0, 700, 800], caption: "Inside the column: speaker in its seat", ...cam([...pol(30, 300, 81)], 330, 120, 10),
+        clip: { n: [Math.cos(rad(300)), Math.sin(rad(300)), 0], d: 0 },
+        parts: [P("column_body", G, { clip: 1 }), P("speaker", 0x3a3a3a, { metal: 1 }), P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 })],
+        labels: [
+          { t: "40 mm speaker, rim in the seat,\nhot glue round the edge", p: pol(30, 300, 92), dx: -80, dy: -150 },
+          { t: "seat pad, its point up\n(prints without support)", p: pol(42, 300, 108), dx: 140, dy: -90 },
+        ] },
+      { rect: [700, 0, 700, 800], caption: "Outside: the grille faces the third glass plate", ...cam([...pol(80, 300, 50)], 650, 300, 22),
+        parts: [...foot(), ...plates(), ...column()],
+        labels: [{ t: "grille, 37 holes", p: pol(52, 300, 81), dx: 120, dy: -100 },
+                 { t: "glass plate", p: pol(140, 300, 8), dx: 120, dy: 60 }] },
     ],
   },
 
@@ -126,7 +148,7 @@ export const SCENES = {
         guides: [{ pts: [pol(100, 200, 260), pol(100, 200, 160)], arrow: 1 }],
         labels: [
           { t: "USB slot and switch over a lobe", p: pol(64, 0, 270), dx: 90, dy: -60 },
-          { t: "connect the charger and switch\nwires before it goes on", p: [45, 0, 160], dx: 90, dy: 40 },
+          { t: "connect the charger, switch and\nspeaker wires before it goes on", p: [45, 0, 160], dx: 90, dy: 40 },
           { t: "post with the electronics", p: [-30, 0, 90], dx: -90, dy: 60 },
         ] },
       { rect: [700, 0, 700, 950], caption: "Turn it over onto the column top, bolt from above", flip: 155,

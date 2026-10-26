@@ -10,7 +10,7 @@
   rect.box { fill: #f6f7f8; stroke: #444; stroke-width: 1.5; rx: 8; }
   rect.zone { fill: none; stroke: #9ab; stroke-width: 1.5; stroke-dasharray: 7 5; rx: 14; }
   .w { fill: none; stroke-width: 3.2; stroke-linejoin: round; }
-  .r { stroke: #d23b2f; } .k { stroke: #262626; } .y { stroke: #d6a800; } .b { stroke: #2f6fd0; } .g { stroke: #2e9d57; } .o { stroke: #e0662a; }
+  .r { stroke: #d23b2f; } .k { stroke: #262626; } .y { stroke: #d6a800; } .b { stroke: #2f6fd0; } .g { stroke: #2e9d57; } .o { stroke: #e0662a; } .p { stroke: #7a2f8f; }
 </style></head><body><div id="wrap">
 <svg width="1400" height="860" viewBox="0 0 1400 860">
   <!-- zones -->
@@ -49,7 +49,24 @@
   <text x="530" y="592" class="pin">3V3</text>
   <text x="530" y="632" class="pin">GPIO4</text>
   <text x="530" y="672" class="pin">GPIO3</text>
-  <text x="346" y="700" class="s">all six on one header</text>
+  <text x="340" y="604" class="pin">GPIO5</text>
+  <text x="340" y="644" class="pin">GPIO6</text>
+  <text x="340" y="684" class="pin">GPIO7</text>
+  <text x="420" y="712" class="s">I2S on the other header</text>
+
+  <!-- amp + speaker -->
+  <rect class="box" x="60" y="470" width="200" height="230"/>
+  <text x="128" y="494" class="pin">Vin</text><text x="178" y="494" class="pin">GND</text>
+  <text x="76" y="534" class="t">MAX98357A</text>
+  <text x="76" y="556" class="s">I2S amp, on the post</text>
+  <text x="208" y="604" class="pin">BCLK</text>
+  <text x="208" y="644" class="pin">LRC</text>
+  <text x="208" y="684" class="pin">DIN</text>
+  <text x="80" y="692" class="pin">+</text><text x="116" y="692" class="pin">−</text>
+  <circle cx="100" cy="748" r="24" fill="#f6f7f8" stroke="#444" stroke-width="1.5"/>
+  <circle cx="100" cy="748" r="11" fill="#cfd3d6" stroke="#444" stroke-width="1"/>
+  <text x="134" y="744" class="t">Speaker</text>
+  <text x="134" y="764" class="s">40 mm 4 Ω 3 W, column wall</text>
 
   <!-- LED ring -->
   <rect class="box" x="650" y="300" width="210" height="120"/>
@@ -107,13 +124,24 @@
   <text x="620" y="760" class="s">tower wire: down the tower body, through the cup channel,</text>
   <text x="620" y="778" class="s">into the slip ring's housing leads (plug at the cup rim)</text>
 
+  <!-- amp power from the switched rail, I2S from the ESP32, speaker -->
+  <path class="w r" d="M 610 400 L 140 400 L 140 470"/>
+  <path class="w k" d="M 595 412 L 190 412 L 190 470"/>
+  <path class="w p" d="M 330 600 L 260 600"/>
+  <path class="w p" d="M 330 640 L 260 640"/>
+  <path class="w p" d="M 330 680 L 260 680"/>
+  <path class="w r" d="M 84 700 L 84 728" style="stroke-width:2.5"/>
+  <path class="w k" d="M 116 700 L 116 728" style="stroke-width:2.5"/>
+  <text x="280" y="392" class="s">5 V and GND to the amp</text>
+
   <!-- legend -->
-  <g transform="translate(50,790)">
+  <g transform="translate(50,816)">
     <line x1="0" y1="0" x2="30" y2="0" class="w r"/><text x="38" y="5" class="s">5 V</text>
     <line x1="90" y1="0" x2="120" y2="0" class="w k"/><text x="128" y="5" class="s">GND</text>
     <line x1="190" y1="0" x2="220" y2="0" class="w y"/><text x="228" y="5" class="s">LED data</text>
     <line x1="310" y1="0" x2="340" y2="0" class="w o"/><text x="348" y="5" class="s">3V3</text>
     <line x1="400" y1="0" x2="430" y2="0" class="w b"/><text x="438" y="5" class="s">sensor signal</text>
+    <line x1="560" y1="0" x2="590" y2="0" class="w p"/><text x="598" y="5" class="s">I2S audio</text>
   </g>
 </svg></div>
 <script>document.title = "done";</script>

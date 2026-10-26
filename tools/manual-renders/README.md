@@ -2,7 +2,7 @@
 
 Makes the pictures in [`docs/img/assembly`](../../docs/img/assembly) for the [assembly manual](../../docs/08-assembly.md).
 `export.py` builds every part with `beer_tower_base.FCMacro` and adds simple stand-ins for the bought parts (screws,
-inserts, washers, bearing, magnets, battery, ESP32, charger, switch, LED ring, slip ring, cork), all in their
+inserts, washers, bearing, magnets, battery, ESP32, charger, switch, amp, speaker, LED ring, slip ring, cork), all in their
 assembled positions. `render.html` shows them with three.js, and `shoot.js` saves each view with Playwright.
 
 ```

@@ -1,0 +1,109 @@
+# 11. Sound
+
+A small speaker in the column plays a sound when someone pulls the tap lever, and another when the pour ends. It
+uses the [tap sensor](09-tap-sensor.md) that already drives the light, so there's nothing extra on the tower. Made
+by `beer_tower_base.FCMacro` (the speaker seat and grille in the column) and the `tap_pour` WLED usermod in
+[`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour).
+
+**Prints:** nothing extra. The seat and grille are part of `column_body`.
+**Buy:** a MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker. See [AliExpress parts](aliexpress-parts.md#sound).
+
+![Speaker in the column](img/assembly/speaker.png)
+
+## How it works
+
+- The ESP32 streams the sound over I2S (three wires) to a MAX98357A board. That's a small class-D amplifier with
+  its own DAC, so there's nothing else to add. It runs from the same switched 5 V as the ESP32 and the LEDs.
+- The sounds are WAV files in WLED's own file system, uploaded over Wi-Fi from a browser. There's no SD card to
+  reach, which matters because the inside of the column can't be reached once the base is built.
+- When the tap opens, the usermod plays one of `pull1.wav`, `pull2.wav` ... at random, never the same one twice in a
+  row. When the pour ends (the light goes back after `closeDelay`), it plays one of `close1.wav`, `close2.wav` ...
+- A new sound cuts off one that is still playing, and pulls closer together than `soundGap` (3 s) don't start a new
+  pull sound, so pumping the lever doesn't make a racket.
+- Playback runs in its own task, so the light keeps following the tap while a sound plays.
+
+Why not a DFPlayer Mini (MP3 player with a microSD card): the card would be sealed inside the column, so changing a
+sound would mean taking the base apart. It's also known for hiss through a small speaker.
+
+## Speaker seat and grille
+
+| Where | What | Parameters |
+|---|---|---|
+| Column wall, over the third lobe gap (300°), at the waist | A pad on the inside of the wall with a flat face and a 2 mm recess the speaker's rim drops into. An opening in front of the cone, and 37 Ø3 mm holes through the wall in a hex pattern. The pad comes to a 45° point at the top, so it prints upside down without supports. | `SPEAKER_*`, `GRILLE_*` |
+
+- The grille faces out over the third glass plate, between the battery side (180°) and the USB slot (0°). Nothing
+  else on the post is in that direction.
+- The column is closed apart from the grille, so it works as the speaker's back box.
+- The macro places the pad as far out as the curved bore allows (seat 40.8 mm from the axis), which leaves 2.8 mm
+  between a 20 mm deep speaker and the post. It stops with an error if `SPEAKER_DEPTH` doesn't fit. Check the depth
+  of the speaker you buy, front rim to the back of the magnet, and set `SPEAKER_DEPTH`.
+- The holes are 3.5-9.5 mm long because the flutes make the wall thicker on the ridges. That takes a little off the
+  treble, which a 40 mm speaker hardly has anyway.
+
+## Wiring
+
+| From | To | Wire |
+|---|---|---|
+| Switched 5 V (same as the ESP32 5V pin) | Amp Vin | Red |
+| GND | Amp GND | Black |
+| ESP32 GPIO5 | Amp BCLK | Thin, about 10 cm |
+| ESP32 GPIO6 | Amp LRC | Thin |
+| ESP32 GPIO7 | Amp DIN | Thin |
+| Amp + / − (screw terminal) | Speaker, through a 2-pin plug | Red / black, about 20 cm |
+
+GPIO5-7 are on the SuperMini's other header, opposite 5V/GND/3V3/GPIO3/GPIO4. Leave the amp's GAIN and SD pins
+unconnected: that gives 9 dB gain and the average of left and right, which is what the usermod sends.
+
+Everything is on the fixed side of the bearing, so the slip ring isn't involved.
+
+## Power
+
+At full volume a 4 Ω 3 W speaker can pull about 0.75 A from 5 V in peaks. With the LEDs capped at 0.7 A and the
+ESP32 at about 0.1-0.3 A, the worst case is about 1.6 A, under the charger module's 2.1 A. The default volume (70 %)
+is about half the peak power. If the light flickers or the ESP32 resets on loud sounds, turn the volume down.
+
+## Sound files
+
+Format: WAV, plain PCM, 8 or 16 bit, mono or stereo, 8-48 kHz. 16 bit mono at 22,050 Hz is a good choice. Convert
+anything else with [ffmpeg](https://ffmpeg.org):
+
+```
+ffmpeg -i cheers.mp3 -ac 1 -ar 22050 -sample_fmt s16 pull1.wav
+```
+
+Names: `pull1.wav`, `pull2.wav` ... up to 20, numbered without gaps (a missing `pull2.wav` hides `pull3.wav`). The
+same for `close1.wav` ... Leave out the close files for silence at the end of a pour.
+
+Space: WLED has about 960 kB for files on a 4 MB ESP32-C3, shared with the presets and settings. At 22 kHz 16 bit
+mono that's about 15-20 seconds of sound in all, so keep each one short: one or two seconds.
+
+To upload:
+
+1. Open `http://<tower address>/edit` in a browser (the address is the one from [ESP32 setup](10-esp32-setup.md#3-wi-fi)).
+2. Choose the file and press **Upload**. Delete old ones from the list there.
+3. The Info page shows how many pull and close sounds it found. The next pull uses them, no restart needed.
+
+Starter sounds made for this project are in [`firmware/sounds`](../firmware/sounds): `pull1.wav` (a bottle-cap
+"pssht"), `pull2.wav` (a glug) and `close1.wav` (a glass clink). Replace them with your own.
+
+## Usermod settings
+
+Under **Config → Usermods → TapPour**, next to the tap sensor settings in [ESP32 setup](10-esp32-setup.md#usermod-settings-config--usermods--tappour):
+
+| Setting | Default | What it does |
+|---|---|---|
+| `sound` | on | All sounds on or off. |
+| `volume` | 70 | 0-100 %. |
+| `soundGap` | 3000 | Milliseconds after a pull sound before another pull can start one. |
+| `closeSound` | on | Play a `close` sound when the pour ends. |
+| `bclkPin` / `lrcPin` / `doutPin` | 5 / 6 / 7 | The amp's BCLK, LRC and DIN. Reboot after changing them. |
+
+## Troubleshooting
+
+| Problem | Check |
+|---|---|
+| Info page says "no amplifier" | A pin is taken by something else (LEDs, sensor) or set to −1. Check the three pins and reboot. |
+| Info page shows 0 sounds | The files aren't named `pull1.wav` ... or are in a folder. They must be at the top level. |
+| Silent, but sounds are found | The file isn't plain PCM WAV (convert it as above), or a wire from GPIO5-7 is off. |
+| Crackles or gaps | Usually a weak 5 V supply. Turn the volume down, and check the 22 AWG wires to the amp. |
+| Buzz with the tap closed | The amp's GND isn't at the same point as the ESP32's. Run both from the same GND wire. |

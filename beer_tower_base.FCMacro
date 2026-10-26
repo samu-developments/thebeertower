@@ -9,6 +9,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - cup     : rotating socket the tower collar drops into, clear light window, goat + CAPRA inlay
   - fit test: thin slice of the socket for checking collar fit and key alignment
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
+  - speaker : seat and grille for a 40 mm speaker in the column wall (sounds when the tap opens)
 
 Usage:
   GUI      : Macro > Macros... > Execute
@@ -188,6 +189,17 @@ SWITCH_D = 6.2
 SWITCH_Z = 42.0                 # low down beside the USB slot
 SWITCH_ANGLE = 25.0             # beside the USB slot, round from PORT_ANGLE, clear of the charger board inside
 
+# Speaker in the column wall, behind a grille (plays sounds when the tap opens)
+SPEAKER_ANGLE = 300.0           # over the third lobe gap, clear of the battery (180), ESP32 (90) and charger (0)
+SPEAKER_Z = 81.0                # centre height, at the column waist where the wall is closest to upright
+SPEAKER_D = 40.0                # 40 mm round speaker, front rim diameter
+SPEAKER_DEPTH = 20.0            # front rim to the back of the magnet (keep-out check against the post only)
+SPEAKER_SEAT = 2.0              # depth of the recess the speaker rim drops into
+SPEAKER_PAD_WALL = 3.0          # pad material round the recess
+SPEAKER_OPENING_D = 32.0        # open area in front of the cone, behind the grille
+GRILLE_HOLE_D = 3.0
+GRILLE_PITCH = 4.5              # hex pattern, centre to centre
+
 # Cup
 CUP_FLOOR = 8.0
 WINDOW_R = BEARING_ID / 2.0 - 2.0
@@ -279,6 +291,7 @@ SLIP_SOCKET_TOP = SLIP_TIP_Z + SLIP_ROTOR_L - 0.5
 assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the LED ring"
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
+assert Z_COL_BOT < SPEAKER_Z - SPEAKER_D / 2.0 - SPEAKER_PAD_WALL, "speaker too low for the column"
 
 # ----------------------------------------------------------------------------------------------
 # Helpers
@@ -524,10 +537,79 @@ def screw_head_relief(pcd, z):
     return ring(pcd / 2.0 + half_w, pcd / 2.0 - half_w, SCREW_HEAD_H, z)
 
 
+def bore_radius(z):
+    return column_radius((z - Z_COL_BOT) / (Z_COL_TOP - Z_COL_BOT)) - COLUMN_WALL - FLUTE_AMP
+
+
+def speaker_face_x():
+    """
+    Distance from the axis to the flat inner face of the speaker pad: as far out as the
+    pad can go while its whole face still stands clear of the curved bore.
+    """
+    half = SPEAKER_D / 2.0 + SPEAKER_PAD_WALL
+    zs = [SPEAKER_Z + half * (i / 10.0 - 1.0) for i in range(21)]
+    return min(math.sqrt(bore_radius(z) ** 2 - half ** 2) for z in zs) - 0.5
+
+
+def radial_prism(points, x0, x1):
+    """
+    Prism along +X from x0 to x1 over a (y, z) outline.
+    """
+    pts = [Vec(x0, y, z) for y, z in points]
+    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vec(x1 - x0, 0, 0))
+
+
+def speaker_pad(x0, x1):
+    """
+    Teardrop-shaped pad round the speaker, its point upward: printed upside down, the
+    45 deg sides hold up what would otherwise be a flat overhang.
+    """
+    r = SPEAKER_D / 2.0 + SPEAKER_PAD_WALL
+    disc = Part.makeCylinder(r, x1 - x0, Vec(x0, 0, SPEAKER_Z), Vec(1, 0, 0))
+    k = r * math.sqrt(0.5)
+    roof = radial_prism([(0, SPEAKER_Z), (k, SPEAKER_Z + k), (0, SPEAKER_Z + 2 * k), (-k, SPEAKER_Z + k)], x0, x1)
+    return disc.fuse(roof).removeSplitter()
+
+
+def grille_holes(x0):
+    """
+    Hex pattern of radial holes inside the speaker opening.
+    """
+    limit = SPEAKER_OPENING_D / 2.0 - GRILLE_HOLE_D / 2.0 - 0.8
+    row_h = GRILLE_PITCH * math.sqrt(0.75)
+    n = int(limit / row_h) + 1
+    holes = []
+    for j in range(-n, n + 1):
+        for i in range(-n - 1, n + 2):
+            y, z = (i + 0.5 * (j % 2)) * GRILLE_PITCH, j * row_h
+            if math.hypot(y, z) <= limit:
+                holes.append(Part.makeCylinder(GRILLE_HOLE_D / 2.0, 40.0, Vec(x0, y, SPEAKER_Z + z), Vec(1, 0, 0)))
+    return holes
+
+
+def speaker_mount(outer):
+    """
+    Pad on the inside of the column wall with a seat for the speaker rim, an opening in front of
+    the cone and the grille through the wall. Built on +X, turned to SPEAKER_ANGLE.
+    Returns (material to add, cutters).
+    """
+    x_in = speaker_face_x()
+    assert x_in - SPEAKER_DEPTH > POST_R + 1.0, "speaker too deep for the space in front of the post"
+    x_seat = x_in + SPEAKER_SEAT
+    pad = rotated(speaker_pad(x_in, COLUMN_R_END + 5.0), SPEAKER_ANGLE).common(outer)
+    seat = Part.makeCylinder(SPEAKER_D / 2.0 + 0.3, SPEAKER_SEAT, Vec(x_in, 0, SPEAKER_Z), Vec(1, 0, 0))
+    opening = Part.makeCylinder(SPEAKER_OPENING_D / 2.0, 40.0, Vec(x_seat, 0, SPEAKER_Z), Vec(1, 0, 0))
+    opening = rotated(opening, SPEAKER_ANGLE).common(column_bore())
+    cutters = [rotated(seat, SPEAKER_ANGLE), opening] + [rotated(h, SPEAKER_ANGLE) for h in grille_holes(x_seat)]
+    return pad, cutters
+
+
 def make_column():
     outer = column_outer()
     shell = outer.cut(column_bore())
     with_bosses = shell.fuse(fuse_all(column_bosses()).common(outer))
+    speaker_pad_solid, speaker_cuts = speaker_mount(outer)
+    with_bosses = with_bosses.fuse(speaker_pad_solid)
 
     insert_holes = [cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, *polar(BOLT_POS_R, a), Z_COL_BOT) for a in LOBE_ANGLES]
     light_hole = [cyl(BEARING_ID / 2.0 - 1.0, PLATE_T, 0, 0, Z_PLATE)]
@@ -542,7 +624,7 @@ def make_column():
                      PORT_ANGLE + SWITCH_ANGLE)
 
     return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
-                   + [usb, switch])
+                   + [usb, switch] + speaker_cuts)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1025,6 +1107,9 @@ def main():
     App.Console.PrintMessage(
         "Tap sensor arm reaches {:.1f} mm from the tower axis. Sensor wire channel {:+d} deg from the tap marker.\n"
         .format(lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP, sensor_channel_angle()))
+    App.Console.PrintMessage(
+        "Speaker seat {:.1f} mm from the axis, {:.1f} mm left behind the speaker to the post, {} grille holes.\n"
+        .format(speaker_face_x() + SPEAKER_SEAT, speaker_face_x() - SPEAKER_DEPTH - POST_R, len(grille_holes(0.0))))
 
 
 main()

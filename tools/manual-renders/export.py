@@ -112,6 +112,15 @@ cx_out = 50.5
 charger_board = Part.makeBox(22, 18, 1.6, Vec(cx_out - 22, -9, USB_Z - 1.6 - 1.6))
 charger_usb = Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out - 1.5, -4.45, USB_Z - 1.6))
 hw["charger_board"] = charger_board; hw["charger_usb"] = charger_usb
+# MAX98357A amp on the post above the ESP32, speaker in its seat in the column wall
+hw["amp_board"] = Part.makeBox(17.8, 1.2, 19.3, Vec(-8.9, ex, 67))
+hw["amp_parts"] = fuse_all([Part.makeBox(8, 6.5, 6, Vec(-4, ex + 1.2, 79)),                 # speaker terminal
+                            Part.makeBox(3, 0.8, 3, Vec(-1.5, ex + 1.2, 71))])               # chip
+xs = speaker_face_x() + SPEAKER_SEAT
+spk = Part.makeCylinder(SPEAKER_D / 2, 2.5, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(1, 0, 0)).fuse(
+      Part.makeCone(SPEAKER_D / 2 - 1.5, 12.0, 6.0, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(-1, 0, 0))).fuse(
+      Part.makeCylinder(11.0, SPEAKER_DEPTH - 8.5, Vec(xs - SPEAKER_DEPTH, 0, SPEAKER_Z), Vec(1, 0, 0)))
+hw["speaker"] = rotated(spk, SPEAKER_ANGLE)
 # toggle switch through the column at SWITCH_Z, beside the USB slot
 sw_r = column_radius((SWITCH_Z - Z_COL_BOT) / (Z_COL_TOP - Z_COL_BOT)) - COLUMN_WALL - FLUTE_AMP - 1.0
 sw = Part.makeBox(10, 13, 10, Vec(sw_r - 10, -6.5, SWITCH_Z - 5)).fuse(
@@ -129,6 +138,6 @@ for k, v in list(parts.items()) + list(hw.items()):
 info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT, Z_POST_TOP=Z_POST_TOP,
             Z_PLATE=Z_PLATE, USB_Z=USB_Z, SWITCH_Z=SWITCH_Z, CUP_ROT=CUP_ROT, GAP_ANGLES=GAP_ANGLES,
             ACCESS=ACCESS_ANGLE + CUP_ROT, INNER_PCD=INNER_HOLE_PCD, channel=sensor_channel_angle() + CUP_ROT,
-            SOCKET_R=SOCKET_R, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
+            SOCKET_R=SOCKET_R, SPEAKER_ANGLE=SPEAKER_ANGLE, SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)

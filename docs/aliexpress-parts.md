@@ -67,6 +67,18 @@ these are what to search for and what to check, with the links a web search foun
 | VHB tape | Holds the sensor arm on the tower body without drilling it. | ~10 cm | "3M VHB 4910" | Clear, about 1 mm thick, 10 mm or wider. Genuine 3M sells well; cheap no-name foam tape lets go. | |
 | Magnet | Glued to the lever; the sensor reads its distance. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20, the base needs 6). | |
 
+## Sound
+
+For the [speaker](11-sound.md). **Not live-checked yet:** AliExpress can't be opened from this session, so these are
+what to search for and what to check. Pick by the same rule as above; both are well under 50 NOK, so take the
+best-rated listing.
+
+| Part | Why you need it | Need | Search for | What to check |
+|---|---|---|---|---|
+| I2S amplifier | Turns the ESP32's digital audio into power for the speaker. Amplifier and DAC on one small board, so nothing else is needed. | 1 (buy 2) | "MAX98357A I2S amplifier" | MAX98357**A** (the B has a different input format), 5 V, pins BCLK, LRC, DIN, GAIN, SD, GND, Vin, and a 2-pin screw terminal or pads for the speaker. About 18 × 19 mm. |
+| Speaker | Plays the sounds through the grille in the column. | 1 | "40mm speaker 4 ohm 3W" | **Ø40 mm**, 4 Ω (8 Ω also works, quieter), 3 W, with leads. Note the depth from the front rim to the back of the magnet: the seat allows up to 20 mm (`SPEAKER_DEPTH`). A flat front rim seats best. |
+| Speaker plug | Lets the column come off without cutting the speaker wires. | 1 pair | Use a spare 2-pin Dupont or JST pair | |
+
 ## Total price
 
 The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr
@@ -95,8 +107,8 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | **Total** | | **≈305 kr (≈577 kr at list price)** |
 
 Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
-[tap sensor](#tap-sensor) parts aren't in this total yet, since their listings haven't been checked live; they add
-roughly 40-80 NOK.
+[tap sensor](#tap-sensor) and [sound](#sound) parts aren't in this total yet, since their listings haven't been
+checked live; they add roughly 40-80 NOK and 30-60 NOK.
 
 ## Integrated options
 

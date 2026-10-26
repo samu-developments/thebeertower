@@ -2,6 +2,7 @@
 
 A rotating, LED-lit, battery-powered base for a 3.5 L beer tower ("Trefoil Pedestal"), plus a goat-logo top cover.
 A hall sensor behind the tap lever makes the light follow the pour: the further the tap is open, the stronger the effect.
+Pulling the lever also plays a sound from a small speaker in the column.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
 The base lifts the tower 158 mm so the spout clears a 155 mm glass by 10 mm. That is too low to tilt the glass 45°
@@ -23,7 +24,9 @@ From the table up:
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with the goat and "GOAT" | `cover_body` + `cover_inlay`, `cover_fit_test` |
 | 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
-Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)), and [AliExpress parts](docs/aliexpress-parts.md) (suggested listings for the buy list).
+Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
+[sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), and [AliExpress parts](docs/aliexpress-parts.md)
+(suggested listings for the buy list).
 
 ## Putting it together
 

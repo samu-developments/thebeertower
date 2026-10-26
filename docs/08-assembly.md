@@ -57,6 +57,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
   See [tap sensor](09-tap-sensor.md).
+- Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
+  leads. See [sound](11-sound.md).
 - Two 3-pin plug and socket pairs (Dupont or JST-SH): one for the sensor wire at the post, one at the cup rim so
   the tower lifts off for cleaning
 - About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
@@ -109,8 +111,8 @@ passes over it.
 
 ![Wiring](img/assembly/wiring.png)
 
-Solder the harness on the bench first and test it, then mount it in the base. The pins are on one side of the
-ESP32: 5V, GND, 3V3, GPIO4 and GPIO3.
+Solder the harness on the bench first and test it, then mount it in the base. The power, LED and sensor pins are on
+one side of the ESP32: 5V, GND, 3V3, GPIO4 and GPIO3. The amplifier's GPIO5, GPIO6 and GPIO7 are on the other.
 
 | From | To | Wire |
 |---|---|---|
@@ -121,15 +123,20 @@ ESP32: 5V, GND, 3V3, GPIO4 and GPIO3.
 | ESP32 GPIO4 | 330 Ω resistor, then LED ring DIN | Yellow, resistor close to the ESP32 |
 | 1000 µF capacitor | Across LED ring 5V and GND, at the ring | Long leg (+) to 5V |
 | ESP32 3V3, GND, GPIO3 | Sensor socket (3-pin, female), about 25 cm | 3-core |
+| Switched 5 V and GND | Amp Vin and GND | Red / black, from the ESP32's 5V and GND pins |
+| ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
+| Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
 
-Leave the wires to the charger and the switch about 15 cm long. They sit in the column wall, and the column has to
-come down over the post after they're connected.
+Leave the wires to the charger, the switch and the speaker about 15-20 cm long. They sit in the column wall, and the
+column has to come down over the post after they're connected.
 
 The sensor socket is the end of a short lead that runs **up** the inside of the post and out of the hole in the post
 cap. The slip ring plugs into it at step 8, which is the only way to connect it once the column is on.
 
 **Test before mounting:** insert the cells (check the polarity), switch on, and the LED ring should light up in WLED's
-default orange. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you haven't yet. Switch off again.
+default orange. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you haven't yet, including the
+[sounds](10-esp32-setup.md#7-sounds). With the speaker plugged in, wave the spare magnet past the sensor: a pull
+sound should play. Switch off again.
 
 **Don't** plug a USB cable into the ESP32 while the switch is on. The SuperMini's 5V pin is joined straight to its
 USB socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
@@ -139,8 +146,8 @@ which is fine with the switch on or off.
 
 ![Electronics on the post](img/assembly/electronics.png)
 
-The post in the middle of the foot carries everything except the charger and the switch, which sit in the column
-wall. In the picture the column is cut away to show where things go.
+The post in the middle of the foot carries everything except the charger, the switch and the speaker, which sit in
+the column wall. In the picture the column is cut away to show where things go.
 
 1. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
    the middle, then down through the cap hole. They come out of the slot at the foot of the post. Fix the ring with
@@ -151,8 +158,10 @@ wall. In the picture the column is cut away to show where things go.
    holder goes over the lobe gap opposite it). Hold it with two zip ties through the slots in the post. Cells in.
 4. **ESP32** flat against the post, a quarter turn round from the battery, low down near the bottom slot, antenna end
    up. One zip tie round the post holds it. Keep it off the battery holder's metal contacts.
-5. Tuck the spare wire round the post so nothing sticks out past the battery holder. The column's waist is only 91 mm
-   across inside.
+5. **Amplifier** flat against the post just above the ESP32, screw terminal up, with a dab of hot glue or a strip of
+   double-sided foam tape. Leave the speaker socket hanging free.
+6. Tuck the spare wire round the post so nothing sticks out past the battery holder. The column's waist is only 91 mm
+   across inside, and the back of the speaker comes to within 3 mm of the post.
 
 ## 5. Column onto the foot
 
@@ -163,10 +172,16 @@ wall. In the picture the column is cut away to show where things go.
 2. Put the switch through its hole beside the slot and tighten the nut on the outside.
    The wall there is thicker than a panel because of the flutes. If the nut can't catch, glue the switch in from
    inside with epoxy.
-3. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm
-   seat on top of the foot.
-4. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
-5. Bolt the foot to the column with **3× M5×12** button heads through the deep counterbores near the middle.
+3. **Speaker:** reach in from the open bottom of the column and drop the speaker into the round seat behind the
+   grille, cone toward the holes. Run a bead of hot glue round its rim; it also seals the front from the back, which
+   helps the bass. Put the 2-pin plug on its leads and plug it into the amp's socket.
+
+   ![Speaker in the column](img/assembly/speaker.png)
+
+4. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm
+   seat on top of the foot. The speaker ends up facing the lobe gap between the USB slot and the battery.
+5. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
+6. Bolt the foot to the column with **3× M5×12** button heads through the deep counterbores near the middle.
    Snug, not tight; the inserts are in plastic.
 
 ## 6. Glass plates, ballast and cork
@@ -240,7 +255,8 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 ## 10. Switch on
 
 1. Switch on. The uplight comes on with the boot preset.
-2. Calibrate the tap sensor: [ESP32 setup](10-esp32-setup.md#5-calibrate-the-tap-sensor).
+2. Calibrate the tap sensor: [ESP32 setup](10-esp32-setup.md#5-calibrate-the-tap-sensor). Pull the lever and a sound
+   plays from the grille. Set the volume under Config → Usermods → TapPour.
 3. Charge through the USB-C socket at the back. Switch off when the tower is put away, or the cells run down.
 4. Fit the [top cover](06-top-cover.md).
 
@@ -272,6 +288,8 @@ These come from the parts list and the macro and haven't been tried on real part
 - **Switch:** if the 6 mm thread is too short for the column wall, glue it in from inside.
 - **Battery holder:** the 78 × 42 × 20 mm holder clears the column waist by about 3 mm with its back on the post.
   A bigger holder won't fit.
+- **Speaker depth:** the seat leaves room for a speaker up to 20 mm deep (rim to the back of the magnet) in front of
+  the post. Measure yours and set `SPEAKER_DEPTH`; the macro stops if it doesn't fit.
 
 ## Open items
 
