@@ -81,9 +81,10 @@ Do this with the base assembled, the tower seated and the sensor arm fitted
 
 1. Switch on with the tap **closed**. The usermod learns the closed reading in the first second (`restRaw` = −1).
 2. Open the WLED **Info** page. It shows "Tap raw (closed / full)" and "Tap open".
-3. Hold the tap **fully open** and note the raw number.
+3. Hold the tap **half open** (lever at about 45°) and note the raw number. The lever swings 90°, and past about
+   45° the magnet is too far away for the reading to change much, so treat half open as full.
 4. Enter it as `fullRaw` under **Config → Usermods → TapPour**, and save.
-5. Check: "Tap open" now goes from 0 % with the tap closed to 100 % fully open.
+5. Check: "Tap open" now goes from 0 % with the tap closed to 100 % at half open, and stays at 100 % beyond.
 
 If it stays at 0 % whichever way you pull, the magnet is too far away; move the arm closer. If it jumps to "pour" by
 itself, raise `openPercent`.
@@ -94,7 +95,7 @@ itself, raise `openPercent`.
 |---|---|---|
 | `pin` | 3 | ADC pin the sensor output is on. |
 | `restRaw` | −1 | Closed reading. −1 learns it in the first second after boot, so keep the tap closed when you switch on. |
-| `fullRaw` | 1000 | Reading with the tap fully open. Set this once, see above. |
+| `fullRaw` | 1000 | Reading with the tap half open, which counts as full. Set this once, see above. |
 | `openPercent` | 10 | How far open counts as pouring. Raise it if the light flickers to "pour" by itself. |
 | `closeDelay` | 1500 | Milliseconds closed before going back. Stops it flipping between pulls. |
 | `pourPreset` | 2 | Preset applied when the tap opens. |

@@ -35,25 +35,30 @@ Vec = App.Vector
 # ----------------------------------------------------------------------------------------------
 
 # Tower interface
-COLLAR_D = 104.0
+COLLAR_D = 105.0                # measured 2026-10-26
+COLLAR_H = 50.0                 # measured
 SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
 COLLAR_WALL = 3.0               # wall thickness of the collar
-SOCKET_DEPTH = 46.0             # collar is 50 mm, leaves 4 mm under the tower shoulder
+SOCKET_DEPTH = COLLAR_H - 4.0   # leaves 4 mm under the tower shoulder
 NOTCH_COUNT = 4                 # the collar has four grooves on the outside, in a square, running rim to shoulder
-KEY_W = 9.0                     # grooves are ~10 mm wide
-KEY_DEPTH = 2.0                 # how far the key ribs stick out of the socket wall (grooves are at most ~3 mm deep)
+GROOVE_R = 5.5                  # the grooves are half-round, 11 mm across, centred on the collar surface (measured)
+KEY_FIT = 0.5                   # the round key ribs are this much smaller in radius than the grooves
 KEY_H = SOCKET_DEPTH            # key ribs run the full socket height, since the grooves do too
 KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guides the tower in
 TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
                                 # The tower fits in NOTCH_COUNT orientations, so only 0 .. 360 / NOTCH_COUNT matters;
                                 # always seat it the same way round (tap over the cup marker).
-TOWER_D = 140.0
-SPOUT_HEIGHT = 13.0             # spout tip above collar bottom. Sets RAISE, so measure it on the real tower.
-SPOUT_RADIUS = 118.0            # horizontal distance tower centre -> spout (ghost check only)
-TAP_SHANK_Z = 62.0              # tap shank height above collar bottom, estimated from photo. Also sets the sensor arm height.
-LEVER_PIVOT_R = 100.0           # tower centre -> tap lever pivot. Sets the sensor arm reach, so measure it.
-LEVER_LEAN = 0.49               # the closed lever leans out this many mm per mm up (27 mm over its 55 mm)
-LEVER_T = 9.0                   # lever thickness, front to back, where the magnet is glued
+TOWER_D = 146.5                 # outside of the green shell above the collar
+TOWER_H = 380.0                 # collar bottom to the top rim, cover off
+SPOUT_HEIGHT = 13.0             # spout tip above collar bottom (measured). Sets RAISE.
+SPOUT_RADIUS = 135.0            # tower centre -> spout tip (measured 187.5 from the far collar edge). Places the glass.
+TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
+LEVER_PIVOT_R = 99.5            # tower centre -> tap lever pivot (measured 152 from the far collar edge). Sets the arm reach.
+LEVER_LEAN = 0.0                # the closed lever stands upright and tips 90 deg out to open
+LEVER_L = 109.0                 # pivot to lever top
+LEVER_W_TOP = 37.0              # lever width (side to side) at the top ...
+LEVER_W_BOT = 27.0              # ... and at its flat cam foot, which lifts the gate (pinned 5 mm up from the foot)
+LEVER_T = 16.0                  # lever thickness, front to back, at the cam foot where the magnet is glued (measured)
 
 # Glass and spout clearance. RAISE (height of the collar rest above the table) follows from these.
 GLASS_H = 155.0                 # tallest glass to fill
@@ -100,7 +105,7 @@ BOSS_H = 14.0
 GLASS_PLATE_GAPS = [0, 1, 2]    # lobe gaps that get a plate, one per tap position. [0] = only the first detent
 GLASS_PLATE_T = 8.0             # thick enough not to flex when the base leans on its outer edge
 GLASS_PLATE_R_IN = 54.0         # inner end of the tongue, clear of the hub ballast ring
-GLASS_PLATE_R_OUT = 162.0
+GLASS_PLATE_R_OUT = SPOUT_RADIUS + 44.0   # 44 mm past the glass centre
 GLASS_PLATE_W = 110.0
 GLASS_PLATE_CORNER = 20.0
 GLASS_PLATE_BLEND = 35.0        # concave sweep from the plate sides into the lobes
@@ -203,7 +208,8 @@ RIM_CHAMFER = 1.5
 
 # Tap sensor: an SS49E linear hall sensor on an arm taped to the tower body, behind the tap lever. A 6x3 magnet
 # glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open.
-SENSOR_Z = 30.0                 # magnet and sensor height above the tap shank
+SENSOR_Z = 15.0                 # magnet and sensor height above the pivot. Low, so the 90 deg lever swing
+                                # moves the magnet away slowly; at 30 the signal is gone ~20 deg open
 SENSOR_GAP = 2.0                # sensor face to magnet with the tap closed
 ARM_W = 10.0
 ARM_H = 8.0
@@ -695,11 +701,14 @@ def cup_keys():
     The top of each rib slopes back into the wall as a lead-in. Rotated so that the
     tap lines up with the marker at cup angle 0.
     """
-    r_in, r_out = SOCKET_R - KEY_DEPTH, SOCKET_R + 1.0
+    key_r = GROOVE_R - KEY_FIT
+    r_c, r_in, r_out = COLLAR_D / 2.0, COLLAR_D / 2.0 - key_r, SOCKET_R + 1.0
     z0, z1 = RAISE, RAISE + KEY_H
-    profile = [Vec(r_in, -KEY_W / 2.0, z0), Vec(r_out, -KEY_W / 2.0, z0), Vec(r_out, -KEY_W / 2.0, z1),
-               Vec(SOCKET_R, -KEY_W / 2.0, z1), Vec(r_in, -KEY_W / 2.0, z1 - KEY_LEAD), Vec(r_in, -KEY_W / 2.0, z0)]
-    key = Part.Face(Part.makePolygon(profile)).extrude(Vec(0, KEY_W, 0))
+    key = cyl(key_r, KEY_H, r_c, 0, z0).fuse(Part.makeBox(r_out - r_c, 2.0 * key_r, KEY_H, Vec(r_c, -key_r, z0)))
+    lead = Part.Face(Part.makePolygon([Vec(r_in - 1.0, -key_r - 1.0, z1 - KEY_LEAD), Vec(SOCKET_R, -key_r - 1.0, z1),
+                                       Vec(r_in - 1.0, -key_r - 1.0, z1 + 1.0),
+                                       Vec(r_in - 1.0, -key_r - 1.0, z1 - KEY_LEAD)]))
+    key = key.cut(lead.extrude(Vec(0, 2.0 * key_r + 2.0, 0))).removeSplitter()
     return [rotated(key, -TAP_FROM_NOTCH_DEG + i * 360.0 / NOTCH_COUNT) for i in range(NOTCH_COUNT)]
 
 
@@ -845,31 +854,34 @@ def make_tap():
     """
     Approximation of the Carlsberg tap from the photos, built along +X and
     rotated to the first lobe gap: shank out of the body, valve block, chrome
-    knob, spout angled down to SPOUT_HEIGHT and a lever pointing up and out.
+    knob, spout angled down to SPOUT_HEIGHT and the closed lever standing up
+    from the pivot, tapering from LEVER_W_BOT to LEVER_W_TOP.
     """
     body_r = TOWER_D / 2.0
     shank_z = RAISE + TAP_SHANK_Z
     valve = Vec(LEVER_PIVOT_R, 0, shank_z)
     tip = Vec(SPOUT_RADIUS, 0, RAISE + SPOUT_HEIGHT)
-    lever_end = valve.add(Vec(55.0 * LEVER_LEAN, 0, 55.0))
 
     shank = rod(6.0, Vec(body_r - 2.0, 0, shank_z), valve)
     block = Part.makeSphere(10.0, valve)
     knob = rod(5.0, valve, valve.add(Vec(22.0, 0, 0)))
     spout = rod(5.0, valve, tip.add(Vec(0, 0, 8.0)))
     nozzle = rod(4.0, tip.add(Vec(0, 0, 8.0)), tip)
-    lever = rod(LEVER_T / 2.0, valve, lever_end)
-    paddle = Part.makeBox(10.0, 16.0, 40.0, Vec(-5.0, -8.0, -20.0))
-    paddle.rotate(Vec(0, 0, 0), Vec(0, 1, 0), math.degrees(math.atan2(lever_end.x - valve.x, lever_end.z - valve.z)))
-    paddle.translate(valve.add(lever_end.sub(valve).multiply(0.8)))
+    wb, wt = LEVER_W_BOT / 2.0, LEVER_W_TOP / 2.0
+    outline = Part.makePolygon([Vec(-LEVER_T / 2.0, -wb, 0), Vec(-LEVER_T / 2.0, wb, 0),
+                                Vec(-LEVER_T / 2.0, wt, LEVER_L), Vec(-LEVER_T / 2.0, -wt, LEVER_L),
+                                Vec(-LEVER_T / 2.0, -wb, 0)])
+    lever = Part.Face(outline).extrude(Vec(LEVER_T, 0, 0))
+    lever.rotate(Vec(0, 0, 0), Vec(0, 1, 0), math.degrees(math.atan(LEVER_LEAN)))
+    lever.translate(valve)
     magnet = Part.makeBox(MAGNET_H, MAGNET_D, MAGNET_D,
                           Vec(lever_back_r(SENSOR_Z) - MAGNET_H, -MAGNET_D / 2.0, shank_z + SENSOR_Z - MAGNET_D / 2.0))
-    return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, paddle, magnet]), GAP_ANGLES[0])
+    return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, magnet]), GAP_ANGLES[0])
 
 
 def make_ghosts():
-    collar = cyl(COLLAR_D / 2.0, 50.0, 0, 0, RAISE)
-    body = cyl(TOWER_D / 2.0, 260.0, 0, 0, RAISE + 50.0)
+    collar = cyl(COLLAR_D / 2.0, COLLAR_H, 0, 0, RAISE)
+    body = cyl(TOWER_D / 2.0, TOWER_H - COLLAR_H, 0, 0, RAISE + COLLAR_H)
     gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
     outer = Part.makeCone(GLASS_FOOT_D / 2.0, GLASS_D / 2.0, GLASS_H, Vec(gx, gy, GLASS_Z))
     inner = Part.makeCone(GLASS_FOOT_D / 2.0 - 3.0, GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, Vec(gx, gy, GLASS_Z + 3.0))

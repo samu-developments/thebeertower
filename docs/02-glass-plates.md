@@ -8,8 +8,9 @@ Made by `beer_tower_base.FCMacro`. Only one STL is exported: **print it three ti
 ## What it does
 
 - **Holds the glass.** A 2 mm deep recess, 62.5 mm across (`GLASS_FOOT_D` 61 + clearance), sits right under the
-  spout. Its wall flares out by 1 mm so the glass drops in.
-- **Keeps the tower standing.** The plate sticks out to 162 mm from the centre. When someone pulls the tap lever,
+  spout, 135 mm from the centre (`SPOUT_RADIUS`, measured). Its wall flares out by 1 mm so the glass drops in.
+- **Keeps the tower standing.** The plate sticks out to 179 mm from the centre, 44 mm past the glass
+  (`GLASS_PLATE_R_OUT` follows `SPOUT_RADIUS`). When someone pulls the tap lever,
   the tower has to tip over the plate's outer edge instead of the foot edge 85 mm out.
 - **Looks like part of the foot.** Its sides sweep into the neighbouring lobes in concave curves
   (`GLASS_PLATE_BLEND`), so foot and plates read as one outline.

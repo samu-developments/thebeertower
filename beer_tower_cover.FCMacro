@@ -30,10 +30,10 @@ Vec = App.Vector
 # Parameters (mm / degrees)
 # ----------------------------------------------------------------------------------------------
 
-# Tower top (PLACEHOLDERS: measure the real tower and replace)
-TOWER_D = 140.0                 # outside diameter of the tower body at the top
-GLASS_WALL_OD = 132.0           # outside diameter of the glass wall the cover slides over
-GLASS_WALL_H = 15.0             # how far that wall sticks up above the body rim
+# Tower top (measured 2026-10-26)
+TOWER_D = 146.5                 # outside diameter of the green shell at the top (measured)
+GLASS_WALL_OD = 139.0           # outside diameter of the clear tube the cover slides over (measured)
+GLASS_WALL_H = 7.0              # how far that tube sticks up above the green rim (measured; the tube wall is 3.5)
 
 # Cap (the visible part above the tower)
 COVER_D = TOWER_D               # flush with the body, like the original cap

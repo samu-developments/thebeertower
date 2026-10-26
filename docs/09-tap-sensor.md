@@ -11,11 +11,15 @@ spare 6×3 mm detent magnet. See [AliExpress parts](aliexpress-parts.md#tap-sens
 
 ## How it works
 
-- A 6×3 mm magnet is glued to the back of the tap lever (the side facing the tower), 30 mm above the shank
+- A 6×3 mm magnet is glued to the back of the tap lever (the side facing the tower), 15 mm above the pivot
   (`SENSOR_Z`).
 - `tap_sensor_arm` is taped to the tower body just above the tap. Its arm reaches out to 2 mm behind the magnet
   (`SENSOR_GAP`) and holds an SS49E **linear** hall sensor. Pulling the lever swings the magnet away, and the
-  sensor's output voltage falls smoothly with the distance. A reed or on/off hall switch would only say open or
+  sensor's output voltage falls smoothly with the distance.
+- The lever stands upright when closed and tips 90° out to open. The field from a small magnet is nearly gone
+  20 mm away, so the reading only changes over roughly the first 40° of the swing. That is why the magnet sits low on
+  the lever: at 30 mm up it would be out of range after about 20°. Calibrate "full" at half open (see
+  [ESP32 setup](10-esp32-setup.md)); anything beyond reads as fully open. A reed or on/off hall switch would only say open or
   closed, so it can't tell a trickle from a full pour.
 - The ESP32 reads the sensor on an ADC pin. The `tap_pour` usermod turns the reading into 0-100 % open.
 - The tower turns on the bearing, but the ESP32 sits in the column, so the three wires cross the joint through a
@@ -28,15 +32,17 @@ the tap, so it can't be fitted without taking the tap apart.
 
 | Where | What | Parameters |
 |---|---|---|
-| `tap_sensor_arm` | A 40 × 30 mm pad curved to the Ø140 tower body, with an arm out to 105 mm from the tower axis. The sensor drops into a pocket at the tip, flat (marked) face toward the lever, legs down into a 3.5 mm wire channel under the arm. | `SENSOR_*`, `ARM_*`, `PAD_*`, `HALL_*` |
+| `tap_sensor_arm` | A 40 × 30 mm pad curved to the Ø146.5 green shell, with an arm out to 86.5 mm from the tower axis. The sensor drops into a pocket at the tip, flat (marked) face toward the lever, legs down into a 3.5 mm wire channel under the arm. | `SENSOR_*`, `ARM_*`, `PAD_*`, `HALL_*` |
 | Cup | A 3.5 × 2.5 mm channel down the socket wall and across the floor to a Ø5 hole in the middle of the window. It sits next to the tap (the macro prints the angle, −22° with `TAP_FROM_NOTCH_DEG` 0), clear of the key ribs and the bearing inserts. The tower collar covers it. | `SENSOR_WIRE_*`, `SLIP_WIRE_HOLE_D` |
 | Cup window, underside | A Ø24.4 × 1.5 mm pocket for the slip ring flange. The ring hangs down through the bearing and the column's light hole. | `SLIP_FLANGE_*` |
 | LED post | A slotted socket on the cap, in the hole of the LED ring. The key on the slip ring's rotor drops into its slots, so the rotor stays still while the housing turns with the cup. A notch at its foot lets the LED ring wires in. | `SLIP_SOCKET_*`, `SLIP_TAB_W` |
 | `slip_ring_key` | A sleeve glued on the rotor stub, with two tabs. | `SLIP_ROTOR_*`, `SLIP_KEY_WALL` |
 
-The arm's reach comes from the tap: `LEVER_PIVOT_R` (tower axis to lever pivot), `LEVER_LEAN` (how far the closed
-lever leans out per mm up), `LEVER_T` (lever thickness) and `TAP_SHANK_Z`. These are guesses from photos, so measure
-them on the real tap before printing the arm. The ghost tap in the model shows the magnet, so you can check the gap.
+The arm's reach comes from the tap: `LEVER_PIVOT_R` (tower axis to lever pivot, 99.5), `LEVER_LEAN` (0, the closed
+lever is upright), `LEVER_T` (16, the thickness of its flat cam foot) and `TAP_SHANK_Z` (76), all measured on
+2026-10-26. The foot of the lever is a cam that lifts the gate, pinned 5 mm up, so the lever tips about its foot
+rather than a fixed pin; check the 2 mm gap on the real tap before taping the arm down. The pad may sit over one of
+the windows in the green shell. The ghost tap in the model shows the magnet, so you can check the gap.
 
 The slip ring sizes (`SLIP_*`) are typical for a 12.5 mm capsule ring, but listings differ. Measure yours: flange
 diameter and thickness, overall length from the flange top to the rotor tip, and the rotor stub's diameter and
@@ -75,7 +81,7 @@ ESP32-C3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
 5. Plug the rotor leads into that socket, push the plug down into the post, and set the cup on the column. Turn it
    until the key tabs drop into the socket slots. The key floats a little up and down, so bearing play doesn't load
    the slip ring. See [assembly](08-assembly.md#8-cup-onto-the-column).
-6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 30 mm above the shank.
+6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 15 mm above the pivot.
 7. Solder the sensor to the wire, push it into the arm pocket, and stick the arm to the tower with VHB tape so its tip
    sits 2 mm behind the magnet with the tap closed. Run the wire down the tower body (clear tape holds it) to a small
    3-pin plug just above the cup rim. A short lead with the matching socket goes from the rim down the cup channel

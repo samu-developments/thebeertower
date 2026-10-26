@@ -223,7 +223,7 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 
 1. Seat the tower in the cup with the **tap over the triangle marker**. The four ribs only let it in four ways, and
    only one of them puts the tap over the marker.
-2. **Magnet:** glue the spare 6×3 magnet to the back of the tap lever (the side facing the tower), 30 mm above the
+2. **Magnet:** glue the spare 6×3 magnet to the back of the tap lever (the side facing the tower), 15 mm above the
    shank, with epoxy.
 3. **Sensor:** solder the SS49E to the thin 3-core wire, flat face toward the lever, and push it into the pocket in
    the tip of `tap_sensor_arm`, legs down into the channel. Stick the arm to the tower with VHB tape so the tip sits
@@ -277,7 +277,4 @@ These come from the parts list and the macro and haven't been tried on real part
 
 - Measure the bearing and set its parameters.
 - Set `TAP_FROM_NOTCH_DEG` using the fit test ring, so that the cup marker shows the tap direction.
-- Measure `SPOUT_HEIGHT` (spout tip above the collar bottom, estimated 13 mm). It sets the raise.
-- Check `SPOUT_RADIUS` (default 118 mm). It only moves the ghost glass used for the clearance check.
-- Measure the tap lever (`LEVER_PIVOT_R`, `LEVER_LEAN`, `LEVER_T`, `TAP_SHANK_Z`) before printing the sensor arm,
-  and the slip ring (`SLIP_*`) before printing the cup.
+- Measure the slip ring (`SLIP_*`) before printing the cup. The tower and tap were measured on 2026-10-26.

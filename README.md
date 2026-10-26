@@ -46,8 +46,11 @@ Print the fit test rings first.
 
 ## Still to measure
 
-- The spout height above the collar bottom (`SPOUT_HEIGHT`, assumed 13 mm). It sets the raise.
 - The bearing (`BEARING_*` and the screw-hole circles).
 - The tap direction, using the fit test ring (`TAP_FROM_NOTCH_DEG`).
-- The tower top for the cover (`TOWER_D`, `GLASS_WALL_OD`, `GLASS_WALL_H`).
-- The tap lever, for the sensor arm (`LEVER_PIVOT_R`, `LEVER_LEAN`, `LEVER_T`, `TAP_SHANK_Z`), and the slip ring (`SLIP_*`).
+- The slip ring (`SLIP_*`).
+
+The tower and tap were measured on 2026-10-26: collar Ø105 × 50 with four half-round 5.5 mm grooves, 380 mm tall
+without the cover, green shell Ø146.5 over a Ø139 clear tube (3.5 mm wall) that sticks up 7 mm, spout 135 mm and
+lever pivot 99.5 mm from the axis, shank 76 mm and spout tip 13 mm above the collar bottom, and a 109 mm lever that
+stands upright when closed and tips 90° out to open.
