@@ -160,6 +160,8 @@ which is fine with the switch on or off.
 The post in the middle of the foot carries everything except the charger, the switch, the speaker and the
 microphone, which sit in the column wall. In the picture the column is cut away to show where things go.
 
+![Load cells on the foot](img/assembly/scale.png)
+
 1. **Load cells** (see [beer level](13-beer-level.md)): lay each cell on its pedestal on the seat floor, wires
    at the pedestal end and the arrow on the cell pointing down. Tape it in place, tip the foot onto its edge and
    screw it down with **2× M5×12** from underneath. Then screw an **M5×12** button head into the free end from

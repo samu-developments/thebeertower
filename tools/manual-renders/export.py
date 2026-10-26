@@ -154,6 +154,15 @@ sw = Part.makeBox(10, 13, 10, Vec(sw_r - 10, -6.5, SWITCH_Z - 5)).fuse(
      Part.makeCylinder(1.5, 11, Vec(sw_r + 12, 0, SWITCH_Z), Vec(1, 0, 0.25)))
 sw = rotated(sw, PORT_ANGLE + SWITCH_ANGLE)
 hw["switch"] = sw
+# load cells on their pedestals, M5 screws up into the fixed ends, domed M5 heads in the free ends; HX711 on the post at 270
+hw["load_cells"] = fuse_all(load_cells())
+fixed_s, free_s = cell_hole_s()
+cbore = Z_CELL0 - (12.0 - CELL_SCREW_ENGAGE)
+hw["m5_cells"] = fuse_all([screw_up(*cell_point(a, s), cbore - 2.75, 12, 5, 9.5, 2.75, True) for a in LOAD_CELL_ANGLES for s in fixed_s])
+hw["cell_domes"] = fuse_all([screw_down(*cell_point(a, free_s[0]), Z_DOME_TOP, 12, 5, 9.5, 2.75, True) for a in LOAD_CELL_ANGLES])
+hx = Part.makeBox(1.6, 21, 34, Vec(POST_R + 1.0, -10.5, Z_CELL0 + 2.0)).fuse(
+     Part.makeBox(3.0, 12, 12, Vec(POST_R + 2.6, -6, Z_CELL0 + 13.0)))
+hw["hx711"] = rotated(hx, 270.0)
 # lead shot + cork
 foot2d = trefoil_face()
 hw["cork"] = foot2d.extrude(Vec(0, 0, 2)).fuse(fuse_all([parts["glass_plate_%d" % n].common(Part.makeBox(400, 400, 2, Vec(-200, -200, 0))) for n in range(3)])).translate(Vec(0, 0, -2))
@@ -164,6 +173,6 @@ for k, v in list(parts.items()) + list(hw.items()):
 info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT, Z_POST_TOP=Z_POST_TOP,
             Z_PLATE=Z_PLATE, USB_Z=USB_Z, SWITCH_Z=SWITCH_Z, CUP_ROT=CUP_ROT, GAP_ANGLES=GAP_ANGLES,
             ACCESS=ACCESS_ANGLE + CUP_ROT, INNER_PCD=INNER_HOLE_PCD, channel=sensor_channel_angle() + CUP_ROT,
-            SOCKET_R=SOCKET_R, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
+            SOCKET_R=SOCKET_R, CELL_ANGLES=LOAD_CELL_ANGLES, Z_DOME_TOP=Z_DOME_TOP, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)

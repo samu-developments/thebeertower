@@ -18,10 +18,11 @@ const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_window", CLR, { op: 0
 const logoStrips = () => [P("logo_strips", 0xf2f2f2), P("logo_chips", 0xfff6d0, { glow: 1 })];
 const halo = () => [P("halo_ring", CLR, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 })];
 const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1 })];
+const scale = () => [P("load_cells", 0xc9ced3, { metal: 1 }), P("cell_domes", ST, { metal: 1 }), P("hx711", 0xb8322a)];
 const postElectronics = () => [
   P("battery_holder", BLK), P("cells", BLU), P("esp32_board", 0x1f3d7a), P("esp32_parts", 0xb8b8b8, { metal: 1 }),
   P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }),
-  P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57),
+  P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57), ...scale(),
 ];
 const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a),
   P("speaker", 0x3a3a3a, { metal: 1 }), P("mic", 0x1f6e3a)];
@@ -137,6 +138,29 @@ export const SCENES = {
     ],
   },
 
+  // 4a. Load cells the column stands on
+  scale: {
+    w: 1400, h: 850, panels: [
+      { rect: [0, 0, 700, 850], caption: "Three load cells on the foot (column off)", ...cam([0, 0, 28], 520, -35, 62),
+        parts: [...foot(), ...scale(), P("m5_cells", HL), P("m5_column", ST, { metal: 1 })],
+        labels: [
+          { t: "load cell: fixed end on its pedestal,\n2× M5×12 from under the foot", p: pol(45, 0, 37), dx: 60, dy: -200 },
+          { t: "M5×12 button head in the free end,\ndome up: the column stands on these", p: pol(47.6, 309.3, 40), dx: 40, dy: 170 },
+          { t: "HX711 on the post", p: [0, -19, 45], dx: -150, dy: -120 },
+          { t: "lift-stop bolts (from below)", p: pol(60, 240, 30), dx: 40, dy: 170 },
+        ] },
+      { rect: [700, 0, 700, 850], caption: "Section along a cell: the column rests on the dome", ...cam([...pol(44, 330, 30)], 260, 337.5, 12),
+        clip: { n: [-Math.cos(rad(337.5)), -Math.sin(rad(337.5)), 0], d: 42 },
+        parts: [P("foot_body", G, { clip: 1 }), P("column_body", G, { clip: 1 }), P("load_cells", 0xc9ced3, { metal: 1, clip: 1 }),
+                P("cell_domes", ST, { metal: 1, clip: 1 })],
+        labels: [
+          { t: "dome in the cone seat\nof the column pad", p: pol(47.6, 309.3, 39.5), dx: -150, dy: -130 },
+          { t: "load cell", p: pol(42, 337.5, 30), dx: 120, dy: 110 },
+          { t: "fixed end on the pedestal,\nscrewed from below", p: pol(47.6, 5.7, 23), dx: -40, dy: -200 },
+        ] },
+    ],
+  },
+
   // 4b. Speaker in the column wall
   speaker: {
     w: 1400, h: 800, panels: [
@@ -165,12 +189,12 @@ export const SCENES = {
           { t: "connect the charger, switch and\nspeaker wires before it goes on", p: [45, 0, 160], dx: 90, dy: 40 },
           { t: "post with the electronics", p: [-30, 0, 90], dx: -90, dy: 60 },
         ] },
-      { rect: [700, 0, 700, 950], caption: "Turn it over onto the column top, bolt from above", flip: 155,
+      { rect: [700, 0, 700, 950], caption: "Turn it over, lift-stop bolts from above", flip: 155,
         ...cam([0, 0, 120], 820, -60, 38),
         parts: [...foot(), ...column(), P("m5_column", HL, { o: [0, 0, 60] })],
         guides: [0, 120, 240].map(a => ({ raw: 1, pts: [[...pol(60, -a, 230)], [...pol(60, -a, 142)]], arrow: 1 })),
         labels: [
-          { t: "3× M5×12 button head\ninto the column inserts", raw: 1, p: pol(60, -240, 222), dx: 80, dy: -50 },
+          { t: "3× M5×12 into the column inserts:\nin until they touch, then back out a turn", raw: 1, p: pol(60, -240, 222), dx: 80, dy: -50 },
           { t: "ballast pockets", p: pol(70, 0, 20), dx: 40, dy: 120 },
           { t: "plate recess (next step)", p: pol(95, 60, 8), dx: -60, dy: 150 },
           { t: "column top rests on the bench", raw: 1, p: [-70, 0, 5], dx: -60, dy: 50 },

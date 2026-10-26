@@ -6,6 +6,8 @@ level and measure each pour as the weight that left the tower.
 
 ## How it works
 
+![Load cells on the foot, and a section along one](img/assembly/scale.png)
+
 The column doesn't sit on the foot any more. It stands on three small bar load cells inside it, 0.5 mm clear of the
 foot (`SCALE_GAP`). Everything above the cells is weighed: column, halo, bearing, cup, tower and beer. Tare it once
 with the tower empty, and whatever weight comes on top after that is beer.
