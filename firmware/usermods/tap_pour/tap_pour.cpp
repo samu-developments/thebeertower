@@ -43,7 +43,8 @@ namespace TapSound {
 
   bool begin(int8_t bclk, int8_t lrc, int8_t dout) {
 #if ESP_IDF_VERSION_MAJOR >= 5
-    i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
+    // AUTO: the AudioReactive mic takes the other I2S port, whichever starts first
+    i2s_chan_config_t chan_cfg = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_AUTO, I2S_ROLE_MASTER);
     chan_cfg.dma_desc_num = 8;
     chan_cfg.dma_frame_num = 256;
     chan_cfg.auto_clear = true;       // silence, not a buzz, when a sound ends

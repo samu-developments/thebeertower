@@ -25,7 +25,8 @@ From the table up:
 | 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
-[sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), and [AliExpress parts](docs/aliexpress-parts.md)
+[sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
+(microphone so the light follows music), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 
 ## Putting it together

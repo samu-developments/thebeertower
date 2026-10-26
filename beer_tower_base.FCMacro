@@ -10,6 +10,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - fit test: thin slice of the socket for checking collar fit and key alignment
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
   - speaker : seat and grille for a 40 mm speaker in the column wall (sounds when the tap opens)
+  - mic     : hole and flat spot for an I2S microphone in the column wall (light follows music)
 
 Usage:
   GUI      : Macro > Macros... > Execute
@@ -199,6 +200,13 @@ SPEAKER_PAD_WALL = 3.0          # pad material round the recess
 SPEAKER_OPENING_D = 32.0        # open area in front of the cone, behind the grille
 GRILLE_HOLE_D = 3.0
 GRILLE_PITCH = 4.5              # hex pattern, centre to centre
+
+# Microphone (INMP441 I2S module) behind a small hole in the column wall, so the light can follow music
+MIC_ANGLE = 120.0               # over a lobe, opposite the speaker (300) so it hears the room more than the tower
+MIC_Z = 82.0                    # at the waist, where the wall is closest to upright
+MIC_HOLE_D = 2.0
+MIC_FLAT_W = 16.0               # flat spot on the inside of the wall for the module and its foam ring
+MIC_FLAT_H = 18.0
 
 # Cup
 CUP_FLOOR = 8.0
@@ -604,6 +612,23 @@ def speaker_mount(outer):
     return pad, cutters
 
 
+def mic_flat_x():
+    """Distance from the axis to the flat spot the microphone module sits on."""
+    zs = [MIC_Z + MIC_FLAT_H * (i / 10.0 - 0.5) for i in range(11)]
+    return max(bore_radius(z) for z in zs) + 0.3
+
+
+def mic_cuts():
+    """
+    Hole through the wall for the microphone, and a flat spot on the inside for the module to sit on.
+    Built on +X, turned to MIC_ANGLE.
+    """
+    x_flat = mic_flat_x()
+    flat = Part.makeBox(x_flat - 30.0, MIC_FLAT_W, MIC_FLAT_H, Vec(30.0, -MIC_FLAT_W / 2.0, MIC_Z - MIC_FLAT_H / 2.0))
+    hole = Part.makeCylinder(MIC_HOLE_D / 2.0, 40.0, Vec(40.0, 0, MIC_Z), Vec(1, 0, 0))
+    return [rotated(flat, MIC_ANGLE), rotated(hole, MIC_ANGLE)]
+
+
 def make_column():
     outer = column_outer()
     shell = outer.cut(column_bore())
@@ -624,7 +649,7 @@ def make_column():
                      PORT_ANGLE + SWITCH_ANGLE)
 
     return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
-                   + [usb, switch] + speaker_cuts)
+                   + [usb, switch] + speaker_cuts + mic_cuts())
 
 
 # ----------------------------------------------------------------------------------------------

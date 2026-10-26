@@ -68,7 +68,7 @@ these are what to search for and what to check, with the links a web search foun
 
 ## Sound
 
-For the [speaker](11-sound.md). **Not live-checked yet:** AliExpress can't be opened from this session, so these are
+For the [speaker](11-sound.md) and the [microphone](12-music.md). **Not live-checked yet:** AliExpress can't be opened from this session, so these are
 what to search for and what to check. Pick by the same rule as above; both are well under 50 NOK, so take the
 best-rated listing.
 
@@ -77,6 +77,7 @@ best-rated listing.
 | I2S amplifier | Turns the ESP32's digital audio into power for the speaker. Amplifier and DAC on one small board, so nothing else is needed. | 1 (buy 2) | "MAX98357A I2S amplifier" | MAX98357**A** (the B has a different input format), 5 V, pins BCLK, LRC, DIN, GAIN, SD, GND, Vin, and a 2-pin screw terminal or pads for the speaker. About 18 × 19 mm. |
 | Speaker | Plays the sounds through the grille in the column. | 1 | "40mm speaker 4 ohm 3W" | **Ø40 mm**, 4 Ω (8 Ω also works, quieter), 3 W, with leads. Note the depth from the front rim to the back of the magnet: the seat allows up to 20 mm (`SPEAKER_DEPTH`). A flat front rim seats best. |
 | Speaker plug | Lets the column come off without cutting the speaker wires. | 1 pair | Use a spare 2-pin Dupont or JST pair | |
+| Microphone | Lets the light follow music in the room ([music mode](12-music.md)). Digital I2S, so no amplifier or noise from the LEDs. | 1 (buy 2) | "INMP441 I2S microphone module" | INMP441 (not the analog MAX4466/MAX9814), pins SCK, WS, SD, L/R, VDD, GND, 3.3 V. About 14 mm across; the wall's flat spot is 16 × 18 mm. Usually 15-30 NOK. |
 
 ## Total price
 

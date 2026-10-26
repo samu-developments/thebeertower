@@ -27,3 +27,5 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
 - A speaker seat and grille at the waist, over the third lobe gap (`SPEAKER_*`, `GRILLE_*`): a pad inside the wall
   that the 40 mm speaker's rim drops into, and 37 holes through the wall in front of it. The pad ends in a 45° point
   at the top, so it prints upside down without supports. See [sound](11-sound.md).
+- A Ø2 mm microphone hole at the waist over the lobe opposite the speaker (`MIC_*`), with a 16 × 18 mm flat spot
+  on the inside for the mic module. See [music mode](12-music.md).

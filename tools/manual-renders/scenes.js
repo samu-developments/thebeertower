@@ -23,7 +23,7 @@ const postElectronics = () => [
   P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57),
 ];
 const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a),
-  P("speaker", 0x3a3a3a, { metal: 1 })];
+  P("speaker", 0x3a3a3a, { metal: 1 }), P("mic", 0x1f6e3a)];
 
 // wires as point lists (world)
 const WIRES = {
@@ -36,6 +36,7 @@ const WIRES = {
   sensor: { c: GRY, r: 1.4, pts: [[0, 0, 151.5], [-2, -3, 135], [-2, -3, 40], [6, -3, 30], [20, -3, 30], [22, 12, 36], [-6, 18.8, 50]] },
   spkPlus: { c: RED, r: 1.2, pts: [[24.5, -2, 81], [23, -8, 83], pol(20, 330, 82), pol(20.5, 305, 82)] },
   spkMinus: { c: BLK, r: 1.2, pts: [[24.5, 2, 81], [23, -6, 79], pol(19.5, 330, 79), pol(20.5, 305, 79)] },
+  mic: { c: GRY, r: 1.4, pts: [pol(43, 120, 76), pol(36, 118, 74), [-13, 23, 72], [-9, 18.8, 70]] },
 };
 const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
 
@@ -111,12 +112,13 @@ export const SCENES = {
       { rect: [700, 0, 700, 900], caption: "Front of the post (ESP32, charger, switch)", ...cam([0, 0, 75], 380, 55, 14),
         clip: { n: [-Math.cos(rad(55)), -Math.sin(rad(55)), 0], d: 0 },
         parts: [...foot(), ...postElectronics(), ...wallElectronics(), P("column_body", G, { clip: 1 })],
-        wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor", "spkPlus", "spkMinus"]),
+        wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor", "spkPlus", "spkMinus", "mic"]),
         labels: [
           { t: "Lolin S3 Pro (ESP32-S3)\non the post", p: [0, 19.5, 60], dx: 90, dy: 120 },
           { t: "MAX98357A amp,\non the charger side", p: [19, 0, 74], dx: -130, dy: -60 },
           { t: "USB-C charger, its socket\nin the column slot", p: [44, 0, 50], dx: -120, dy: 60 },
           { t: "toggle switch, beside the USB slot", p: pol(52, 25, 42), dx: -150, dy: 40 },
+          { t: "INMP441 mic, over the\nhole in the column wall", p: pol(44, 120, 82), dx: -20, dy: -190 },
           { t: "LED + slip ring wires\nleave the post here", p: [17, 0, 31], dx: -60, dy: 130 },
           { t: "LED ring", p: [10, 22, 144], dx: 90, dy: -40 },
         ] },

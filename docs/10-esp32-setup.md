@@ -3,7 +3,8 @@
 The Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM) runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
 [`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the 12-LED uplight ring and gives you an app
 and a web page for colours and effects. The usermod reads the tap sensor, makes the light follow the pour and plays
-a sound through the speaker when the lever is pulled.
+a sound through the speaker when the lever is pulled. WLED's AudioReactive usermod, built in as well, reads the
+microphone so the light can follow music ([music mode](12-music.md)).
 See [tap sensor](09-tap-sensor.md) for how the sensor works and [assembly](08-assembly.md#3-wiring) for the wiring.
 
 Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that, updates go over Wi-Fi.
@@ -15,6 +16,7 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 | 3V3 | Hall sensor supply (never 5 V) |
 | GPIO3 | Hall sensor output (ADC1). It's also a boot-setup pin on the S3, which does nothing on a stock board; GPIO1 or GPIO2 work too, set in the usermod. |
 | GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN. See [sound](11-sound.md). |
+| GPIO15, GPIO16, GPIO17 | Microphone SCK, WS, SD. See [music mode](12-music.md). |
 | GPIO0 | The BOOT button. Leave it free. |
 | GPIO38 | The board's own RGB LED. Leave it free. |
 | GPIO11, 12, 13, 46 | The microSD slot (MOSI, SCK, MISO, CS). Leave them free. |
@@ -37,13 +39,16 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
 
    [env:beer_tower_s3]
    extends = env:esp32s3dev_16MB_opi
-   custom_usermods = tap_pour
+   custom_usermods = tap_pour audioreactive
+   build_flags = ${env:esp32s3dev_16MB_opi.build_flags}
+     -D UM_AUDIOREACTIVE_ENABLE -D SR_DMTYPE=1 -D SR_AGC=1
+     -D I2S_SDPIN=17 -D I2S_WSPIN=16 -D I2S_CKPIN=15
    ```
 
    `esp32s3dev_16MB_opi` matches the S3 Pro's module (16 MB flash, 8 MB octal PSRAM) and already has USB serial on
-   the native USB port. It uses WLED's 16 MB layout, which leaves about 10 MB for files (sounds). Its own
-   `custom_usermods` line adds audioreactive, which would also want the I2S port; the `custom_usermods = tap_pour`
-   line replaces it, so keep it as it is.
+   the native USB port. It uses WLED's 16 MB layout, which leaves about 10 MB for files (sounds). The
+   `build_flags` lines turn AudioReactive on and point it at the I2S microphone pins, so it needs no setup in the
+   web page. The amp and the mic each get one of the S3's two I2S ports.
 4. Build: `pio run -e beer_tower_s3`. The first build downloads the toolchain and takes a few minutes.
 
 ## 2. Flash it

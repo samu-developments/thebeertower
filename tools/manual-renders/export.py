@@ -122,6 +122,11 @@ spk = Part.makeCylinder(SPEAKER_D / 2, 2.5, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(1, 
       Part.makeCone(SPEAKER_D / 2 - 1.5, 12.0, 6.0, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(-1, 0, 0))).fuse(
       Part.makeCylinder(11.0, SPEAKER_DEPTH - 8.5, Vec(xs - SPEAKER_DEPTH, 0, SPEAKER_Z), Vec(1, 0, 0)))
 hw["speaker"] = rotated(spk, SPEAKER_ANGLE)
+# INMP441 microphone module on the flat spot inside the wall at MIC_ANGLE, its sound port over the hole
+xm = mic_flat_x()
+mic = Part.makeBox(1.2, 14, 14, Vec(xm - 1.2, -7, MIC_Z - 7)).fuse(
+      Part.makeBox(2.5, 14, 2.5, Vec(xm - 3.7, -7, MIC_Z - 7)))                                   # pin header
+hw["mic"] = rotated(mic, MIC_ANGLE)
 # toggle switch through the column at SWITCH_Z, beside the USB slot
 sw_r = column_radius((SWITCH_Z - Z_COL_BOT) / (Z_COL_TOP - Z_COL_BOT)) - COLUMN_WALL - FLUTE_AMP - 1.0
 sw = Part.makeBox(10, 13, 10, Vec(sw_r - 10, -6.5, SWITCH_Z - 5)).fuse(

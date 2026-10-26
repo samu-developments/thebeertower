@@ -57,6 +57,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
   See [tap sensor](09-tap-sensor.md).
+- Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
   leads. See [sound](11-sound.md).
 - Two 3-pin plug and socket pairs (Dupont or JST-SH): one for the sensor wire at the post, one at the cup rim so
@@ -127,8 +128,9 @@ battery socket empty; power comes from the charger module.
 | Switched 5 V and GND | Amp Vin and GND | Red / black, from the ESP32's 5V and GND pins |
 | ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
 | Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
+| ESP32 3V3, GND, GPIO15, GPIO16, GPIO17 | Mic VDD, GND (and L/R), SCK, WS, SD, through a 5-pin plug, about 15 cm | Thin |
 
-Leave the wires to the charger, the switch and the speaker about 15-20 cm long. They sit in the column wall, and the
+Leave the wires to the charger, the switch, the speaker and the microphone about 15-20 cm long. They sit in the column wall, and the
 column has to come down over the post after they're connected.
 
 The sensor socket is the end of a short lead that runs **up** the inside of the post and out of the hole in the post
@@ -147,8 +149,8 @@ which is fine with the switch on or off.
 
 ![Electronics on the post](img/assembly/electronics.png)
 
-The post in the middle of the foot carries everything except the charger, the switch and the speaker, which sit in
-the column wall. In the picture the column is cut away to show where things go.
+The post in the middle of the foot carries everything except the charger, the switch, the speaker and the
+microphone, which sit in the column wall. In the picture the column is cut away to show where things go.
 
 1. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
    the middle, then down through the cap hole. They come out of the slot at the foot of the post. Fix the ring with
@@ -181,10 +183,15 @@ the column wall. In the picture the column is cut away to show where things go.
 
    ![Speaker in the column](img/assembly/speaker.png)
 
-4. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm
-   seat on top of the foot. The speaker ends up facing the lobe gap between the USB slot and the battery.
-5. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
-6. Bolt the foot to the column with **3× M5×12** button heads through the deep counterbores near the middle.
+4. **Microphone:** cut a ring of double-sided foam tape the size of the module with a 3 mm hole in the middle.
+   Stick the module onto the flat spot inside the wall at the waist, opposite the speaker, with the module's tiny
+   sound hole over the Ø2 mm hole in the wall. Plug its 5-pin lead into the ESP32's lead. See
+   [music mode](12-music.md).
+5. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm
+   seat on top of the foot. The speaker ends up facing the lobe gap between the USB slot and the battery, and the
+   microphone over the lobe on the ESP32 side.
+6. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
+7. Bolt the foot to the column with **3× M5×12** button heads through the deep counterbores near the middle.
    Snug, not tight; the inserts are in plastic.
 
 ## 6. Glass plates, ballast and cork
