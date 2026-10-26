@@ -61,7 +61,8 @@ The **Info** page shows the sound level live, which is the quickest check that t
 
 ## Presets
 
-Make a **Preset 3, "Music"** on the main page: pick an audio-reactive effect that suits 12 LEDs in a ring, for example
+Make a **Preset 3, "Music"** on the main page: pick an audio-reactive effect that suits 12 LEDs in a ring for the
+uplight segment (the logos can pulse along on their own segment), for example
 **Gravcenter**, **Puddlepeak** or **Ripple Peak**, with an amber or party palette. Switch to it from the app when the
 music starts. To have the tower always follow the music when nobody is pouring, set it as the boot preset instead of
 "Idle".

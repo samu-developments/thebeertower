@@ -79,6 +79,19 @@ best-rated listing.
 | Speaker plug | Lets the column come off without cutting the speaker wires. | 1 pair | Use a spare 2-pin Dupont or JST pair | |
 | Microphone | Lets the light follow music in the room ([music mode](12-music.md)). Digital I2S, so no amplifier or noise from the LEDs. | 1 (buy 2) | "INMP441 I2S microphone module" | INMP441 (not the analog MAX4466/MAX9814), pins SCK, WS, SD, L/R, VDD, GND, 3.3 V. About 14 mm across; the wall's flat spot is 16 × 18 mm. Usually 15-30 NOK. |
 
+## Glowing logos
+
+For the [light boxes behind the CAPRA logos](05-cup.md#glowing-logos). **Not live-checked yet**, like the two
+sections above. Both are under 50 NOK, so take the best-rated listing.
+
+| Part | Why you need it | Need | Search for | What to check |
+|---|---|---|---|---|
+| LED strip | 5 LEDs behind each of the three logos, so they light up. On the same data line as the uplight ring. | 25 cm (buy 1 m) | "WS2812B LED strip 60 LEDs/m 5V IP30" | **WS2812B, 5 V, 60 LEDs/m, 10 mm wide, IP30** (bare, no silicone: thinner and it sticks better). Black or white PCB both work. Not WS2811 (12 V, 3 LEDs per chip) or SK6812 RGBW (WLED needs a different LED type for it). |
+| 6-pin plug and socket | Joins the slip ring's six rotor leads to the post: three for the sensor, three for the logos. Replaces the 3-pin pair at the post. | 1 pair | "JST SH 1.0 6 pin" or a 6-pin Dupont housing | Small enough to push down through the post cap hole (Ø10.6 with the other wires). |
+| Aluminium tape | Closes the open bottom of each light box, so the light stays in and doesn't shine onto the column. | ~30 cm | "aluminium foil tape 20mm" | Any self-adhesive foil tape 15-25 mm wide. Often already in a toolbox. |
+
+The clear PETG for `cup_glow` is the same filament as the cup window and the halo.
+
 ## Total price
 
 The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr
@@ -108,7 +121,7 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 
 Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
 [tap sensor](#tap-sensor) and [sound](#sound) parts aren't in this total yet, since their listings haven't been
-checked live; they add roughly 40-80 NOK and 30-60 NOK.
+checked live; they add roughly 40-80 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK.
 
 ## Integrated options
 

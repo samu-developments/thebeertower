@@ -78,13 +78,18 @@ for ESP32-S3 straight from Chrome (pick the 16 MB build). It has no `tap_pour`, 
 |---|---|---|
 | LED type | WS281x | The ring is WS2812B. |
 | Colour order | GRB | WS2812 standard. If red and green are swapped, this is wrong. |
-| Length | 12 | The uplight ring. There are no other LEDs (the halo LEDs were dropped). |
+| Length | 27 | The uplight ring (12), then the logo strips in the cup (3 × 5). |
 | GPIO | 4 | The data pin. |
 | Automatic brightness limiter | On | |
-| Maximum current | 700 mA | Keeps the 2 A boost module and the cells comfortable. 12 LEDs at full white could draw about 720 mA. |
+| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 27 LEDs at full white could draw about 1.6 A. |
 | Apply preset at boot | 1 | The "Idle" preset from step 6. Set it once the preset exists. |
 
-Save. The ring should light up, and the colour wheel on the main page should change it.
+Save. The ring and the logos should light up, and the colour wheel on the main page should change them.
+
+Then split the strip into two segments on the main page, under **Segments**: segment 0 from LED 0 to 12 (the
+uplight; WLED's stop number is one past the last LED) and segment 1 from 12 to 27 (the logos). Name them "Uplight"
+and "Logos". Each can now have its own colour, effect and brightness, and the presets below store both. A steady warm
+white or amber on the logos at about half brightness looks best and leaves the current budget to the uplight.
 
 ## 5. Calibrate the tap sensor
 
@@ -125,10 +130,11 @@ The sound settings (`sound`, `volume`, `soundGap`, `closeSound` and the amp pins
 
 Make these on the main page, then save each with **Presets → + Preset**:
 
-1. **Preset 1, "Idle":** what the tower shows normally, for example a slow amber Breathe. Set it as the boot preset
-   (step 4).
+1. **Preset 1, "Idle":** what the tower shows normally, for example a slow amber Breathe on the uplight and a steady
+   warm white on the logos. Set it as the boot preset (step 4).
 2. **Preset 2, "Pour":** an effect whose speed and intensity matter, for example Fire 2012 or Rain with an amber or
-   gold palette. The usermod switches to it when the tap opens and scales it with the opening.
+   gold palette. The usermod switches to it when the tap opens and scales it with the opening, on every selected
+   segment. Leave the logos unselected in this preset if they should stay steady while you pour.
 
 ## 7. Sounds
 
@@ -150,3 +156,5 @@ presets stay. Back them up first under **Config → Security & Updates → Backu
 | First LED flickers or wrong colours | The 330 Ω resistor and the 1000 µF capacitor are missing, or colour order isn't GRB. |
 | Everything switches off after a while | The boost module turns off when the load drops under about 50 mA. Leave a little light on in the idle preset. |
 | "Tap open" stuck at 0 % | Magnet too far from the sensor, sensor in the wrong way round (flat face to the magnet), or a slip ring wire swapped. |
+| Logos dark, ring fine | Ring DOUT not on the slip ring's data circuit, a strip piece in backwards (the arrows must point away from the feed groove), or Length still 12. |
+| Tap reading jumps when the logos change | The logo GND shares the sensor's slip ring circuit. Give it its own. |

@@ -2,8 +2,8 @@
 
 The rotating socket the tower collar drops into. Made by `beer_tower_base.FCMacro`.
 
-**Prints:** `cup_body` (green) + `cup_window` (clear) + `cup_inlay` (white), as one multi-colour object, floor on
-the bed.
+**Prints:** `cup_body` (green) + `cup_window` (clear) + `cup_inlay` (white) + `cup_glow` (clear), as one multi-colour
+object, floor on the bed. `cup_window` and `cup_glow` can share the same clear or translucent PETG.
 
 ## Socket
 
@@ -28,11 +28,38 @@ the bed.
 
 ## Decoration (`cup_inlay`)
 
-White, flush with the surface, 0.8 mm deep:
+White, flush with the surface:
 - the goat head and CAPRA, three times around the cup: one opposite the tap and one 60° to each side, never behind it
-  (`LOGO_*`);
-- a thin accent ring 20 mm above the cup bottom;
+  (`LOGO_*`). They light up, see below;
+- a thin accent ring 20 mm above the cup bottom, 0.8 mm deep;
 - a small triangle that marks the tap direction.
+
+## Glowing logos
+
+![Glowing logos](img/assembly/glow.png)
+
+The uplight ring can't light the logos: it shines straight up through the window, and behind the logos there was
+20 mm of solid green wall with the tower collar behind that. So each logo now has its own light:
+
+- **The logos go right through the green skin** (`LOGO_DEPTH` 2 mm). The outer 0.6 mm is white (`cup_inlay`,
+  `LOGO_FACE`), so they look as before when the light is off and the white spreads the light when it's on. The 1.4 mm
+  behind it is clear (`cup_glow`) and carries the light through.
+- **A light box behind each logo**, hollow inside the cup wall: from the cup underside up to just above the logo,
+  between the logo skin and a back wall 61.5 mm from the axis (`GLOW_BOX_RI`). That leaves 8 mm of wall round the
+  socket. The roof slopes at 45° to a 5 mm bridge, so it prints without supports. The boxes are open at the bottom,
+  which is how the LEDs go in.
+- **5 LEDs per logo**, cut from a 60 LED/m WS2812B strip (10 mm wide) and stuck on the back wall facing the logo,
+  about 8 mm behind it. The macro prints how many fit.
+- **Wiring:** a groove (3.5 wide, 3 deep) round the cup underside (r 58-62) links the three boxes, and a 3.5 mm wide groove
+  (`GLOW_FEED_*`) runs in to the slip ring under the window. It is 5 mm deep, so the wires stay clear of the
+  inner-ring screw heads turning in their groove. The strips are fed through the slip ring's three spare circuits
+  and chained after the uplight ring on the same data line. See [electronics](07-electronics.md#glowing-logos).
+- After the strips are in, close each box's bottom with a strip of aluminium tape. It keeps the light in and stops it
+  shining down onto the column.
+
+The boxes stay clear of the detent magnets, and the macro stops with an error if a parameter change makes them meet.
+They also clear a Ø120 mm bearing, but check the outer-ring screw circle against the groove (r 58) once the bearing
+is measured; the macro checks that too.
 
 ## Fit test ring
 

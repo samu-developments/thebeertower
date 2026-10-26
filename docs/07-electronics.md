@@ -9,7 +9,9 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 - Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM, microSD slot) running WLED. Its 16 MB leaves about 10 MB for
   sound files, roughly 4 minutes, and room for the planned web page that sets which sounds play when.
 - IP5306-type USB-C charge/boost module (5 V, 2.1 A), with 2× protected 18650 cells in a parallel holder
-- WS2812 12-LED ring on top of the LED post. It shines up through the cup window into the beer. It's the only light.
+- WS2812 12-LED ring on top of the LED post. It shines up through the cup window into the beer.
+- 15 LEDs of WS2812B strip (60/m), 5 in a light box behind each CAPRA logo on the cup, chained after the ring. See
+  [glowing logos](#glowing-logos).
 - Mini toggle switch (Ø6 mm), 330 Ω resistor, 1000 µF capacitor, wire
 - SS49E linear hall sensor behind the tap lever, wired through a slip ring. See [tap sensor](09-tap-sensor.md).
 - MAX98357A I2S amplifier and a 40 mm 4 Ω 3 W speaker, for the sounds when the tap opens. See [sound](11-sound.md).
@@ -34,7 +36,8 @@ firmware in [ESP32 setup](10-esp32-setup.md).
   sound hole over the Ø2 mm hole in the wall. Its lead plugs into the ESP32 before the column goes on.
 - **LED ring:** on the post cap. Its wires go down through the cap hole and out of the slot at the foot of the post.
 - **Slip ring:** hangs under the cup window, its keyed rotor in the socket on the post cap. Its rotor leads plug into
-  a sensor lead that comes up through the post.
+  a 6-pin socket: the sensor lead that comes up through the post, and three short wires from the LED ring's output
+  pads for the logo LEDs.
 
 ## Why the Lolin S3 Pro
 
@@ -56,8 +59,27 @@ capacitor across the ring's 5 V and GND. Tap sensor: ESP32 3V3 → sensor Vcc, G
 three circuits of the slip ring. Amp: 5 V and GND from the same rail, ESP32 GPIO5/6/7 → BCLK/LRC/DIN, speaker on its
 screw terminal. Microphone: 3V3 and GND (L/R to GND too), GPIO15/16/17 → SCK/WS/SD.
 
-Current: LEDs capped at 0.7 A, ESP32 up to about 0.35 A, amp up to about 0.75 A at full volume. That's about 1.8 A
-at worst, inside the charger's 2.1 A.
+Logo LEDs: the ring's DOUT, 5V and GND pads → slip ring → the three logo strips in a chain. See below.
 
-In WLED, set 12 LEDs on GPIO4 and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
+Current: LEDs capped at 0.7 A, ESP32 up to about 0.35 A, amp up to about 0.75 A at full volume. That's about 1.8 A
+at worst, inside the charger's 2.1 A. The logo LEDs don't change this: the 0.7 A cap covers all 27 LEDs together,
+so WLED dims them all a little if everything is at full white at once.
+
+In WLED, set 27 LEDs on GPIO4 (12 ring + 15 logos) and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
 usermod; see [ESP32 setup](10-esp32-setup.md).
+
+## Glowing logos
+
+The uplight ring can't reach the logos (it points up into the beer, and the logos sat in front of solid wall), so
+each logo has a light box with 5 LEDs behind it. The cup side is in [cup](05-cup.md#glowing-logos).
+
+- **Data:** the logo strips are LEDs 13-27 on the same GPIO4 line. The ring's DOUT pad feeds them, so there's no
+  new ESP32 pin and no second resistor.
+- **Through the slip ring:** the sensor uses 3 of its 6 circuits; the logos take the other 3 (5 V, GND, data). The
+  logo GND gets its own circuit instead of sharing the sensor's: the LED current through the thin ring contacts
+  would otherwise shift the sensor's ground and make the tap reading jump with the light.
+- **Current through the slip ring:** 15 LEDs can draw up to about 0.75 A at full white, but the 0.7 A cap holds the
+  whole chain below that. 12.5 mm capsule rings are usually rated 1-2 A per circuit; check the listing.
+- **In WLED** make two segments, LEDs 0-11 (uplight) and 12-26 (logos), so the logos can run their own colour or
+  effect. Details in [ESP32 setup](10-esp32-setup.md#4-led-settings).
+

@@ -6,7 +6,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
   fs.readFile(f, (e, d) => { if (e) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': types[path.extname(f)] || 'application/octet-stream' }); r.end(d); }); });
 srv.listen(8765, async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const names = process.argv.length > 2 ? process.argv.slice(2) : ['overview', 'inserts', 'magnets', 'electronics', 'speaker', 'wiring', 'column', 'plates', 'cupbearing', 'cupon', 'sensor', 'final'];
+  const names = process.argv.length > 2 ? process.argv.slice(2) : ['overview', 'inserts', 'magnets', 'electronics', 'speaker', 'wiring', 'column', 'plates', 'cupbearing', 'cupon', 'sensor', 'glow', 'final'];
   const outDir = path.join(root, '..', '..', 'docs', 'img', 'assembly');
   fs.mkdirSync(outDir, { recursive: true });
   for (const n of names) {

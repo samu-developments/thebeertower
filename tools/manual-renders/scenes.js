@@ -14,7 +14,8 @@ const off = (list, o, extra = {}) => list.map(p => ({ ...p, o: p.o ? p.o.map((v,
 const foot = () => [P("foot_body", G, { id: "foot" }), P("foot_inlay", W)];
 const plates = () => [0, 1, 2].map(i => P(`glass_plate_${i}`, G));
 const column = () => [P("column_body", G, { id: "col" })];
-const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_window", CLR, { op: 0.6 }), P("cup_inlay", W)];
+const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_window", CLR, { op: 0.6 }), P("cup_inlay", W), P("cup_glow", CLR)];
+const logoStrips = () => [P("logo_strips", 0xf2f2f2), P("logo_chips", 0xfff6d0, { glow: 1 })];
 const halo = () => [P("halo_ring", CLR, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 })];
 const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1 })];
 const postElectronics = () => [
@@ -38,6 +39,17 @@ const WIRES = {
   spkMinus: { c: BLK, r: 1.2, pts: [[24.5, 2, 81], [23, -6, 79], pol(19.5, 330, 79), pol(20.5, 305, 79)] },
   mic: { c: GRY, r: 1.4, pts: [pol(43, 120, 76), pol(36, 118, 74), [-13, 23, 72], [-9, 18.8, 70]] },
 };
+// cup frame (tap marker at 0) to world, with the cup turned upside down about X and lifted 70
+const fpol = (r, cupDeg, z) => pol(r, -(cupDeg + 60), z);
+const LBL1 = [
+  { t: "open bottom of a light box:\nstick the strip on its back wall", p: fpol(66, 180, -80), dx: 10, dy: -150 },
+  { t: "3 LED wires from the slip ring,\nin a groove under the window", p: fpol(30, 90, -80), dx: 20, dy: 290 },
+  { t: "groove links\nthe boxes", p: fpol(59.8, 240, -80), dx: 40, dy: -200 },
+];
+const LBL2 = [
+  { t: "5 LEDs of a WS2812B strip\nbehind each logo", p: pol(61.9, 236, 187.5), dx: 40, dy: 210 },
+  { t: "logos go through the green:\nwhite face, clear behind", p: pol(73.3, 252, 190), dx: -20, dy: -170 },
+];
 const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
 
 export const SCENES = {
@@ -269,6 +281,26 @@ export const SCENES = {
           { t: "across the floor to the\nhole above the slip ring", p: pol(20, 38, 172), dx: 20, dy: 200 },
           { t: "hot glue seals the hole", p: [0, 0, 172], dx: -150, dy: 80 },
         ] },
+    ],
+  },
+
+  // 8b. Glowing logos: LED strip in each light box, fed through the slip ring
+  glow: {
+    w: 1500, h: 900, panels: [
+      { rect: [0, 0, 560, 900], caption: "Cup upside down: a strip in each light box", fov: 24,
+        ...cam([0, 0, -95], 700, -90, 70),
+        parts: [...off([...cup(), ...logoStrips()], [0, 0, 0]).map(p => ({ ...p, rx: 180, o: [0, 0, 70] }))],
+        wires: [{ c: YEL, r: 1.2, pts: [[0, 0, -81.5], fpol(30, 90, -81.5), fpol(55, 90, -81.5), fpol(60, 95, -86), fpol(62, 98, -100)] },
+                { c: YEL, r: 1.2, pts: [fpol(62, 22, -100), fpol(60, 18, -86), fpol(59.8, 5, -81.5), fpol(59.8, -5, -81.5), fpol(60, -18, -86), fpol(62, -22, -100)] },
+                { c: YEL, r: 1.2, pts: [fpol(62, -98, -100), fpol(60, -102, -86), fpol(59.8, -115, -81.5), fpol(59.8, -125, -81.5), fpol(60, -138, -86), fpol(62, -142, -100)] }],
+        labels: LBL1 },
+      { rect: [560, 0, 470, 900], caption: "See-through: strip behind the logo", fov: 20, ...cam([0, 0, 186], 560, 240, 12),
+        parts: [P("cup_body", G, { op: 0.28 }), P("cup_inlay", W), ...logoStrips(), ...halo(), ...column()],
+        labels: LBL2 },
+      { rect: [1030, 0, 470, 900], caption: "Lit (light boxes on)", fov: 20, ...cam([0, 0, 200], 620, 240, 10),
+        parts: [P("cup_body", G), P("inlay_rest", W), P("logo_face", 0xfff1c8, { glow: 1 }), ...halo(), ...column(),
+                P("ghost_tower", 0x2f6b4a), P("ghost_tube", 0xbfbfbf, { op: 0.25 })],
+        labels: [] },
     ],
   },
 

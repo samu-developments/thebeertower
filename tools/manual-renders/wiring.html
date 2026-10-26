@@ -85,10 +85,12 @@
   <text x="134" y="764" class="s">40 mm 4 Ω 3 W, column wall</text>
 
   <!-- LED ring -->
-  <rect class="box" x="650" y="300" width="210" height="120"/>
+  <rect class="box" x="650" y="300" width="210" height="140"/>
   <text x="666" y="330" class="t">12-LED WS2812 ring</text>
   <text x="666" y="352" class="s">on the post cap</text>
-  <text x="656" y="408" class="pin">5V</text><text x="718" y="408" class="pin">GND</text><text x="788" y="408" class="pin">DIN</text>
+  <text x="656" y="428" class="pin">5V</text><text x="718" y="428" class="pin">GND</text><text x="788" y="428" class="pin">DIN</text>
+  <text x="852" y="374" class="pin" text-anchor="end">5V</text><text x="852" y="392" class="pin" text-anchor="end">GND</text>
+  <text x="852" y="410" class="pin" text-anchor="end">DOUT</text>
   <!-- capacitor, across 5V and GND at the ring's leads -->
   <line x1="686" y1="492" x2="714" y2="492" stroke="#333" stroke-width="3"/>
   <path d="M 686 502 Q 700 497 714 502" stroke="#333" stroke-width="3" fill="none"/>
@@ -102,7 +104,15 @@
   <text x="876" y="590" class="t">Slip ring</text>
   <text x="876" y="612" class="s">rotor leads ←</text>
   <text x="876" y="630" class="s">→ housing leads</text>
-  <text x="876" y="652" class="s">use 3 of 6</text>
+  <text x="876" y="652" class="s">all 6 used:</text>
+  <text x="876" y="670" class="s">3 sensor, 3 LED</text>
+
+  <!-- logo LEDs -->
+  <rect class="box" x="1110" y="300" width="230" height="170"/>
+  <text x="1126" y="330" class="t">Logo LEDs</text>
+  <text x="1126" y="352" class="s">3 × 5 WS2812B (60/m strip),</text>
+  <text x="1126" y="370" class="s">one piece per light box</text>
+  <text x="1126" y="414" class="pin">5V</text><text x="1126" y="434" class="pin">GND</text><text x="1126" y="454" class="pin">DIN</text>
 
   <!-- sensor -->
   <rect class="box" x="1110" y="560" width="230" height="190"/>
@@ -118,16 +128,25 @@
   <path class="w r" d="M 570 192 L 610 192 L 610 150 L 640 150"/>
   <path class="w r" d="M 800 150 L 880 150 L 880 270 L 610 270 L 610 508 L 580 508"/>
   <path class="w r" d="M 610 460 L 700 460"/>
-  <path class="w r" d="M 670 460 L 670 420"/>
+  <path class="w r" d="M 670 460 L 670 440"/>
   <!-- ground -->
   <path class="w k" d="M 570 228 L 595 228 L 595 548 L 580 548"/>
-  <path class="w k" d="M 595 530 L 735 530 L 735 420"/>
+  <path class="w k" d="M 595 530 L 735 530 L 735 440"/>
   <!-- cap across 5V/GND at LED -->
   <path class="w r" d="M 700 460 L 700 492" style="stroke-width:2"/>
   <path class="w k" d="M 700 502 L 700 530" style="stroke-width:2"/>
   <!-- data -->
   <path class="w y" d="M 580 628 L 742 628"/>
-  <path class="w y" d="M 802 619 L 805 619 L 805 420"/>
+  <path class="w y" d="M 802 619 L 805 619 L 805 440"/>
+  <!-- logo LEDs: chained after the ring, through the other 3 slip ring circuits -->
+  <path class="w r" d="M 860 370 L 905 370 L 905 560"/>
+  <path class="w k" d="M 860 388 L 920 388 L 920 560" style="stroke-width:2.5"/>
+  <path class="w y" d="M 860 406 L 935 406 L 935 560"/>
+  <path class="w r" d="M 955 560 L 955 410 L 1110 410"/>
+  <path class="w k" d="M 970 560 L 970 430 L 1110 430" style="stroke-width:2.5"/>
+  <path class="w y" d="M 985 560 L 985 450 L 1110 450"/>
+  <text x="1000" y="500" class="s">its own GND circuit, so the</text>
+  <text x="1000" y="516" class="s">LED current can't shift the sensor</text>
   <!-- sensor via slip ring -->
   <path class="w o" d="M 580 588 L 860 588"/>
   <path class="w k" d="M 580 548 L 600 548 L 600 603 L 860 603" style="stroke-width:2.5"/>

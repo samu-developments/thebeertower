@@ -20,7 +20,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `glass_plate` | green | 3 | The same STL three times. |
 | `column_body` | green | 1 | Upside down, top plate on the bed. |
 | `halo_ring` | clear | 1 | |
-| `cup_body` + `cup_window` + `cup_inlay` | green + clear + white | 1 | Floor on the bed. |
+| `cup_body` + `cup_window` + `cup_inlay` + `cup_glow` | green + clear + white + clear | 1 | Floor on the bed. Window and glow can share one clear PETG. |
 | `tap_sensor_arm` | green | 1 | Upright as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
 | `fit_test_ring` | any | 1 | Print this first, see [before you start](#before-you-start). |
@@ -53,6 +53,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - USB-C 5 V charge/boost module (IP5306 type)
 - 2× protected 18650 cells and a 2-cell **parallel** holder
 - 12-LED WS2812 ring
+- For the glowing logos: 15 LEDs (25 cm) of 5 V WS2812B strip, 60 LEDs/m, 10 mm wide, bare (IP30), plus a roll of
+  aluminium tape. See [cup](05-cup.md#glowing-logos).
 - Mini toggle switch (6 mm thread), 330 Ω resistor, 1000 µF 16 V capacitor
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
@@ -60,8 +62,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
   leads. See [sound](11-sound.md).
-- Two 3-pin plug and socket pairs (Dupont or JST-SH): one for the sensor wire at the post, one at the cup rim so
-  the tower lifts off for cleaning
+- A 6-pin plug and socket pair (Dupont or JST-SH) for the slip ring at the post (sensor and logo LEDs), and a
+  3-pin pair at the cup rim so the tower lifts off for cleaning
 - About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
   than a 305 mm roll: cut the plate tip that sticks out as a separate patch, or use the 40 cm roll.
 
@@ -124,7 +126,8 @@ battery socket empty; power comes from the charger module.
 | Charger 5V− | ESP32 GND and LED ring GND | Black |
 | ESP32 GPIO4 | 330 Ω resistor, then LED ring DIN | Yellow, resistor close to the ESP32 |
 | 1000 µF capacitor | Across LED ring 5V and GND, at the ring | Long leg (+) to 5V |
-| ESP32 3V3, GND, GPIO3 | Sensor socket (3-pin, female), about 25 cm | 3-core |
+| ESP32 3V3, GND, GPIO3 | Slip ring socket (6-pin, female), pins 1-3, about 25 cm | 3-core |
+| LED ring DOUT, 5V, GND (its output pads) | Slip ring socket pins 4-6 (data, 5 V, GND), about 15 cm | Thin, for the logo LEDs |
 | Switched 5 V and GND | Amp Vin and GND | Red / black, from the ESP32's 5V and GND pins |
 | ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
 | Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
@@ -155,8 +158,9 @@ microphone, which sit in the column wall. In the picture the column is cut away 
 1. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
    the middle, then down through the cap hole. They come out of the slot at the foot of the post. Fix the ring with
    a few dots of hot glue at its edge.
-2. **Sensor socket lead:** push it up through the post from the bottom slot and out of the cap hole, next to the LED
-   wires. Leave the socket lying on the cap for now.
+2. **Slip ring socket lead:** push the sensor lead up through the post from the bottom slot and out of the cap hole,
+   next to the LED wires. Solder the three logo wires to the ring's output pads (DOUT, 5V, GND) and put them in the
+   same 6-pin socket. Leave the socket lying on the cap for now.
 3. **Battery holder** against the post on the side facing away from the USB slot (the slot is over one lobe; the
    holder goes over the lobe gap opposite it). Hold it with two zip ties through the slots in the post. Cells in.
 4. **ESP32 (Lolin S3 Pro)** flat and upright against the post, a quarter turn round from the battery, its bottom
@@ -218,10 +222,22 @@ With the base still upside down:
 2. **Washers for the inner ring:** put a drop of superglue on each of the four M3 inserts in the column top and stick
    the washers (two per insert if they're 0.5 mm) on, centred over the holes. They're impossible to place later.
 3. **Slip ring:** turn the cup upside down on the bench. Glue the slip ring's flange into the round pocket under the
-   window with epoxy, threading its housing leads up through the hole in the window.
-4. **Key:** push `slip_ring_key` onto the rotor stub, tabs out, and glue it with superglue. Cut the rotor leads to
-   about 6 cm and crimp or solder the 3-pin plug onto the three you use. Note which colours they are.
-5. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
+   window with epoxy. Thread three of its housing leads up through the hole in the window for the sensor, and lay
+   the other three into the deep groove that runs out from under the flange, for the logo LEDs.
+4. **Logo LEDs:** cut three pieces of 5 LEDs from the strip. Run the three logo leads from step 3 along the deep
+   groove to the light box it leads into. Solder them to the input end (DIN, 5V, GND) of the first piece and stick it
+   on the back wall of that box, LEDs facing out, with the strip's arrows pointing away from the groove. Link the
+   next box with three short wires in the groove round the underside, and so on round the cup. Hold the wires in
+   the grooves with dabs of hot glue, so nothing hangs below the underside. Close each box's open bottom with
+   aluminium tape. If the harness is still on the bench, plug the slip ring into it and check that all 15 light up
+   before the bearing covers the grooves.
+
+   ![Glowing logos](img/assembly/glow.png)
+
+5. **Key:** push `slip_ring_key` onto the rotor stub, tabs out, and glue it with superglue. Cut the rotor leads to
+   about 6 cm and crimp or solder all six into the 6-pin plug, matching the socket: sensor 3V3, GND, out, then logo
+   data, 5 V, GND. Note which colours they are.
+6. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
    ring with **4× M3×10**, a washer under the ring on each screw, so the ring stands off the cup. The screw heads end
    up on the bearing side, facing the column. They run in a groove in the column top.
 
@@ -229,7 +245,7 @@ With the base still upside down:
 
 ![Cup onto the column](img/assembly/cupon.png)
 
-1. Plug the slip ring's rotor plug into the sensor socket lying on the post cap, and push the plug and the slack
+1. Plug the slip ring's rotor plug into the 6-pin socket lying on the post cap, and push the plug and the slack
    down through the cap hole into the post.
 2. Set the cup on the column. The key tabs drop into the slots of the small socket on the post cap. The bearing's
    inner ring lands on the washers you glued on.
@@ -296,6 +312,8 @@ These come from the parts list and the macro and haven't been tried on real part
 - **Bearing holes:** the macro assumes 4 holes per ring on fixed circles. The listed bearing has 3 per ring. Set
   `INNER_HOLE_*` and `OUTER_HOLE_*` from the real bearing.
 - **Switch:** if the 6 mm thread is too short for the column wall, glue it in from inside.
+- **Logo light boxes:** if the green round the logos glows too, the skin is too thin for that filament: raise
+  `LOGO_DEPTH` to 2.5. If one end of a logo is darker, the strip piece is off-centre in its box.
 - **Battery holder:** the 78 × 42 × 20 mm holder clears the column waist by about 3 mm with its back on the post.
   A bigger holder won't fit.
 - **Speaker depth:** the seat leaves room for a speaker up to 20 mm deep (rim to the back of the magnet) in front of

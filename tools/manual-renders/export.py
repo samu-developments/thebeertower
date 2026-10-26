@@ -26,10 +26,10 @@ def save(name, shape):
     mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.15, AngularDeflection=0.3, Relative=False)
     mesh.write(os.path.join(OUT, name + ".stl"))
 
-cup_body, cup_window, cup_inlay = make_cup()
+cup_body, cup_window, cup_inlay, cup_glow = make_cup()
 parts = {
     "foot_body": make_foot(), "foot_inlay": fuse_all(foot_inlays()), "column_body": make_column(),
-    "halo_ring": make_halo(), "cup_body": cup_body, "cup_window": cup_window, "cup_inlay": cup_inlay,
+    "halo_ring": make_halo(), "cup_body": cup_body, "cup_window": cup_window, "cup_inlay": cup_inlay, "cup_glow": cup_glow,
     "tap_sensor_arm": make_sensor_arm(), "slip_ring_key": make_slip_key(),
 }
 plate = make_glass_plate()
@@ -91,6 +91,26 @@ hw["magnets_cup"] = fuse_all([zcyl(3, 3, *polar(MAGNET_POS_R, CUP_ROT + i * 120.
 # LED ring on the post cap
 hw["led_ring"] = ring(25, 16, 1.6, Z_POST_TOP)
 hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, Z_POST_TOP + 1.6)).translate(Vec(*polar(20.5, i * 30.0), 0)) for i in range(12)])
+# logo LED strips on the back wall of each light box, LEDs facing out
+logo_span = cup_logo()[1]
+n_glow = glow_leds_per_logo(logo_span)
+z_strip = Z_CUP0 + LOGO_Z
+strips, chips = [], []
+for a in logo_angles():
+    span = (n_glow - 0.2) * GLOW_LED_PITCH / GLOW_BOX_RI * 180 / math.pi
+    band = ring(GLOW_BOX_RI + 0.4, GLOW_BOX_RI, GLOW_STRIP_W, z_strip - GLOW_STRIP_W / 2).common(
+        Part.makeCylinder(GLOW_BOX_RI + 1, GLOW_STRIP_W, Vec(0, 0, z_strip - GLOW_STRIP_W / 2), Vec(0, 0, 1), span))
+    strips.append(rotated(band, CUP_ROT + a - span / 2))
+    for k in range(n_glow):
+        ang = CUP_ROT + a + (k - (n_glow - 1) / 2) * GLOW_LED_PITCH / GLOW_BOX_RI * 180 / math.pi
+        chips.append(rotated(Part.makeBox(1.6, 5, 5, Vec(GLOW_BOX_RI + 0.4, -2.5, z_strip - 2.5)), ang))
+hw["logo_strips"] = fuse_all(strips); hw["logo_chips"] = fuse_all(chips)
+box_span = glow_box_span(logo_span)
+band_h = max(LOGO_GOAT_H, LOGO_TEXT_H) + 2
+wedges = [rotated(Part.makeCylinder(COLUMN_R_END + 1, band_h, Vec(0, 0, Z_CUP0 + LOGO_Z - band_h / 2), Vec(0, 0, 1), box_span), CUP_ROT + a - box_span / 2)
+          for a in logo_angles()]
+hw["logo_face"] = cup_inlay.common(fuse_all(wedges)).removeSplitter()
+hw["inlay_rest"] = cup_inlay.cut(hw["logo_face"])
 # slip ring
 housing_top = Z_CUP0 + SLIP_FLANGE_T
 hw["slip_ring"] = fuse_all([zcyl(SLIP_FLANGE_D / 2, SLIP_FLANGE_T, 0, 0, Z_CUP0),
@@ -144,6 +164,6 @@ for k, v in list(parts.items()) + list(hw.items()):
 info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT, Z_POST_TOP=Z_POST_TOP,
             Z_PLATE=Z_PLATE, USB_Z=USB_Z, SWITCH_Z=SWITCH_Z, CUP_ROT=CUP_ROT, GAP_ANGLES=GAP_ANGLES,
             ACCESS=ACCESS_ANGLE + CUP_ROT, INNER_PCD=INNER_HOLE_PCD, channel=sensor_channel_angle() + CUP_ROT,
-            SOCKET_R=SOCKET_R, SPEAKER_ANGLE=SPEAKER_ANGLE, SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
+            SOCKET_R=SOCKET_R, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)
