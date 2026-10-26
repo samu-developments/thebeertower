@@ -229,7 +229,7 @@ export const SCENES = {
   sensor: {
     w: 1400, h: 950, panels: [
       { rect: [0, 0, 760, 950], caption: "Sensor arm on the tower, wire into the cup", fov: 24, ...cam([50, 60, 230], 620, 15, 18),
-        parts: [P("ghost_tower", 0xbfbfbf, { op: 0.35 }), P("ghost_tap", 0x333333), P("tap_sensor_arm", HL), ...cup(), ...halo(), ...column()],
+        parts: [P("ghost_tower", 0x2f6b4a, { op: 0.6 }), P("ghost_tube", 0xbfbfbf, { op: 0.3 }), P("ghost_tap", 0x333333), P("tap_sensor_arm", HL), ...cup(), ...halo(), ...column()],
         wires: [{ c: GRY, r: 1.3, pts: [[...pol(76, 60, 265)].map((v, i) => i < 2 ? v : v), pol(71.5, 60, 262), pol(70.6, 55, 245), pol(70.5, 45, 228), pol(70.4, 38, 222), pol(54, 38, 220), pol(54, 38, 205)] }],
         labels: [
           { t: "sensor arm (VHB tape)\nSS49E in the tip", p: pol(90, 60, 266), dx: -170, dy: -40 },
@@ -252,7 +252,7 @@ export const SCENES = {
   final: {
     w: 1000, h: 1200, panels: [{
       ...cam([20, 20, 200], 1300, -55, 14), fov: 24,
-      parts: [...foot(), ...plates(), ...column(), ...halo(), ...cup(), P("ghost_tower", 0xbfbfbf, { op: 0.3 }), P("ghost_tap", 0x333333),
+      parts: [...foot(), ...plates(), ...column(), ...halo(), ...cup(), P("ghost_tower", 0x2f6b4a, { op: 0.6 }), P("ghost_tube", 0xbfbfbf, { op: 0.25 }), P("ghost_tap", 0x333333),
               P("tap_sensor_arm", HL), P("ghost_glass", 0xe9c46a, { op: 0.5 })],
     }],
   },

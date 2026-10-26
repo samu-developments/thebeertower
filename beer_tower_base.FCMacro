@@ -51,10 +51,12 @@ TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen
 TOWER_D = 146.5                 # outside of the green shell above the collar
 TOWER_H = 380.0                 # collar bottom to the top rim, cover off
 TUBE_D = 139.0                  # clear inner tube (beer goes in it), seen through the windows (measured)
+TUBE_ABOVE_RIM = 7.0            # the tube sticks up this far above the green rim (measured)
 WINDOW_ARC = 72.0               # each of the 2 windows in the green shell spans this angle (3D scan, 2026-10-26).
                                 # One is centred on the tap and the tap comes out through it; the other faces away.
 WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
 WINDOW_H = 299.0                # (measured)
+WINDOW_CORNER_R = 20.0          # window corner radius (3D scan)
 SPOUT_HEIGHT = 13.0             # spout tip above collar bottom (measured). Sets RAISE.
 SPOUT_RADIUS = 135.0            # tower centre -> spout tip (measured 187.5 from the far collar edge). Places the glass.
 TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
@@ -873,20 +875,41 @@ def make_tap():
     return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, magnet]), GAP_ANGLES[0])
 
 
-def make_ghosts():
-    collar = cyl(COLLAR_D / 2.0, COLLAR_H, 0, 0, RAISE)
-    shell = ring(TOWER_D / 2.0, TUBE_D / 2.0, TOWER_H - COLLAR_H, RAISE + COLLAR_H)
+def window_cutter():
+    """
+    One window through the green shell, centred on +X: a sector with rounded corners. The corners
+    are cylinders pointing at the tower axis, which on a 3.75 mm wall is as good as a wrapped arc.
+    """
     half = WINDOW_ARC / 2.0
-    wedge = rotated(Part.makeBox(TOWER_D, TOWER_D, WINDOW_H, Vec(0, 0, RAISE + WINDOW_Z0)), -half).common(
-        rotated(Part.makeBox(TOWER_D, TOWER_D, WINDOW_H, Vec(0, -TOWER_D, RAISE + WINDOW_Z0)), half))
-    windows = [rotated(wedge, GAP_ANGLES[0] + a) for a in (0.0, 180.0)]
-    tube = cyl(TUBE_D / 2.0, TOWER_H - COLLAR_H, 0, 0, RAISE + COLLAR_H)
-    body = cut_all(shell, windows).fuse(tube)
+    r_mid = (TOWER_D + TUBE_D) / 4.0
+    inset = math.degrees(WINDOW_CORNER_R / r_mid)
+    z0, z1 = RAISE + WINDOW_Z0, RAISE + WINDOW_Z0 + WINDOW_H
+
+    def sector(deg, za, zb):
+        return rotated(Part.makeBox(TOWER_D, TOWER_D, zb - za, Vec(0, 0, za)), -deg).common(
+            rotated(Part.makeBox(TOWER_D, TOWER_D, zb - za, Vec(0, -TOWER_D, za)), deg))
+
+    corners = [rotated(Part.makeCylinder(WINDOW_CORNER_R, TOWER_D / 2.0 - TUBE_D / 2.0 + 2.0,
+                                         Vec(TUBE_D / 2.0 - 1.0, 0, z), Vec(1, 0, 0)), side * (half - inset))
+               for z in (z0 + WINDOW_CORNER_R, z1 - WINDOW_CORNER_R) for side in (-1, 1)]
+    return fuse_all([sector(half, z0 + WINDOW_CORNER_R, z1 - WINDOW_CORNER_R), sector(half - inset, z0, z1)] + corners)
+
+
+def make_ghosts():
+    """
+    The tower as scanned: collar and green shell with its two windows (one around the tap, one
+    opposite), the clear tube inside, the tap and a glass under the spout.
+    """
+    collar = cyl(COLLAR_D / 2.0, COLLAR_H, 0, 0, RAISE)
+    shell = ring(TOWER_D / 2.0, TUBE_D / 2.0, TOWER_H - COLLAR_H, RAISE + COLLAR_H).fuse(
+        ring(TOWER_D / 2.0, COLLAR_D / 2.0 - 1.0, 3.0, RAISE + COLLAR_H))  # shoulder over the collar
+    shell = cut_all(shell, [rotated(window_cutter(), GAP_ANGLES[0] + a) for a in (0.0, 180.0)])
+    tube = cyl(TUBE_D / 2.0, TOWER_H - COLLAR_H + TUBE_ABOVE_RIM, 0, 0, RAISE + COLLAR_H)
     gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
     outer = Part.makeCone(GLASS_FOOT_D / 2.0, GLASS_D / 2.0, GLASS_H, Vec(gx, gy, GLASS_Z))
     inner = Part.makeCone(GLASS_FOOT_D / 2.0 - 3.0, GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, Vec(gx, gy, GLASS_Z + 3.0))
     glass = outer.cut(inner)
-    return collar.fuse(body), make_tap(), glass
+    return collar.fuse(shell), tube, make_tap(), glass
 
 
 # ----------------------------------------------------------------------------------------------
@@ -931,11 +954,12 @@ def main():
     parts += [("glass_plate" if n == 0 else "glass_plate_{}".format(n + 1),
                rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0]), (0.10, 0.22, 0.15), n == 0)
               for n, i in enumerate(GLASS_PLATE_GAPS)]
-    tower, tap, glass = make_ghosts()
-    ghosts = [("ghost_tower", tower, (0.3, 0.3, 0.3), False),
+    tower, tube, tap, glass = make_ghosts()
+    ghosts = [("ghost_tower", tower, (0.12, 0.35, 0.22), False),
+              ("ghost_tube", tube, (0.85, 0.85, 0.85), False),
               ("ghost_tap", tap, (0.08, 0.08, 0.08), False),
               ("ghost_glass", glass, (0.9, 0.8, 0.3), False)]
-    transparency = {"ghost_tower": 80, "ghost_glass": 60}
+    transparency = {"ghost_tower": 50, "ghost_tube": 80, "ghost_glass": 60}
 
     doc = App.newDocument("BeerTowerBase")
     objects = [(doc.addObject("Part::Feature", name), name, shape, colour, export)

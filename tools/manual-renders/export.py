@@ -35,8 +35,8 @@ parts = {
 plate = make_glass_plate()
 for n, i in enumerate(GLASS_PLATE_GAPS):
     parts["glass_plate_%d" % n] = rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0])
-tower, tap, glass = make_ghosts()
-parts.update({"ghost_tower": tower, "ghost_tap": tap, "ghost_glass": glass})
+tower, tube, tap, glass = make_ghosts()
+parts.update({"ghost_tower": tower, "ghost_tube": tube, "ghost_tap": tap, "ghost_glass": glass})
 CUP_ROT = GAP_ANGLES[0]
 
 def zcyl(r, h, x, y, z):
