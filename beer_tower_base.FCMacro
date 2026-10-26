@@ -57,14 +57,22 @@ WINDOW_ARC = 72.0               # each of the 2 windows in the green shell spans
 WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
 WINDOW_H = 299.0                # (measured)
 WINDOW_CORNER_R = 20.0          # window corner radius (3D scan)
-SPOUT_HEIGHT = 13.0             # spout tip above collar bottom (measured). Sets RAISE.
-SPOUT_RADIUS = 135.0            # tower centre -> spout tip (measured 187.5 from the far collar edge). Places the glass.
+SPOUT_HEIGHT = 13.0             # lowest point of the spout tip above collar bottom (measured). Sets RAISE.
+SPOUT_RADIUS = 135.0            # tower centre -> outermost point of the spout tip (measured 187.5 from the far collar edge)
 TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
 LEVER_PIVOT_R = 99.5            # tower centre -> tap lever pivot (measured 152 from the far collar edge). Sets the arm reach.
 LEVER_LEAN = 0.0                # the closed lever stands upright and tips 90 deg out to open
-LEVER_L = 109.0                 # pivot to lever top
-LEVER_W_TOP = 37.0              # lever width (side to side) at the top ...
-LEVER_W_BOT = 27.0              # ... and at its flat cam foot, which lifts the gate (pinned 5 mm up from the foot)
+# Ghost tap shape, from the 3D scan (2026-10-26). Offsets are from the pivot (LEVER_PIVOT_R, TAP_SHANK_Z).
+TAP_END_R = 135.0               # tower centre -> end of the chrome knob on the valve body
+TAP_BODY_D = 18.0
+SPOUT_D = 11.0
+SPOUT_ANGLE = 31.0              # spout slope from vertical, leaning out
+# Lever side profile, bottom to top: (height above the shank, back, front, width side to side). It is a flat stem
+# that widens to a round head leaning back towards the tower; the head carries the flower badge (not modelled yet).
+LEVER_PROFILE = [(12.0, -8.0, 13.5, 25.0), (22.0, -5.5, 13.5, 26.0), (34.0, -3.0, 11.0, 26.5),
+                 (46.0, -0.5, 12.0, 28.0), (58.0, 2.0, 14.3, 29.0), (70.0, 2.8, 16.0, 30.0),
+                 (82.0, 1.0, 16.5, 31.5), (94.0, -3.2, 16.9, 33.0), (106.0, -8.0, 16.3, 35.0),
+                 (118.0, -13.0, 13.9, 36.0), (128.0, -9.5, 10.5, 37.0), (134.0, -3.5, 4.5, 30.0)]
 LEVER_T = 16.0                  # lever thickness, front to back, at the cam foot where the magnet is glued (measured)
 
 # Glass and spout clearance. RAISE (height of the collar rest above the table) follows from these.
@@ -111,7 +119,7 @@ BOSS_H = 14.0
 GLASS_PLATE_GAPS = [0, 1, 2]    # lobe gaps that get a plate, one per tap position. [0] = only the first detent
 GLASS_PLATE_T = 8.0             # thick enough not to flex when the base leans on its outer edge
 GLASS_PLATE_R_IN = 54.0         # inner end of the tongue, clear of the hub ballast ring
-GLASS_PLATE_R_OUT = SPOUT_RADIUS + 44.0   # 44 mm past the glass centre
+GLASS_PLATE_R_OUT = SPOUT_RADIUS + 44.0   # 44 mm past the spout tip, ~49 past the glass centre
 GLASS_PLATE_W = 110.0
 GLASS_PLATE_CORNER = 20.0
 GLASS_PLATE_BLEND = 35.0        # concave sweep from the plate sides into the lobes
@@ -677,10 +685,10 @@ def make_glass_plate():
     keepout = foot.makeOffset2D(GLASS_PLATE_GAP).extrude(Vec(0, 0, GLASS_PLATE_T))
     pieces = outline.extrude(Vec(0, 0, GLASS_PLATE_T)).cut(keepout.cut(glass_plate_tongue(0.0))).Solids
     # the blend also fills the other lobe gaps; keep only the piece under this spout
-    plate = [p for p in pieces if p.isInside(Vec(SPOUT_RADIUS, 0, GLASS_PLATE_T / 2.0), 0.01, True)][0]
+    plate = [p for p in pieces if p.isInside(Vec(spout_x(), 0, GLASS_PLATE_T / 2.0), 0.01, True)][0]
     recess_r = (GLASS_FOOT_D + GLASS_RECESS_CLEARANCE) / 2.0
     recess = Part.makeCone(recess_r, recess_r + 1.0, GLASS_RECESS_DEPTH,
-                           Vec(SPOUT_RADIUS, 0, GLASS_PLATE_T - GLASS_RECESS_DEPTH))
+                           Vec(spout_x(), 0, GLASS_PLATE_T - GLASS_RECESS_DEPTH))
     bolts = [cyl(BOLT_CLEAR_D / 2.0, GLASS_PLATE_T, x, y, 0) for x, y in glass_plate_bolts()]
     cbores = [cyl(BOLT_CBORE_D / 2.0, GLASS_PLATE_CBORE_DEPTH, x, y, 0) for x, y in glass_plate_bolts()]
     return rotated(cut_all(plate, [recess] + bolts + cbores), GAP_ANGLES[0])
@@ -846,53 +854,81 @@ def rod(r, start, end):
     return Part.makeCylinder(r, direction.Length, start, direction)
 
 
+def spout_x():
+    """
+    Tower centre -> middle of the spout opening, where the glass goes. The tip is cut square to the
+    sloping spout, so its outermost point (SPOUT_RADIUS, measured) sits a little further out.
+    """
+    return SPOUT_RADIUS - SPOUT_D / 2.0 * math.cos(math.radians(SPOUT_ANGLE))
+
+
+def lever_section(dz, back, front, width):
+    """
+    Octagonal slice of the lever at a height above the shank, for lofting.
+    """
+    x0, x1, w = LEVER_PIVOT_R + back, LEVER_PIVOT_R + front, width / 2.0
+    c = min(3.0, (x1 - x0) / 4.0, w / 4.0)
+    z = RAISE + TAP_SHANK_Z + dz
+    pts = [(x0 + c, -w), (x1 - c, -w), (x1, -w + c), (x1, w - c), (x1 - c, w), (x0 + c, w), (x0, w - c), (x0, -w + c)]
+    return Part.makePolygon([Vec(x, y, z) for x, y in pts + pts[:1]])
+
+
 def make_tap():
     """
-    Approximation of the Carlsberg tap from the photos, built along +X and
-    rotated to the first lobe gap: shank out of the body, valve block, chrome
-    knob, spout angled down to SPOUT_HEIGHT and the closed lever standing up
-    from the pivot, tapering from LEVER_W_BOT to LEVER_W_TOP.
+    The Carlsberg tap as scanned, built along +X and rotated to the first lobe gap: valve body out
+    through the window to a chrome knob, a housing under the lever, the spout sloping down and out
+    at SPOUT_ANGLE to its tip, and the closed lever lofted through LEVER_PROFILE.
     """
-    body_r = TOWER_D / 2.0
     shank_z = RAISE + TAP_SHANK_Z
-    valve = Vec(LEVER_PIVOT_R, 0, shank_z)
-    tip = Vec(SPOUT_RADIUS, 0, RAISE + SPOUT_HEIGHT)
+    body = rod(TAP_BODY_D / 2.0, Vec(TUBE_D / 2.0 - 1.0, 0, shank_z), Vec(TAP_END_R - 7.0, 0, shank_z))
+    knob = rod(TAP_BODY_D / 2.0 - 1.5, Vec(TAP_END_R - 7.0, 0, shank_z), Vec(TAP_END_R, 0, shank_z))
+    housing = cyl(12.0, 30.0, LEVER_PIVOT_R + 1.5, 0, shank_z - 15.0)
 
-    shank = rod(6.0, Vec(body_r - 2.0, 0, shank_z), valve)
-    block = Part.makeSphere(10.0, valve)
-    knob = rod(5.0, valve, valve.add(Vec(22.0, 0, 0)))
-    spout = rod(5.0, valve, tip.add(Vec(0, 0, 8.0)))
-    nozzle = rod(4.0, tip.add(Vec(0, 0, 8.0)), tip)
-    wb, wt = LEVER_W_BOT / 2.0, LEVER_W_TOP / 2.0
-    outline = Part.makePolygon([Vec(-LEVER_T / 2.0, -wb, 0), Vec(-LEVER_T / 2.0, wb, 0),
-                                Vec(-LEVER_T / 2.0, wt, LEVER_L), Vec(-LEVER_T / 2.0, -wt, LEVER_L),
-                                Vec(-LEVER_T / 2.0, -wb, 0)])
-    lever = Part.Face(outline).extrude(Vec(LEVER_T, 0, 0))
-    lever.rotate(Vec(0, 0, 0), Vec(0, 1, 0), math.degrees(math.atan(LEVER_LEAN)))
-    lever.translate(valve)
+    a = math.radians(SPOUT_ANGLE)
+    tip = Vec(spout_x(), 0, RAISE + SPOUT_HEIGHT + SPOUT_D / 2.0 * math.sin(a))  # middle of the opening
+    axis = Vec(-math.sin(a), 0, math.cos(a))                 # up the spout
+    root = tip.add(axis.multiply((shank_z - 10.0 - tip.z) / math.cos(a)))
+    nozzle_top = tip.add(Vec(-math.sin(a), 0, math.cos(a)).multiply(25.0))
+    spout = rod(SPOUT_D / 2.0 + 0.5, nozzle_top, root)
+    nozzle = rod(SPOUT_D / 2.0, tip, nozzle_top)
+
+    lever = Part.makeLoft([lever_section(*p) for p in LEVER_PROFILE], True, False)
     magnet = Part.makeBox(MAGNET_H, MAGNET_D, MAGNET_D,
                           Vec(lever_back_r(SENSOR_Z) - MAGNET_H, -MAGNET_D / 2.0, shank_z + SENSOR_Z - MAGNET_D / 2.0))
-    return rotated(fuse_all([shank, block, knob, spout, nozzle, lever, magnet]), GAP_ANGLES[0])
+    return rotated(fuse_all([body, knob, housing, spout, nozzle, lever, magnet]), GAP_ANGLES[0])
+
+
+def window_outline(x, half_w, z0, z1, rc):
+    """
+    Rounded rectangle in the plane at this x, half_w wide each side of y = 0, corners rc.
+    """
+    def p(y, z):
+        return Vec(x, y, z)
+
+    edges = []
+    for ys, zs in ((1, 1), (-1, 1), (-1, -1), (1, -1)):  # corners in order round the outline
+        cy, cz = ys * (half_w - rc), (z1 - rc) if zs > 0 else (z0 + rc)
+        a, b = ((p(ys * half_w, cz), p(cy, cz + zs * rc)) if ys * zs > 0
+                else (p(cy, cz + zs * rc), p(ys * half_w, cz)))
+        mid = p(cy + ys * rc * math.sqrt(0.5), cz + zs * rc * math.sqrt(0.5))
+        edges.append(Part.Arc(a, mid, b).toShape())
+    wire = []
+    for i, arc in enumerate(edges):
+        wire += [arc, Part.makeLine(arc.Vertexes[-1].Point, edges[(i + 1) % 4].Vertexes[0].Point)]
+    return Part.Wire(wire)
 
 
 def window_cutter():
     """
-    One window through the green shell, centred on +X: a sector with rounded corners. The corners
-    are cylinders pointing at the tower axis, which on a 3.75 mm wall is as good as a wrapped arc.
+    One window through the green shell, centred on +X: a rounded rectangle lofted out from the
+    tower axis, so its sides follow WINDOW_ARC at every depth of the wall and the corners stay smooth.
     """
-    half = WINDOW_ARC / 2.0
-    r_mid = (TOWER_D + TUBE_D) / 4.0
-    inset = math.degrees(WINDOW_CORNER_R / r_mid)
+    half = math.radians(WINDOW_ARC / 2.0)
     z0, z1 = RAISE + WINDOW_Z0, RAISE + WINDOW_Z0 + WINDOW_H
-
-    def sector(deg, za, zb):
-        return rotated(Part.makeBox(TOWER_D, TOWER_D, zb - za, Vec(0, 0, za)), -deg).common(
-            rotated(Part.makeBox(TOWER_D, TOWER_D, zb - za, Vec(0, -TOWER_D, za)), deg))
-
-    corners = [rotated(Part.makeCylinder(WINDOW_CORNER_R, TOWER_D / 2.0 - TUBE_D / 2.0 + 2.0,
-                                         Vec(TUBE_D / 2.0 - 1.0, 0, z), Vec(1, 0, 0)), side * (half - inset))
-               for z in (z0 + WINDOW_CORNER_R, z1 - WINDOW_CORNER_R) for side in (-1, 1)]
-    return fuse_all([sector(half, z0 + WINDOW_CORNER_R, z1 - WINDOW_CORNER_R), sector(half - inset, z0, z1)] + corners)
+    x_in, x_out = TUBE_D / 2.0 * math.cos(half) - 1.0, TOWER_D / 2.0 + 1.0
+    wires = [window_outline(x, x * math.tan(half), z0, z1, WINDOW_CORNER_R * x / (TOWER_D / 2.0))
+             for x in (x_in, x_out)]
+    return Part.makeLoft(wires, True, True)
 
 
 def make_ghosts():
@@ -905,7 +941,7 @@ def make_ghosts():
         ring(TOWER_D / 2.0, COLLAR_D / 2.0 - 1.0, 3.0, RAISE + COLLAR_H))  # shoulder over the collar
     shell = cut_all(shell, [rotated(window_cutter(), GAP_ANGLES[0] + a) for a in (0.0, 180.0)])
     tube = cyl(TUBE_D / 2.0, TOWER_H - COLLAR_H + TUBE_ABOVE_RIM, 0, 0, RAISE + COLLAR_H)
-    gx, gy = polar(SPOUT_RADIUS, GAP_ANGLES[0])
+    gx, gy = polar(spout_x(), GAP_ANGLES[0])
     outer = Part.makeCone(GLASS_FOOT_D / 2.0, GLASS_D / 2.0, GLASS_H, Vec(gx, gy, GLASS_Z))
     inner = Part.makeCone(GLASS_FOOT_D / 2.0 - 3.0, GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, Vec(gx, gy, GLASS_Z + 3.0))
     glass = outer.cut(inner)
