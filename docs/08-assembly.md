@@ -59,8 +59,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
   See [tap sensor](09-tap-sensor.md).
 - Two 3-pin plug and socket pairs (Dupont or JST-SH): one for the sensor wire at the post, one at the cup rim so
   the tower lifts off for cleaning
-- About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 283 × 321 mm, so a
-  305 mm wide roll works if you lay it the right way round.
+- About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
+  than a 305 mm roll: cut the plate tip that sticks out as a separate patch, or use the 40 cm roll.
 
 ### Tools and glue
 
