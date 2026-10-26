@@ -88,6 +88,14 @@ hw["ins_m3_cup"] = fuse_all([zcyl(2.25, 4, *polar(OUTER_HOLE_PCD / 2, a), Z_CUP0
 z_halo_top = Z_COL_TOP - HALO_SEAT + HALO_H
 hw["magnets_halo"] = fuse_all([zcyl(3, 3, *polar(MAGNET_POS_R, a), z_halo_top - 3) for a in GAP_ANGLES])
 hw["magnets_cup"] = fuse_all([zcyl(3, 3, *polar(MAGNET_POS_R, CUP_ROT + i * 120.0), Z_CUP0) for i in range(3)])
+hw["magnet_marker"] = zcyl(3, 3, *polar(MAGNET_POS_R, CUP_ROT + POS_MARKER_DEG), Z_CUP0)
+# A3144 glass position switches lying flat at the top of their halo pockets, legs bent down to the column top
+sw_top = z_halo_top - POS_SKIN
+sw = Part.makeBox(3.0, 4.0, 1.5, Vec(MAGNET_POS_R - 1.5, -2.0, sw_top - 1.5))
+for dy in (-1.27, 0.0, 1.27):
+    sw = sw.fuse(Part.makeBox(1.6, 0.45, 0.4, Vec(MAGNET_POS_R - 3.1, dy - 0.22, sw_top - 1.0)))
+    sw = sw.fuse(Part.makeBox(0.45, 0.45, sw_top - Z_COL_TOP + 0.5, Vec(MAGNET_POS_R - 3.1, dy - 0.22, Z_COL_TOP - 1.5)))
+hw["pos_switches"] = fuse_all([rotated(sw, a) for a in position_angles()])
 # LED ring on the post cap
 hw["led_ring"] = ring(25, 16, 1.6, Z_POST_TOP)
 hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, Z_POST_TOP + 1.6)).translate(Vec(*polar(20.5, i * 30.0), 0)) for i in range(12)])
@@ -173,6 +181,7 @@ for k, v in list(parts.items()) + list(hw.items()):
 info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT, Z_POST_TOP=Z_POST_TOP,
             Z_PLATE=Z_PLATE, USB_Z=USB_Z, SWITCH_Z=SWITCH_Z, CUP_ROT=CUP_ROT, GAP_ANGLES=GAP_ANGLES,
             ACCESS=ACCESS_ANGLE + CUP_ROT, INNER_PCD=INNER_HOLE_PCD, channel=sensor_channel_angle() + CUP_ROT,
-            SOCKET_R=SOCKET_R, CELL_ANGLES=LOAD_CELL_ANGLES, Z_DOME_TOP=Z_DOME_TOP, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z)
+            SOCKET_R=SOCKET_R, CELL_ANGLES=LOAD_CELL_ANGLES, Z_DOME_TOP=Z_DOME_TOP, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z,
+            POS_ANGLES=position_angles(), POS_HOLE_R=POS_HOLE_R)
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)

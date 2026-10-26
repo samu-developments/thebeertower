@@ -50,7 +50,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 
 - Round aluminium turntable bearing, about Ø100-120 mm. The `BEARING_*` parameters and the screw-hole circles are
   placeholders until the real bearing is measured, so measure it before printing the column and cup.
-- 6× 6×3 mm neodymium magnets, plus one spare for the tap lever
+- 7× 6×3 mm neodymium magnets (6 detents and the glass position marker), plus one spare for the tap lever
 - Lolin S3 Pro (ESP32-S3), which you already have
 - USB-C 5 V charge/boost module (IP5306 type)
 - 2× protected 18650 cells and a 2-cell **parallel** holder
@@ -62,6 +62,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
   See [tap sensor](09-tap-sensor.md).
 - Beer level: 3× TAL220B-type 5 kg bar load cells and an HX711 board. See [beer level](13-beer-level.md).
+- Pour stats: 3× A3144 hall switches (bare TO-92S, not KY-003 modules), thin 5-core wire and a 5-pin plug and
+  socket. See [pour stats](14-pour-stats.md).
 - Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
   leads. See [sound](11-sound.md).
@@ -97,21 +99,31 @@ Press each insert in with the iron until it sits flush. Keep it square, and let 
 | Column, top plate | 4× M3 | On the inner circle, for the bearing's inner ring |
 | Cup, underside | 4× M3 | On the outer circle, for the bearing's outer ring |
 
-The other holes in the cup underside are the three magnet pockets and the screw access hole. Leave those empty.
+The other holes in the cup underside are the four magnet pockets and the screw access hole. Leave those empty.
 
 ## 2. Detent magnets
 
 ![Magnets in the halo and the cup](img/assembly/magnets.png)
 
 The magnets make the cup click into the three tap positions. Each halo magnet must **attract** the cup magnet that
-passes over it.
+passes over it. A fourth cup magnet is the marker the glass position switches look for, and those switches only
+react to a **south** pole, so the marked face has to be south.
 
-1. Stack the six magnets into one column, so they all stick together. Mark the top face of the stack with a pen.
+1. Stack seven magnets into one column, so they all stick together. Find the south end: the north end of a compass
+   needle swings toward it (a phone compass works too: the reading jumps as that end comes close). Mark that end
+   face of the stack with a pen, then mark the matching face of each magnet as you take it off (each magnet's top
+   face is the same pole as the stack's top).
 2. Glue three of them into the pockets on top of the halo ring, **marked face up**, with a drop of superglue.
-3. Glue the other three into the pockets in the cup underside, **marked face up as well** (with the cup standing
+3. Glue three into the detent pockets in the cup underside, **marked face up as well** (with the cup standing
    upright, the marked face points up into the pocket, away from the halo). With the cup upside down on the bench,
    that means marked face in first. Facing the halo magnets, they now attract.
-4. Hold the cup over the halo before the glue sets and check that it pulls in, not away.
+4. Glue the last one into the fourth pocket in the cup underside, the one right next to a detent magnet, **marked
+   face down** (toward the halo). It pushes away from the halo magnets as it passes, which is right.
+5. Hold the cup over the halo before the glue sets and check that it pulls in, not away.
+
+No compass: glue the six detent magnets as above, leave the marker loose, and fix it at step 7 once the switches
+are wired: hold it under a switch both ways round and glue it the way that makes "Glass position" change on the
+WLED Info page.
 
 ## 3. Wiring
 
@@ -137,6 +149,8 @@ battery socket empty; power comes from the charger module.
 | ESP32 3V3, GND, GPIO15, GPIO16, GPIO17 | Mic VDD, GND (and L/R), SCK, WS, SD, through a 5-pin plug, about 15 cm | Thin |
 | ESP32 3V3, GND, GPIO39, GPIO40 | HX711 VCC, GND, DT, SCK, about 15 cm | Thin 4-core |
 | Load cells, all three in parallel | HX711 E+ (red), E− (black), A− (white), A+ (green) | The cells' own leads |
+| ESP32 5V, GND, GPIO1, GPIO2, GPIO8 | 5-pin socket for the glass position switches, about 15 cm | Thin 5-core |
+| 5-pin plug | Switch 1, 2, 3 out (right leg, marked face toward you) and the three Vcc (left) and GND (middle) legs joined, about 25 cm to the first switch and 15 cm between switches | Thin 5-core |
 
 Leave the wires to the charger, the switch, the speaker and the microphone about 15-20 cm long. They sit in the column wall, and the
 column has to come down over the post after they're connected.
@@ -152,6 +166,10 @@ sound should play. Switch off again.
 **Don't** plug a USB cable into the ESP32 while the switch is on. The S3 Pro's 5V pin is joined to its USB
 socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
 which is fine with the switch on or off.
+
+The glass position switch harness is wired now and fitted in step 7: solder the three A3144s to their 5-core lead
+first, legs bent 90° down so each lies flat with the marked face up, and cover each joint in heat-shrink.
+Which switch goes in which pocket doesn't matter; the Info page tells you, and the names are set in software.
 
 ## 4. Electronics on the post
 
@@ -205,12 +223,16 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    Stick the module onto the flat spot inside the wall at the waist, opposite the speaker, with the module's tiny
    sound hole over the Ø2 mm hole in the wall. Plug its 5-pin lead into the ESP32's lead. See
    [music mode](12-music.md).
-5. Lower the column over the post, with the USB slot over the lobe opposite the battery. Its three pads land on
+5. **Glass position switches:** from inside, push each switch edgeways up through one of the three Ø5 holes in the
+   column top (beside the halo groove) and lay it flat in the short groove next to the hole, where it sits below the
+   surface, so the base can stand on the column top in the next steps. A strip of tape holds it. Plug the 5-pin lead
+   into the ESP32's lead, leaving it slack like the others.
+6. Lower the column over the post, with the USB slot over the lobe opposite the battery. Its three pads land on
    the domes and the cone seats centre it; the rim hangs 0.5 mm above the seat floor with 1 mm all round. Check that
    no wire is pulled tight between the column and the post: a tight wire carries weight and spoils the beer level. The speaker ends up facing the lobe gap between the USB slot and the battery, and the
    microphone over the lobe on the ESP32 side.
-6. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
-7. Put **3× M5×12** button heads through the deep counterbores near the middle, into the column inserts. Turn
+7. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
+8. Put **3× M5×12** button heads through the deep counterbores near the middle, into the column inserts. Turn
    each in until the head just touches, then **back it out one full turn**, and lock it with a drop of medium
    threadlocker. These are lift stops: the column must float on the load cells, so they mustn't clamp it.
 
@@ -233,8 +255,14 @@ With the base still upside down:
 
 ![Halo, slip ring and bearing](img/assembly/cupbearing.png)
 
-1. **Halo:** glue the clear halo ring into the groove round the column top, magnets up. Use a thin bead of epoxy in
-   the groove and keep it off the top face, which has to stay 0.6 mm below the cup.
+![Glass position switches](img/assembly/positions.png)
+
+1. **Glass position switches:** take the tape off the three switches parked in the column top. Set the halo ring
+   over the groove with a switch pocket over each hole, and push each switch up into its pocket from below, marked
+   face up, legs toward the middle and the lead in the groove. A dot of hot glue holds it.
+   **Halo:** glue the clear halo ring into the groove round the column top, magnets up and the switch pockets over
+   the holes. Use a thin bead of epoxy in the groove and keep it off the top face, which has to stay 0.6 mm below the
+   cup. Keep epoxy out of the lead grooves.
 2. **Washers for the inner ring:** put a drop of superglue on each of the four M3 inserts in the column top and stick
    the washers (two per insert if they're 0.5 mm) on, centred over the holes. They're impossible to place later.
 3. **Slip ring:** turn the cup upside down on the bench. Glue the slip ring's flange into the round pocket under the
@@ -300,8 +328,10 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 2. Calibrate the tap sensor: [ESP32 setup](10-esp32-setup.md#5-calibrate-the-tap-sensor). Pull the lever and a sound
    plays from the grille. Set the volume under Config → Usermods → TapPour.
 3. Tare the scale with the tower empty, then calibrate it with a litre of water: [beer level](13-beer-level.md#setup).
-4. Charge through the USB-C socket at the back. Switch off when the tower is put away, or the cells run down.
-5. Fit the [top cover](06-top-cover.md).
+4. Turn the tower through the three glasses: "Glass position" on the Info page should read each number in turn, and
+   "between" in between. Then set up the stats page: [ESP32 setup](10-esp32-setup.md#8-pour-stats).
+5. Charge through the USB-C socket at the back. Switch off when the tower is put away, or the cells run down.
+6. Fit the [top cover](06-top-cover.md).
 
 ![Finished](img/assembly/final.png)
 

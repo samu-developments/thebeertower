@@ -14,10 +14,11 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 | 5V, GND | Power from the switch and the charger module. Leave the board's battery socket empty. |
 | GPIO4 | LED ring data, through a 330 Ω resistor |
 | 3V3 | Hall sensor supply (never 5 V) |
-| GPIO3 | Hall sensor output (ADC1). It's also a boot-setup pin on the S3, which does nothing on a stock board; GPIO1 or GPIO2 work too, set in the usermod. |
+| GPIO3 | Hall sensor output (ADC1). It's also a boot-setup pin on the S3, which does nothing on a stock board. |
 | GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN. See [sound](11-sound.md). |
 | GPIO15, GPIO16, GPIO17 | Microphone SCK, WS, SD. See [music mode](12-music.md). |
 | GPIO39, GPIO40 | HX711 DT and SCK, for the load cells. See [beer level](13-beer-level.md). |
+| GPIO1, GPIO2, GPIO8 | Glass position switches 1, 2, 3 (A3144, on 5 V, open collector). See [pour stats](14-pour-stats.md). |
 | GPIO0 | The BOOT button. Leave it free. |
 | GPIO38 | The board's own RGB LED. Leave it free. |
 | GPIO11, 12, 13, 46 | The microSD slot (MOSI, SCK, MISO, CS). Leave them free. |
@@ -148,7 +149,18 @@ Make these on the main page, then save each with **Presets → + Preset**:
 Upload `pull1.wav`, `close1.wav` and so on at `http://<tower address>/edit`. The starter sounds are in
 `firmware/sounds`. Formats, names and how much fits: [sound](11-sound.md#sound-files).
 
-## 8. Updates later
+## 8. Pour stats
+
+1. Upload [`firmware/web/stats.htm`](../firmware/web/stats.htm) at `http://<tower address>/edit`, like the sounds.
+2. Turn on **Config → Time & Macros → Get time from NTP server** and pick your time zone, so pours land on the
+   right night.
+3. Turn the tower to each glass and watch "Glass position" on the **Info** page. Name the three glasses in
+   `posNames` under **Config → Usermods → TapPour** to match.
+4. Pour a glass and correct the estimate on `http://<tower address>/stats.htm` (**Calibrate**).
+
+Details and every setting: [pour stats](14-pour-stats.md).
+
+## 9. Updates later
 
 The ESP32 is inside the column, so update it over Wi-Fi: build again, then upload
 `.pio/build/beer_tower_s3/firmware.bin` under **Config → Security & Updates → Manual OTA update**. Settings and
@@ -162,6 +174,8 @@ presets stay. Back them up first under **Config → Security & Updates → Backu
 | Weak or dropping Wi-Fi | Keep the module's antenna end up and away from the battery. |
 | First LED flickers or wrong colours | The 330 Ω resistor and the 1000 µF capacitor are missing, or colour order isn't GRB. |
 | Everything switches off after a while | The boost module turns off when the load drops under about 50 mA. Leave a little light on in the idle preset. |
+| "Glass position" says "no sensors" | `posPins` are −1 or taken by something else. |
+| "Glass position" stays "between" | Marker magnet the wrong way up (the A3144 only sees south), a switch upside down (marked face to the cup), or a lead off. |
 | "Tap open" stuck at 0 % | Magnet too far from the sensor, sensor in the wrong way round (flat face to the magnet), or a slip ring wire swapped. |
 | Logos dark, ring fine | Ring DOUT not on the slip ring's data circuit, a strip piece in backwards (the arrows must point away from the feed groove), or Length still 12. |
 | Tap reading jumps when the logos change | The logo GND shares the sensor's slip ring circuit. Give it its own. |

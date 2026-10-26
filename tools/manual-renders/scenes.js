@@ -104,8 +104,30 @@ export const SCENES = {
         parts: [P("halo_ring", CLR, { op: 0.7 }), P("magnets_halo", HL, {})],
         labels: [{ t: "6×3 magnet\nall the same way up", p: pol(66.5, 300, 162), dx: 80, dy: 60 }] },
       { rect: [700, 0, 700, 600], caption: "Cup underside: 3 magnets, the OTHER pole down", ...cam([0, 0, 180], 520, -90, -58),
-        parts: [...cup(), P("magnets_cup", HL, {})],
-        labels: [{ t: "attracts the halo magnets\n(test before gluing)", p: pol(66.5, 300, 165), dx: 70, dy: 50 }] },
+        parts: [...cup(), P("magnets_cup", HL, {}), P("magnet_marker", BLU, {})],
+        labels: [{ t: "attracts the halo magnets\n(test before gluing)", p: pol(66.5, 300, 165), dx: 70, dy: 50 },
+                 { t: "4th magnet: position marker,\nsouth face DOWN", p: pol(66.5, 48, 158), dx: -130, dy: 70 }] },
+    ],
+  },
+
+  // 2b. Glass position switches in the halo
+  positions: {
+    w: 1400, h: 600, panels: [
+      { rect: [0, 0, 470, 600], caption: "Halo underside: an A3144 in each pocket", ...cam([0, 0, 145], 420, -90, -62),
+        parts: [P("halo_ring", CLR, { op: 0.6 }), P("magnets_halo", MAG, { metal: 1 }), P("pos_switches", HL, {})],
+        labels: [{ t: "switch flat, marked face up,\nlegs toward the middle", p: pol(66.5, 168, 147), dx: 40, dy: 70 },
+                 { t: "detent magnet", p: pol(66.5, 300, 157), dx: 30, dy: -50 }] },
+      { rect: [470, 0, 470, 600], caption: "Column top: leads in through the plate", ...cam([0, 0, 135], 400, -90, 62),
+        parts: [...column(), P("pos_switches", HL, {})],
+        labels: [{ t: "groove and hole\ninto the column", p: pol(58, 288, 140), dx: 40, dy: 110 },
+                 { t: "switch", p: pol(66.5, 168, 148), dx: -40, dy: -40 }] },
+      { rect: [940, 0, 460, 600], caption: "Section: tap at glass 1", fov: 22, ...cam([...pol(50, 48, 145)], 240, -42, 10),
+        clip: { n: [-Math.sin(rad(48)), Math.cos(rad(48)), 0], d: 0 },
+        parts: [...column().map(p => ({ ...p, clip: 1 })), P("halo_ring", CLR, { op: 0.7, clip: 1 }), P("pos_switches", HL, {}),
+                ...cup().map(p => ({ ...p, clip: 1 })), P("magnet_marker", BLU, {})],
+        labels: [{ t: "marker magnet,\nsouth face down", p: pol(66.5, 48, 151.5), dx: -20, dy: -110 },
+                 { t: "A3144, 1.4 mm under it", p: pol(66.5, 48, 147.8), dx: -190, dy: 40 },
+                 { t: "leads to the ESP32", p: pol(57.5, 48, 133), dx: -130, dy: 130 }] },
     ],
   },
 

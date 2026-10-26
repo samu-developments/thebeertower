@@ -5,7 +5,8 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - foot    : trefoil foot with goat-head inlays, ballast pockets, column seat and LED post
   - plate   : glass plate in the lobe gap under the tap, bolted into a recess under the foot
   - column  : twisted, fluted hourglass column (printed upside down)
-  - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets
+  - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets and the
+              three hall switches that tell the ESP32 which glass position the tap is at
   - cup     : rotating socket the tower collar drops into, clear light window, goat + CAPRA logos lit from behind
   - fit test: thin slice of the socket for checking collar fit and key alignment
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
@@ -193,6 +194,15 @@ MAGNET_H = 3.0
 MAGNET_FIT = 0.2
 MAGNET_POS_R = 66.5
 DETENTS = 3
+# Glass position sensing: one extra magnet in the cup underside, next to a detent magnet, and an A3144 hall
+# switch in the halo under each place it stops. Only the switch under the tap's position sees it.
+POS_MARKER_DEG = -12.0          # marker magnet, from the cup's first detent magnet. The logo light boxes fill the
+                                # underside from 20 deg either side of each detent magnet, so it stays close.
+POS_SKIN = 0.8                  # halo plastic over the switch face, under the marker magnet
+POS_POCKET_RI = 64.0            # the switch lies flat, face up, legs toward the axis; its pocket starts here
+POS_GROOVE_DEPTH = 2.0          # lead groove in the column top, from under the pocket in to the lead hole
+POS_HOLE_R = 57.5               # lead hole down through the top plate; under the plate the bore is only ~60 mm out
+POS_HOLE_D = 5.0                # the A3144 passes through it edgeways
 LED_WIRE_D = 5.0
 LED_WIRE_POS_R = 57.0
 
@@ -793,12 +803,49 @@ def make_column():
                      PORT_ANGLE + SWITCH_ANGLE)
 
     return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
-                   + [usb, switch] + speaker_cuts + mic_cuts() + seats)
+                   + [usb, switch] + speaker_cuts + mic_cuts() + seats + position_lead_cuts())
 
 
 # ----------------------------------------------------------------------------------------------
 # Halo ring
 # ----------------------------------------------------------------------------------------------
+
+
+def position_angles():
+    """
+    Where the cup's marker magnet stops, one per detent: the hall switch for glass position k
+    (tap over GAP_ANGLES[k]) sits here.
+    """
+    return [a + POS_MARKER_DEG for a in GAP_ANGLES]
+
+
+def position_pockets():
+    """
+    Pockets in the halo underside for the A3144 switches, lying flat with the marked face up
+    under the marker magnet's path and the legs pointing to the axis. Open at the bottom, so the
+    switch goes in from below before the halo is glued down.
+    """
+    z0 = Z_COL_TOP - HALO_SEAT
+    r_out = MAGNET_POS_R + HALL_H / 2.0
+    pocket = Part.makeBox(r_out - POS_POCKET_RI, HALL_W, HALO_H - POS_SKIN, Vec(POS_POCKET_RI, -HALL_W / 2.0, z0))
+    return [rotated(pocket, a) for a in position_angles()]
+
+
+def position_lead_cuts():
+    """
+    Path for each switch's leads into the column: a groove in the column top from under the
+    pocket in toward the axis, then a hole down through the top plate into the bore.
+    """
+    assert POS_HOLE_R + POS_HOLE_D / 2.0 < bore_radius(Z_PLATE) - 0.5, "switch lead hole runs into the column wall"
+    assert POS_HOLE_R - POS_HOLE_D / 2.0 > OUTER_HOLE_PCD / 2.0 + SCREW_HEAD_D, "switch lead hole hits the screw groove"
+    for a in position_angles():
+        gap = math.radians(abs((a - 90.0 + 180.0) % 360.0 - 180.0)) * LED_WIRE_POS_R
+        assert gap > (POS_HOLE_D + LED_WIRE_D) / 2.0 + 2.0, "switch lead hole runs into the LED wire hole"
+    r_out = POS_POCKET_RI + 2.0
+    groove = Part.makeBox(r_out - POS_HOLE_R, HALL_W, POS_GROOVE_DEPTH + 0.1,
+                          Vec(POS_HOLE_R, -HALL_W / 2.0, Z_COL_TOP - POS_GROOVE_DEPTH))
+    hole = cyl(POS_HOLE_D / 2.0, PLATE_T + 0.1, POS_HOLE_R, 0, Z_PLATE - 0.05)
+    return [rotated(groove.fuse(hole), a) for a in position_angles()]
 
 
 def make_halo():
@@ -808,7 +855,7 @@ def make_halo():
         cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, a), z0 + HALO_H - MAGNET_H - 0.1)
         for a in GAP_ANGLES
     ]
-    return cut_all(body, magnets)
+    return cut_all(body, magnets + position_pockets())
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1028,8 +1075,9 @@ def make_cup():
     accent = ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, ACCENT_H, Z_CUP0 + ACCENT_Z)
     marker = cup_marker_prism().common(ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, CUP_H, Z_CUP0))
 
-    magnets = [cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, i * 360.0 / DETENTS), Z_CUP0)
-               for i in range(DETENTS)]
+    magnet_angles = [i * 360.0 / DETENTS for i in range(DETENTS)] + [POS_MARKER_DEG]   # detents + position marker
+    magnets = [cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, a), Z_CUP0)
+               for a in magnet_angles]
     bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, OUTER_HOLE_PCD, OUTER_HOLE_N,
                                       OUTER_HOLE_ANGLE, Z_CUP0)
 
@@ -1041,6 +1089,10 @@ def make_cup():
     inlay = fuse_all([accent, marker, logo.common(face)])
     glow = logo.cut(face)
     boxes = glow_boxes(logo_span)
+    marker_half = math.degrees(math.asin((MAGNET_D / 2.0 + 1.0) / MAGNET_POS_R))
+    for a in logo_angles():
+        gap = abs((a - POS_MARKER_DEG + 180.0) % 360.0 - 180.0)
+        assert gap > glow_box_span(logo_span) / 2.0 + marker_half, "position marker magnet runs into a logo light box"
     App.Console.PrintMessage("Logo light boxes span {:.1f} deg: {} LEDs each, {} in all.\n".format(
         glow_box_span(logo_span), glow_leds_per_logo(logo_span), LOGO_COUNT * glow_leds_per_logo(logo_span)))
     cup_body = cut_all(body, [window, inlay, glow] + boxes + magnets + bearing_inserts + access + head_relief
@@ -1299,6 +1351,9 @@ def main():
         App.Console.PrintMessage(
             "Scale: column floats {:.1f} mm over its seat on 3 load cells; dome tops at {:.2f}, pads at {:.2f} mm.\n"
             .format(SCALE_GAP, Z_DOME_TOP, Z_LOAD_PAD))
+    App.Console.PrintMessage(
+        "Glass position switches at {} deg, marker magnet {:.1f} mm above them.\n".format(
+            ", ".join("{:.0f}".format(a % 360.0) for a in position_angles()), POS_SKIN + HALO_CLEARANCE))
     App.Console.PrintMessage(
         "Speaker seat {:.1f} mm from the axis, {:.1f} mm left behind the speaker to the post, {} grille holes.\n"
         .format(speaker_face_x() + SPEAKER_SEAT, speaker_face_x() - SPEAKER_DEPTH - POST_R, len(grille_holes(0.0))))

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beer tower stats</title>
+<style>
+  :root { --bg: #111; --card: #1d1d1d; --line: #333; --text: #eee; --dim: #999; --gold: #f2b134; --green: #3c8d5a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 24px 0 8px; color: var(--dim); font-weight: 600; }
+  .sub { color: var(--dim); margin: 0 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
+  .card { background: var(--card); border: 2px solid transparent; border-radius: 10px; padding: 12px; }
+  .card.here { border-color: var(--gold); }
+  .card .name { color: var(--dim); }
+  .card .big { font-size: 30px; font-weight: 700; }
+  .card .ml { color: var(--gold); }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; background: var(--gold); width: 0; transition: width .2s; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  #nightsTable td, #nightsTable th { white-space: nowrap; font-size: 13px; }
+  th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--dim); font-weight: 600; }
+  .live { color: var(--gold); font-weight: 600; }
+  form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  input, button { font: inherit; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--text); }
+  button { cursor: pointer; }
+  .hidden { display: none; }
+  .err { color: #e66; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Beer tower</h1>
+  <p class="sub" id="status">Loading…</p>
+
+  <!-- Each section below is filled by one entry in SECTIONS at the bottom, so new ones
+       (sounds, lights) can be added without touching the others. -->
+  <section id="level" class="hidden">
+    <h2>Beer left</h2>
+    <div class="card"><span class="big" id="levelMl"></span> <span class="name" id="levelPct"></span>
+      <div class="bar"><div id="levelBar"></div></div></div>
+  </section>
+
+  <section>
+    <h2 id="tonightTitle">Tonight</h2>
+    <div class="grid" id="tonight"></div>
+  </section>
+
+  <section>
+    <h2>Last pours</h2>
+    <table><thead><tr><th>Time</th><th>Glass</th><th>ml</th><th>Seconds</th></tr></thead><tbody id="recent"></tbody></table>
+  </section>
+
+  <section>
+    <h2>Nights</h2>
+    <div class="scroll"><table id="nightsTable"><thead id="nightsHead"></thead><tbody id="nights"></tbody></table></div>
+  </section>
+
+  <section>
+    <h2>Calibrate</h2>
+    <form id="calForm">
+      <span>Last pour measured</span>
+      <input id="calMl" type="number" min="1" max="2000" placeholder="ml" required style="width:6em">
+      <button>Correct</button>
+      <span class="name" id="flow"></span>
+    </form>
+    <h2>Reset</h2>
+    <form id="resetForm"><button>Clear all stats</button></form>
+    <p class="err" id="err"></p>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const litres = ml => ml >= 1000 ? (ml / 1000).toFixed(2) + ' l' : Math.round(ml) + ' ml';
+const sum = a => a.reduce((x, y) => x + y, 0);
+let names = ['?', '1', '2', '3'];
+
+function name(pos) { return pos ? names[pos] : 'between'; }
+
+function showPours(d) {
+  names = d.names;
+  const n = d.nights.length && d.nights[0].night === d.tonight ? d.nights[0] : { pours: [0, 0, 0, 0], ml: [0, 0, 0, 0] };
+  $('tonightTitle').textContent = 'Tonight (' + sum(n.pours) + ' pours, ' + litres(sum(n.ml)) + ')';
+  const cards = [1, 2, 3].map(p =>
+    `<div class="card${d.pos === p ? ' here' : ''}"><div class="name">${names[p]}${d.pos === p ? ' · tap here' : ''}</div>` +
+    `<div class="big">${n.pours[p]}</div><div class="ml">${litres(n.ml[p])}</div>` +
+    (d.pos === p && d.pouring ? `<div class="live">pouring ${d.pourMl} ml</div><div class="bar"><div style="width:${d.open}%"></div></div>` : '') +
+    `</div>`);
+  if (n.pours[0]) cards.push(`<div class="card"><div class="name">between</div><div class="big">${n.pours[0]}</div><div class="ml">${litres(n.ml[0])}</div></div>`);
+  $('tonight').innerHTML = cards.join('');
+
+  $('recent').innerHTML = d.recent.slice(0, 10).map(r => {
+    const t = r.t ? new Date(r.t * 1000).toISOString().slice(11, 16) : '–';   // tower sends local time
+    return `<tr><td>${t}</td><td>${name(r.pos)}</td><td>${Math.round(r.ml)}${r.w ? ' ⚖' : ''}</td><td>${r.s}</td></tr>`;
+  }).join('') || '<tr><td colspan="4">No pours yet</td></tr>';
+
+  $('nightsHead').innerHTML = '<tr><th>Night</th>' + [1, 2, 3].map(p => `<th>${names[p]}</th>`).join('') + '<th>Total</th></tr>';
+  const row = (label, pours, ml) => `<tr><td>${label}</td>` + [1, 2, 3].map(p => `<td>${pours[p]} · ${litres(ml[p])}</td>`).join('') +
+    `<td>${sum(pours)} · ${litres(sum(ml))}</td></tr>`;
+  $('nights').innerHTML = d.nights.map(x => row(x.night, x.pours, x.ml)).join('') + row('<b>All time</b>', d.total.pours, d.total.ml);
+  $('flow').textContent = 'Flow when fully open: ' + d.flowRate + ' ml/s';
+  $('status').textContent = d.pouring ? 'Pouring at ' + name(d.pos) : 'Tap at ' + name(d.pos);
+}
+
+function showLevel(d) {
+  $('level').classList.remove('hidden');
+  $('levelMl').textContent = d.ml == null ? 'settling…' : litres(d.ml);
+  $('levelPct').textContent = d.pct == null ? '' : d.pct + ' %' + (d.low ? ' · running low' : '');
+  if (d.pct != null) $('levelBar').style.width = d.pct + '%';
+}
+
+// url, what to do with the answer, and whether it's optional (hidden if the tower doesn't serve it)
+const SECTIONS = [
+  { url: '/api/pours', show: showPours },
+  { url: '/api/level', show: showLevel, optional: true },
+];
+
+async function refresh() {
+  for (const s of SECTIONS) {
+    if (s.missing) continue;
+    try {
+      const r = await fetch(s.url, { cache: 'no-store' });
+      if (r.status === 404 && s.optional) { s.missing = true; continue; }
+      s.show(await r.json());
+      $('err').textContent = '';
+    } catch (e) {
+      if (!s.optional) $('status').textContent = 'Tower not answering';
+    }
+  }
+}
+
+async function post(body) {
+  const r = await fetch('/api/pours', { method: 'POST', body: new URLSearchParams(body) });
+  const d = await r.json();
+  if (!r.ok) { $('err').textContent = d.error === 'locked' ? 'Unlock the settings PIN in WLED first' : d.error; return; }
+  setTimeout(refresh, 300);   // the tower applies it on its next loop
+}
+
+$('calForm').onsubmit = e => { e.preventDefault(); post({ action: 'calibrate', ml: $('calMl').value }); $('calMl').value = ''; };
+$('resetForm').onsubmit = e => { e.preventDefault(); if (confirm('Clear every pour and night?')) post({ action: 'reset' }); };
+
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>

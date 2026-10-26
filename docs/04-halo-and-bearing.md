@@ -22,3 +22,6 @@ The `BEARING_*` and `*_HOLE_PCD` values are placeholders until the real bearing 
   It is glued into a groove in the column top and stops 0.6 mm below the cup (`HALO_CLEARANCE`).
 - **Detents:** 3 magnets in the halo and 3 in the cup underside, opposite poles facing. The cup clicks into place
   with the tap over each of the three glass plates (`DETENTS`, `MAGNET_*`).
+- **Glass position:** three pockets in the halo underside hold A3144 hall switches, and a fourth cup magnet passes
+  over them, so the ESP32 knows which glass the tap is over. Their leads go through a groove and hole in the column
+  top into the column. See [pour stats](14-pour-stats.md).

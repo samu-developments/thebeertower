@@ -23,6 +23,8 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
   slope at 45° into the wall for printing upside down. See [beer level](13-beer-level.md).
 - A 9 mm top plate (`PLATE_T`) carries the bearing: 4× M3 inserts for the inner ring, a 48 mm light hole for the
   uplight, a wire hole for the LED strip, a groove that seats the halo, and a relief groove for the bearing screw heads.
+  Three short grooves and Ø5 holes (`POS_HOLE_*`) take the glass position switch leads from the halo into the column;
+  the bore narrows fast under the plate, so the holes sit 57.5 mm out, inside the halo.
 - A USB-C slot at the back, over a lobe, 50 mm up (`PORT_ANGLE`, `USB_*`). It sits above the bolt boss on that
   side; lower than about 45 mm it cuts into the boss.
 - The switch hole beside it, 25° round and low down, 42 mm up (`SWITCH_*`). Closer to the slot, the switch body

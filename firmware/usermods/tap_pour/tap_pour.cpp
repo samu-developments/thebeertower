@@ -28,7 +28,20 @@
  * Playback runs in its own task, so the light keeps going while a sound plays.
  * With volFollow on, the volume follows the tap while pouring: volMin % of volume when
  * barely open, full volume when fully open, changing live while the sound plays.
+ *
+ * Pour stats: three A3144 hall switches in the halo ring, one under each place the cup's
+ * marker magnet stops, say which glass position the tap is at (active low, 0 = between).
+ * Each pour (open until closeDelay) is counted for that position, for the night and in
+ * total. Volume is flowRate (ml/s, fully open) x opening x time; enter a measured pour as
+ * calMl to correct flowRate. If a beer level (weight) usermod defines beerLevelMl(), the
+ * weight drop is used instead and flowRate follows it. A night runs from nightStart o'clock
+ * to the same hour next day (needs WLED's time, NTP). Saved to /pours.json after each pour.
+ * GET /api/pours returns it all as JSON; POST /api/pours with action=reset or
+ * action=calibrate&ml=<measured> changes it. The page /stats.htm (firmware/web) shows it.
  */
+
+// Defined by the beer level usermod, if it is built in: beer left in ml, NAN while unknown.
+extern "C" float beerLevelMl() __attribute__((weak));
 
 namespace TapSound {
 
@@ -202,6 +215,131 @@ namespace TapSound {
   }
 }
 
+namespace PourStats {
+
+  const uint8_t POSITIONS = 4;        // 0 = between positions / unknown, 1..3 = glass positions
+  const uint8_t NIGHTS = 60;
+  const uint8_t RECENT = 30;
+  const char* FILE_NAME = "/pours.json";
+
+  struct Night { uint32_t date; uint16_t pours[POSITIONS]; float ml[POSITIONS]; };
+  struct Pour { uint32_t t; uint8_t pos; float ml; float secs; bool weighed; };
+
+  uint32_t totalPours[POSITIONS] = {};
+  float totalMl[POSITIONS] = {};
+  Night nights[NIGHTS] = {};          // newest first
+  uint8_t nightCount = 0;
+  Pour recent[RECENT] = {};           // newest first
+  uint8_t recentCount = 0;
+
+  bool timeKnown() { return localTime > 1700000000UL; }
+
+  // yyyymmdd of the night a moment belongs to, 0 if the clock isn't set.
+  uint32_t nightOf(unsigned long t, uint8_t startHour) {
+    if (t < 1700000000UL) return 0;
+    t -= startHour * 3600UL;
+    return year(t) * 10000UL + month(t) * 100UL + day(t);
+  }
+
+  Night& night(uint32_t date) {
+    if (nightCount && nights[0].date == date) return nights[0];
+    memmove(&nights[1], &nights[0], sizeof(Night) * (NIGHTS - 1));
+    nights[0] = {};
+    nights[0].date = date;
+    nightCount = min<uint8_t>(nightCount + 1, NIGHTS);
+    return nights[0];
+  }
+
+  void add(const Pour& p, uint8_t startHour) {
+    uint8_t pos = p.pos < POSITIONS ? p.pos : 0;
+    totalPours[pos]++;
+    totalMl[pos] += p.ml;
+    Night& n = night(nightOf(p.t, startHour));
+    n.pours[pos]++;
+    n.ml[pos] += p.ml;
+    memmove(&recent[1], &recent[0], sizeof(Pour) * (RECENT - 1));
+    recent[0] = p;
+    recentCount = min<uint8_t>(recentCount + 1, RECENT);
+  }
+
+  void clear() {
+    memset(totalPours, 0, sizeof(totalPours));
+    memset(totalMl, 0, sizeof(totalMl));
+    nightCount = recentCount = 0;
+  }
+
+  void dateString(uint32_t d, char* out) {
+    if (d) snprintf(out, 11, "%04u-%02u-%02u", unsigned(d / 10000), unsigned(d / 100 % 100), unsigned(d % 100));
+    else strcpy(out, "unknown");
+  }
+
+  // The stats as JSON, used for both the file and /api/pours.
+  void toJson(JsonObject root) {
+    JsonObject total = root.createNestedObject("total");
+    JsonArray tp = total.createNestedArray("pours");
+    JsonArray tm = total.createNestedArray("ml");
+    for (uint8_t i = 0; i < POSITIONS; i++) { tp.add(totalPours[i]); tm.add(roundf(totalMl[i])); }
+    JsonArray ns = root.createNestedArray("nights");
+    char date[11];
+    for (uint8_t n = 0; n < nightCount; n++) {
+      JsonObject o = ns.createNestedObject();
+      dateString(nights[n].date, date);
+      o["night"] = date;
+      JsonArray np = o.createNestedArray("pours");
+      JsonArray nm = o.createNestedArray("ml");
+      for (uint8_t i = 0; i < POSITIONS; i++) { np.add(nights[n].pours[i]); nm.add(roundf(nights[n].ml[i])); }
+    }
+    JsonArray rs = root.createNestedArray("recent");
+    for (uint8_t n = 0; n < recentCount; n++) {
+      JsonObject o = rs.createNestedObject();
+      o["t"] = recent[n].t;
+      o["pos"] = recent[n].pos;
+      o["ml"] = roundf(recent[n].ml);
+      o["s"] = roundf(recent[n].secs * 10.0f) / 10.0f;
+      o["w"] = recent[n].weighed;
+    }
+  }
+
+  void fromJson(JsonObject root) {
+    clear();
+    JsonObject total = root["total"];
+    for (uint8_t i = 0; i < POSITIONS; i++) {
+      totalPours[i] = total["pours"][i] | 0;
+      totalMl[i] = total["ml"][i] | 0.0f;
+    }
+    for (JsonObject o : root["nights"].as<JsonArray>()) {
+      if (nightCount >= NIGHTS) break;
+      Night& n = nights[nightCount++];
+      const char* d = o["night"] | "";
+      unsigned y = 0, m = 0, dd = 0;
+      n.date = sscanf(d, "%u-%u-%u", &y, &m, &dd) == 3 ? y * 10000UL + m * 100UL + dd : 0;
+      for (uint8_t i = 0; i < POSITIONS; i++) { n.pours[i] = o["pours"][i] | 0; n.ml[i] = o["ml"][i] | 0.0f; }
+    }
+    for (JsonObject o : root["recent"].as<JsonArray>()) {
+      if (recentCount >= RECENT) break;
+      recent[recentCount++] = { uint32_t(o["t"] | 0UL), uint8_t(o["pos"] | 0), float(o["ml"] | 0.0f),
+                                float(o["s"] | 0.0f), bool(o["w"] | false) };
+    }
+  }
+
+  void save() {
+    DynamicJsonDocument doc(24576);   // 60 nights and 30 pours take about 15 kB
+    toJson(doc.to<JsonObject>());
+    File f = WLED_FS.open(FILE_NAME, "w");
+    if (!f) return;
+    serializeJson(doc, f);
+    f.close();
+  }
+
+  void load() {
+    File f = WLED_FS.open(FILE_NAME, "r");
+    if (!f) return;
+    DynamicJsonDocument doc(24576);   // 60 nights and 30 pours take about 15 kB
+    if (!deserializeJson(doc, f)) fromJson(doc.as<JsonObject>());
+    f.close();
+  }
+}
+
 class TapPourUsermod : public Usermod {
 
   private:
@@ -229,7 +367,26 @@ class TapPourUsermod : public Usermod {
     uint8_t lastPull = 0, lastClose = 0;
     unsigned long lastSound = 0;
 
+    bool stats = true;
+    int8_t posPins[3] = { 1, 2, 8 };  // A3144 hall switches under positions 1, 2, 3 (active low)
+    String posNames = "1,2,3";        // shown on the stats page, comma separated
+    float flowRate = 30.0f;           // ml per second with the tap fully open
+    uint16_t minPourMl = 15;          // shorter pours (a bumped lever) aren't counted
+    uint8_t nightStart = 12;          // hour a new night starts
+    uint16_t weighDelay = 4000;       // ms after a pour before the weight drop is read
+    uint8_t position = 0;             // 0 = between positions
+    uint8_t posSeen = 0, posStable = 0;
+    uint8_t pourPos = 0;
+    float pourMl = 0.0f;              // timer estimate of the pour so far
+    float levelAtStart = NAN;
+    unsigned long pourStart = 0, pourEnd = 0;
+    bool pourPending = false;         // pour ended, waiting for the weight to settle
+    bool posPinsOk = false, routesDone = false;
+    volatile uint8_t postAction = 0;  // from POST /api/pours: 1 reset, 2 calibrate with postMl
+    float postMl = 0.0f;
+
     float filtered = -1.0f;
+    float opening = 0.0f;             // 0 closed .. 1 fully open, before the curve
     int bootRest = -1;
     uint8_t bootSamples = 0;
     float level = 0.0f;               // 0 closed .. 1 fully open
@@ -249,10 +406,123 @@ class TapPourUsermod : public Usermod {
       if (rest < 0 || fullRaw == rest) return 0.0f;
       float x = (filtered - rest) / float(fullRaw - rest);
       x = constrain(x, 0.0f, 1.0f);
+      opening = x;
       return powf(x, curve);
     }
 
+    static float levelNow() { return beerLevelMl ? beerLevelMl() : NAN; }
+
+    // Which hall switch sees the cup's marker magnet: 1..3, or 0 between positions.
+    // Must read the same for 5 samples (100 ms) to count.
+    void readPosition() {
+      if (!posPinsOk) return;
+      uint8_t p = 0;
+      for (uint8_t i = 0; i < 3; i++) if (posPins[i] >= 0 && digitalRead(posPins[i]) == LOW) p = p ? 0xFF : i + 1;
+      if (p == 0xFF) p = 0;           // two at once: a wiring fault, count as unknown
+      if (p != posSeen) { posSeen = p; posStable = 0; }
+      else if (posStable < 5 && ++posStable == 5) position = p;
+    }
+
+    void finishPour() {
+      pourPending = false;
+      float ml = pourMl;
+      bool weighed = false;
+      float after = levelNow();
+      if (!isnan(levelAtStart) && !isnan(after)) {
+        float drop = levelAtStart - after;
+        if (drop > 0.0f && drop < 3.0f * pourMl + 100.0f) {     // ignore a nudged or refilled tower
+          if (pourMl > 20.0f) flowRate = constrain(flowRate * (0.8f + 0.2f * drop / pourMl), 2.0f, 200.0f);
+          ml = drop;
+          weighed = true;
+        }
+      }
+      if (!stats || ml < minPourMl) return;
+      PourStats::add({ PourStats::timeKnown() ? uint32_t(localTime) : 0, pourPos, ml,
+                       (pourEnd - pourStart) / 1000.0f, weighed }, nightStart);
+      PourStats::save();
+    }
+
+    void setupStats() {
+      posPinsOk = false;
+      for (uint8_t i = 0; i < 3; i++) {
+        if (posPins[i] < 0) continue;
+        if (!PinManager::allocatePin(posPins[i], false, PinOwner::UM_Unspecified)) { posPins[i] = -1; continue; }
+        pinMode(posPins[i], INPUT_PULLUP);  // A3144 is open collector: the pull-up keeps it at 3.3 V
+        posPinsOk = true;
+      }
+    }
+
+    void sendStats(AsyncWebServerRequest* request) {
+      AsyncJsonResponse* response = new AsyncJsonResponse(32768);
+      JsonObject root = response->getRoot().as<JsonObject>();
+      root["pos"] = position;
+      JsonArray names = root.createNestedArray("names");
+      names.add("?");
+      int from = 0;
+      for (uint8_t i = 0; i < 3; i++) {
+        int comma = posNames.indexOf(',', from);
+        String n = posNames.substring(from, comma < 0 ? posNames.length() : comma);
+        n.trim();
+        names.add(n.length() ? n : String(i + 1));
+        from = comma < 0 ? posNames.length() : comma + 1;
+      }
+      root["pouring"] = pouring;
+      root["open"] = int(opening * 100.0f);
+      root["pourMl"] = roundf(pourMl);
+      root["flowRate"] = roundf(flowRate * 10.0f) / 10.0f;
+      root["time"] = PourStats::timeKnown() ? uint32_t(localTime) : 0;
+      char date[11];
+      PourStats::dateString(PourStats::nightOf(localTime, nightStart), date);
+      root["tonight"] = date;
+      PourStats::toJson(root);
+      response->setLength();
+      request->send(response);
+    }
+
+    // Runs on the web server's task, so the change itself is left to loop().
+    void handlePost(AsyncWebServerRequest* request) {
+      const char* json = "application/json";
+      if (!correctPIN) { request->send(401, json, "{\"error\":\"locked\"}"); return; }
+      String action = request->hasParam("action", true) ? request->getParam("action", true)->value() : String();
+      if (action == "reset") {
+        postAction = 1;
+      } else if (action == "calibrate" && request->hasParam("ml", true)) {
+        float ml = request->getParam("ml", true)->value().toFloat();
+        if (ml <= 0.0f || !PourStats::recentCount || PourStats::recent[0].weighed) {
+          request->send(400, json, "{\"error\":\"no timed pour to calibrate\"}");
+          return;
+        }
+        postMl = ml;
+        postAction = 2;
+      } else {
+        request->send(400, json, "{\"error\":\"action must be reset or calibrate\"}");
+        return;
+      }
+      request->send(200, json, "{\"ok\":true}");
+    }
+
+    // Scales flowRate so the last pour's estimate matches what was measured in the glass.
+    bool calibrate(float measured) {
+      if (!PourStats::recentCount || measured <= 0.0f) return false;
+      PourStats::Pour& p = PourStats::recent[0];
+      if (p.weighed || p.ml <= 0.0f) return false;
+      flowRate = constrain(flowRate * measured / p.ml, 2.0f, 200.0f);
+      uint8_t pos = p.pos < PourStats::POSITIONS ? p.pos : 0;
+      PourStats::totalMl[pos] += measured - p.ml;
+      if (PourStats::nightCount && PourStats::nights[0].date == PourStats::nightOf(p.t, nightStart))
+        PourStats::nights[0].ml[pos] += measured - p.ml;
+      p.ml = measured;
+      PourStats::save();
+      configNeedsWrite = true;       // keep the new flowRate
+      return true;
+    }
+
     void startPour() {
+      if (pourPending) finishPour();
+      pourPos = position;
+      pourMl = 0.0f;
+      pourStart = millis();
+      levelAtStart = levelNow();
       pouring = true;
       presetBefore = currentPreset;
       if (pourPreset) applyPreset(pourPreset, CALL_MODE_BUTTON_PRESET);
@@ -264,6 +534,8 @@ class TapPourUsermod : public Usermod {
 
     void stopPour() {
       pouring = false;
+      pourEnd = millis() - closeDelay;
+      pourPending = true;
       uint8_t back = idlePreset ? idlePreset : presetBefore;
       if (back) applyPreset(back, CALL_MODE_BUTTON_PRESET);
       if (sound && soundReady && closeSound) TapSound::playRandom("close", lastClose);
@@ -302,12 +574,28 @@ class TapPourUsermod : public Usermod {
     void setup() override {
       if (pin >= 0 && !PinManager::allocatePin(pin, false, PinOwner::UM_Unspecified)) pin = -1;
       setupSound();
+      if (!initDone) { setupStats(); PourStats::load(); }
       initDone = true;
     }
 
+    // WLED's web server is running by now.
+    void connected() override {
+      if (routesDone) return;
+      routesDone = true;
+      server.on(F("/api/pours"), HTTP_GET, [this](AsyncWebServerRequest* r) { sendStats(r); });
+      server.on(F("/api/pours"), HTTP_POST, [this](AsyncWebServerRequest* r) { handlePost(r); });
+    }
+
     void loop() override {
-      if (!enabled || pin < 0 || millis() - lastRead < 20) return;
+      if (!enabled || millis() - lastRead < 20) return;
+      unsigned long dt = lastRead ? millis() - lastRead : 0;
       lastRead = millis();
+      readPosition();
+      if (pourPending && millis() - pourEnd - closeDelay >= (beerLevelMl ? weighDelay : 0UL)) finishPour();
+      if (postAction == 1) { PourStats::clear(); PourStats::save(); }
+      if (postAction == 2) calibrate(postMl);
+      postAction = 0;
+      if (pin < 0) return;
 
       if (bootSamples < 50) {           // first second: learn the closed value
         int raw = analogRead(pin);
@@ -327,6 +615,7 @@ class TapPourUsermod : public Usermod {
         if (millis() - closedSince >= closeDelay) stopPour();
       }
       if (pouring && open) followTap();
+      if (pouring && open) pourMl += flowRate * opening * dt / 1000.0f;
     }
 
     void addToJsonInfo(JsonObject& root) override {
@@ -338,6 +627,18 @@ class TapPourUsermod : public Usermod {
       JsonArray open = user.createNestedArray(F("Tap open"));
       open.add(int(level * 100.0f));
       open.add(F(" %"));
+      JsonArray pos = user.createNestedArray(F("Glass position"));
+      pos.add(posPinsOk ? (position ? String(position) : String(F("between"))) : String(F("no sensors")));
+      if (stats) {
+        JsonArray tonight = user.createNestedArray(F("Pours tonight"));
+        uint32_t today = PourStats::nightOf(localTime, nightStart);
+        unsigned n = 0;
+        float ml = 0.0f;
+        if (PourStats::nightCount && PourStats::nights[0].date == today)
+          for (uint8_t i = 0; i < PourStats::POSITIONS; i++) { n += PourStats::nights[0].pours[i]; ml += PourStats::nights[0].ml[i]; }
+        tonight.add(n);
+        tonight.add(String(F(", ")) + String(ml / 1000.0f, 2) + F(" l (stats at /stats.htm)"));
+      }
       JsonArray snd = user.createNestedArray(F("Tap sounds (pull / close)"));
       if (!sound) snd.add(F("off"));
       else if (!soundReady) snd.add(F("no amplifier, check the pins"));
@@ -371,6 +672,15 @@ class TapPourUsermod : public Usermod {
       top["bclkPin"] = bclkPin;
       top["lrcPin"] = lrcPin;
       top["doutPin"] = doutPin;
+      top["stats"] = stats;
+      JsonArray pp = top.createNestedArray("posPins");
+      for (uint8_t i = 0; i < 3; i++) pp.add(posPins[i]);
+      top["posNames"] = posNames;
+      top["flowRate"] = flowRate;
+      top["calMl"] = 0;
+      top["minPourMl"] = minPourMl;
+      top["nightStart"] = nightStart;
+      top["weighDelay"] = weighDelay;
     }
 
     bool readFromConfig(JsonObject& root) override {
@@ -400,6 +710,23 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["bclkPin"], bclkPin, 5);
       complete &= getJsonValue(top["lrcPin"], lrcPin, 6);
       complete &= getJsonValue(top["doutPin"], doutPin, 7);
+      complete &= getJsonValue(top["stats"], stats, true);
+      int8_t oldPos[3] = { posPins[0], posPins[1], posPins[2] };
+      for (uint8_t i = 0; i < 3; i++) complete &= getJsonValue(top["posPins"][i], posPins[i], int8_t(i == 2 ? 8 : i + 1));
+      complete &= getJsonValue(top["posNames"], posNames, "1,2,3");
+      complete &= getJsonValue(top["flowRate"], flowRate, 30.0f);
+      flowRate = constrain(flowRate, 2.0f, 200.0f);
+      float calMl = 0.0f;
+      getJsonValue(top["calMl"], calMl, 0.0f);
+      if (initDone && calMl > 0.0f) calibrate(calMl);   // entered once, then back to 0
+      complete &= getJsonValue(top["minPourMl"], minPourMl, 15);
+      complete &= getJsonValue(top["nightStart"], nightStart, 12);
+      nightStart = min<uint8_t>(nightStart, 23);
+      complete &= getJsonValue(top["weighDelay"], weighDelay, 4000);
+      if (initDone && memcmp(oldPos, posPins, sizeof(oldPos))) {
+        for (uint8_t i = 0; i < 3; i++) if (oldPos[i] >= 0) PinManager::deallocatePin(oldPos[i], PinOwner::UM_Unspecified);
+        setupStats();
+      }
       volume = min<uint8_t>(volume, 100);
       TapSound::volume = volume;
       if (initDone) setupSound();     // sound switched on after boot
@@ -418,6 +745,13 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
       oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));
       oappend(F("addInfo('TapPour:bclkPin',1,'MAX98357A pins, reboot after changing');"));
+      oappend(F("addInfo('TapPour:posPins[]',0,'hall switches under glass positions 1, 2, 3');"));
+      oappend(F("addInfo('TapPour:posNames',1,'names for positions 1,2,3');"));
+      oappend(F("addInfo('TapPour:flowRate',1,'ml/s fully open');"));
+      oappend(F("addInfo('TapPour:calMl',1,'ml measured in the glass for the last pour, then save');"));
+      oappend(F("addInfo('TapPour:minPourMl',1,'ml, smaller pours are not counted');"));
+      oappend(F("addInfo('TapPour:nightStart',1,'hour a new night starts (0-23)');"));
+      oappend(F("addInfo('TapPour:weighDelay',1,'ms, only with a beer level sensor');"));
     }
 };
 

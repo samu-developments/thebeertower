@@ -5,6 +5,7 @@ A hall sensor behind the tap lever makes the light follow the pour: the further 
 Pulling the lever also plays a sound from a small speaker in the column. The three goat + CAPRA logos on the cup
 glow: a few LEDs sit in a light box behind each one, on the same data line as the uplight. Load cells under the
 column weigh the tower, so the ring shows how much beer is left after each pour and warns when it's nearly empty.
+Every pour is counted per glass and per night on a stats page served by the tower.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
 The base lifts the tower 158 mm so the spout clears a 155 mm glass by 10 mm. That is too low to tilt the glass 45°
@@ -29,7 +30,8 @@ From the table up:
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
 (microphone so the light follows music), [beer level](docs/13-beer-level.md) (load cells, fuel gauge on the
-ring, `/api/level`), and [AliExpress parts](docs/aliexpress-parts.md)
+ring, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the halo know which glass is under the
+tap; pours, litres and nights at `http://<tower>/stats.htm`), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 
 ## Putting it together

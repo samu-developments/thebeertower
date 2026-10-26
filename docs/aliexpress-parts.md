@@ -27,7 +27,7 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | Same. |
 | M3 washers | Spacers under the bearing rings, so each ring only touches its own part and turns freely. | 8 | [HZYUEGOU DIN125 A2-70 304](https://www.aliexpress.com/item/32975752411.html) | M3×7×0.5, 50 pcs | 10,58 kr | 4.9 (117) | 1,000+ | **0.5 mm thick**, but `WASHER_T` is 1.0. Use two per screw, or set `WASHER_T` 0.5. |
 | | | | [ScrewMax DIN125 304](https://www.aliexpress.com/item/1005011840506400.html) | M3×7×0.5, 100 pcs | 10,58 kr | 4.9 (199) | 1,000+ | Same. |
-| Detent magnets | Pairs in the halo and cup that click the tower into each of the three tap positions. | 6 | [YDJK N52 disc magnets](https://www.aliexpress.com/item/1005010805205054.html) | D6×3, 10 pcs | 18,84 kr | 5.0 (9) | 228 | Fits the Ø6.2 × 3 mm pockets (`MAGNET_*`). No 6×3 N52 listing has 1000+ sold. Buy 2 packs. |
+| Detent magnets | Pairs in the halo and cup that click the tower into each of the three tap positions, plus the glass position marker. | 7 | [YDJK N52 disc magnets](https://www.aliexpress.com/item/1005010805205054.html) | D6×3, 10 pcs | 18,84 kr | 5.0 (9) | 228 | Fits the Ø6.2 × 3 mm pockets (`MAGNET_*`). No 6×3 N52 listing has 1000+ sold. Buy 2 packs. |
 | Cork sheet | Glued under the foot and plates. It closes the ballast pockets and stops the base sliding. | 1 | [2 mm adhesive cork roll 12×24"](https://www.aliexpress.com/item/1005008108065039.html) | 305×610 mm | 22,93 kr | 4.9 (15) | 204 | The foot and plates outline is 309 × 350 mm, so one plate tip needs a separate patch from the offcut. Check the photos for the variant; the 24 cm one is too narrow. |
 | | | | [1 m self-adhesive cork roll 2 mm](https://www.aliexpress.com/item/1005012096712186.html) | 40 cm × 1 m | 60,7 kr | 5.0 (3) | 43 | More cork than you need, but covers the 309 × 350 mm outline in one piece. |
 | Ballast | Weight in the foot pockets, so the base doesn't tip when you pull the tap. | ~1.5 kg | Buy locally | | | | | AliExpress only has small fishing split-shot packs, not bulk shot. Try a fishing or hunting shop. |
@@ -64,7 +64,18 @@ these are what to search for and what to check, with the links a web search foun
 | Linear hall sensor | Measures how close the lever magnet is, so the light can follow how far the tap is open. | 1 (buy a 10-pack) | "SS49E" or "49E linear hall" | **TO-92S through-hole** (4 × 3 × 1.5 mm body, three legs), not the SOT-23 SMD version. Linear (analog), not a hall *switch* like the A3144 or KY-003. | [eBay 10-pack, for the look of the part](https://www.ebay.com/itm/263552492471) |
 | Capsule slip ring | Carries the sensor's 3 wires from the turning cup to the ESP32, so the tower can still turn all the way round. | 1 | "capsule slip ring 12.5mm 6 wires" (also sold as SNM012) | 12.5 mm body, 6 circuits, flange on the housing and a short rotor stub. Note the flange diameter, length and stub size and set `SLIP_*`. Prefer the longest lead option (≥200 mm). | [12.5 mm 6-wire capsule ring](https://www.aliexpress.us/item/2255800988142187.html), [SNM012 capsule ring](https://www.aliexpress.us/item/2251832789418552.html), [2-18 channel capsule rings](https://www.aliexpress.us/item/3256802536205352.html) |
 | VHB tape | Holds the sensor arm on the tower body without drilling it. | ~10 cm | "3M VHB 4910" | Clear, about 1 mm thick, 10 mm or wider. Genuine 3M sells well; cheap no-name foam tape lets go. | |
-| Magnet | Glued to the lever; the sensor reads its distance. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20, the base needs 6). | |
+| Magnet | Glued to the lever; the sensor reads its distance. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20, the base needs 7). | |
+
+## Pour stats
+
+For [pour stats](14-pour-stats.md). **Not live-checked:** AliExpress was blocked from this session too, so these are
+what to search for and what to check. All well under 50 NOK, so take the best-rated listing.
+
+| Part | Why you need it | Need | Search for | What to check |
+|---|---|---|---|---|
+| Hall switch | Three in the halo tell the ESP32 which glass the tap is over, so each pour is counted for the right glass. | 3 (buy a 10-pack) | "A3144 hall sensor TO-92" (also sold as 3144E or OH3144E) | Bare **TO-92S** parts with three legs (4 × 3 × 1.5 mm body), not KY-003 modules: those have a pull-up to 5 V on the board, which would put 5 V on the ESP32 pin. Unipolar switch, 4.5-24 V. Usually 5-15 NOK for 10. |
+| Magnet | The marker in the cup that the switches see. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20; the base now uses 7, plus 1 on the tap lever). |
+| 5-core wire and plug | Switch lead down the column to the ESP32, with a plug so the column can come off. | ~1 m, 1 pair | Reuse thin wire and a 5-pin Dupont or JST pair, like the microphone's | |
 
 ## Sound
 
@@ -130,8 +141,8 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | **Total** | | **≈294 kr (≈485 kr at list price)** |
 
 Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
-[tap sensor](#tap-sensor) and [sound](#sound) parts aren't in this total yet, since their listings haven't been
-checked live; they add roughly 40-80 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK,
+[tap sensor](#tap-sensor), [pour stats](#pour-stats) and [sound](#sound) parts aren't in this total yet, since their
+listings haven't been checked live; they add roughly 40-80 NOK, 5-15 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK,
 and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK.
 
 ## Integrated options
