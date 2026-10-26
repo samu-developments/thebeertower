@@ -26,6 +26,8 @@
  * closeDelay), one of /close1.wav, /close2.wav ... Upload the files with WLED's file
  * editor (http://<tower>/edit). They must be PCM WAV, 8 or 16 bit, mono or stereo.
  * Playback runs in its own task, so the light keeps going while a sound plays.
+ * With volFollow on, the volume follows the tap while pouring: volMin % of volume when
+ * barely open, full volume when fully open, changing live while the sound plays.
  */
 
 namespace TapSound {
@@ -33,6 +35,7 @@ namespace TapSound {
   const uint8_t MAX_FILES = 20;
   QueueHandle_t queue = nullptr;
   volatile uint8_t volume = 70;       // percent
+  volatile uint8_t scale = 100;       // percent of volume, follows the tap while pouring
   volatile bool playing = false;
 #if ESP_IDF_VERSION_MAJOR >= 5
   i2s_chan_handle_t tx = nullptr;
@@ -141,19 +144,24 @@ namespace TapSound {
     const unsigned frameBytes = channels * bits / 8;
     setRate(rate);
     playing = true;
+    int32_t gain = -1;
     while (left && !uxQueueMessagesWaiting(queue)) {
       size_t got = f.read((uint8_t*)in, min<uint32_t>(left, 256 * frameBytes));
       if (!got) break;
       left -= got;
-      int32_t gain = volume * volume * 256 / 10000;   // squared, so the slider feels even
+      int32_t v = volume * scale;                     // 0 .. 10000
+      int32_t target = v / 100 * (v / 100) * 4096 / 10000;   // squared, so the slider feels even; 4096 = full
+      if (gain < 0) gain = target;
       unsigned n = got / frameBytes;
       const uint8_t* b = (const uint8_t*)in;
       for (unsigned i = 0; i < n; i++) {
         int32_t s;
         if (bits == 16) s = channels == 2 ? (in[2 * i] + in[2 * i + 1]) / 2 : in[i];
         else s = ((channels == 2 ? (b[2 * i] + b[2 * i + 1]) / 2 : b[i]) - 128) << 8;
-        out[2 * i] = out[2 * i + 1] = (s * gain) >> 8;
+        int32_t g = gain + (target - gain) * int32_t(i) / int32_t(n);   // ramp, so volume changes don't click
+        out[2 * i] = out[2 * i + 1] = (s * g) >> 12;
       }
+      gain = target;
       write(out, n * 4);
     }
     f.close();
@@ -213,6 +221,8 @@ class TapPourUsermod : public Usermod {
     int8_t bclkPin = 5, lrcPin = 6, doutPin = 7;  // MAX98357A BCLK, LRC, DIN
     uint8_t volume = 70;              // percent
     uint16_t soundGap = 3000;         // ms: no new pull sound sooner than this after the last one
+    bool volFollow = true;            // pull sound gets louder the further the tap is open
+    uint8_t volMin = 30;              // percent of volume with the tap barely open
     bool closeSound = true;
     bool soundReady = false;
     uint8_t lastPull = 0, lastClose = 0;
@@ -307,6 +317,7 @@ class TapPourUsermod : public Usermod {
 
       level = readLevel();
       bool open = level * 100.0f >= openPercent;
+      TapSound::scale = volFollow && (open || pouring) ? uint8_t(volMin + (100 - volMin) * level) : 100;
       if (open) {
         closedSince = 0;
         if (!pouring) startPour();
@@ -354,6 +365,8 @@ class TapPourUsermod : public Usermod {
       top["volume"] = volume;
       top["soundGap"] = soundGap;
       top["closeSound"] = closeSound;
+      top["volFollow"] = volFollow;
+      top["volMin"] = volMin;
       top["bclkPin"] = bclkPin;
       top["lrcPin"] = lrcPin;
       top["doutPin"] = doutPin;
@@ -380,6 +393,9 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["volume"], volume, 70);
       complete &= getJsonValue(top["soundGap"], soundGap, 3000);
       complete &= getJsonValue(top["closeSound"], closeSound, true);
+      complete &= getJsonValue(top["volFollow"], volFollow, true);
+      complete &= getJsonValue(top["volMin"], volMin, 30);
+      volMin = min<uint8_t>(volMin, 100);
       complete &= getJsonValue(top["bclkPin"], bclkPin, 5);
       complete &= getJsonValue(top["lrcPin"], lrcPin, 6);
       complete &= getJsonValue(top["doutPin"], doutPin, 7);
@@ -399,6 +415,7 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:idlePreset',1,'0 = back to the preset before the pour');"));
       oappend(F("addInfo('TapPour:volume',1,'% (0-100)');"));
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
+      oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));
       oappend(F("addInfo('TapPour:bclkPin',1,'MAX98357A pins, reboot after changing');"));
     }
 };

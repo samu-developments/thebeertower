@@ -18,6 +18,10 @@ by `beer_tower_base.FCMacro` (the speaker seat and grille in the column) and the
   reach, which matters because the inside of the column can't be reached once the base is built.
 - When the tap opens, the usermod plays one of `pull1.wav`, `pull2.wav` ... at random, never the same one twice in a
   row. When the pour ends (the light goes back after `closeDelay`), it plays one of `close1.wav`, `close2.wav` ...
+- The pull sound gets louder the further the lever is pulled: at `volMin` (30 %) of the volume when the tap is just
+  open, rising to the full volume when it's fully open (the same "full" as the light, half-way on the lever). It
+  follows the lever live while the sound plays, so pulling it further mid-sound turns it up. The close sound plays
+  at the normal volume.
 - A new sound cuts off one that is still playing, and pulls closer together than `soundGap` (3 s) don't start a new
   pull sound, so pumping the lever doesn't make a racket.
 - Playback runs in its own task, so the light keeps following the tap while a sound plays.
@@ -94,6 +98,8 @@ Under **Config → Usermods → TapPour**, next to the tap sensor settings in [E
 |---|---|---|
 | `sound` | on | All sounds on or off. |
 | `volume` | 70 | 0-100 %. |
+| `volFollow` | on | Pull sound volume follows how far the tap is open. Off plays every sound at `volume`. |
+| `volMin` | 30 | With `volFollow`: percent of `volume` when the tap is barely open. |
 | `soundGap` | 3000 | Milliseconds after a pull sound before another pull can start one. |
 | `closeSound` | on | Play a `close` sound when the pour ends. |
 | `bclkPin` / `lrcPin` / `doutPin` | 5 / 6 / 7 | The amp's BCLK, LRC and DIN. Reboot after changing them. |
