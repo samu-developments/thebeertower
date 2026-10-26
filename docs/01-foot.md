@@ -17,9 +17,13 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
 - **Ballast pockets**, open underneath: a crescent in each lobe plus a ring around the centre, about 230 cm³ in all.
   Filled with lead shot that is about 1.5 kg. Steel shot only gives about 1 kg. The cork sheet glued underneath
   closes them.
-- **Column seat**: a 1.5 mm recess on top that centres the column.
+- **Column seat**: a 1.5 mm recess on top, 1 mm wider all round than the column. The column floats 0.5 mm above
+  its floor on the load cells and only lands on it if the tower is pushed hard.
+- **Load cell pedestals**: three 2 mm pads on the seat floor, each carrying the fixed end of a load cell, with two
+  M5 holes from below (counterbored, through solid pillars in the hub ballast pocket). See [beer level](13-beer-level.md).
 - **Column bolts**: 3× M5×12 button heads from below, in 18 mm deep counterbores, into heat-set inserts in the
-  column (`BOLT_*`). They're the same screws as the glass plates.
+  column (`BOLT_*`). They're the same screws as the glass plates. They no longer clamp the column: backed out a
+  turn, they are lift stops.
 - **Plate recesses**: three slots underneath, one per lobe gap, where the glass plate tongues fit. Each has two M5
   heat-set inserts. See [glass plates](02-glass-plates.md).
 - **LED post**: a hollow tube in the middle that carries the uplight LED ring up to just under the cup window, with

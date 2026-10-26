@@ -23,7 +23,7 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
 | M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup. | 8 | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | Bearing screws. |
 | | | | [HZYUEGOU black 304 DIN912](https://www.aliexpress.com/item/1005001785690381.html) | M3×10, 50 pcs, black | 10,58 kr (33) | 4.9 (616) | 10,000+ | Black, if you'd rather they didn't show. |
-| M5×12 button head | Bolt the column to the foot (3) and the glass plates under the foot (6). | 9 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column to foot and glass plates. One pack covers 9; get two for spares. |
+| M5×12 button head | Column lift stops (3), glass plates under the foot (6), load cells to the foot (6) and the domes the column stands on (3). | 18 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column, glass plates and load cells. Get two packs (20). |
 | | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | Same. |
 | M3 washers | Spacers under the bearing rings, so each ring only touches its own part and turns freely. | 8 | [HZYUEGOU DIN125 A2-70 304](https://www.aliexpress.com/item/32975752411.html) | M3×7×0.5, 50 pcs | 10,58 kr | 4.9 (117) | 1,000+ | **0.5 mm thick**, but `WASHER_T` is 1.0. Use two per screw, or set `WASHER_T` 0.5. |
 | | | | [ScrewMax DIN125 304](https://www.aliexpress.com/item/1005011840506400.html) | M3×7×0.5, 100 pcs | 10,58 kr | 4.9 (199) | 1,000+ | Same. |
@@ -92,6 +92,16 @@ sections above. Both are under 50 NOK, so take the best-rated listing.
 
 The clear PETG for `cup_glow` is the same filament as the cup window and the halo.
 
+## Beer level
+
+For the [beer level](13-beer-level.md) scale. **Not live-checked yet:** AliExpress can't be opened from this session,
+so these are what to search for and what to check. Both are well under 50 NOK, so take the best-rated listing.
+
+| Part | Why you need it | Need | Search for | What to check |
+|---|---|---|---|---|
+| Bar load cells | The column stands on them, so the base can weigh how much beer is left in the tower. | 3 (buy 4) | "TAL220B load cell 5kg" or "load cell 5kg 55mm" | **55 × 12.7 × 12.7 mm**, 5 kg, 2 M5 threads in each end, 4-wire full bridge (red, black, green, white). Not the 80 mm bars (they don't fit the column bore) and not the flat 50 kg half-bridge body-scale cells (too coarse). Check the thread positions against `LOAD_CELL_HOLES`. Buy all from one listing so they match. |
+| HX711 board | Amplifies the cells' tiny signal and turns it into a number the ESP32 reads. One board for all three cells. | 1 (buy 2) | "HX711 load cell amplifier module" | 24-bit HX711, pins E+, E−, A−, A+ and VCC, GND, DT, SCK. The red board with a metal shield and separate VCC and VDD pins is the better one; the plain green one also works at 3.3 V. Often sold in a kit with cells, but check the kit's cells are the 55 mm ones. |
+
 ## Total price
 
 The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr
@@ -121,7 +131,8 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 
 Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
 [tap sensor](#tap-sensor) and [sound](#sound) parts aren't in this total yet, since their listings haven't been
-checked live; they add roughly 40-80 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK.
+checked live; they add roughly 40-80 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK,
+and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK.
 
 ## Integrated options
 

@@ -16,6 +16,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 - SS49E linear hall sensor behind the tap lever, wired through a slip ring. See [tap sensor](09-tap-sensor.md).
 - MAX98357A I2S amplifier and a 40 mm 4 Ω 3 W speaker, for the sounds when the tap opens. See [sound](11-sound.md).
 - INMP441 I2S microphone, so the light can follow music. See [music mode](12-music.md).
+- 3 bar load cells under the column and an HX711, to weigh how much beer is left. See [beer level](13-beer-level.md).
 
 ## Where it goes
 
@@ -34,6 +35,8 @@ firmware in [ESP32 setup](10-esp32-setup.md).
   into the amp before the column goes on.
 - **Microphone:** on the flat spot inside the column wall at the waist, over the lobe opposite the speaker, its
   sound hole over the Ø2 mm hole in the wall. Its lead plugs into the ESP32 before the column goes on.
+- **Load cells:** three bars on the seat floor of the foot, under the column's waist, at 105°, 255° and 337.5°.
+- **HX711:** flat on the post at 270°, opposite the ESP32, from just above the foot to about 60 mm up.
 - **LED ring:** on the post cap. Its wires go down through the cap hole and out of the slot at the foot of the post.
 - **Slip ring:** hangs under the cup window, its keyed rotor in the socket on the post cap. Its rotor leads plug into
   a 6-pin socket: the sensor lead that comes up through the post, and three short wires from the LED ring's output
@@ -57,7 +60,8 @@ do it.
 Battery → charger → switch → 5 V to the ESP32 and the LED ring. ESP32 GPIO4 → 330 Ω → ring DIN, with the 1000 µF
 capacitor across the ring's 5 V and GND. Tap sensor: ESP32 3V3 → sensor Vcc, GND → GND, GPIO3 → sensor out, through
 three circuits of the slip ring. Amp: 5 V and GND from the same rail, ESP32 GPIO5/6/7 → BCLK/LRC/DIN, speaker on its
-screw terminal. Microphone: 3V3 and GND (L/R to GND too), GPIO15/16/17 → SCK/WS/SD.
+screw terminal. Microphone: 3V3 and GND (L/R to GND too), GPIO15/16/17 → SCK/WS/SD. Load cells: all three in
+parallel to the HX711, which takes 3V3 and GND, DT → GPIO39, SCK → GPIO40.
 
 Logo LEDs: the ring's DOUT, 5V and GND pads → slip ring → the three logo strips in a chain. See below.
 

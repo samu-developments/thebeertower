@@ -3,7 +3,8 @@
 A rotating, LED-lit, battery-powered base for a 3.5 L beer tower ("Trefoil Pedestal"), plus a goat-logo top cover.
 A hall sensor behind the tap lever makes the light follow the pour: the further the tap is open, the stronger the effect.
 Pulling the lever also plays a sound from a small speaker in the column. The three goat + CAPRA logos on the cup
-glow: a few LEDs sit in a light box behind each one, on the same data line as the uplight.
+glow: a few LEDs sit in a light box behind each one, on the same data line as the uplight. Load cells under the
+column weigh the tower, so the ring shows how much beer is left after each pour and warns when it's nearly empty.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
 The base lifts the tower 158 mm so the spout clears a 155 mm glass by 10 mm. That is too low to tilt the glass 45°
@@ -27,7 +28,8 @@ From the table up:
 
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
-(microphone so the light follows music), and [AliExpress parts](docs/aliexpress-parts.md)
+(microphone so the light follows music), [beer level](docs/13-beer-level.md) (load cells, fuel gauge on the
+ring, `/api/level`), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 
 ## Putting it together
@@ -55,6 +57,7 @@ Print the fit test rings first.
 - The bearing (`BEARING_*` and the screw-hole circles).
 - The tap direction, using the fit test ring (`TAP_FROM_NOTCH_DEG`).
 - The slip ring (`SLIP_*`).
+- The load cells (`LOAD_CELL_*`): length and thread positions.
 
 The tower and tap were measured on 2026-10-26: collar Ø105 × 50 with four half-round 5.5 mm grooves, 380 mm tall
 without the cover, green shell Ø146.5 over a Ø139 clear tube (3.5 mm wall) that sticks up 7 mm, spout 135 mm and

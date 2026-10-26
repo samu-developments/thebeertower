@@ -1,0 +1,5 @@
+{
+  "name": "beer_level",
+  "build": { "libArchive": false },
+  "dependencies": {}
+}

@@ -11,6 +11,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
   - speaker : seat and grille for a 40 mm speaker in the column wall (sounds when the tap opens)
   - mic     : hole and flat spot for an I2S microphone in the column wall (light follows music)
+  - scale   : 3 bar load cells between foot and column weigh the tower, so the ESP32 knows how much beer is left
 
 Usage:
   GUI      : Macro > Macros... > Execute
@@ -115,6 +116,30 @@ INSERT_M5_D = 6.4
 INSERT_M5_DEPTH = 10.0
 BOSS_R = 6.0
 BOSS_H = 14.0
+
+# Scale (beer level): the column no longer sits on the foot but on 3 straight-bar load cells (TAL220B type) inside
+# it. Each cell is screwed down to the foot at one end; the domed head of an M5 button screw in its other end
+# carries the column in a cone seat. Everything above them is weighed (column, bearing, cup, tower, beer), but not
+# the glasses, which stand on the foot, nor the detent magnets, which pull between two weighed parts.
+# The M5 column bolts above are kept as lift stops: backed off a turn, they only catch the column if it tips.
+SCALE = True
+LOAD_CELL_L = 55.0              # TAL220B 5 kg: 55 x 12.7 x 12.7 with 2 M5 threads in each end. VERIFY on the real part.
+LOAD_CELL_W = 12.7
+LOAD_CELL_H = 12.7
+LOAD_CELL_HOLES = (5.0, 15.0)   # thread centres from each end
+LOAD_CELL_D = 42.0              # axis to the cell centre line; the cells are chords of the column bore
+LOAD_CELL_ANGLES = [105.0, 255.0, 337.5]   # chord centres: clear of the battery (180), switch (25) and charger (0),
+                                           # and round the axis (no gap over 180 deg) so the column can't rock
+LOAD_CELL_PEDESTAL = 2.0        # the fixed end sits on this, so the free end can bend down
+LOAD_CELL_PEDESTAL_L = 20.0     # pedestal length from the fixed end; stops short of the strain gauges in the middle
+DOME_D = 9.5                    # M5 button head (ISO 7380), screwed into the free end, dome up
+DOME_H = 2.75
+SEAT_D = 9.0                    # 120 deg cone seat in the column pad, so the column centres itself on the domes
+SCALE_GAP = 0.5                 # column rim above the seat floor. Also the overload stop when the tower is pushed.
+SCALE_SEAT_CLEARANCE = 1.0      # radial gap between column and seat wall, so the column never rubs
+LOAD_PAD_W = 14.0               # pad on the column wall above each dome
+CELL_PILLAR_R = 7.0             # solid round the fixed-end screws through the hub ballast pocket
+CELL_SCREW_ENGAGE = 7.0         # thread of the M5x12 in the cell; the rest of the screw is foot and pedestal
 
 # Glass plate: the glass stands on it, and it moves the tipping edge under the tap from 72 to ~160 mm.
 # Its tongue fits a recess under the foot and is bolted up into it (M5 from below into heat-set inserts).
@@ -300,7 +325,7 @@ RAISE = GLASS_H + GLASS_Z + SPOUT_CLEARANCE - SPOUT_HEIGHT
 Z_CUP0 = RAISE - CUP_FLOOR
 BEARING_GAP = BEARING_H + 2.0 * WASHER_T
 Z_COL_TOP = Z_CUP0 - BEARING_GAP
-Z_COL_BOT = FOOT_H - COLUMN_SEAT
+Z_COL_BOT = FOOT_H - COLUMN_SEAT + (SCALE_GAP if SCALE else 0.0)
 Z_PLATE = Z_COL_TOP - PLATE_T
 Z_POST_TOP = Z_PLATE - LED_RING_H - 0.5
 HALO_H = BEARING_GAP - HALO_CLEARANCE + HALO_SEAT
@@ -315,6 +340,13 @@ assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the g
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 assert Z_COL_BOT < SPEAKER_Z - SPEAKER_D / 2.0 - SPEAKER_PAD_WALL, "speaker too low for the column"
+Z_CELL0 = FOOT_H - COLUMN_SEAT + LOAD_CELL_PEDESTAL    # on the seat floor, inside the column
+Z_DOME_TOP = Z_CELL0 + LOAD_CELL_H + DOME_H
+DOME_SPHERE_R = ((DOME_D / 2.0) ** 2 + DOME_H ** 2) / (2.0 * DOME_H)
+# The dome touches the 120 deg cone where its surface slopes 30 deg; the pad face is where the cone is SEAT_D wide
+Z_LOAD_PAD = (Z_DOME_TOP - DOME_SPHERE_R * (1.0 - math.cos(math.radians(30.0)))
+              - (SEAT_D / 2.0 - DOME_SPHERE_R * 0.5) * math.tan(math.radians(30.0)))
+assert Z_LOAD_PAD - (Z_CELL0 + LOAD_CELL_H) > 0.5, "column pad too close to the load cell"
 
 # ----------------------------------------------------------------------------------------------
 # Helpers
@@ -605,6 +637,59 @@ def bore_radius(z):
     return column_radius((z - Z_COL_BOT) / (Z_COL_TOP - Z_COL_BOT)) - COLUMN_WALL - FLUTE_AMP
 
 
+def cell_point(deg, s, n=0.0):
+    """
+    Point on the load cell chord centred at deg: s along the cell (+ towards the fixed end), n outward.
+    """
+    a = math.radians(deg)
+    d = LOAD_CELL_D + n
+    return (d * math.cos(a) - s * math.sin(a), d * math.sin(a) + s * math.cos(a))
+
+
+def cell_hole_s():
+    """
+    Positions of the cell threads along it: fixed end (+s) then free end (-s).
+    """
+    half = LOAD_CELL_L / 2.0
+    return [half - h for h in LOAD_CELL_HOLES], [h - half for h in LOAD_CELL_HOLES]
+
+
+def cell_box(deg, s0, s1, w, z0, h):
+    """
+    Box along the cell chord from s0 to s1, w wide, z0 up h.
+    """
+    box = Part.makeBox(w, s1 - s0, h, Vec(LOAD_CELL_D - w / 2.0, s0, z0))
+    return rotated(box, deg)
+
+
+def load_cells():
+    return [cell_box(a, -LOAD_CELL_L / 2.0, LOAD_CELL_L / 2.0, LOAD_CELL_W, Z_CELL0, LOAD_CELL_H) for a in LOAD_CELL_ANGLES]
+
+
+def load_pads(outer):
+    """
+    Pads on the column wall that rest on the domes, each with a cone seat. Their tops slope at 45 deg up into the
+    wall, so they print without support with the column upside down.
+    """
+    if not SCALE:
+        return None, []
+    s_dome = cell_hole_s()[1][0]
+    r_dome = math.hypot(LOAD_CELL_D, s_dome)
+    x0, x1 = r_dome - LOAD_PAD_W / 2.0, COLUMN_R_END + 2.0
+    rise = 4.0
+    pts = [Vec(x0, -LOAD_PAD_W / 2.0, Z_LOAD_PAD), Vec(x1, -LOAD_PAD_W / 2.0, Z_LOAD_PAD),
+           Vec(x1, -LOAD_PAD_W / 2.0, Z_LOAD_PAD + rise + x1 - x0), Vec(x0, -LOAD_PAD_W / 2.0, Z_LOAD_PAD + rise)]
+    pad = Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vec(0, LOAD_PAD_W, 0))
+    cone_h = (SEAT_D / 2.0) * math.tan(math.radians(30.0))
+    seat = Part.makeCone(SEAT_D / 2.0, 0.0, cone_h, Vec(r_dome, 0, Z_LOAD_PAD))
+    pads, seats = [], []
+    for a in LOAD_CELL_ANGLES:
+        turn = a + math.degrees(math.atan2(s_dome, LOAD_CELL_D))
+        pads.append(rotated(pad, turn))
+        seats.append(rotated(seat, turn))
+    return fuse_all(pads).common(outer), seats
+
+
 def speaker_face_x():
     """
     Distance from the axis to the flat inner face of the speaker pad: as far out as the
@@ -691,6 +776,9 @@ def make_column():
     with_bosses = shell.fuse(fuse_all(column_bosses()).common(outer))
     speaker_pad_solid, speaker_cuts = speaker_mount(outer)
     with_bosses = with_bosses.fuse(speaker_pad_solid)
+    pads, seats = load_pads(outer)
+    if pads:
+        with_bosses = with_bosses.fuse(pads)
 
     insert_holes = [cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, *polar(BOLT_POS_R, a), Z_COL_BOT) for a in LOBE_ANGLES]
     light_hole = [cyl(BEARING_ID / 2.0 - 1.0, PLATE_T, 0, 0, Z_PLATE)]
@@ -705,7 +793,7 @@ def make_column():
                      PORT_ANGLE + SWITCH_ANGLE)
 
     return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
-                   + [usb, switch] + speaker_cuts + mic_cuts())
+                   + [usb, switch] + speaker_cuts + mic_cuts() + seats)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -795,13 +883,21 @@ def make_foot():
     top_edges = [e for e in solid.Edges if abs(e.BoundBox.ZMin - FOOT_H) < 1e-6 and abs(e.BoundBox.ZMax - FOOT_H) < 1e-6]
     rounded = solid.makeFillet(EDGE_FILLET, top_edges)
 
-    seat = [cyl(COLUMN_R_END + SEAT_CLEARANCE, COLUMN_SEAT, 0, 0, FOOT_H - COLUMN_SEAT)]
+    seat = [cyl(COLUMN_R_END + (SCALE_SEAT_CLEARANCE if SCALE else SEAT_CLEARANCE), COLUMN_SEAT, 0, 0,
+                FOOT_H - COLUMN_SEAT)]
     lobe_pockets = [
         cyl(LOBE_POCKET_R, FOOT_H - BALLAST_SKIN, *polar(LOBE_POCKET_DIST, a), 0)
         .cut(cyl(HUB_R + 0.01, FOOT_H, 0, 0, 0))   # exactly HUB_R gives an invalid foot in recent FreeCAD
         for a in LOBE_ANGLES
     ]
     hub_pocket = [ring(HUB_POCKET_RO, HUB_POCKET_RI, HUB_POCKET_DEPTH, 0)]
+    cell_cuts = []
+    if SCALE:
+        fixed = [cell_point(a, s) for a in LOAD_CELL_ANGLES for s in cell_hole_s()[0]]
+        hub_pocket = [cut_all(hub_pocket[0], [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed])]
+        cbore = Z_CELL0 - (12.0 - CELL_SCREW_ENGAGE)
+        cell_cuts = ([cyl(BOLT_CLEAR_D / 2.0, Z_CELL0, x, y, 0) for x, y in fixed]
+                     + [cyl(BOLT_CBORE_D / 2.0, cbore, x, y, 0) for x, y in fixed])
     bolts = [cyl(BOLT_CLEAR_D / 2.0, FOOT_H, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
     cbores = [cyl(BOLT_CBORE_D / 2.0, BOLT_CBORE_DEPTH, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
 
@@ -809,9 +905,12 @@ def make_foot():
     plate_inserts = [rotated(cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, x, y, GLASS_PLATE_T), GAP_ANGLES[i])
                      for i in GLASS_PLATE_GAPS for x, y in glass_plate_bolts()]
 
+    pedestals = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
+                          FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES] if SCALE else []
     body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays()
                    + plate_recess + plate_inserts)
-    return body.fuse(make_post())
+    body = body.fuse(make_post())
+    return cut_all(body.fuse(pedestals), cell_cuts) if pedestals else body
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1196,6 +1295,10 @@ def main():
     App.Console.PrintMessage(
         "Tap sensor arm reaches {:.1f} mm from the tower axis. Sensor wire channel {:+d} deg from the tap marker.\n"
         .format(lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP, sensor_channel_angle()))
+    if SCALE:
+        App.Console.PrintMessage(
+            "Scale: column floats {:.1f} mm over its seat on 3 load cells; dome tops at {:.2f}, pads at {:.2f} mm.\n"
+            .format(SCALE_GAP, Z_DOME_TOP, Z_LOAD_PAD))
     App.Console.PrintMessage(
         "Speaker seat {:.1f} mm from the axis, {:.1f} mm left behind the speaker to the post, {} grille holes.\n"
         .format(speaker_face_x() + SPEAKER_SEAT, speaker_face_x() - SPEAKER_DEPTH - POST_R, len(grille_holes(0.0))))

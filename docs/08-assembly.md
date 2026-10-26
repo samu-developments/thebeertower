@@ -31,7 +31,9 @@ Only two screw sizes go into the base.
 
 | Screw | Count | Where | Into |
 |---|---|---|---|
-| **M5×12 button head** | 3 | Foot to column, from below | M5 heat-set inserts in the column bosses |
+| **M5×12 button head** | 3 | Foot to column, from below, as lift stops (backed out a turn) | M5 heat-set inserts in the column bosses |
+| **M5×12 button head** | 6 | Load cell fixed ends to the foot, 2 per cell, from below | The cells' own M5 threads |
+| **M5×12 button head** | 3 | Domes the column rests on, one in each cell's free end, from above | The cells' own M5 threads |
 | **M5×12 button head** | 6 | Glass plates to foot, 2 per plate, from below | M5 heat-set inserts in the plate recesses |
 | **M3×10 socket head** | 4 | Bearing outer ring to cup | M3 heat-set inserts in the cup underside |
 | **M3×10 socket head** | 4 | Bearing inner ring to column | M3 heat-set inserts in the column top |
@@ -59,6 +61,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
   See [tap sensor](09-tap-sensor.md).
+- Beer level: 3× TAL220B-type 5 kg bar load cells and an HX711 board. See [beer level](13-beer-level.md).
 - Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
   leads. See [sound](11-sound.md).
@@ -132,6 +135,8 @@ battery socket empty; power comes from the charger module.
 | ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
 | Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
 | ESP32 3V3, GND, GPIO15, GPIO16, GPIO17 | Mic VDD, GND (and L/R), SCK, WS, SD, through a 5-pin plug, about 15 cm | Thin |
+| ESP32 3V3, GND, GPIO39, GPIO40 | HX711 VCC, GND, DT, SCK, about 15 cm | Thin 4-core |
+| Load cells, all three in parallel | HX711 E+ (red), E− (black), A− (white), A+ (green) | The cells' own leads |
 
 Leave the wires to the charger, the switch, the speaker and the microphone about 15-20 cm long. They sit in the column wall, and the
 column has to come down over the post after they're connected.
@@ -155,21 +160,28 @@ which is fine with the switch on or off.
 The post in the middle of the foot carries everything except the charger, the switch, the speaker and the
 microphone, which sit in the column wall. In the picture the column is cut away to show where things go.
 
-1. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
+1. **Load cells** (see [beer level](13-beer-level.md)): lay each cell on its pedestal on the seat floor, wires
+   at the pedestal end and the arrow on the cell pointing down. Tape it in place, tip the foot onto its edge and
+   screw it down with **2× M5×12** from underneath. Then screw an **M5×12** button head into the free end from
+   above, dome up, until it's tight. The domes are what the column stands on.
+2. **HX711** flat against the post at 270° (opposite the ESP32), low down, with foam tape. Twist the three cells'
+   leads together by colour and solder them to it (wiring table above). Keep the leads off the seat floor where the
+   column rim lands.
+3. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
    the middle, then down through the cap hole. They come out of the slot at the foot of the post. Fix the ring with
    a few dots of hot glue at its edge.
-2. **Slip ring socket lead:** push the sensor lead up through the post from the bottom slot and out of the cap hole,
+4. **Slip ring socket lead:** push the sensor lead up through the post from the bottom slot and out of the cap hole,
    next to the LED wires. Solder the three logo wires to the ring's output pads (DOUT, 5V, GND) and put them in the
    same 6-pin socket. Leave the socket lying on the cap for now.
-3. **Battery holder** against the post on the side facing away from the USB slot (the slot is over one lobe; the
+5. **Battery holder** against the post on the side facing away from the USB slot (the slot is over one lobe; the
    holder goes over the lobe gap opposite it). Hold it with two zip ties through the slots in the post. Cells in.
-4. **ESP32 (Lolin S3 Pro)** flat and upright against the post, a quarter turn round from the battery, its bottom
+6. **ESP32 (Lolin S3 Pro)** flat and upright against the post, a quarter turn round from the battery, its bottom
    end just above the foot, USB-C down and the module's antenna end up (it reaches about 90 mm up). Two zip ties
    round the post hold it, one near each end. Keep it off the battery holder's metal contacts.
-5. **Amplifier** flat against the post on the charger side (over the slot at the foot of the post), between the two
+7. **Amplifier** flat against the post on the charger side (over the slot at the foot of the post), between the two
    zip-tie slots, screw terminal up. Use a dab of hot glue or a strip of double-sided foam tape. Leave the speaker
    socket hanging free.
-6. Tuck the spare wire round the post so nothing sticks out past the battery holder. The column's waist is only 91 mm
+8. Tuck the spare wire round the post so nothing sticks out past the battery holder. The column's waist is only 91 mm
    across inside, and the back of the speaker comes to within 3 mm of the post.
 
 ## 5. Column onto the foot
@@ -191,12 +203,14 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    Stick the module onto the flat spot inside the wall at the waist, opposite the speaker, with the module's tiny
    sound hole over the Ø2 mm hole in the wall. Plug its 5-pin lead into the ESP32's lead. See
    [music mode](12-music.md).
-5. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm
-   seat on top of the foot. The speaker ends up facing the lobe gap between the USB slot and the battery, and the
+5. Lower the column over the post, with the USB slot over the lobe opposite the battery. Its three pads land on
+   the domes and the cone seats centre it; the rim hangs 0.5 mm above the seat floor with 1 mm all round. Check that
+   no wire is pulled tight between the column and the post: a tight wire carries weight and spoils the beer level. The speaker ends up facing the lobe gap between the USB slot and the battery, and the
    microphone over the lobe on the ESP32 side.
 6. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
-7. Bolt the foot to the column with **3× M5×12** button heads through the deep counterbores near the middle.
-   Snug, not tight; the inserts are in plastic.
+7. Put **3× M5×12** button heads through the deep counterbores near the middle, into the column inserts. Turn
+   each in until the head just touches, then **back it out one full turn**, and lock it with a drop of medium
+   threadlocker. These are lift stops: the column must float on the load cells, so they mustn't clamp it.
 
 ## 6. Glass plates, ballast and cork
 
@@ -283,8 +297,9 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 1. Switch on. The uplight comes on with the boot preset.
 2. Calibrate the tap sensor: [ESP32 setup](10-esp32-setup.md#5-calibrate-the-tap-sensor). Pull the lever and a sound
    plays from the grille. Set the volume under Config → Usermods → TapPour.
-3. Charge through the USB-C socket at the back. Switch off when the tower is put away, or the cells run down.
-4. Fit the [top cover](06-top-cover.md).
+3. Tare the scale with the tower empty, then calibrate it with a litre of water: [beer level](13-beer-level.md#setup).
+4. Charge through the USB-C socket at the back. Switch off when the tower is put away, or the cells run down.
+5. Fit the [top cover](06-top-cover.md).
 
 ![Finished](img/assembly/final.png)
 
@@ -316,6 +331,9 @@ These come from the parts list and the macro and haven't been tried on real part
   `LOGO_DEPTH` to 2.5. If one end of a logo is darker, the strip piece is off-centre in its box.
 - **Battery holder:** the 78 × 42 × 20 mm holder clears the column waist by about 3 mm with its back on the post.
   A bigger holder won't fit.
+- **Load cells:** the macro assumes 55 mm TAL220B cells with threads 5 and 15 mm from each end
+  (`LOAD_CELL_*`). Measure yours before printing the foot. With the base upright and empty, press lightly on the cup:
+  the Info page's scale reading should change smoothly and come back. If it doesn't, something touches the column.
 - **Speaker depth:** the seat leaves room for a speaker up to 20 mm deep (rim to the back of the magnet) in front of
   the post. Measure yours and set `SPEAKER_DEPTH`; the macro stops if it doesn't fit.
 

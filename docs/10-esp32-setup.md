@@ -17,6 +17,7 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 | GPIO3 | Hall sensor output (ADC1). It's also a boot-setup pin on the S3, which does nothing on a stock board; GPIO1 or GPIO2 work too, set in the usermod. |
 | GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN. See [sound](11-sound.md). |
 | GPIO15, GPIO16, GPIO17 | Microphone SCK, WS, SD. See [music mode](12-music.md). |
+| GPIO39, GPIO40 | HX711 DT and SCK, for the load cells. See [beer level](13-beer-level.md). |
 | GPIO0 | The BOOT button. Leave it free. |
 | GPIO38 | The board's own RGB LED. Leave it free. |
 | GPIO11, 12, 13, 46 | The microSD slot (MOSI, SCK, MISO, CS). Leave them free. |
@@ -30,7 +31,8 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
 
 1. Clone WLED: `git clone https://github.com/wled/WLED`. The usermod uses the `custom_usermods` build system in
    current WLED (`main`, 0.16).
-2. Copy `firmware/usermods/tap_pour` from this repo into WLED's `usermods/` folder.
+2. Copy `firmware/usermods/tap_pour` and `firmware/usermods/beer_level` from this repo into WLED's `usermods/`
+   folder.
 3. Add a `platformio_override.ini` next to WLED's `platformio.ini`:
 
    ```ini
@@ -39,7 +41,7 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
 
    [env:beer_tower_s3]
    extends = env:esp32s3dev_16MB_opi
-   custom_usermods = tap_pour audioreactive
+   custom_usermods = tap_pour beer_level audioreactive
    build_flags = ${env:esp32s3dev_16MB_opi.build_flags}
      -D UM_AUDIOREACTIVE_ENABLE -D SR_DMTYPE=1 -D SR_AGC=1
      -D I2S_SDPIN=17 -D I2S_WSPIN=16 -D I2S_CKPIN=15
@@ -125,6 +127,11 @@ The brightness limit from step 4 (700 mA) still applies at full pour.
 
 The sound settings (`sound`, `volume`, `soundGap`, `closeSound` and the amp pins) are on the same page, described in
 [sound](11-sound.md#usermod-settings).
+
+### Beer level
+
+Tare the scale with the tower empty and calibrate it with a litre of water: see
+[beer level](13-beer-level.md#setup).
 
 ## 6. Presets
 
