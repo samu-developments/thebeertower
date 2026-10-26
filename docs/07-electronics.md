@@ -20,7 +20,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
   post's slots.
 - **ESP32:** flat on the post a quarter turn from the battery, low down, antenna up.
 - **Charger:** its USB-C socket in the slot at the back of the column (over a lobe, 50 mm up), board hot-glued inside.
-- **Switch:** low down beside the USB slot (42 mm up, 25° round from it), just above the foot flare.
+- **Switch:** low down beside the USB slot (42 mm up, 25° round from it).
 - **LED ring:** on the post cap. Its wires go down through the cap hole and out of the slot at the foot of the post.
 - **Slip ring:** hangs under the cup window, its keyed rotor in the socket on the post cap. Its rotor leads plug into
   a sensor lead that comes up through the post.

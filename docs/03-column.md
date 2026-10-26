@@ -11,7 +11,7 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
 - 12 flutes (`FLUTES`, `FLUTE_AMP`) twisted 150° from bottom to top (`TWIST_DEG`). They fade out at both ends, so
   the column meets the foot and the halo in clean circles. The worst overhang when printed upside down is about 42°.
   Going past 150° of twist pushes it over 45°.
-- Height comes out of the raise: 132.5 mm with the current settings.
+- Height comes out of the raise: 117.5 mm with the current settings.
 
 ## Inside and on top
 
@@ -22,5 +22,5 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
   uplight, a wire hole for the LED strip, a groove that seats the halo, and a relief groove for the bearing screw heads.
 - A USB-C slot at the back, over a lobe, 50 mm up (`PORT_ANGLE`, `USB_*`). It sits above the bolt boss on that
   side; lower than about 45 mm it cuts into the boss.
-- The switch hole beside it, 25° round and as low as it goes, 42 mm up (`SWITCH_*`). Lower, the toggle lever would
-  hit the foot flare. Closer to the slot, the switch body hits the charger board inside.
+- The switch hole beside it, 25° round and low down, 42 mm up (`SWITCH_*`). Closer to the slot, the switch body
+  hits the charger board inside.

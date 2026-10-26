@@ -66,8 +66,8 @@ GLASS_D = 80.0                  # its rim diameter (ghost and tilted-glass check
 GLASS_FOOT_D = 61.0             # its bottom diameter; it stands in a recess on the plate under the spout
 GLASS_RECESS_CLEARANCE = 1.5    # diametral clearance between glass bottom and recess
 GLASS_RECESS_DEPTH = 2.0        # the recess wall flares out 1 mm over this depth so the glass drops in
-SPOUT_CLEARANCE = 25.0          # spout tip above the rim of the upright glass. Tilting it 45 deg for the
-                                # first pour uses about 11 mm of this, the rest is room to slide it in.
+SPOUT_CLEARANCE = 10.0          # spout tip above the rim of the upright glass. Too little to tilt the glass
+                                # 45 deg under the spout: start the pour upright, or tilt it off to the side.
 
 # Foot
 FOOT_H = 24.0                   # deeper ballast pockets (~230 cm3, ~1.5 kg lead shot) and room for the plate recess
@@ -76,7 +76,6 @@ LOBE_DIST = 70.0                # lobe tips at LOBE_DIST + LOBE_R = 120 -> D240,
 HUB_R = 72.0
 LOBE_BLEND = 15.0               # concave blend radius between lobes and hub
 EDGE_FILLET = 5.0
-FOOT_FLARE_R = 14.0             # concave flare from the foot top up to the column; larger hits the glass
 COLUMN_SEAT = 1.5               # depth of the recess the column sits in
 SEAT_CLEARANCE = 0.4
 BALLAST_SKIN = 4.0
@@ -86,7 +85,7 @@ HUB_POCKET_RI = 22.0
 HUB_POCKET_RO = 50.0
 HUB_POCKET_DEPTH = FOOT_H - COLUMN_SEAT - BALLAST_SKIN
 INLAY_DEPTH = 0.6
-INLAY_POS_R = 100.0             # goat heads on the lobes, horns pointing outward, clear of the flare
+INLAY_POS_R = 100.0             # goat heads on the lobes, horns pointing outward
 FOOT_GOAT_H = 30.0
 
 # Foot <-> column bolts (M5 from below into heat-set inserts). Same M5x12 button heads as the glass plates:
@@ -171,7 +170,7 @@ USB_W = 9.5
 USB_H = 3.6
 USB_Z = 50.0                     # above the column bolt boss under it (boss + cone end at 42.5)
 SWITCH_D = 6.2
-SWITCH_Z = 42.0                 # as low as it goes: lower, the toggle lever hits the foot flare
+SWITCH_Z = 42.0                 # low down beside the USB slot
 SWITCH_ANGLE = 25.0             # beside the USB slot, round from PORT_ANGLE, clear of the charger board inside
 
 # Cup
@@ -633,18 +632,7 @@ def make_foot():
 
     body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays()
                    + plate_recess + plate_inserts)
-    return body.fuse(foot_flare()).fuse(make_post())
-
-
-def foot_flare():
-    """
-    Quarter-round cove from the foot top up the column, so the column seems
-    to flow out of the foot. Clipped to the foot outline.
-    """
-    r0 = COLUMN_R_END + SEAT_CLEARANCE
-    block = ring(r0 + FOOT_FLARE_R, r0, FOOT_FLARE_R, FOOT_H)
-    cove = Part.makeTorus(r0 + FOOT_FLARE_R, FOOT_FLARE_R, Vec(0, 0, FOOT_H + FOOT_FLARE_R))
-    return block.cut(cove).common(trefoil_face().extrude(Vec(0, 0, FOOT_H + FOOT_FLARE_R)))
+    return body.fuse(make_post())
 
 
 # ----------------------------------------------------------------------------------------------

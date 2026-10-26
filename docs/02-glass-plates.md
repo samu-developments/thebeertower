@@ -24,4 +24,4 @@ same level as the foot, and the cork sheet covers both.
 ## Height
 
 The glass stands 6 mm above the table (plate top minus the recess). That is included in the raise, so the spout
-is still 25 mm above the rim of a 155 mm glass. Set `GLASS_PLATE_GAPS = [0]` for a single plate.
+is still 10 mm above the rim of a 155 mm glass. Set `GLASS_PLATE_GAPS = [0]` for a single plate.

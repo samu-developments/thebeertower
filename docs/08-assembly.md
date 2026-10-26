@@ -160,7 +160,7 @@ wall. In the picture the column is cut away to show where things go.
 
 1. Push the charger's USB-C socket into the slot in the column wall from inside, so its mouth sits flush with the
    outside, and fix the board with hot glue. The board sits flat, under the socket.
-2. Put the switch through its hole beside the slot, just above the foot flare, and tighten the nut on the outside.
+2. Put the switch through its hole beside the slot and tighten the nut on the outside.
    The wall there is thicker than a panel because of the flutes. If the nut can't catch, glue the switch in from
    inside with epoxy.
 3. Lower the column over the post, with the USB slot over the lobe opposite the battery. It drops into the 1.5 mm

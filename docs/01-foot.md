@@ -10,8 +10,6 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
 - Trefoil: three round lobes (R50 at 70 mm from the centre), 240 mm across, which just fits the P2S bed.
   The concave corners between the lobes and the hub are rounded (`LOBE_BLEND`).
 - 24 mm tall (`FOOT_H`). The top edge is rounded.
-- A 14 mm concave flare (`FOOT_FLARE_R`) sweeps from the foot top up to the column, so the column seems to grow out
-  of the foot. A bigger flare would hit the glass.
 - A white goat head is inlaid flush on each lobe, horns pointing outward (`INLAY_POS_R`, `FOOT_GOAT_H`).
 
 ## Inside
