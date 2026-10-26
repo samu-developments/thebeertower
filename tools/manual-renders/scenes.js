@@ -34,8 +34,8 @@ const WIRES = {
   gnd: { c: BLK, pts: [[30, 7, 49], [24, 14, 50], [12, 19, 52], [6, 18.6, 56]] },
   led: { c: YEL, r: 1.4, pts: [[0, 3, 142.5], [0, 2, 130], [0, 2, 40], [6, 0, 31], [19, 0, 31], [18, 10, 38], [-5, 18.8, 46]] },
   sensor: { c: GRY, r: 1.4, pts: [[0, 0, 151.5], [-2, -3, 135], [-2, -3, 40], [6, -3, 30], [20, -3, 30], [22, 12, 36], [-6, 18.8, 50]] },
-  spkPlus: { c: RED, r: 1.2, pts: [pol(21, 90, 84), pol(20, 45, 86), pol(20, 0, 84), pol(20, 330, 82), pol(20.5, 305, 82)] },
-  spkMinus: { c: BLK, r: 1.2, pts: [pol(21, 95, 82), pol(19.5, 45, 83), pol(19.5, 0, 81), pol(19.5, 330, 79), pol(20.5, 305, 79)] },
+  spkPlus: { c: RED, r: 1.2, pts: [[24.5, -2, 81], [23, -8, 83], pol(20, 330, 82), pol(20.5, 305, 82)] },
+  spkMinus: { c: BLK, r: 1.2, pts: [[24.5, 2, 81], [23, -6, 79], pol(19.5, 330, 79), pol(20.5, 305, 79)] },
 };
 const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
 
@@ -113,8 +113,8 @@ export const SCENES = {
         parts: [...foot(), ...postElectronics(), ...wallElectronics(), P("column_body", G, { clip: 1 })],
         wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor", "spkPlus", "spkMinus"]),
         labels: [
-          { t: "ESP32-C3 on the post", p: [0, 19.5, 50], dx: 90, dy: 120 },
-          { t: "MAX98357A amp,\nabove the ESP32", p: [0, 19.5, 76], dx: 110, dy: -60 },
+          { t: "Lolin S3 Pro (ESP32-S3)\non the post", p: [0, 19.5, 60], dx: 90, dy: 120 },
+          { t: "MAX98357A amp,\non the charger side", p: [19, 0, 74], dx: -130, dy: -60 },
           { t: "USB-C charger, its socket\nin the column slot", p: [44, 0, 50], dx: -120, dy: 60 },
           { t: "toggle switch, beside the USB slot", p: pol(52, 25, 42), dx: -150, dy: 40 },
           { t: "LED + slip ring wires\nleave the post here", p: [17, 0, 31], dx: -60, dy: 130 },

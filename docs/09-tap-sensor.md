@@ -61,13 +61,14 @@ SS49E (flat face toward the magnet, legs down)
                                   │
                           slip ring rotor leads (down through the post)
                                   │
-ESP32-C3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
+ESP32-S3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
 ```
 
 - Power the sensor from the ESP32's **3V3** pin, not 5 V. The SS49E runs from 2.7 V and its output is ratiometric,
   so at 3.3 V it stays inside the ADC range. At 5 V the output could go above 3.3 V and damage the pin.
-- GPIO3 is an ADC1 pin (ADC2 can't be used while Wi-Fi is on). Any of GPIO0-4 works; set the pin in the usermod
-  settings. Don't use the LED data pin.
+- GPIO3 is an ADC1 pin (ADC2 can't be used while Wi-Fi is on). On the S3, GPIO1-10 are ADC1, but 4 is the LED data,
+  5-7 go to the amp and 9-10 to the I2C port, so the choice is GPIO1, 2, 3 or 8. Set the pin in the usermod
+  settings.
 - Use three of the slip ring's six circuits. Splice the housing leads to the sensor wire in the floor channel, near
   the hole (solder plus heat-shrink or tape), then seal the hole with a drop of hot glue against spills.
 - The slip ring leads are thin (30 AWG), which is fine for a few milliamps.

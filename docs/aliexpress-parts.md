@@ -36,8 +36,7 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 
 | Part | Why you need it | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
 |---|---|---|---|---|---|---|---|---|
-| ESP32-C3 SuperMini | Runs WLED, which drives the LEDs and lets you set colours and effects from your phone. | 1 (buy 2) | [TENSTAR ROBOT ESP32-C3 SuperMini](https://www.aliexpress.com/item/1005005967641936.html) | single | 10,58 kr (92) | 4.9 (624) | 10,000+ | 22.5×18 mm, zip-ties to the post. |
-| | | | [Estardyn ESP32-C3 SuperMini](https://www.aliexpress.com/item/1005007987843178.html) | ESP32-C3 MINI | 10,58 kr | 4.9 (1882) | 50,000+ | Same board. |
+| Lolin S3 Pro (ESP32-S3) | Runs WLED, which drives the LEDs, plays the sounds and lets you set colours and effects from your phone. | 1 | Already owned, don't buy | 16 MB flash, 8 MB PSRAM, microSD | 0 kr | | | 65.3×25.4 mm, upright on the post. 16 MB holds about 4 minutes of sound. See [electronics](07-electronics.md). |
 | Charge/boost module | Charges the cells over USB-C and boosts their 3.7 V to the 5 V the LEDs and ESP32 need. | 1 (buy 2) | [Type-C USB 5V 2A charge/discharge module](https://www.aliexpress.com/item/1005006042308018.html) | single | 10,58 kr (56,67) | 4.9 (179) | 1,000+ | USB-C in, 5 V 2 A out, 2.4 A charge, so it does the IP5306's job. The listing doesn't name the chip. USB-C fits the 9.5×3.6 mm slot (`USB_W/H`). |
 | | | | [IP5306 charge/discharge module](https://www.aliexpress.com/item/1005012295411792.html) | 1 pc, 25×16 mm | 6,11 kr | 4.5 (11) | 136 | A real IP5306, but **no USB socket**, only pads, so you'd need a separate USB-C breakout. No small IP5306 board with USB-C was in stock. |
 | 18650 cells | The battery, so the tower needs no cable while you pour. | 2 | [LiitoKala 34B-PCB NCR18650B](https://www.aliexpress.com/item/32855314823.html) | 2 pcs, protected | 57,38 kr | 4.8 (788) | 3,000+ | Protected, about 69 mm long. Most LiitoKala listings (HG2, 34B, 34B-JT, Lii-35A) are **unprotected**, so make sure the variant says PCB. |
@@ -95,7 +94,7 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | M3 washers | 50 pcs | 10,58 kr |
 | Magnets | 10 pcs | 18,84 kr |
 | Cork | 305×610 mm | 22,93 kr |
-| ESP32-C3 SuperMini | 1 | 10,58 kr (92) |
+| Lolin S3 Pro | 1 | already owned |
 | Charge/boost module | 1 | 10,58 kr (56,67) |
 | 18650 cells | 2 pcs | 57,38 kr |
 | 18650 holder | 1 | 10,58 kr |
@@ -104,9 +103,9 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | Capacitor | 10 pcs | 12,26 kr |
 | Resistor kit | 600 pcs | 10,58 kr (59) |
 | Wire | 10 colours × 3 m | 35,23 kr |
-| **Total** | | **≈305 kr (≈577 kr at list price)** |
+| **Total** | | **≈294 kr (≈485 kr at list price)** |
 
-Spares (a second ESP32, charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
+Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
 [tap sensor](#tap-sensor) and [sound](#sound) parts aren't in this total yet, since their listings haven't been
 checked live; they add roughly 40-80 NOK and 30-60 NOK.
 

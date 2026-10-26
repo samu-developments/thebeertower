@@ -6,7 +6,8 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 
 ## Parts
 
-- ESP32-C3 Super Mini running WLED
+- Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM, microSD slot) running WLED. Its 16 MB leaves about 10 MB for
+  sound files, roughly 4 minutes, and room for the planned web page that sets which sounds play when.
 - IP5306-type USB-C charge/boost module (5 V, 2.1 A), with 2× protected 18650 cells in a parallel holder
 - WS2812 12-LED ring on top of the LED post. It shines up through the cup window into the beer. It's the only light.
 - Mini toggle switch (Ø6 mm), 330 Ω resistor, 1000 µF capacitor, wire
@@ -19,15 +20,29 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 
 - **Battery holder:** against the post, over the lobe gap opposite the USB slot, with two zip ties through the
   post's slots.
-- **ESP32:** flat on the post a quarter turn from the battery, low down, antenna up.
+- **ESP32 (Lolin S3 Pro):** flat and upright on the post, a quarter turn from the battery, from just above the foot
+  to about 90 mm up. USB-C down, module and antenna up. Its battery socket stays empty: power comes from the charger
+  module.
 - **Charger:** its USB-C socket in the slot at the back of the column (over a lobe, 50 mm up), board hot-glued inside.
 - **Switch:** low down beside the USB slot (42 mm up, 25° round from it).
-- **Amplifier:** flat on the post above the ESP32.
+- **Amplifier:** flat on the post on the charger side, between the two zip-tie slots (about 64-83 mm up), screw
+  terminal up. The S3 Pro takes the whole height where the amp used to go.
 - **Speaker:** in its seat in the column wall at the waist, behind the grille over the third lobe gap. Its leads plug
   into the amp before the column goes on.
 - **LED ring:** on the post cap. Its wires go down through the cap hole and out of the slot at the foot of the post.
 - **Slip ring:** hangs under the cup window, its keyed rotor in the socket on the post cap. Its rotor leads plug into
   a sensor lead that comes up through the post.
+
+## Why the Lolin S3 Pro
+
+It replaced the ESP32-C3 SuperMini, which only had about 1 MB for files (some 20 seconds of sound). The S3 Pro is
+three times as long, but the column has room: the post face is free from 22.5 to 113 mm up, and the bore is at least
+45 mm from the axis, against about 25 mm for the board's corners. The pins in use keep their numbers.
+
+**microSD:** the slot faces up or down inside the column, so the card can't be changed once the column is on. Add
+sounds over Wi-Fi instead. WLED's file upload only uses the internal flash, so the card is spare until the sound web
+page is written. If a reachable slot is ever wanted, a microSD extension flex cable to a slot beside the USB-C would
+do it.
 
 ## Wiring
 
@@ -38,8 +53,8 @@ capacitor across the ring's 5 V and GND. Tap sensor: ESP32 3V3 → sensor Vcc, G
 three circuits of the slip ring. Amp: 5 V and GND from the same rail, ESP32 GPIO5/6/7 → BCLK/LRC/DIN, speaker on its
 screw terminal.
 
-Current: LEDs capped at 0.7 A, ESP32 up to 0.3 A, amp up to about 0.75 A at full volume. That's about 1.6 A at
-worst, inside the charger's 2.1 A.
+Current: LEDs capped at 0.7 A, ESP32 up to about 0.35 A, amp up to about 0.75 A at full volume. That's about 1.8 A
+at worst, inside the charger's 2.1 A.
 
 In WLED, set 12 LEDs on GPIO4 and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
 usermod; see [ESP32 setup](10-esp32-setup.md).

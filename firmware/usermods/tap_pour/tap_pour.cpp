@@ -206,7 +206,7 @@ class TapPourUsermod : public Usermod {
   private:
     bool enabled = true;
     bool initDone = false;
-    int8_t pin = 3;                   // ESP32-C3 ADC1 pin
+    int8_t pin = 3;                   // ADC1 pin (ADC1_CH2 on the ESP32-S3)
     int restRaw = -1;                 // closed reading, -1 = measure at boot
     int fullRaw = 1000;               // fully open reading (set from the Info page)
     uint8_t openPercent = 10;         // opening that counts as pouring

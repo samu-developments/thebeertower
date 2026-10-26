@@ -14,8 +14,9 @@ by `beer_tower_base.FCMacro` (the speaker seat and grille in the column) and the
 
 - The ESP32 streams the sound over I2S (three wires) to a MAX98357A board. That's a small class-D amplifier with
   its own DAC, so there's nothing else to add. It runs from the same switched 5 V as the ESP32 and the LEDs.
-- The sounds are WAV files in WLED's own file system, uploaded over Wi-Fi from a browser. There's no SD card to
-  reach, which matters because the inside of the column can't be reached once the base is built.
+- The sounds are WAV files in WLED's own file system, uploaded over Wi-Fi from a browser. The S3 Pro's microSD
+  slot isn't used for them: it can't be reached once the column is on, and WLED's upload page only writes to the
+  internal flash.
 - When the tap opens, the usermod plays one of `pull1.wav`, `pull2.wav` ... at random, never the same one twice in a
   row. When the pour ends (the light goes back after `closeDelay`), it plays one of `close1.wav`, `close2.wav` ...
 - The pull sound gets louder the further the lever is pulled: at `volMin` (30 %) of the volume when the tap is just
@@ -55,7 +56,7 @@ sound would mean taking the base apart. It's also known for hiss through a small
 | ESP32 GPIO7 | Amp DIN | Thin |
 | Amp + / − (screw terminal) | Speaker, through a 2-pin plug | Red / black, about 20 cm |
 
-GPIO5-7 are on the SuperMini's other header, opposite 5V/GND/3V3/GPIO3/GPIO4. Leave the amp's GAIN and SD pins
+Find GPIO5-7 by the labels on the S3 Pro's pin header. Leave the amp's GAIN and SD pins
 unconnected: that gives 9 dB gain and the average of left and right, which is what the usermod sends.
 
 Everything is on the fixed side of the bearing, so the slip ring isn't involved.
@@ -63,7 +64,7 @@ Everything is on the fixed side of the bearing, so the slip ring isn't involved.
 ## Power
 
 At full volume a 4 Ω 3 W speaker can pull about 0.75 A from 5 V in peaks. With the LEDs capped at 0.7 A and the
-ESP32 at about 0.1-0.3 A, the worst case is about 1.6 A, under the charger module's 2.1 A. The default volume (70 %)
+ESP32 at about 0.1-0.35 A, the worst case is about 1.8 A, under the charger module's 2.1 A. The default volume (70 %)
 is about half the peak power. If the light flickers or the ESP32 resets on loud sounds, turn the volume down.
 
 ## Sound files
@@ -78,8 +79,9 @@ ffmpeg -i cheers.mp3 -ac 1 -ar 22050 -sample_fmt s16 pull1.wav
 Names: `pull1.wav`, `pull2.wav` ... up to 20, numbered without gaps (a missing `pull2.wav` hides `pull3.wav`). The
 same for `close1.wav` ... Leave out the close files for silence at the end of a pour.
 
-Space: WLED has about 960 kB for files on a 4 MB ESP32-C3, shared with the presets and settings. At 22 kHz 16 bit
-mono that's about 15-20 seconds of sound in all, so keep each one short: one or two seconds.
+Space: the 16 MB build in [ESP32 setup](10-esp32-setup.md) leaves about 10 MB for files, shared with the presets and
+settings. At 22 kHz 16 bit mono (44 kB a second) that's nearly 4 minutes of sound in all, and about 5 minutes at
+16 kHz. Short sounds still feel best for a pull: one to three seconds.
 
 To upload:
 

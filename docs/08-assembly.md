@@ -49,7 +49,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Round aluminium turntable bearing, about Ø100-120 mm. The `BEARING_*` parameters and the screw-hole circles are
   placeholders until the real bearing is measured, so measure it before printing the column and cup.
 - 6× 6×3 mm neodymium magnets, plus one spare for the tap lever
-- ESP32-C3 SuperMini
+- Lolin S3 Pro (ESP32-S3), which you already have
 - USB-C 5 V charge/boost module (IP5306 type)
 - 2× protected 18650 cells and a 2-cell **parallel** holder
 - 12-LED WS2812 ring
@@ -111,8 +111,9 @@ passes over it.
 
 ![Wiring](img/assembly/wiring.png)
 
-Solder the harness on the bench first and test it, then mount it in the base. The power, LED and sensor pins are on
-one side of the ESP32: 5V, GND, 3V3, GPIO4 and GPIO3. The amplifier's GPIO5, GPIO6 and GPIO7 are on the other.
+Solder the harness on the bench first and test it, then mount it in the base. The ESP32 is a Lolin S3 Pro: find
+5V, GND, 3V3, GPIO3, GPIO4 and the amplifier's GPIO5, GPIO6 and GPIO7 by the labels on its pin header. Leave its
+battery socket empty; power comes from the charger module.
 
 | From | To | Wire |
 |---|---|---|
@@ -138,8 +139,8 @@ default orange. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you have
 [sounds](10-esp32-setup.md#7-sounds). With the speaker plugged in, wave the spare magnet past the sensor: a pull
 sound should play. Switch off again.
 
-**Don't** plug a USB cable into the ESP32 while the switch is on. The SuperMini's 5V pin is joined straight to its
-USB socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
+**Don't** plug a USB cable into the ESP32 while the switch is on. The S3 Pro's 5V pin is joined to its USB
+socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
 which is fine with the switch on or off.
 
 ## 4. Electronics on the post
@@ -156,10 +157,12 @@ the column wall. In the picture the column is cut away to show where things go.
    wires. Leave the socket lying on the cap for now.
 3. **Battery holder** against the post on the side facing away from the USB slot (the slot is over one lobe; the
    holder goes over the lobe gap opposite it). Hold it with two zip ties through the slots in the post. Cells in.
-4. **ESP32** flat against the post, a quarter turn round from the battery, low down near the bottom slot, antenna end
-   up. One zip tie round the post holds it. Keep it off the battery holder's metal contacts.
-5. **Amplifier** flat against the post just above the ESP32, screw terminal up, with a dab of hot glue or a strip of
-   double-sided foam tape. Leave the speaker socket hanging free.
+4. **ESP32 (Lolin S3 Pro)** flat and upright against the post, a quarter turn round from the battery, its bottom
+   end just above the foot, USB-C down and the module's antenna end up (it reaches about 90 mm up). Two zip ties
+   round the post hold it, one near each end. Keep it off the battery holder's metal contacts.
+5. **Amplifier** flat against the post on the charger side (over the slot at the foot of the post), between the two
+   zip-tie slots, screw terminal up. Use a dab of hot glue or a strip of double-sided foam tape. Leave the speaker
+   socket hanging free.
 6. Tuck the spare wire round the post so nothing sticks out past the battery holder. The column's waist is only 91 mm
    across inside, and the back of the speaker comes to within 3 mm of the post.
 

@@ -1,6 +1,6 @@
 # 10. ESP32 setup
 
-The ESP32-C3 SuperMini runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
+The Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM) runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
 [`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the 12-LED uplight ring and gives you an app
 and a web page for colours and effects. The usermod reads the tap sensor, makes the light follow the pour and plays
 a sound through the speaker when the lever is pulled.
@@ -10,13 +10,16 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 
 | Pin | Use |
 |---|---|
-| 5V, GND | Power from the switch and the charger module |
+| 5V, GND | Power from the switch and the charger module. Leave the board's battery socket empty. |
 | GPIO4 | LED ring data, through a 330 Ω resistor |
 | 3V3 | Hall sensor supply (never 5 V) |
-| GPIO3 | Hall sensor output (ADC1) |
-| GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN (on the other header). See [sound](11-sound.md). |
-| GPIO8 | The board's own blue LED. Leave it free. |
-| GPIO9 | The BOOT button. Leave it free. |
+| GPIO3 | Hall sensor output (ADC1). It's also a boot-setup pin on the S3, which does nothing on a stock board; GPIO1 or GPIO2 work too, set in the usermod. |
+| GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN. See [sound](11-sound.md). |
+| GPIO0 | The BOOT button. Leave it free. |
+| GPIO38 | The board's own RGB LED. Leave it free. |
+| GPIO11, 12, 13, 46 | The microSD slot (MOSI, SCK, MISO, CS). Leave them free. |
+| GPIO9, 10, 21, 45, 47, 48, 14 | The I2C and display ports. Free if those ports stay empty, but keep them spare. |
+| GPIO35, 36, 37 | Used by the PSRAM inside the module. Not on the header. |
 
 ## 1. Build the firmware
 
@@ -30,28 +33,29 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
 
    ```ini
    [platformio]
-   default_envs = beer_tower_c3
+   default_envs = beer_tower_s3
 
-   [env:beer_tower_c3]
-   extends = env:esp32c3dev
+   [env:beer_tower_s3]
+   extends = env:esp32s3dev_16MB_opi
    custom_usermods = tap_pour
    ```
 
-   `esp32c3dev` already has the settings the SuperMini needs: USB serial on the native USB port and the Wi-Fi fix
-   for these small boards. Its own `custom_usermods` line adds audioreactive, which would also want the I2S port;
-   the `custom_usermods = tap_pour` line replaces it, so keep it as it is.
-4. Build: `pio run -e beer_tower_c3`. The first build downloads the toolchain and takes a few minutes.
+   `esp32s3dev_16MB_opi` matches the S3 Pro's module (16 MB flash, 8 MB octal PSRAM) and already has USB serial on
+   the native USB port. It uses WLED's 16 MB layout, which leaves about 10 MB for files (sounds). Its own
+   `custom_usermods` line adds audioreactive, which would also want the I2S port; the `custom_usermods = tap_pour`
+   line replaces it, so keep it as it is.
+4. Build: `pio run -e beer_tower_s3`. The first build downloads the toolchain and takes a few minutes.
 
 ## 2. Flash it
 
-1. Plug the SuperMini into the computer with a USB-C **data** cable. Nothing else connected, battery switch off.
-2. `pio run -e beer_tower_c3 -t upload`.
+1. Plug the S3 Pro into the computer with a USB-C **data** cable. Nothing else connected, battery switch off.
+2. `pio run -e beer_tower_s3 -t upload`.
 3. If the upload can't find the board: hold **BOOT**, tap **RESET**, let go of BOOT, and try again. That forces the
-   C3 into download mode. Some boards need this the first time only.
+   S3 into download mode. Some boards need this the first time only.
 
 For a quick LED test before the build works, the [WLED web installer](https://install.wled.me) can flash stock WLED
-for ESP32-C3 straight from Chrome. It has no `tap_pour`, so flash your own build over it afterwards: through
-**Config → Security & Updates → Manual OTA update**, upload `.pio/build/beer_tower_c3/firmware.bin`.
+for ESP32-S3 straight from Chrome (pick the 16 MB build). It has no `tap_pour`, so flash your own build over it afterwards: through
+**Config → Security & Updates → Manual OTA update**, upload `.pio/build/beer_tower_s3/firmware.bin`.
 
 ## 3. Wi-Fi
 
@@ -129,7 +133,7 @@ Upload `pull1.wav`, `close1.wav` and so on at `http://<tower address>/edit`. The
 ## 8. Updates later
 
 The ESP32 is inside the column, so update it over Wi-Fi: build again, then upload
-`.pio/build/beer_tower_c3/firmware.bin` under **Config → Security & Updates → Manual OTA update**. Settings and
+`.pio/build/beer_tower_s3/firmware.bin` under **Config → Security & Updates → Manual OTA update**. Settings and
 presets stay. Back them up first under **Config → Security & Updates → Backup**.
 
 ## Troubleshooting
@@ -137,7 +141,7 @@ presets stay. Back them up first under **Config → Security & Updates → Backu
 | Problem | Check |
 |---|---|
 | No WLED-AP network | The board isn't running WLED. Flash again in download mode (step 2). |
-| Weak or dropping Wi-Fi | The SuperMini's antenna is small. Keep its end up and away from the battery. |
+| Weak or dropping Wi-Fi | Keep the module's antenna end up and away from the battery. |
 | First LED flickers or wrong colours | The 330 Ω resistor and the 1000 µF capacitor are missing, or colour order isn't GRB. |
 | Everything switches off after a while | The boost module turns off when the load drops under about 50 mA. Leave a little light on in the idle preset. |
 | "Tap open" stuck at 0 % | Magnet too far from the sensor, sensor in the wrong way round (flat face to the magnet), or a slip ring wire swapped. |

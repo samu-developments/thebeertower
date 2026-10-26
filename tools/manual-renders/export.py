@@ -101,21 +101,22 @@ bx0 = -(POST_R + 1.0)
 holder = Part.makeBox(21, 42, 78, Vec(bx0 - 21, -21, 28)).cut(Part.makeBox(19, 39, 70, Vec(bx0 - 22, -19.5, 32)))
 hw["battery_holder"] = holder
 hw["cells"] = fuse_all([zcyl(9.2, 66, bx0 - 11.0, s * 10.0, 34) for s in (-1, 1)])
-# ESP32-C3 SuperMini at 90 deg, low on the post, USB down
+# Lolin S3 Pro (65.3 x 25.4) at 90 deg, upright on the post, USB-C down, module and antenna up
 ex = POST_R + 1.0
-hw["esp32_board"] = Part.makeBox(18, 1.2, 22.5, Vec(-9, ex, 40))
-hw["esp32_parts"] = fuse_all([Part.makeBox(9, 3.2, 7.5, Vec(-4.5, ex + 1.2, 40 - 1.0)),     # USB-C
-                              Part.makeBox(7, 1.0, 7, Vec(-3.5, ex + 1.2, 50)),             # chip
-                              Part.makeBox(14, 0.8, 3, Vec(-7, ex + 1.2, 59))])               # antenna
+hw["esp32_board"] = Part.makeBox(25.4, 1.2, 65.3, Vec(-12.7, ex, 25))
+hw["esp32_parts"] = fuse_all([Part.makeBox(9, 3.2, 7.5, Vec(-4.5, ex + 1.2, 25 - 1.0)),      # USB-C
+                              Part.makeBox(14, 2.0, 15, Vec(-7, ex + 1.2, 34)),               # microSD socket
+                              Part.makeBox(18, 3.1, 25.5, Vec(-9, ex + 1.2, 90.3 - 25.5))])   # ESP32-S3 module
 # charger at 0 deg, USB-C in the column slot
 cx_out = 50.5
 charger_board = Part.makeBox(22, 18, 1.6, Vec(cx_out - 22, -9, USB_Z - 1.6 - 1.6))
 charger_usb = Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out - 1.5, -4.45, USB_Z - 1.6))
 hw["charger_board"] = charger_board; hw["charger_usb"] = charger_usb
-# MAX98357A amp on the post above the ESP32, speaker in its seat in the column wall
-hw["amp_board"] = Part.makeBox(17.8, 1.2, 19.3, Vec(-8.9, ex, 67))
-hw["amp_parts"] = fuse_all([Part.makeBox(8, 6.5, 6, Vec(-4, ex + 1.2, 79)),                 # speaker terminal
-                            Part.makeBox(3, 0.8, 3, Vec(-1.5, ex + 1.2, 71))])               # chip
+# MAX98357A amp on the post face under the charger side (0 deg), between the zip-tie slots;
+# board in the YZ plane, screw terminal up
+hw["amp_board"] = Part.makeBox(1.2, 17.8, 19.3, Vec(ex, -8.9, 64))
+hw["amp_parts"] = fuse_all([Part.makeBox(6.5, 8, 6, Vec(ex + 1.2, -4, 76)),                 # speaker terminal
+                            Part.makeBox(0.8, 3, 3, Vec(ex + 1.2, -1.5, 68))])               # chip
 xs = speaker_face_x() + SPEAKER_SEAT
 spk = Part.makeCylinder(SPEAKER_D / 2, 2.5, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(1, 0, 0)).fuse(
       Part.makeCone(SPEAKER_D / 2 - 1.5, 12.0, 6.0, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(-1, 0, 0))).fuse(
