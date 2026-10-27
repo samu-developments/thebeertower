@@ -74,3 +74,5 @@ stands under the middle of the spout opening, 130.3 mm out; 135 is its outermost
 Ø144.5, measured 2026-10-27) matches the scan; the tube tapers the same way. The beer container's floor
 is 85.5 mm above the collar bottom, with a Ø59 valve hanging under its middle to 62 mm and a Ø20 outlet pipe through the middle
 (`TUBE_FLOOR_Z`, `VALVE_*`, `OUTLET_*`). The spout widens from Ø11 at the tip to Ø19 at the valve body.
+The white flower on each side of the lever head is a Ø24 × 4 insert with three 1.75 mm push-in tabs; `lever_badge`
+(+ `lever_badge_goat` inlay) is a goat replacement for it.
