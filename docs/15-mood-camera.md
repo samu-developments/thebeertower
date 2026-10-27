@@ -68,8 +68,8 @@ lens.
 The camera sits in a 3D goat head standing on the cover, with the lens on its crown. This is a concept drawing, not
 modelled in FreeCAD yet.
 
-- **Head:** about 60 mm from nose to back of the head and 72 mm across the ears, the same low-poly style as the goat
-  logo, facing the tap. Like a real goat, it has a long muzzle that points straight forward, level, with a dark nose
+- **Head:** about 52 mm from nose to back of the head and 72 mm across the ears, the same low-poly style as the goat
+  logo, facing the tap. Like a real goat, it has a muzzle that points straight forward, level, with a straight top line from the brow to the nose, with a dark nose
   pad and wide nostrils at the end and the beard hanging under the chin. It
   stands on a Ø32 neck in the middle of the cover. Print it in white, with the horns in a second colour.
 - **Lens:** a 220° fisheye on top of the head, pointing up, in a small dark bezel. It ends up about 72 mm above the
@@ -92,7 +92,7 @@ What the camera can see:
 | Horns | About 11° below level | Two narrow slices behind the head, to the back left and back right |
 | Ears | About 32° below level | Left and right |
 | Cover edge | About 46° below level | All round |
-| Muzzle | About 27° below level | Front |
+| Muzzle | About 30° below level | Front |
 
 Seated heads are about 100 mm below the top of the tower: 11° below level at 0.5 m away, 6° at 1 m, 3° at 2 m.
 With the lens this high, they're all in view, all the way round. The horn slices only cut off someone leaning in
