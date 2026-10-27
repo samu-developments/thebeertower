@@ -1,13 +1,23 @@
 """
-Beer tower top cover ("The GOAT") - parametric FreeCAD macro.
+Beer tower top cover ("The GOAT") with the goat cam - parametric FreeCAD macro.
 
 Push-fit replacement for the round cap on top of the tower. No thread: the cap slides down over the outside of the
 glass wall that sticks up out of the tower body, and small crush ribs inside the cap hold it by friction.
-  - cover_body  : cap with the socket for the glass wall, goat head, "GOAT" and an accent ring recessed into the top
-  - cover_inlay : the white logo that fills those recesses flush (second filament)
-  - cover_fit_test : a short ring of just the socket, for dialling in the push fit before the full print
+The cap is also the battery box for the mood camera, and a low-poly goat head stands on it with a fisheye lens on
+its crown (see docs/15-mood-camera.md).
+  - cover_body      : cap with the socket for the glass wall, the box for the LiPo cell and the XIAO board,
+                      "GOAT" and an accent ring recessed into the top
+  - cover_inlay     : the white text and ring that fill those recesses flush (second filament)
+  - cover_floor     : plate that closes the box from below, 4 x M3x10 into heat-set inserts
+  - cover_fit_test  : a short ring of just the socket, for dialling in the push fit before the full print
+  - goat_head_left / goat_head_right : the head and neck, split on X=0, each printed lying on its flat face
+  - goat_eye_left / goat_eye_right   : clear eye windows, printed with the head halves (second filament)
+  - goat_horn_left / goat_horn_right : horns, printed on their flat inner face and glued into pockets
+  - goat_nose       : dark nose pad, glued onto the front of the muzzle
+  - goat_bezel      : dark ring round the lens, slid over the stem on the crown; it also holds the halves together
 
-The dimensions in "Tower top" are placeholders until the real tower is measured.
+The goat's shape comes from the concept drawing (docs/img/goat-cam-concept.png) in "goat units": 100 units is
+80 mm (GOAT_SCALE), side-view x runs from the nose (negative) to the back of the head, y is height.
 
 Usage:
   GUI      : Macro > Macros... > Execute
@@ -34,13 +44,13 @@ Vec = App.Vector
 TOWER_D = 146.5                 # outside diameter of the green shell at the top (measured)
 GLASS_WALL_OD = 139.0           # outside diameter of the clear tube the cover slides over (measured)
 GLASS_WALL_H = 7.0              # how far that tube sticks up above the green rim (measured; the tube wall is 3.5)
+GLASS_WALL_T = 3.5
 
 # Cap (the visible part above the tower)
 COVER_D = TOWER_D               # flush with the body, like the original cap
-COVER_H = 22.0                  # height above the body rim; the cap's bottom edge sits on the rim
+COVER_H = 30.0                  # height above the body rim; the cap's bottom edge sits on the rim
 TOP_T = 3.0                     # top plate thickness (logo recess comes out of this)
-TOP_GAP = 1.0                   # gap between the top of the glass wall and the underside of the top plate
-WALL = 3.0                      # outer skirt wall, used when the socket is much smaller than the cap
+TOP_GAP = 1.0                   # gap between the top of the glass wall and the floor plate
 TOP_FILLET = 4.0                # round-over on the top outer edge
 BOTTOM_CHAMFER = 0.8            # small break on the skirt bottom edge, also hides elephant's foot
 PRY_NOTCH_W = 14.0              # thumbnail notch in the skirt bottom edge for lifting the cover off; 0 = none
@@ -49,21 +59,43 @@ PRY_NOTCH_ANGLE = 270.0         # where the notch sits, CCW from +X seen from ab
 
 # Socket (push fit over the glass wall)
 SOCKET_CLEARANCE = 0.4          # diametral clearance between socket and glass wall; the ribs make the grip
-SOCKET_WALL = 2.5               # sleeve around the socket, used when the socket is much smaller than the cap
 SOCKET_LEAD = 1.5               # chamfer on the socket mouth so it finds the wall
 RIB_COUNT = 12                  # vertical crush ribs inside the socket
 RIB_W = 2.5
 RIB_PROUD = 0.35                # how far a rib stands in from the socket wall; interference per side = RIB_PROUD - SOCKET_CLEARANCE / 2
 RIB_LEAD = 3.0                  # ribs ramp up over this height above the socket mouth
 
+# Box inside the cap (LiPo cell, XIAO board, switch), closed from below by cover_floor
+FLOOR_T = 2.5                   # floor plate, sits in the socket bore just above the glass wall
+FLOOR_CLEARANCE = 0.3           # radial gap between the floor plate and the socket bore
+FLOOR_LEDGE = 2.0               # the box bore is this much smaller than the socket, the floor pulls up against it
+FLOOR_SCREW_R = 60.0            # 4 x M3x10 button heads from below; heads stay inside the glass tube (ID 132)
+FLOOR_SCREW_ANGLE = 45.0
+BOSS_D = 9.0                    # screw bosses hanging from the top plate
+INSERT_M3_D = 4.0               # M3 heat-set inserts, as in beer_tower_base.FCMacro
+INSERT_M3_DEPTH = 5.5
+SCREW_M3_D = 3.4                # clearance hole
+SCREW_HEAD_D = 6.0              # counterbore for an M3 socket head
+BAT_L, BAT_W, BAT_T = 50.0, 34.0, 10.0      # LiPo 1500 mAh, flat; lies on the floor plate in a low fence
+BAT_Y = -20.0                   # centre of the cell (front half of the box)
+FENCE_T, FENCE_H = 1.6, 4.0     # fences on the floor plate round the cell and behind the board
+XIAO_L, XIAO_W, XIAO_H = 21.0, 17.5, 15.0   # XIAO ESP32-S3 Sense, lying flat, USB-C pointing out at the back (+Y)
+XIAO_CLEARANCE = 0.3
+XIAO_USB_Z = 6.5                # USB-C centre above the floor plate. NOT MEASURED: check on the board stack, shim to fit
+USB_W, USB_H = 9.5, 3.6         # slot through the skirt for the USB-C plug
+USB_RECEPTACLE_W, USB_RECEPTACLE_H, USB_RECEPTACLE_OUT = 10.0, 4.4, 1.0   # receptacle sticks out of the board edge
+USB_WALL = 1.0                  # skirt left in front of the receptacle, so a normal cable plugs in fully
+SWITCH_ANGLE = 270.0            # on/off toggle in the skirt, at the front
+SWITCH_D = 6.0                  # mini toggle switch bushing
+SWITCH_WALL = 2.5               # skirt thinned to this round the switch so its nut fits
+SWITCH_SPOT_D = 12.0
+
 # Logo (flush white inlay in the top)
 INLAY_DEPTH = 0.6               # 3 layers at 0.2 mm
-GOAT_H = 62.0                   # goat head height, horns to beard
-GOAT_Y = 12.0                   # goat centre, +Y is "up" when reading the text
 TEXT = "GOAT"
-TEXT_H = 15.0                   # cap height
+TEXT_H = 14.0                   # cap height
 TEXT_ARC_R = 0.0                # > 0 curves the text along the bottom like a badge, glyph centres on this radius
-TEXT_Y = -36.0                  # centre of the text when it is straight
+TEXT_Y = -44.0                  # centre of the text when it is straight (in front of the neck, under the muzzle tip)
 TEXT_TRACKING = 1.0
 ACCENT_RING_W = 2.0             # thin ring just inside the top edge; 0 = none
 ACCENT_RING_INSET = 4.0         # gap between the ring and the start of the top fillet
@@ -78,6 +110,85 @@ FONT_CANDIDATES = [
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
 ]
 
+# Goat head (goat units, see the docstring). The lens axis is the cover axis.
+GOAT_SCALE = 0.8                # mm per goat unit
+GOAT_Z0 = 16.0                  # height of goat y=0 above the tower rim (z=0 is the cover's bottom edge)
+LENS_SX = -4.0                  # side-view x of the lens axis
+HEAD_WALL = 2.4                 # minimum wall round the hollow in the head
+
+# Cross-sections of the head from nose to back: (side x, top y, bottom y, half width, muzzle 0 .. skull 1).
+# Tops and bottoms follow the side profile of the concept: one straight line from the brow to the nose, level muzzle.
+HEAD_STATIONS = [
+    (-50, 52.0, 47.5, 7.0, 0.0),    # front of the nose (the nose pad)
+    (-46, 57.0, 46.4, 9.5, 0.0),
+    (-42, 58.9, 45.0, 10.5, 0.0),   # upper lip
+    (-36, 61.7, 42.0, 11.5, 0.0),
+    (-33, 63.1, 40.0, 12.0, 0.0),   # chin
+    (-24, 67.3, 40.4, 13.5, 0.5),
+    (-16, 71.1, 40.9, 16.0, 1.0),   # eyes
+    (-8, 74.6, 42.0, 17.5, 1.0),
+    (-2, 77.0, 44.7, 17.5, 1.0),    # crown
+    (4, 76.0, 47.3, 16.0, 1.0),
+    (10, 70.0, 50.0, 13.0, 1.0),
+    (13, 62.5, 57.5, 8.0, 1.0),     # back of the skull
+]
+# Section shapes, right half from the bottom middle to the top middle, as fractions of half width and height
+MUZZLE_SHAPE = [(0, 0), (0.5, 0.02), (0.85, 0.1), (1.0, 0.58), (0.85, 0.95), (0.45, 0.995), (0, 1)]
+SKULL_SHAPE = [(0, 0), (0.45, 0.03), (0.78, 0.25), (1.0, 0.7), (0.86, 0.87), (0.42, 0.98), (0, 1)]
+
+GOATEE_S = [(-34, 41), (-33, 40), (-30, 31), (-26, 38), (-24, 41.5)]     # side view
+GOATEE_F = [(0, 43), (6, 41), (4, 35), (1.5, 30), (0, 29.5)]             # front view, right half
+EAR_S = [(0, 62), (12, 63), (30, 69), (16, 60), (2, 58)]                 # out and back
+EAR_F = [(12, 68), (18, 68), (36, 67), (45, 64), (36, 61), (20, 62), (12, 61)]
+HORN_S = [(-4, 74), (-2, 78), (8, 81), (20, 81), (30, 77), (37, 69), (39, 61), (35, 66), (27, 73), (17, 76), (8, 76),
+          (6, 72)]                                                       # arc up and back, tips down behind
+HORN_X_IN = 5.5                 # flat inner face of each horn (mm from the middle); printed on this face
+HORN_PLAN = [(HORN_X_IN, -2), (13.0, -2), (13.0, 8), (11.5, 22), (9.5, 36), (HORN_X_IN, 36)]   # top view, mm
+NECK_S = [(-10, 42), (14, 62), (26, 17), (-2, 17)]                       # slants back from the head to the cover
+NECK_W = 26.0                   # width across
+NECK_CHAMFER = 3.5              # on its four long edges
+
+# Eyes: clear windows lit from inside by 3 mm red LEDs
+EYE_SX, EYE_Y = -16.0, 64.0     # side view centre
+EYE_SHAPE = [(-3.25, 0.5), (1.75, 2.5), (2.75, -0.5), (-1.25, -2.5)]    # goat units round the centre; +x is back
+EYE_SCALE = 1.35                # a little bigger than the drawing so the LED fits behind it
+EYE_T = 1.0                     # clear window thickness; the LED shines through it
+EYE_LED_D = 3.2                 # 3 mm LED, holes print a little small
+EYE_SLEEVE_D = 6.5              # tube round the LED inside the head
+EYE_SLEEVE_L = 6.0
+EYE_WIRE_D = 3.0                # from the LED into the hollow
+
+# Nose pad
+NOSE_L = 3.2                    # how far back from the tip the dark pad reaches
+NOSE_TENON = (6.0, 3.0, 3.0)    # peg on its back (x, y, z), into a pocket in the muzzle
+NOSE_CLEARANCE = 0.2
+NOSTRIL_SHAPE = [(2, 48), (5, 50), (7, 48), (5, 46)]   # goat units (front view), placed on the nose pad
+NOSTRIL_SCALE = 0.7
+NOSTRIL_DEPTH = 1.0
+
+# Lens: fisheye module on a stem on the crown
+LENS_U = 90.0                   # goat y of the top of the bezel = the widest point of the lens glass
+LENS_D = 14.0                   # bore for the lens barrel. NOT MEASURED: set from the module bought
+LENS_DEPTH = 12.0               # bore depth from the bezel top; the module's board sits at its bottom
+STEM_D = 18.0
+BEZEL_D = 22.0
+BEZEL_H = 6.0
+BEZEL_RECESS = 2.0              # recess under the bezel that fits over the stem top
+BEZEL_CLEARANCE = 0.2
+BEZEL_CHAMFER = 1.0
+
+# Camera cable: from the box, up the neck and the head to the lens
+CABLE_W, CABLE_T = 13.0, 4.0    # 24-pin 0.5 mm FPC is about 12 mm wide, plus the eye LED wires
+CABLE_PATH = [(12.7, 26.0), (3.0, 58.0), (0.0, 75.0)]   # (y, z) mm, centre of the channel
+
+# Fixing: halves to each other (M3x10 across, inserts in the right half) and to the cover (M3x8 up from the box)
+CROSS_SCREWS = [(11.0, 57.0), (-26.0, 57.4)]            # (y, z): neck, muzzle
+CROSS_SCREW_L = 10.0
+NECK_SCREWS = [(9.5, 7.0), (9.5, 19.0)]                 # (x, y) per half, mirrored to -x for the left half
+
+# Hollow in the head, for the LED wires: diamond sections (self-supporting when the half lies on its flat face)
+CAVITY_Y = [-20.0, -12.0, -4.0, 4.0]
+
 # Fit test
 TEST_H = 10.0
 
@@ -88,27 +199,45 @@ TEST_H = 10.0
 COVER_R = COVER_D / 2.0
 SOCKET_R = (GLASS_WALL_OD + SOCKET_CLEARANCE) / 2.0
 SOCKET_DEPTH = GLASS_WALL_H + TOP_GAP
+FLOOR_TOP = SOCKET_DEPTH + FLOOR_T
+BOX_R = SOCKET_R - FLOOR_LEDGE
+BOX_TOP = COVER_H - TOP_T
 FLAT_R = COVER_R - TOP_FILLET   # radius of the flat top the logo has to fit in
-assert SOCKET_DEPTH + TOP_T <= COVER_H, "cap is too short for the glass wall, raise COVER_H"
+LENS_TOP = GOAT_Z0 + LENS_U * GOAT_SCALE
+XIAO_Y1 = COVER_R - USB_WALL - USB_RECEPTACLE_OUT      # board edge at the USB end
+XIAO_Y0 = XIAO_Y1 - XIAO_L
 assert COVER_R - SOCKET_R >= 2.0, "less than 2 mm of wall around the socket"
+assert FLOOR_TOP + BAT_T + 2.0 <= BOX_TOP, "box too low for the LiPo cell, raise COVER_H"
+assert FLOOR_TOP + XIAO_H <= BOX_TOP, "box too low for the XIAO board, raise COVER_H"
+assert FLOOR_SCREW_R + SCREW_HEAD_D / 2.0 < GLASS_WALL_OD / 2.0 - GLASS_WALL_T - 1.0, "floor screw heads hit the glass wall"
+assert XIAO_Y0 > BAT_Y + BAT_W / 2.0 + 5.0, "board runs into the cell"
+assert CABLE_W < LENS_D, "camera cable channel is wider than the lens bore"
 
 # ----------------------------------------------------------------------------------------------
 # Helpers
 # ----------------------------------------------------------------------------------------------
 
 
-def cyl(r, h, z):
-    return Part.makeCylinder(r, h, Vec(0, 0, z))
+def cyl(r, h, z, x=0.0, y=0.0):
+    return Part.makeCylinder(r, h, Vec(x, y, z))
 
 
 def ring(ro, ri, h, z):
     return cyl(ro, h, z).cut(cyl(ri, h, z))
 
 
+def box(x0, x1, y0, y1, z0, z1):
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, Vec(x0, y0, z0))
+
+
 def rotated(shape, deg):
     copy = shape.copy()
     copy.rotate(Vec(0, 0, 0), Vec(0, 0, 1), deg)
     return copy
+
+
+def mirrored_x(shape):
+    return shape.mirror(Vec(0, 0, 0), Vec(1, 0, 0))
 
 
 def fuse_all(shapes):
@@ -119,36 +248,53 @@ def cut_all(shape, cutters):
     return shape.cut(fuse_all(cutters)) if cutters else shape
 
 
-# ----------------------------------------------------------------------------------------------
-# Branding: same low-poly goat head as the base (keep in sync with beer_tower_base.FCMacro)
-# ----------------------------------------------------------------------------------------------
+def polar(r, deg):
+    return r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg))
 
-# Right half of a front-facing goat head in a 100-unit box (beard tip at y=0, horn tips at y=100)
-GOAT_HALF = [(0, 70), (5, 75), (10, 84), (17, 93), (26, 99), (34, 100), (29, 94), (22, 86), (17, 76), (16, 70),
-             (24, 70), (36, 68), (46, 62), (36, 58), (24, 58), (18, 55), (17, 46), (14, 36),
-             (12, 28), (10, 22), (7, 19), (6, 12), (3, 4), (0, 0)]
-GOAT_EYE = [(6, 48), (12, 51), (13, 47), (8, 45)]
-GOAT_NOSTRIL = [(3, 24), (6, 26), (6, 23)]
+
+def polygon_face(points):
+    return Part.Face(Part.makePolygon(points + [points[0]]))
 
 
 def mirrored(points):
     return [(-x, y) for x, y in reversed(points)]
 
 
-def prism(points, scale, depth):
-    pts = [Vec(x * scale, (y - 50.0) * scale, 0) for x, y in points]
-    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vec(0, 0, depth))
+# goat units -> mm
+def gy(sx):
+    return (sx - LENS_SX) * GOAT_SCALE
 
 
-def goat_solid(height, depth):
+def gz(y):
+    return GOAT_Z0 + y * GOAT_SCALE
+
+
+def gx(x):
+    return x * GOAT_SCALE
+
+
+def side_prism(points):
     """
-    Goat head centred on the origin in XY, horns toward +Y, extruded +Z.
-    Eyes and nostrils are cut out so the base colour shows through.
+    Side-view outline (goat units) extruded across X.
     """
-    scale = height / 100.0
-    outline = GOAT_HALF + mirrored(GOAT_HALF[1:-1])
-    holes = [GOAT_EYE, mirrored(GOAT_EYE), GOAT_NOSTRIL, mirrored(GOAT_NOSTRIL)]
-    return cut_all(prism(outline, scale, depth), [prism(h, scale, depth) for h in holes])
+    face = polygon_face([Vec(-60, gy(sx), gz(y)) for sx, y in points])
+    return face.extrude(Vec(120, 0, 0))
+
+
+def front_prism(points):
+    """
+    Front-view outline (goat units) extruded along Y.
+    """
+    face = polygon_face([Vec(gx(x), -80, gz(y)) for x, y in points])
+    return face.extrude(Vec(0, 160, 0))
+
+
+def plan_prism(points):
+    """
+    Top-view outline (mm) extruded along Z.
+    """
+    face = polygon_face([Vec(x, y, 0) for x, y in points])
+    return face.extrude(Vec(0, 0, 150))
 
 
 def font_file():
@@ -200,18 +346,16 @@ def text_solid(text, cap_height, depth):
 def logo():
     """
     Everything that becomes white on the top, as solids INLAY_DEPTH thick sitting in the top surface.
-    The text reads upright when looking from -Y, which is where the pry notch sits by default.
+    The text reads upright when looking from -Y, which is where the pry notch and the goat's face are.
     """
     z = COVER_H - INLAY_DEPTH
-    goat = goat_solid(GOAT_H, INLAY_DEPTH)
-    goat.translate(Vec(0, GOAT_Y, z))
     text = text_solid(TEXT, TEXT_H, INLAY_DEPTH)
     text.translate(Vec(0, 0, z))
-    elements = [goat, text]
+    elements = [text]
     limit = FLAT_R - ACCENT_RING_INSET - ACCENT_RING_W if ACCENT_RING_W > 0 else FLAT_R
     reach = max(math.hypot(v.X, v.Y) for e in elements for v in e.Vertexes)
     if reach > limit - 1.0:
-        App.Console.PrintWarning("Goat/text reach r={:.1f} mm, too close to the edge or ring (r={:.1f})\n".format(
+        App.Console.PrintWarning("Text reaches r={:.1f} mm, too close to the edge or ring (r={:.1f})\n".format(
             reach, limit))
     if ACCENT_RING_W > 0:
         r_out = FLAT_R - ACCENT_RING_INSET
@@ -220,7 +364,7 @@ def logo():
 
 
 # ----------------------------------------------------------------------------------------------
-# Parts
+# Cover
 # ----------------------------------------------------------------------------------------------
 
 
@@ -252,7 +396,6 @@ def cap_shell():
     """
     solid = cyl(COVER_R, COVER_H, 0)
     top_edge = [e for e in solid.Edges if abs(e.BoundBox.ZMin - COVER_H) < 1e-6]
-    bottom_edge = [e for e in solid.Edges if abs(e.BoundBox.ZMax) < 1e-6]
     solid = solid.makeFillet(TOP_FILLET, top_edge)
     if BOTTOM_CHAMFER > 0:
         bottom_edge = [e for e in solid.Edges if abs(e.BoundBox.ZMax) < 1e-6 and e.Curve.TypeId == "Part::GeomCircle"]
@@ -261,22 +404,73 @@ def cap_shell():
 
 
 def pry_notch():
-    box = Part.makeBox(COVER_R - SOCKET_R + 2.0, PRY_NOTCH_W, PRY_NOTCH_H, Vec(SOCKET_R - 1.0, -PRY_NOTCH_W / 2.0, 0))
-    return rotated(box, PRY_NOTCH_ANGLE)
+    box_ = Part.makeBox(COVER_R - SOCKET_R + 2.0, PRY_NOTCH_W, PRY_NOTCH_H, Vec(SOCKET_R - 1.0, -PRY_NOTCH_W / 2.0, 0))
+    return rotated(box_, PRY_NOTCH_ANGLE)
 
 
-def make_cover():
-    body = cap_shell().cut(socket_cut(SOCKET_DEPTH))
-    # when the socket is much smaller than the cap, hollow out the ring between them from below to save plastic
-    pocket_ri = SOCKET_R + SOCKET_WALL
-    pocket_ro = COVER_R - WALL
-    if pocket_ro - pocket_ri >= 2.0:
-        body = body.cut(ring(pocket_ro, pocket_ri, COVER_H - TOP_T, 0))
-    body = body.fuse(socket_ribs(SOCKET_DEPTH))
-    if PRY_NOTCH_W > 0:
-        body = body.cut(pry_notch())
+def floor_screw_xy():
+    return [polar(FLOOR_SCREW_R, FLOOR_SCREW_ANGLE + i * 90.0) for i in range(4)]
+
+
+def neck_screw_xy():
+    return [(sx * x, y) for x, y in NECK_SCREWS for sx in (1, -1)]
+
+
+def switch_cut():
+    """
+    Hole for the toggle bushing, with the skirt thinned from inside so the nut reaches.
+    """
+    z = (FLOOR_TOP + BOX_TOP) / 2.0
+    hole = Part.makeCylinder(SWITCH_D / 2.0, 20.0, Vec(COVER_R - 10.0, 0, z), Vec(1, 0, 0))
+    spot = Part.makeCylinder(SWITCH_SPOT_D / 2.0, COVER_R - SWITCH_WALL - (BOX_R - 8.0), Vec(BOX_R - 8.0, 0, z),
+                             Vec(1, 0, 0))
+    return rotated(hole.fuse(spot), SWITCH_ANGLE)
+
+
+def board_cut():
+    """
+    Pocket in the skirt for the USB end of the XIAO, a deeper one for its USB-C receptacle and the slot for the plug.
+    """
+    hw = XIAO_W / 2.0 + XIAO_CLEARANCE
+    z_usb = FLOOR_TOP + XIAO_USB_Z
+    pocket = box(-hw, hw, BOX_R - 6.0, XIAO_Y1 + XIAO_CLEARANCE, FLOOR_TOP - 0.01, FLOOR_TOP + XIAO_H)
+    rec = box(-USB_RECEPTACLE_W / 2.0, USB_RECEPTACLE_W / 2.0, BOX_R - 6.0, COVER_R - USB_WALL,
+              z_usb - USB_RECEPTACLE_H / 2.0, z_usb + USB_RECEPTACLE_H / 2.0)
+    slot = box(-USB_W / 2.0, USB_W / 2.0, BOX_R, COVER_R + 2.0, z_usb - USB_H / 2.0, z_usb + USB_H / 2.0)
+    return [pocket, rec, slot]
+
+
+def make_cover(cable):
     inlay = logo()
-    return body.cut(inlay).removeSplitter(), inlay
+    cutters = [socket_cut(FLOOR_TOP), cyl(BOX_R, BOX_TOP - FLOOR_TOP, FLOOR_TOP), switch_cut(), inlay,
+               cable.common(box(-50, 50, -50, 50, BOX_TOP - 1.0, COVER_H + 1.0))] + board_cut()
+    cutters += [cyl(SCREW_M3_D / 2.0, TOP_T + 0.2, BOX_TOP - 0.1, x, y) for x, y in neck_screw_xy()]
+    if PRY_NOTCH_W > 0:
+        cutters.append(pry_notch())
+    body = cap_shell()
+    for c in cutters:
+        body = body.cut(c)
+    bosses = [cyl(BOSS_D / 2.0, BOX_TOP - FLOOR_TOP + 0.5, FLOOR_TOP, x, y) for x, y in floor_screw_xy()]
+    body = body.fuse(socket_ribs(SOCKET_DEPTH) + bosses)
+    for x, y in floor_screw_xy():
+        body = body.cut(cyl(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, FLOOR_TOP - 0.01, x, y))
+        body = body.cut(cyl(SCREW_M3_D / 2.0 - 0.2, INSERT_M3_DEPTH + 3.0, FLOOR_TOP, x, y))   # screw tip
+    return body.removeSplitter(), inlay
+
+
+def make_floor():
+    """
+    Plate that closes the box from below, with the fences that keep the cell and the board in place.
+    """
+    plate = cyl(SOCKET_R - FLOOR_CLEARANCE, FLOOR_T, SOCKET_DEPTH)
+    lx, ly = BAT_L / 2.0 + 0.5, BAT_W / 2.0 + 0.5
+    cell = box(-lx - FENCE_T, lx + FENCE_T, BAT_Y - ly - FENCE_T, BAT_Y + ly + FENCE_T, FLOOR_TOP, FLOOR_TOP + FENCE_H)
+    cell = cell.cut(box(-lx, lx, BAT_Y - ly, BAT_Y + ly, FLOOR_TOP, FLOOR_TOP + FENCE_H))
+    cell = cell.cut(box(-8, 8, BAT_Y + ly, BAT_Y + ly + FENCE_T, FLOOR_TOP, FLOOR_TOP + FENCE_H))  # wire gap
+    stop_y = XIAO_Y0 - XIAO_CLEARANCE
+    stop = box(-XIAO_W / 2.0, XIAO_W / 2.0, stop_y - FENCE_T, stop_y, FLOOR_TOP, FLOOR_TOP + FENCE_H)
+    holes = [cyl(SCREW_M3_D / 2.0, FLOOR_T + 1.0, SOCKET_DEPTH - 0.5, x, y) for x, y in floor_screw_xy()]
+    return cut_all(plate.fuse([cell, stop]), holes).removeSplitter()
 
 
 def make_fit_test():
@@ -285,6 +479,260 @@ def make_fit_test():
     """
     band = cyl(COVER_R, TEST_H, 0).cut(socket_cut(TEST_H))
     return band.fuse(socket_ribs(TEST_H)).removeSplitter()
+
+
+# ----------------------------------------------------------------------------------------------
+# Goat head
+# ----------------------------------------------------------------------------------------------
+
+
+def station_points(station):
+    sx, top, bot, hw, blend = station
+    shape = [(m[0] + (s[0] - m[0]) * blend, m[1] + (s[1] - m[1]) * blend) for m, s in zip(MUZZLE_SHAPE, SKULL_SHAPE)]
+    right = [(fx * gx(hw), gz(bot + fy * (top - bot))) for fx, fy in shape]
+    full = right + [(-x, z) for x, z in reversed(right[1:-1])]
+    return [Vec(x, gy(sx), z) for x, z in full]
+
+
+def station_at(sx):
+    """
+    Linear interpolation of HEAD_STATIONS at side x.
+    """
+    for a, b in zip(HEAD_STATIONS, HEAD_STATIONS[1:]):
+        if a[0] <= sx <= b[0]:
+            t = (sx - a[0]) / float(b[0] - a[0])
+            return tuple(a[i] + (b[i] - a[i]) * t for i in range(5))
+    raise ValueError("side x {} is outside the head".format(sx))
+
+
+def head_core():
+    wires = [Part.makePolygon(station_points(s) + [station_points(s)[0]]) for s in HEAD_STATIONS]
+    return Part.makeLoft(wires, True, True)
+
+
+def neck_solid():
+    """
+    Octagonal neck slanting back from under the head to the cover top, cut to the NECK_S side outline.
+    """
+    (fx0, fy0), (bx0, by0) = (gy(NECK_S[3][0]), gz(NECK_S[3][1])), (gy(NECK_S[2][0]), gz(NECK_S[2][1]))
+    (fx1, fy1), (bx1, by1) = (gy(NECK_S[0][0]), gz(NECK_S[0][1])), (gy(NECK_S[1][0]), gz(NECK_S[1][1]))
+
+    def octagon(z):
+        yf = fx0 + (fx1 - fx0) * (z - fy0) / (fy1 - fy0)
+        yb = bx0 + (bx1 - bx0) * (z - by0) / (by1 - by0)
+        w, c = NECK_W / 2.0, NECK_CHAMFER
+        pts = [(w - c, yf), (w, yf + c), (w, yb - c), (w - c, yb), (c - w, yb), (-w, yb - c), (-w, yf + c),
+               (c - w, yf)]
+        return Part.makePolygon([Vec(x, y, z) for x, y in pts] + [Vec(pts[0][0], pts[0][1], z)])
+
+    loft = Part.makeLoft([octagon(COVER_H), octagon(gz(70))], True, True)
+    return loft.common(side_prism(NECK_S)).common(box(-50, 50, -50, 50, COVER_H, 150))
+
+
+def horn_right():
+    return side_prism(HORN_S).common(plan_prism(HORN_PLAN))
+
+
+def horn_pocket_right():
+    return side_prism(HORN_S).common(box(HORN_X_IN, 13.5, -50, 50, 0, 150))
+
+
+def stem():
+    z0 = gz(70)
+    return cyl(STEM_D / 2.0, LENS_TOP - BEZEL_H + BEZEL_RECESS - z0, z0)
+
+
+def cable_channel():
+    """
+    Flat channel for the camera cable (and the eye LED wires), from inside the cover box to the lens bore.
+    """
+    def rect(y, z):
+        pts = [Vec(-CABLE_W / 2.0, y - CABLE_T / 2.0, z), Vec(CABLE_W / 2.0, y - CABLE_T / 2.0, z),
+               Vec(CABLE_W / 2.0, y + CABLE_T / 2.0, z), Vec(-CABLE_W / 2.0, y + CABLE_T / 2.0, z)]
+        return Part.makePolygon(pts + [pts[0]])
+    segs = [Part.makeLoft([rect(*a), rect(*b)], True, True) for a, b in zip(CABLE_PATH, CABLE_PATH[1:])]
+    y, z = CABLE_PATH[-1]
+    segs.append(Part.makeLoft([rect(y, z), rect(y, LENS_TOP - LENS_DEPTH + 0.5)], True, True))
+    return fuse_all(segs)
+
+
+def cavity():
+    """
+    Hollow in the head for the LED wires. Diamond sections, so the walls lean at 45 degrees or steeper when a half
+    lies on its flat face and nothing needs support.
+    """
+    wires = []
+    for y in CAVITY_Y:
+        sx, top, bot, hw, _ = station_at(y / GOAT_SCALE + LENS_SX)
+        zm = (gz(top) + gz(bot)) / 2.0
+        a = min((gz(top) - gz(bot)) / 2.0 - 1.4 * HEAD_WALL, 0.9 * gx(hw) - 1.4 * HEAD_WALL)
+        assert a > 3.0, "head too small for its hollow at y={}".format(y)
+        pts = [Vec(0, y, zm - a), Vec(a, y, zm), Vec(0, y, zm + a), Vec(-a, y, zm)]
+        wires.append(Part.makePolygon(pts + [pts[0]]))
+    return Part.makeLoft(wires, True, True)
+
+
+def surface_hit(shape, origin, direction):
+    """
+    Where a ray from inside first leaves the shape, and the outward surface normal there.
+    """
+    hits = shape.common(Part.makeLine(origin, origin + direction * 60.0))
+    point = max((v.Point for v in hits.Vertexes), key=lambda p: (p - origin).dot(direction))
+    face = min(shape.Faces, key=lambda f: f.distToShape(Part.Vertex(point))[0])
+    normal = face.normalAt(*face.Surface.parameter(point))
+    return point, normal if normal.dot(direction) > 0 else normal * -1
+
+
+def eye_parts(core):
+    """
+    Right eye: the clear window (flush with the face), and the LED sleeve, LED hole and wire hole behind it.
+    """
+    origin = Vec(0, gy(EYE_SX), gz(EYE_Y))
+    p, n = surface_hit(core, origin, Vec(1, 0, 0))
+    up = Vec(0, 0, 1)
+    v = (up - n * n.dot(up)).normalize()
+    u = v.cross(n)
+    outline = [p + n * 2.0 + u * (x * GOAT_SCALE * EYE_SCALE) + v * (y * GOAT_SCALE * EYE_SCALE) for x, y in EYE_SHAPE]
+    window = polygon_face(outline).extrude(n * -(2.0 + EYE_T)).common(core)
+    back = p - n * EYE_T
+    sleeve = Part.makeCylinder(EYE_SLEEVE_D / 2.0, EYE_SLEEVE_L, p - n * 0.5, n * -1).common(core)
+    led_l = (back.x - 1.0) / n.x
+    led = Part.makeCylinder(EYE_LED_D / 2.0, led_l, back, n * -1)
+    end = back - n * led_l
+    sx, top, bot, _, _ = station_at(EYE_SX)
+    target = Vec(0.5, end.y, (gz(top) + gz(bot)) / 2.0)
+    wire = Part.makeCylinder(EYE_WIRE_D / 2.0, (target - end).Length, end, target - end)
+    return window, sleeve, [led, wire]
+
+
+def nose_tip_y():
+    return gy(HEAD_STATIONS[0][0])
+
+
+def nose_tenon(clearance):
+    tx, ty, tz = NOSE_TENON
+    zc = (gz(HEAD_STATIONS[0][1]) + gz(HEAD_STATIONS[0][2])) / 2.0
+    y0 = nose_tip_y() + NOSE_L
+    c = clearance
+    return box(-tx / 2.0 - c, tx / 2.0 + c, y0 - 0.5, y0 + ty + c, zc - tz / 2.0 - c, zc + tz / 2.0 + c)
+
+
+def nostrils():
+    zc = (gz(HEAD_STATIONS[0][1]) + gz(HEAD_STATIONS[0][2])) / 2.0
+    cx = sum(x for x, _ in NOSTRIL_SHAPE) / len(NOSTRIL_SHAPE)
+    cy = sum(y for _, y in NOSTRIL_SHAPE) / len(NOSTRIL_SHAPE)
+    y0 = nose_tip_y() - 1.0
+    cut = []
+    for side in (1, -1):
+        pts = [Vec(side * gx(cx + (x - cx) * NOSTRIL_SCALE), y0, zc + gx((y - cy) * NOSTRIL_SCALE))
+               for x, y in NOSTRIL_SHAPE]
+        cut.append(polygon_face(pts).extrude(Vec(0, 1.0 + NOSTRIL_DEPTH, 0)))
+    return cut
+
+
+def cross_screw_cuts():
+    """
+    M3x10 across the split: insert in the right half, clearance hole and counterbore in the left.
+    """
+    head_x = -(CROSS_SCREW_L - (INSERT_M3_DEPTH - 0.5))
+    right, left = [], []
+    for y, z in CROSS_SCREWS:
+        right.append(Part.makeCylinder(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, Vec(-0.01, y, z), Vec(1, 0, 0)))
+        left.append(Part.makeCylinder(SCREW_M3_D / 2.0, -head_x + 0.01, Vec(head_x, y, z), Vec(1, 0, 0)))
+        left.append(Part.makeCylinder(SCREW_HEAD_D / 2.0, 30.0, Vec(head_x, y, z), Vec(-1, 0, 0)))
+    return right, left
+
+
+def make_goat():
+    """
+    Returns a dict of the goat parts in their fitted positions.
+    """
+    core = head_core()
+    white = core.fuse([neck_solid(), side_prism(EAR_S).common(front_prism(EAR_F)),
+                       mirrored_x(side_prism(EAR_S).common(front_prism(EAR_F))),
+                       side_prism(GOATEE_S).common(front_prism(GOATEE_F + mirrored(GOATEE_F)[1:-1]))])
+    white = white.fuse(stem())
+    pocket = horn_pocket_right().cut(stem())
+    white = white.cut([pocket, mirrored_x(pocket)])
+    horn = horn_right().cut(stem())
+
+    # nose pad
+    nose_cut = box(-30, 30, -80, nose_tip_y() + NOSE_L, 0, 150)
+    nose = white.common(nose_cut)
+    white = white.cut(nose_cut)
+    nose = cut_all(nose.fuse(nose_tenon(0.0)), nostrils())
+    white = white.cut(nose_tenon(NOSE_CLEARANCE))
+
+    # eyes
+    window, sleeve, led_cuts = eye_parts(core)
+    white = white.cut(cavity())
+    white = white.fuse([sleeve, mirrored_x(sleeve)])
+    white = white.cut([window, mirrored_x(window)])
+    white = cut_all(white, led_cuts + [mirrored_x(c) for c in led_cuts])
+
+    # cable, lens
+    white = white.cut(cable_channel())
+    white = white.cut(cyl(LENS_D / 2.0, LENS_DEPTH + 1.0, LENS_TOP - LENS_DEPTH))
+    bezel = cyl(BEZEL_D / 2.0, BEZEL_H, LENS_TOP - BEZEL_H)
+    top_edge = [e for e in bezel.Edges if abs(e.BoundBox.ZMin - LENS_TOP) < 1e-6]
+    bezel = bezel.makeChamfer(BEZEL_CHAMFER, top_edge)
+    bezel = bezel.cut(cyl(LENS_D / 2.0, BEZEL_H + 1, LENS_TOP - BEZEL_H - 0.5))
+    bezel = bezel.cut(cyl(STEM_D / 2.0 + BEZEL_CLEARANCE, BEZEL_RECESS, LENS_TOP - BEZEL_H - 0.01))
+    white = white.cut(cyl(BEZEL_D / 2.0 + 1.0, BEZEL_H, LENS_TOP - BEZEL_H + BEZEL_RECESS)).cut(bezel)
+
+    # split, screws, inserts
+    right = white.common(box(0, 60, -80, 80, 0, 150))
+    left = white.common(box(-60, 0, -80, 80, 0, 150))
+    cross_r, cross_l = cross_screw_cuts()
+    neck_r = [cyl(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, COVER_H - 0.01, x, y) for x, y in NECK_SCREWS]
+    neck_l = [cyl(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, COVER_H - 0.01, -x, y) for x, y in NECK_SCREWS]
+    right = cut_all(right, cross_r + neck_r).removeSplitter()
+    left = cut_all(left, cross_l + neck_l).removeSplitter()
+    return {
+        "goat_head_left": left, "goat_head_right": right,
+        "goat_eye_left": mirrored_x(window), "goat_eye_right": window,
+        "goat_horn_left": mirrored_x(horn), "goat_horn_right": horn,
+        "goat_nose": nose.removeSplitter(), "goat_bezel": bezel,
+    }
+
+
+# ----------------------------------------------------------------------------------------------
+# Checks
+# ----------------------------------------------------------------------------------------------
+
+
+def check_parts(parts):
+    names = list(parts)
+    for name in names:
+        shape = parts[name]
+        assert shape.isValid() and len(shape.Solids) >= 1 and shape.Volume > 1.0, name + " is not a valid solid"
+        if len(shape.Solids) != 1 and "inlay" not in name:
+            App.Console.PrintWarning("{} has {} solids\n".format(name, len(shape.Solids)))
+    for i, a in enumerate(names):
+        for b in names[i + 1:]:
+            if not parts[a].BoundBox.intersect(parts[b].BoundBox):
+                continue
+            overlap = parts[a].common(parts[b]).Volume
+            assert overlap < 0.5, "{} and {} overlap by {:.1f} mm3".format(a, b, overlap)
+    goat = [parts[n] for n in names if n.startswith("goat_")]
+    top = max(s.BoundBox.ZMax for s in goat)
+    assert top <= LENS_TOP + 1e-3, "something on the head is higher than the lens ({:.1f} > {:.1f})".format(
+        top, LENS_TOP)
+
+
+def view_limits(parts):
+    """
+    For each part, how far below level its highest point is, seen from the middle of the lens.
+    """
+    out = []
+    for name in ("goat_horn_right", "goat_head_right", "goat_nose", "cover_body"):
+        best = -90.0
+        for v in parts[name].Vertexes:
+            d = math.hypot(v.X, v.Y)
+            if d > BEZEL_D / 2.0 + 1.0:
+                best = max(best, math.degrees(math.atan2(v.Z - LENS_TOP, d)))
+        out.append("{} {:.0f}".format(name, best))
+    return ", ".join(out)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -308,34 +756,50 @@ def export_part(shape, name, out):
     shape.exportStep(os.path.join(out, name + ".step"))
 
 
+WHITE, GREEN, CLEAR, DARK, HORN = (0.95, 0.95, 0.95), (0.10, 0.22, 0.15), (0.85, 0.2, 0.15), (0.15, 0.15, 0.15), \
+    (0.80, 0.74, 0.58)
+COLOURS = {"cover_body": GREEN, "cover_inlay": WHITE, "cover_floor": GREEN, "goat_head_left": WHITE,
+           "goat_head_right": WHITE, "goat_eye_left": CLEAR, "goat_eye_right": CLEAR, "goat_horn_left": HORN,
+           "goat_horn_right": HORN, "goat_nose": DARK, "goat_bezel": DARK, "cover_fit_test": (0.95, 0.60, 0.10)}
+
+
+def build():
+    goat = make_goat()
+    body, inlay = make_cover(cable_channel())
+    parts = {"cover_body": body, "cover_inlay": inlay, "cover_floor": make_floor()}
+    parts.update(goat)
+    check_parts(parts)
+    parts["cover_fit_test"] = make_fit_test()
+    return parts
+
+
 def main():
     out = output_dir()
-    body, inlay = make_cover()
-    parts = [
-        ("cover_body", body, (0.10, 0.22, 0.15)),
-        ("cover_inlay", inlay, (0.95, 0.95, 0.95)),
-        ("cover_fit_test", make_fit_test(), (0.95, 0.60, 0.10)),
-    ]
-
+    parts = build()
     doc = App.newDocument("BeerTowerCover")
-    objects = [(doc.addObject("Part::Feature", name), name, shape, colour) for name, shape, colour in parts]
-    [setattr(obj, "Shape", shape) for obj, _, shape, _ in objects]
+    objects = []
+    for name, shape in parts.items():
+        obj = doc.addObject("Part::Feature", name)
+        obj.Shape = shape
+        objects.append((obj, name, shape))
     doc.recompute()
 
     if App.GuiUp:
         import FreeCADGui
-        [setattr(obj.ViewObject, "ShapeColor", colour) for obj, _, _, colour in objects]
+        [setattr(obj.ViewObject, "ShapeColor", COLOURS[name]) for obj, name, _ in objects]
         doc.getObject("cover_fit_test").ViewObject.Visibility = False
         FreeCADGui.SendMsgToActiveView("ViewFit")
         FreeCADGui.activeDocument().activeView().viewIsometric()
 
-    [export_part(shape, name, out) for _, name, shape, _ in objects]
+    [export_part(shape, name, out) for _, name, shape in objects]
     doc.saveAs(os.path.join(out, "beer_tower_cover.FCStd"))
 
     App.Console.PrintMessage(
         "Beer tower cover built: D{:.0f} x {:.0f} mm cap, D{:.2f} mm socket {:.0f} mm deep, "
-        "rib interference {:.2f} mm per side. Files in {}\n".format(
-            COVER_D, COVER_H, 2 * SOCKET_R, SOCKET_DEPTH, RIB_PROUD - SOCKET_CLEARANCE / 2.0, out))
+        "rib interference {:.2f} mm per side. Lens top {:.1f} mm above the cover, {:.1f} above the rim. "
+        "Degrees below level: {}. Files in {}\n".format(
+            COVER_D, COVER_H, 2 * SOCKET_R, SOCKET_DEPTH, RIB_PROUD - SOCKET_CLEARANCE / 2.0,
+            LENS_TOP - COVER_H, LENS_TOP, view_limits(parts), out))
 
 
 main()

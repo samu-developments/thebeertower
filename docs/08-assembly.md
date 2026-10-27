@@ -1,7 +1,7 @@
 # 8. Assembly manual
 
 Step by step, from printed parts to a working tower. It covers the base (layers 1 to 5), the electronics and the
-tap sensor. The top cover is a single push-fit print, see [top cover](06-top-cover.md). The ESP32 firmware has its
+tap sensor. The top cover is a push fit, see [top cover](06-top-cover.md) and, for the goat cam on it, [mood camera](15-mood-camera.md). The ESP32 firmware has its
 own page: [ESP32 setup](10-esp32-setup.md).
 
 ![All parts, exploded](img/assembly/overview.png)

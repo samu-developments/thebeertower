@@ -24,14 +24,14 @@ From the table up:
 | 3 | [Column](docs/03-column.md) | Twisted, fluted hourglass that carries the bearing | `column_body` (upside down) |
 | 4 | [Halo ring and bearing](docs/04-halo-and-bearing.md) | Turntable bearing, glowing ring and magnetic detents | `halo_ring` |
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with the uplight LED ring in its floor and glowing CAPRA logos | `cup_body` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
-| 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with the goat and "GOAT" | `cover_body` + `cover_inlay`, `cover_fit_test` |
+| 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with "GOAT", the goat cam's head and its battery box | `cover_body` + `cover_inlay`, `cover_floor`, `cover_fit_test`, `goat_*` (see [mood camera](docs/15-mood-camera.md)) |
 | 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
 (microphone so the light follows music), [beer level](docs/13-beer-level.md) (load cells, fuel gauge on the
 ring, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the halo know which glass is under the
-tap; pours, litres and nights at `http://<tower>/stats.htm`), [mood camera](docs/15-mood-camera.md) (plan only: a
+tap; pours, litres and nights at `http://<tower>/stats.htm`), [mood camera](docs/15-mood-camera.md) (plan, head and cover modelled: a
 fisheye camera in the top cover shows the room 360° on the stats page, with the noise level as a mood score), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 

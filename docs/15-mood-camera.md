@@ -1,7 +1,8 @@
 # 15. Mood camera (plan)
 
-**Status: plan only.** Nothing here is in the macros or the firmware yet. Prices are estimates from memory, not
-checked live.
+**Status: plan.** The goat head and the new cover are modelled in `beer_tower_cover.FCMacro` (see
+[the goat cam](#where-it-goes-a-goat-head-on-the-cover)), but not printed or tested yet. Nothing is in the firmware
+yet. Prices are estimates from memory, not checked live.
 
 The idea: a camera on the tower sees the whole room, 360° round. The stats page shows that picture as one long
 strip, next to how loud the room is, and turns both into a "mood" score: quiet, cosy, good mood or party.
@@ -54,7 +55,7 @@ out.
 | Seeed XIAO ESP32-S3 Sense | Small ESP32-S3 with 8 MB PSRAM (holds a 5 MP picture), a 24-pin camera connector and a LiPo charger on board | 1 | ~170 kr |
 | OV5640 fisheye camera, 200-220°, 24-pin, 100-150 mm FPC | 5 MP with a lens that sees the whole ring. Swap it in for the camera the XIAO comes with. The long cable reaches from the board to the lens. | 1 | ~90-130 kr |
 | LiPo cell 3.7 V, ~1500 mAh, flat (about 50 × 34 × 10 mm) with JST plug | Runs the cover for a night | 1 | ~60-90 kr |
-| Mini slide switch | Hard off: no power, no camera | 1 | spare from the base |
+| Mini toggle switch, 6 mm bushing | Hard off: no power, no camera | 1 | ~10 kr |
 | 3 mm red LED + 1 kΩ | The goat's eyes: lit while the camera is on | 2 | ~5 kr |
 
 About **350-400 kr** in all. Check the fisheye module's pinout says "for ESP32" (some OV5640 modules are wired for
@@ -63,36 +64,82 @@ lens.
 
 ### Where it goes: a goat head on the cover
 
-![Goat head concept](img/goat-cam-concept.png)
+![Goat cam, modelled](img/goat-cam-3q.png)
 
-The camera sits in a 3D goat head standing on the cover, with the lens on its crown. This is a concept drawing, not
-modelled in FreeCAD yet.
+The camera sits in a 3D goat head standing on the cover, with the lens on its crown. It's modelled in
+`beer_tower_cover.FCMacro`, from the outlines of the [concept drawing](img/goat-cam-concept.png).
 
-- **Head:** shaped after a real goat in profile, in the same low-poly style as the logo, facing the tap. About 52 mm
-  from nose to the back of the skull and 72 mm across the ears. A long, straight face from the forehead to the nose,
-  level, with a dark nose pad and only a small goatee under the chin. Print it in white, with the horns in a second
-  colour.
-- **Horns:** they arc up and back like the photo's, then curve down behind the head. Their highest point stays below
-  the lens, so they only hide a little of the view behind the head.
+- **Head:** shaped after a real goat in profile, low-poly like the logo, facing the tap (the pry notch side, where
+  "GOAT" reads). 52 mm from nose to the back of the skull, 72 mm across the ears. A long, straight face from the
+  forehead to the nose, level, with a dark nose pad and only a small goatee under the chin. The muzzle is narrower
+  than the skull.
+- **Horns:** they arc up and back, then curve down behind the head. Their highest point is 7 mm below the lens.
 - **Ears:** point out and back, from behind the eyes.
-- **Lens:** a 220° fisheye on a short stem on the crown, pointing up, in a small dark bezel. It ends up about 58 mm
-  above the cover and 88 mm above the top of the tower.
-- **Eyes:** the privacy light. A red LED behind each eye, lit whenever the camera is on.
-- **Neck:** short, slanting back from the head to the cover like a real goat's, about 26 mm wide. It only carries the
-  camera cable, so the fisheye module needs a 100-150 mm cable.
-- **Cover:** grows from 22 to about 30 mm tall (`COVER_H`) and becomes the box for everything else: the LiPo cell,
+- **Lens:** a 220° fisheye in a Ø14 bore on a Ø18 stem on the crown, pointing up, with a dark bezel round it. The
+  bezel top is 58 mm above the cover and 88 mm above the top of the tower. Nothing on the head is higher.
+- **Eyes:** the privacy light. A 3 mm red LED behind each eye shines through a 1 mm clear window, lit whenever the
+  camera is on.
+- **Neck:** short, slanting back from the head to the cover like a real goat's, 26 mm wide. It only carries the
+  camera cable and the LED wires, in a 13 × 4 mm channel from the box up to the lens. The fisheye module needs a
+  100-150 mm cable.
+- **Cover:** 30 mm tall (`COVER_H`, was 22) and now the box for everything else: the LiPo cell in the front half,
   and the XIAO board lying flat at the back with its USB-C socket through the skirt for charging. The on/off switch
-  sits in the skirt on the front side. A floor plate, held by 4 M3×10 screws, seals it from the cold beer below, so
-  condensation stays out, and comes off to reach the inside. The flat goat logo on top gives way to the head, and
-  "GOAT" moves to the front of the skirt or to the top in front of the neck.
+  sits in the front of the skirt. A floor plate, held by 4 M3×10 screws, seals it from the cold beer below, so
+  condensation stays out, and comes off to reach the inside. The flat goat logo on top gives way to the head;
+  "GOAT" stays on top, in front of the neck.
+
+![Goat cam from the side](img/goat-cam-side.png)
+
+![Inside the goat cam](img/goat-cam-inside.png)
+
+#### Parts
+
+| Part | Colour | How it prints |
+|---|---|---|
+| `cover_body` + `cover_inlay` | green + white | Upside down, top on the bed, like the old cover. No supports. |
+| `cover_floor` | green | Flat, fences up. |
+| `goat_head_left` + `goat_eye_left`, `goat_head_right` + `goat_eye_right` | white + clear | Each half lying on its flat middle face, eye window as a second filament. The hollow inside has 45° walls, so no supports. |
+| `goat_horn_left`, `goat_horn_right` | horn colour | On their flat inner face. Glued into pockets in the head. |
+| `goat_nose` | dark | Front face down. Glued on, with a peg into the muzzle. |
+| `goat_bezel` | dark | Top down. Slides over the stem and holds the two halves together at the top. |
+
+The head is split down the middle so each half prints flat with no supports, and so the cable, LEDs and lens can be
+laid in before closing it. The only bridges are the cable channel (4 mm) and the USB-C slot.
+
+#### Screws and inserts
+
+| What | Screws | Inserts (M3, Ø4.0 holes 5.5 deep) |
+|---|---|---|
+| Floor plate to the cover | 4 × M3×10 button head, from below | 4, in bosses under the top plate |
+| Head halves to each other | 2 × M3×10 socket head, from the left side (neck and muzzle) | 2, in the right half |
+| Neck to the cover | 4 × M3×8, up through the top plate from inside the box | 4, 2 in the bottom of each half |
+
+The floor screw heads sit inside the glass tube, so they clear its wall.
+
+#### Putting it together
+
+1. Press the inserts in. Glue the horns into the head halves.
+2. Push the LEDs into their sleeves behind the eyes. Lay the camera cable and the LED wires in the channel of one
+   half, with the lens module at the top.
+3. Close the halves with the two M3×10 screws, and push the bezel down over the lens and the stem. Glue on the nose.
+4. Feed the cable through the slot in the cover top and screw the neck down from inside the box.
+5. Fit the switch, the XIAO (USB-C into its slot) and the cell, then the floor plate.
+
+#### Not checked yet
+
+- The fisheye module's size: the lens bore (`LENS_D` 14, `LENS_DEPTH` 12) is a guess until it's bought.
+- The width of its cable: the channel is 13 mm (`CABLE_W`).
+- The height of the USB-C socket above the floor plate (`XIAO_USB_Z` 6.5): measure the XIAO with its camera board
+  fitted, and shim it if needed.
+- Wall round the cable channel is about 1.8 mm at the throat. Fine in PETG, but check the first print.
 
 What the camera can see:
 
 | What | Hides the view below | Where |
 |---|---|---|
 | The lens itself | 20° below level | All round |
-| Horns | About 14° below level | Behind the head, to the back left and back right |
-| Ears | About 37° below level | Left and right |
+| Horns | About 18° below level | Behind the head, to the back left and back right |
+| Ears | About 26° below level | Left and right |
 | Cover edge | About 40° below level | All round |
 | Muzzle | About 38° below level | Front |
 
@@ -196,7 +243,7 @@ People in the room are being photographed, so:
   `nightStart` the next day, whichever comes first.
 - **You can see it's on.** The goat's eyes glow red while the camera is on. The firmware turns them on before it starts
   the camera.
-- **Hard off.** The slide switch cuts the power. Or just lift the cover off.
+- **Hard off.** The switch cuts the power. Or just lift the cover off.
 - **Nothing is stored.** Pictures live in the camera's memory until the next one replaces them. No SD card, no
   cloud, no history. Only numbers (motion, brightness, noise) are kept.
 - **Home network only.** The camera has no internet service and nothing is sent outside. Don't forward its port on
@@ -216,8 +263,7 @@ faces the right way. That's saved on the tower.
 
 ## Still to decide
 
-- The goat head's look: size, horns, and whether a whole standing goat would be better than a head.
-- Fisheye listing: the lens size sets the bezel on the crown.
+- Fisheye listing: the lens size sets the bore and bezel on the crown.
 - The update rate (10 s gives a lively page, 30 s a full day of battery).
 - Whether the mood should also drive the lights, for example the logos turning from amber to party colours as the
   score climbs.
