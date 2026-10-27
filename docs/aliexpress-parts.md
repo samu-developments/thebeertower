@@ -21,7 +21,7 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (674) | 10,000+ | Same size. |
 | M5 heat-set inserts | Threads for bolting the column and the glass plates to the foot. | 9 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M5 (OD 7) × 8 mm, 30 pcs | 12,85 kr | 4.9 (2471) | 50,000+ | OD 7 mm suits the Ø6.4 hole (`INSERT_M5_D`), and 8 mm is shorter than the 10 mm depth. |
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
-| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup. | 8 | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | Bearing screws. |
+| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup, plus the top cover floor and goat head halves. | 14 (8 base, 6 cover) | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | Bearing screws. |
 | | | | [HZYUEGOU black 304 DIN912](https://www.aliexpress.com/item/1005001785690381.html) | M3×10, 50 pcs, black | 10,58 kr (33) | 4.9 (616) | 10,000+ | Black, if you'd rather they didn't show. |
 | M5×12 button head | Column lift stops (3), glass plates under the foot (6), load cells to the foot (6) and the domes the column stands on (3). | 18 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column, glass plates and load cells. Get two packs (20). |
 | | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | Same. |
@@ -112,6 +112,23 @@ so these are what to search for and what to check. Both are well under 50 NOK, s
 | Bar load cells | The column stands on them, so the base can weigh how much beer is left in the tower. | 3 (buy 4) | "TAL220B load cell 5kg" or "load cell 5kg 55mm" | **55 × 12.7 × 12.7 mm**, 5 kg, 2 M5 threads in each end, 4-wire full bridge (red, black, green, white). Not the 80 mm bars (they don't fit the column bore) and not the flat 50 kg half-bridge body-scale cells (too coarse). Check the thread positions against `LOAD_CELL_HOLES`. Buy all from one listing so they match. |
 | HX711 board | Amplifies the cells' tiny signal and turns it into a number the ESP32 reads. One board for all three cells. | 1 (buy 2) | "HX711 load cell amplifier module" | 24-bit HX711, pins E+, E−, A−, A+ and VCC, GND, DT, SCK. The red board with a metal shield and separate VCC and VDD pins is the better one; the plain green one also works at 3.3 V. Often sold in a kit with cells, but check the kit's cells are the 55 mm ones. |
 
+## Goat cam
+
+For the [mood camera](15-mood-camera.md) in the goat head on the top cover. **Not live-checked yet:** AliExpress
+can't be opened from this session, so these are what to search for and what to check. The cover has its own
+battery, so none of this connects to the base.
+
+| Part | Why you need it | Need | Search for | What to check |
+|---|---|---|---|---|
+| Seeed XIAO ESP32-S3 Sense | Takes the pictures and sends them over Wi-Fi. It has 8 MB PSRAM, a 24-pin camera connector and a LiPo charger on board. | 1 | "Seeed XIAO ESP32S3 Sense" | The **Sense** version (with the camera board), from the Seeed Studio store. Newer boards ship an OV3660 camera, which is fine since it's swapped for the fisheye. About 170 kr. |
+| Fisheye camera | Looks straight up from the goat's crown and sees the whole room round the tower. | 1 | "OV5640 fisheye 220 24pin ESP32" | OV5640, 200-220°, 24-pin, **100-150 mm FPC** (it has to reach from the box up to the crown), listed "for ESP32". Note the lens module's diameter and length for `LENS_D` / `LENS_DEPTH` (14 × 12 mm in the macro). About 90-130 kr. |
+| LiPo cell | Runs the cover for a night. | 1 | "LiPo 3.7V 1500mAh 503450" | Flat, about 50 × 34 × 10 mm, with a protection board and a JST-PH 2.0 plug (check its polarity against the XIAO's battery pads). About 60-90 kr. |
+| Eye LEDs | Light the goat's eyes red while the camera is on. | 2 | "3mm red LED diffused" | 3 mm through-hole, red. The 1 kΩ resistors come from the resistor kit. |
+| On/off switch | Hard off for the cover. | 1 | None | Use a spare from the MTS-102 3-pack. |
+| M3×8 screws | Neck to the cover, up from inside the box. | 4 | "DIN912 M3x8 304" | The only M3×8 in the build. The other 6 cover screws are the base's M3×10. |
+
+The cover's 10 M3 inserts are counted in the [mechanical](#mechanical) table.
+
 ## Total price
 
 The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr
@@ -142,7 +159,8 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
 [tap sensor](#tap-sensor), [pour stats](#pour-stats) and [sound](#sound) parts aren't in this total yet, since their
 listings haven't been checked live; they add roughly 40-80 NOK, 5-15 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK,
-and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK.
+and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK. The
+[goat cam](#goat-cam) adds about 350-400 NOK.
 
 ## Integrated options
 
