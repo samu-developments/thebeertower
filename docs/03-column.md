@@ -6,7 +6,7 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
 
 ## Shape
 
-- 146.5 mm across at both ends, matching the tower's green shell (`TOWER_D`), and narrowing to 104 mm at the waist (`COLUMN_R_MID` 52).
+- 146.5 mm across at both ends (`COLUMN_R_END`; the green shell turned out to be 141 at the bottom, but the switch lead hole needs the room), and narrowing to 104 mm at the waist (`COLUMN_R_MID` 52).
   The waist gives the glass room next to it.
 - 12 flutes (`FLUTES`, `FLUTE_AMP`) twisted 150° from bottom to top (`TWIST_DEG`). They fade out at both ends, so
   the column meets the foot and the halo in clean circles. The worst overhang when printed upside down is about 42°.

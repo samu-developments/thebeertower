@@ -41,7 +41,7 @@ Vec = App.Vector
 # ----------------------------------------------------------------------------------------------
 
 # Tower top (measured 2026-10-26)
-TOWER_D = 146.5                 # outside diameter of the green shell at the top (measured)
+TOWER_D = 144.5                 # outside diameter of the green shell at the top (measured 2026-10-27)
 GLASS_WALL_OD = 139.0           # outside diameter of the clear tube the cover slides over (measured)
 GLASS_WALL_H = 7.0              # how far that tube sticks up above the green rim (measured; the tube wall is 3.5)
 GLASS_WALL_T = 3.5

@@ -14,7 +14,7 @@ The goat head with the camera (`goat_head_left`/`right` + `goat_eye_left`/`right
 
 ## Shape
 
-- Same diameter as the tower's green shell (`COVER_D` = `TOWER_D` 146.5), 30 mm tall (`COVER_H`), with a rounded
+- Same diameter as the tower's green shell (`COVER_D` = `TOWER_D` 144.5, the shell's top rim), 30 mm tall (`COVER_H`), with a rounded
   top edge.
 - No thread: it slides down over the outside of the clear inner tube (`GLASS_WALL_OD` 139) where it sticks up out of
   the green shell. 12 small crush
@@ -31,6 +31,6 @@ The goat head with the camera (`goat_head_left`/`right` + `goat_eye_left`/`right
 
 ## Still to measure
 
-`TOWER_D` (146.5), `GLASS_WALL_OD` (139) and `GLASS_WALL_H` (the clear tube sticks up 7 mm above the green rim)
+`TOWER_D` (144.5), `GLASS_WALL_OD` (139) and `GLASS_WALL_H` (the clear tube sticks up 7 mm above the green rim)
 were measured on 2026-10-26. `COVER_H` is a design choice. `XIAO_USB_Z`, the USB-C height above the floor plate, is
 not measured yet.
