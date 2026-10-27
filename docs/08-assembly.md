@@ -53,7 +53,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
   placeholders until the real bearing is measured, so measure it before printing the column and cup.
 - 7× 6×3 mm neodymium magnets (6 detents and the glass position marker), plus one spare for the tap lever
 - Lolin S3 Pro (ESP32-S3), which you already have
-- USB-C 5 V charge/boost module (IP5306 type)
+- USB-C 5 V charge/boost module (the Type-C 5V 2A module on the buy list)
 - 2× protected 18650 cells and a 2-cell **parallel** holder
 - 12-LED WS2812 ring
 - For the glowing logos: 15 LEDs (25 cm) of 5 V WS2812B strip, 60 LEDs/m, 10 mm wide, bare (IP30), plus a roll of

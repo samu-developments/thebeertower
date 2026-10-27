@@ -8,7 +8,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 
 - Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM, microSD slot) running WLED. Its 16 MB leaves about 10 MB for
   sound files, roughly 4 minutes, and room for the planned web page that sets which sounds play when.
-- IP5306-type USB-C charge/boost module (5 V, 2.1 A), with 2× protected 18650 cells in a parallel holder
+- USB-C charge/boost module ([Type-C 5V 2A module](aliexpress-parts.md#electronics-and-lighting)) (5 V, 2.1 A), with 2× protected 18650 cells in a parallel holder
 - WS2812 12-LED ring in a pocket in the cup floor, under the tower collar. It shines up into the beer and turns
   with the cup.
 - 15 LEDs of WS2812B strip (60/m), 5 in a light box behind each CAPRA logo on the cup, chained after the ring. See

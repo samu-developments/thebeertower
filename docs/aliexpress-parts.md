@@ -37,8 +37,7 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | Part | Why you need it | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
 |---|---|---|---|---|---|---|---|---|
 | Lolin S3 Pro (ESP32-S3) | Runs WLED, which drives the LEDs, plays the sounds and lets you set colours and effects from your phone. | 1 | Already owned, don't buy | 16 MB flash, 8 MB PSRAM, microSD | 0 kr | | | 65.3×25.4 mm, upright on the post. 16 MB holds about 4 minutes of sound. See [electronics](07-electronics.md). |
-| Charge/boost module | Charges the cells over USB-C and boosts their 3.7 V to the 5 V the LEDs and ESP32 need. | 1 (buy 2) | [Type-C USB 5V 2A charge/discharge module](https://www.aliexpress.com/item/1005006042308018.html) | single | 10,58 kr (56,67) | 4.9 (179) | 1,000+ | USB-C in, 5 V 2 A out, 2.4 A charge, so it does the IP5306's job. The listing doesn't name the chip. USB-C fits the 9.5×3.6 mm slot (`USB_W/H`). |
-| | | | [IP5306 charge/discharge module](https://www.aliexpress.com/item/1005012295411792.html) | 1 pc, 25×16 mm | 6,11 kr | 4.5 (11) | 136 | A real IP5306, but **no USB socket**, only pads, so you'd need a separate USB-C breakout. No small IP5306 board with USB-C was in stock. |
+| Charge/boost module | Charges the cells over USB-C and boosts their 3.7 V to the 5 V the LEDs and ESP32 need. | 1 (buy 2) | [Type-C USB 5V 2A charge/discharge module](https://www.aliexpress.com/item/1005006042308018.html) | single | 10,58 kr (56,67) | 4.9 (179) | 1,000+ | USB-C in, 5 V 2 A out, 2.4 A charge, so it does the IP5306's job. The listing doesn't name the chip. It's the only charger to buy; the second one is a spare. USB-C fits the 9.5×3.6 mm slot (`USB_W/H`). |
 | 18650 cells | The battery, so the tower needs no cable while you pour. | 2 | [LiitoKala 34B-PCB NCR18650B](https://www.aliexpress.com/item/32855314823.html) | 2 pcs, protected | 57,38 kr | 4.8 (788) | 3,000+ | Protected, about 69 mm long. Most LiitoKala listings (HG2, 34B, 34B-JT, Lii-35A) are **unprotected**, so make sure the variant says PCB. |
 | | | | [LiitoKala NCR18650B F1L](https://www.aliexpress.com/item/32855382122.html) | NCR18650B-PCB | 10,58 kr (65) | 4.7 (28) | 500+ | Same cell. Not every country accepts cells from AliExpress; if yours doesn't, buy locally. |
 | 18650 holder | Holds the two cells and wires them in parallel. | 1 | [JKEE 18650 parallel holder](https://www.aliexpress.com/item/1005005449039449.html) | 2×18650 parallel 3.7 V | 10,58 kr | 4.8 (1639) | 10,000+ | Wired parallel, as the charger needs. About 78×42×20 mm; check it fits beside the post. |
@@ -173,12 +172,7 @@ else competes for that space. Order the bearing first, and leave the macro until
 
 These turned up in a web search but haven't been checked live, so they aren't in the tables yet.
 
-- **IP5306 board with USB-C:** these exist. [done.land](https://done.land/components/power/powersupplies/battery/chargers/charge-discharge/ip5306/x-150/)
-  documents a 20 × 25 mm IP5306 board with a USB-C input, 5 V 2.4 A output pads and 4 charge LEDs.
-  [ElectroPeak](https://electropeak.com/ip5306-lithium-battery-boost-charging-module-5v-2a-with-type-c) listed an
-  IP5306 board with USB-C as in stock for $0.90 on 2026-10-24, and ships to Europe. No AliExpress listing was
-  confirmed to use the chip. Until one is, the bare IP5306 board above plus a USB-C breakout with 5.1 kΩ CC
-  resistors does the same job.
+
 - **Thin-section ball bearing instead of a lazy susan:** a 61814-2RS (70 × 90 × 10 mm) from SKF or FAG has exact,
   known dimensions and runs smoother. 61812-2RS (60 × 78 × 10) and 61813-2RS (65 × 85 × 10) are the same idea. They
   press-fit instead of screwing on, so the macro would need a printed seat on the column and a bore in the cup.
