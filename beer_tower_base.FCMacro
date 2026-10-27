@@ -58,12 +58,18 @@ TOWER_H = 380.0                 # collar bottom to the top rim, cover off
 TUBE_D = 139.0                  # clear inner tube (beer goes in it) at the top, where it sticks out (measured). It is
                                 # taken to taper like the shell, so it is TUBE_D - (TOWER_D_TOP - TOWER_D_BOT) at the bottom.
 TUBE_ABOVE_RIM = 7.0            # the tube sticks up this far above the green rim (measured)
+TUBE_WALL = 3.5
+TUBE_FLOOR_Z = 85.5             # underside of the beer container's floor above collar bottom (measured 2026-10-27)
+VALVE_D = TOWER_D_BOT - 2 * 41.0  # valve hanging under the middle of the floor: its edge is 41 in from the shell outside
+VALVE_RIM_Z = 62.0              # its rim reaches down to here above collar bottom ...
+VALVE_Z = 72.0                  # ... and its underside inside the rim is here (measured; reading to be confirmed)
+VALVE_RIM_T = 3.0               # rim wall (guess)
 WINDOW_ARC = 72.0               # each of the 2 windows in the green shell spans this angle (3D scan, 2026-10-26).
                                 # One is centred on the tap and the tap comes out through it; the other faces away.
 WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
 WINDOW_H = 299.0                # (measured)
 WINDOW_CORNER_R = 20.0          # window corner radius (3D scan)
-SPOUT_HEIGHT = 13.0             # lowest point of the spout tip above collar bottom (measured). Sets RAISE.
+SPOUT_HEIGHT = 13.0             # lowest point of the spout bore's lip above collar bottom (measured). Sets RAISE.
 SPOUT_RADIUS = 135.0            # tower centre -> outermost point of the spout tip (measured 187.5 from the far collar edge)
 TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
 LEVER_PIVOT_R = 99.5            # tower centre -> tap lever pivot (measured 152 from the far collar edge). Sets the arm reach.
@@ -71,7 +77,8 @@ LEVER_LEAN = 0.0                # the closed lever stands upright and tips 90 de
 # Ghost tap shape, from the 3D scan (2026-10-26). Offsets are from the pivot (LEVER_PIVOT_R, TAP_SHANK_Z).
 TAP_END_R = 135.0               # tower centre -> end of the chrome knob on the valve body
 TAP_BODY_D = 18.0
-SPOUT_D = 11.0
+SPOUT_D = 11.0                  # nozzle outside at the tip (measured)
+SPOUT_BORE_D = 8.0              # nozzle bore (guess, 1.5 mm wall)
 SPOUT_ANGLE = 31.0              # spout slope from vertical, leaning out
 # Lever side profile, bottom to top: (height above the shank, back, front, width side to side). It is a flat stem
 # that widens to a round head leaning back towards the tower; the head carries the flower badge (not modelled yet).
@@ -1178,7 +1185,7 @@ def make_sensor_arm():
     legs down into the wire channel under the arm. Pad and arm bottoms are flush, so it
     prints upright without support.
     """
-    body_r = tube_r(TAP_SHANK_Z + SENSOR_Z)
+    body_r = tube_r(TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0 + PAD_H)  # the tube tapers; touch at the pad top
     z0 = RAISE + TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0
     face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
     half_deg = math.degrees(PAD_W / 2.0 / body_r)
@@ -1235,12 +1242,12 @@ def make_tap():
     at SPOUT_ANGLE to its tip, and the closed lever lofted through LEVER_PROFILE.
     """
     shank_z = RAISE + TAP_SHANK_Z
-    body = rod(TAP_BODY_D / 2.0, Vec(tube_r(TAP_SHANK_Z) - 1.0, 0, shank_z), Vec(TAP_END_R - 7.0, 0, shank_z))
+    body = rod(TAP_BODY_D / 2.0, Vec(VALVE_D / 2.0 - 1.0, 0, shank_z), Vec(TAP_END_R - 7.0, 0, shank_z))
     knob = rod(TAP_BODY_D / 2.0 - 1.5, Vec(TAP_END_R - 7.0, 0, shank_z), Vec(TAP_END_R, 0, shank_z))
     housing = cyl(12.0, 30.0, LEVER_PIVOT_R + 1.5, 0, shank_z - 15.0)
 
     a = math.radians(SPOUT_ANGLE)
-    tip = Vec(spout_x(), 0, RAISE + SPOUT_HEIGHT + SPOUT_D / 2.0 * math.sin(a))  # middle of the opening
+    tip = Vec(spout_x(), 0, RAISE + SPOUT_HEIGHT + SPOUT_BORE_D / 2.0 * math.sin(a))  # middle of the opening
     axis = Vec(-math.sin(a), 0, math.cos(a))                 # up the spout
     root = tip.add(axis.multiply((shank_z - 10.0 - tip.z) / math.cos(a)))
     nozzle_top = tip.add(Vec(-math.sin(a), 0, math.cos(a)).multiply(25.0))
@@ -1286,6 +1293,21 @@ def window_cutter():
     return Part.makeLoft(wires, True, True)
 
 
+def beer_container():
+    """
+    The clear tube: a wall down to the shoulder, the container floor at TUBE_FLOOR_Z (beer above it,
+    shown solid) and the valve hanging under the middle of the floor, which the tap shank runs into.
+    """
+    def cone(z0, z1, inset=0.0):
+        return Part.makeCone(tube_r(z0) - inset, tube_r(z1) - inset, z1 - z0, Vec(0, 0, RAISE + z0))
+
+    top = TOWER_H + TUBE_ABOVE_RIM
+    wall = cone(COLLAR_H, TUBE_FLOOR_Z).cut(cone(COLLAR_H, TUBE_FLOOR_Z, TUBE_WALL))
+    valve = cyl(VALVE_D / 2.0, TUBE_FLOOR_Z - VALVE_Z, 0, 0, RAISE + VALVE_Z).fuse(
+        ring(VALVE_D / 2.0, VALVE_D / 2.0 - VALVE_RIM_T, VALVE_Z - VALVE_RIM_Z, RAISE + VALVE_RIM_Z))
+    return fuse_all([wall, cone(TUBE_FLOOR_Z, top), valve])
+
+
 def make_ghosts():
     """
     The tower as scanned: collar and green shell with its two windows (one around the tap, one
@@ -1297,7 +1319,7 @@ def make_ghosts():
         Part.makeCone(tube_r(COLLAR_H), tube_r(TOWER_H), h, z)).fuse(
         ring(shell_r(COLLAR_H), COLLAR_D / 2.0 - 1.0, 3.0, RAISE + COLLAR_H))  # shoulder over the collar
     shell = cut_all(shell, [rotated(window_cutter(), GAP_ANGLES[0] + a) for a in (0.0, 180.0)])
-    tube = Part.makeCone(tube_r(COLLAR_H), tube_r(TOWER_H + TUBE_ABOVE_RIM), h + TUBE_ABOVE_RIM, z)
+    tube = beer_container()
     gx, gy = polar(spout_x(), GAP_ANGLES[0])
     outer = Part.makeCone(GLASS_FOOT_D / 2.0, GLASS_D / 2.0, GLASS_H, Vec(gx, gy, GLASS_Z))
     inner = Part.makeCone(GLASS_FOOT_D / 2.0 - 3.0, GLASS_D / 2.0 - 3.0, GLASS_H - 3.0, Vec(gx, gy, GLASS_Z + 3.0))
