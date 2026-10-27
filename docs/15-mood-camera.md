@@ -75,10 +75,10 @@ modelled in FreeCAD yet.
 - **Horns:** they arc up and back like the photo's, then curve down behind the head. Their highest point stays below
   the lens, so they only hide a little of the view behind the head.
 - **Ears:** point out and back, from behind the eyes.
-- **Lens:** a 220° fisheye on a short stem on the crown, pointing up, in a small dark bezel. It ends up about 78 mm
-  above the cover and 108 mm above the top of the tower.
+- **Lens:** a 220° fisheye on a short stem on the crown, pointing up, in a small dark bezel. It ends up about 58 mm
+  above the cover and 88 mm above the top of the tower.
 - **Eyes:** the privacy light. A red LED behind each eye, lit whenever the camera is on.
-- **Neck:** slants back from the head to the cover, like a real goat's, about 26 mm wide. It only carries the
+- **Neck:** short, slanting back from the head to the cover like a real goat's, about 26 mm wide. It only carries the
   camera cable, so the fisheye module needs a 100-150 mm cable.
 - **Cover:** grows from 22 to about 30 mm tall (`COVER_H`) and becomes the box for everything else: the LiPo cell,
   and the XIAO board lying flat at the back with its USB-C socket through the skirt for charging. The on/off switch
@@ -93,7 +93,7 @@ What the camera can see:
 | The lens itself | 20° below level | All round |
 | Horns | About 14° below level | Behind the head, to the back left and back right |
 | Ears | About 37° below level | Left and right |
-| Cover edge | About 48° below level | All round |
+| Cover edge | About 40° below level | All round |
 | Muzzle | About 38° below level | Front |
 
 Seated heads are about 100 mm below the top of the tower: 11° below level at 0.5 m away, 6° at 1 m, 3° at 2 m.
