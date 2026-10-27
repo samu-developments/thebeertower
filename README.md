@@ -31,7 +31,8 @@ Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED us
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
 (microphone so the light follows music), [beer level](docs/13-beer-level.md) (load cells, fuel gauge on the
 ring, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the halo know which glass is under the
-tap; pours, litres and nights at `http://<tower>/stats.htm`), and [AliExpress parts](docs/aliexpress-parts.md)
+tap; pours, litres and nights at `http://<tower>/stats.htm`), [mood camera](docs/15-mood-camera.md) (plan only: a
+fisheye camera in the top cover shows the room 360° on the stats page, with the noise level as a mood score), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 
 ## Putting it together
