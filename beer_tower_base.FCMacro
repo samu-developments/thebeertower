@@ -42,7 +42,7 @@ Vec = App.Vector
 COLLAR_D = 105.0                # measured 2026-10-26
 COLLAR_H = 50.0                 # measured
 SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
-COLLAR_WALL = 3.0               # wall thickness of the collar
+COLLAR_WALL = 4.5               # wall thickness of the collar (inside is 96 across at its narrowest, measured 2026-10-27)
 SOCKET_DEPTH = COLLAR_H - 4.0   # leaves 4 mm under the tower shoulder
 NOTCH_COUNT = 4                 # the collar has four grooves on the outside, in a square, running rim to shoulder
 GROOVE_R = 5.5                  # the grooves are half-round, 11 mm across, centred on the collar surface (measured)
@@ -1374,11 +1374,11 @@ def make_ghosts():
     The tower as scanned: collar and green shell with its two windows (one around the tap, one
     opposite), the clear tube inside, the tap and a glass under the spout.
     """
-    collar = cyl(COLLAR_D / 2.0, COLLAR_H, 0, 0, RAISE)
+    collar = ring(COLLAR_D / 2.0, COLLAR_D / 2.0 - COLLAR_WALL, COLLAR_H, RAISE)  # open up to the container floor
     h, z = TOWER_H - COLLAR_H, Vec(0, 0, RAISE + COLLAR_H)
     shell = Part.makeCone(shell_r(COLLAR_H), shell_r(TOWER_H), h, z).cut(
         Part.makeCone(tube_r(COLLAR_H), tube_r(TOWER_H), h, z)).fuse(
-        ring(shell_r(COLLAR_H), COLLAR_D / 2.0 - 1.0, 3.0, RAISE + COLLAR_H))  # shoulder over the collar
+        ring(shell_r(COLLAR_H), COLLAR_D / 2.0 - COLLAR_WALL, 3.0, RAISE + COLLAR_H))  # shoulder over the collar
     shell = cut_all(shell, [rotated(window_cutter(), GAP_ANGLES[0] + a) for a in (0.0, 180.0)])
     tube = beer_container()
     gx, gy = polar(spout_x(), GAP_ANGLES[0])

@@ -71,8 +71,8 @@ A 3D scan of the tower (2026-10-26) places the two 299 × 72° windows (20 mm co
 on the tap, which comes out through it, and one straight opposite. The ghost tower (green shell, clear tube) shows
 them, and the ghost tap's valve body, sloping spout and lever (`LEVER_PROFILE`) are traced from the scan. The glass
 stands under the middle of the spout opening, 130.3 mm out; 135 is its outermost tip. The shell taper (Ø141 to
-Ø144.5, measured 2026-10-27) matches the scan; the tube tapers the same way. The beer container's floor
-is 85.5 mm above the collar bottom, with a Ø59 valve hanging under its middle to 62 mm and a Ø20 outlet pipe through the middle
+Ø144.5, measured 2026-10-27) matches the scan; the tube tapers the same way. The collar is Ø96 inside
+(`COLLAR_WALL` 4.5) and opens out above it to the clear tube; the beer container's floor is 85.5 mm above the collar bottom, with a Ø59 valve hanging under its middle to 62 mm and a Ø20 outlet pipe through the middle
 (`TUBE_FLOOR_Z`, `VALVE_*`, `OUTLET_*`). The spout widens from Ø11 at the tip to Ø19 at the valve body.
 The white flower on each side of the lever head is a Ø24 × 4 insert with three 1.75 mm push-in tabs; `lever_badge`
 (+ `lever_badge_goat` inlay) is a goat replacement for it.
