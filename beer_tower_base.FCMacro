@@ -45,7 +45,10 @@ SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
 COLLAR_WALL = 4.5               # wall thickness of the collar (inside is 96 across at its narrowest, measured 2026-10-27)
 SOCKET_DEPTH = COLLAR_H - 4.0   # leaves 4 mm under the tower shoulder
 NOTCH_COUNT = 4                 # the collar has four grooves on the outside, in a square, running rim to shoulder
-GROOVE_R = 5.5                  # the grooves are half-round, 11 mm across, centred on the collar surface (measured)
+GROOVE_W = 11.0                 # the grooves are 11 mm across at the collar surface (measured) ...
+GROOVE_ARC = 120.0              # ... and a third of a circle, not a half (user, 2026-10-27)
+GROOVE_R = GROOVE_W / 2.0 / math.sin(math.radians(GROOVE_ARC / 2.0))   # 6.35
+GROOVE_SET = GROOVE_R * math.cos(math.radians(GROOVE_ARC / 2.0))      # circle centre outside the collar surface, 3.2
 KEY_FIT = 0.5                   # the round key ribs are this much smaller in radius than the grooves
 KEY_H = SOCKET_DEPTH            # key ribs run the full socket height, since the grooves do too
 KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guides the tower in
@@ -1062,9 +1065,10 @@ def cup_keys():
     tap lines up with the marker at cup angle 0.
     """
     key_r = GROOVE_R - KEY_FIT
-    r_c, r_in, r_out = COLLAR_D / 2.0, COLLAR_D / 2.0 - key_r, SOCKET_R + 1.0
+    r_c, r_out = COLLAR_D / 2.0 + GROOVE_SET, SOCKET_R + 1.0   # r_c: groove circle centre
+    r_in = r_c - key_r
     z0, z1 = RAISE, RAISE + KEY_H
-    key = cyl(key_r, KEY_H, r_c, 0, z0).fuse(Part.makeBox(r_out - r_c, 2.0 * key_r, KEY_H, Vec(r_c, -key_r, z0)))
+    key = cyl(key_r, KEY_H, r_c, 0, z0).common(cyl(r_out, KEY_H, 0, 0, z0))   # the part inside the socket, 1 mm into the wall
     lead = Part.Face(Part.makePolygon([Vec(r_in - 1.0, -key_r - 1.0, z1 - KEY_LEAD), Vec(SOCKET_R, -key_r - 1.0, z1),
                                        Vec(r_in - 1.0, -key_r - 1.0, z1 + 1.0),
                                        Vec(r_in - 1.0, -key_r - 1.0, z1 - KEY_LEAD)]))

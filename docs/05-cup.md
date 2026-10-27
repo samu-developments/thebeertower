@@ -10,8 +10,8 @@ bed.
 - Fits the tower's 105 mm collar with 1.5 mm of clearance, 46 mm deep, so the tower shoulder sits 4 mm above the
   cup rim (`COLLAR_D`, `COLLAR_H` 50).
 - **Keys:** 4 ribs running the full height of the socket wall (`NOTCH_COUNT`, `KEY_*`), matching the 4 grooves on
-  the collar. The grooves are half-round, 5.5 mm radius (`GROOVE_R`), so the ribs are half-round too, 0.5 mm
-  smaller (`KEY_FIT`). Each has a sloped top that guides the tower in. The tower can go in 4 ways, so always seat it with the
+  the collar. The grooves are a third of a circle, 11 mm across and about 3.2 mm deep (`GROOVE_W`,
+  `GROOVE_ARC`), so the ribs are the same arc, 0.5 mm smaller in radius (`KEY_FIT`). Each has a sloped top that guides the tower in. The tower can go in 4 ways, so always seat it with the
   tap over the marker.
 - The floor sits 158 mm above the table (`RAISE`), worked out from the glass height, the plate, a 10 mm spout
   clearance and `SPOUT_HEIGHT` (13 mm, measured). Every millimetre that is off changes the clearance by the same
