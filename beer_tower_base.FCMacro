@@ -64,6 +64,8 @@ VALVE_D = TOWER_D_BOT - 2 * 41.0  # valve hanging under the middle of the floor:
 VALVE_RIM_Z = 62.0              # its rim reaches down to here above collar bottom ...
 VALVE_Z = 72.0                  # ... and its underside inside the rim is here (measured; reading to be confirmed)
 VALVE_RIM_T = 3.0               # rim wall (guess)
+OUTLET_D = 20.0                 # pipe through the middle of the floor where the beer leaves for the tap (measured) ...
+OUTLET_ABOVE_FLOOR = 10.0       # ... standing up into the container this far (guess)
 WINDOW_ARC = 72.0               # each of the 2 windows in the green shell spans this angle (3D scan, 2026-10-26).
                                 # One is centred on the tap and the tap comes out through it; the other faces away.
 WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
@@ -77,7 +79,8 @@ LEVER_LEAN = 0.0                # the closed lever stands upright and tips 90 de
 # Ghost tap shape, from the 3D scan (2026-10-26). Offsets are from the pivot (LEVER_PIVOT_R, TAP_SHANK_Z).
 TAP_END_R = 135.0               # tower centre -> end of the chrome knob on the valve body
 TAP_BODY_D = 18.0
-SPOUT_D = 11.0                  # nozzle outside at the tip (measured)
+SPOUT_D = 11.0                  # nozzle outside at the tip (measured) ...
+SPOUT_ROOT_D = 19.0             # ... widening to this where it meets the valve body under the lever (measured)
 SPOUT_BORE_D = 8.0              # nozzle bore (guess, 1.5 mm wall)
 SPOUT_ANGLE = 31.0              # spout slope from vertical, leaning out
 # Lever side profile, bottom to top: (height above the shank, back, front, width side to side). It is a flat stem
@@ -1250,14 +1253,12 @@ def make_tap():
     tip = Vec(spout_x(), 0, RAISE + SPOUT_HEIGHT + SPOUT_BORE_D / 2.0 * math.sin(a))  # middle of the opening
     axis = Vec(-math.sin(a), 0, math.cos(a))                 # up the spout
     root = tip.add(axis.multiply((shank_z - 10.0 - tip.z) / math.cos(a)))
-    nozzle_top = tip.add(Vec(-math.sin(a), 0, math.cos(a)).multiply(25.0))
-    spout = rod(SPOUT_D / 2.0 + 0.5, nozzle_top, root)
-    nozzle = rod(SPOUT_D / 2.0, tip, nozzle_top)
+    spout = Part.makeCone(SPOUT_D / 2.0, SPOUT_ROOT_D / 2.0, root.sub(tip).Length, tip, axis)
 
     lever = Part.makeLoft([lever_section(*p) for p in LEVER_PROFILE], True, False)
     magnet = Part.makeBox(MAGNET_H, MAGNET_D, MAGNET_D,
                           Vec(lever_back_r(SENSOR_Z) - MAGNET_H, -MAGNET_D / 2.0, shank_z + SENSOR_Z - MAGNET_D / 2.0))
-    return rotated(fuse_all([body, knob, housing, spout, nozzle, lever, magnet]), GAP_ANGLES[0])
+    return rotated(fuse_all([body, knob, housing, spout, lever, magnet]), GAP_ANGLES[0])
 
 
 def window_outline(x, half_w, z0, z1, rc):
@@ -1296,7 +1297,8 @@ def window_cutter():
 def beer_container():
     """
     The clear tube: a wall down to the shoulder, the container floor at TUBE_FLOOR_Z (beer above it,
-    shown solid) and the valve hanging under the middle of the floor, which the tap shank runs into.
+    shown solid), the valve hanging under the middle of the floor, which the tap shank runs into, and
+    the outlet pipe through the middle of the floor that feeds it.
     """
     def cone(z0, z1, inset=0.0):
         return Part.makeCone(tube_r(z0) - inset, tube_r(z1) - inset, z1 - z0, Vec(0, 0, RAISE + z0))
@@ -1305,7 +1307,8 @@ def beer_container():
     wall = cone(COLLAR_H, TUBE_FLOOR_Z).cut(cone(COLLAR_H, TUBE_FLOOR_Z, TUBE_WALL))
     valve = cyl(VALVE_D / 2.0, TUBE_FLOOR_Z - VALVE_Z, 0, 0, RAISE + VALVE_Z).fuse(
         ring(VALVE_D / 2.0, VALVE_D / 2.0 - VALVE_RIM_T, VALVE_Z - VALVE_RIM_Z, RAISE + VALVE_RIM_Z))
-    return fuse_all([wall, cone(TUBE_FLOOR_Z, top), valve])
+    outlet = cyl(OUTLET_D / 2.0, TUBE_FLOOR_Z + OUTLET_ABOVE_FLOOR - VALVE_Z, 0, 0, RAISE + VALVE_Z)
+    return fuse_all([wall, cone(TUBE_FLOOR_Z, top), valve, outlet])
 
 
 def make_ghosts():
