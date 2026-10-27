@@ -359,7 +359,7 @@ SLIP_SOCKET_WALL = 1.6
 SLIP_FIT = 0.3
 
 # Fit test ring (no floor: it slides along the whole collar)
-TEST_H = 10.0
+TEST_H = 3.4                    # 17 layers at 0.2 (user 2026-10-27, saves filament)
 TEST_WALL = 5.0
 TEST_CHAMFER = 1.0              # 45 deg lead-in on the bore and rib edges at the bottom (bed) face
 
@@ -1197,9 +1197,10 @@ def make_fit_test():
             taper = Part.makeCone(key_r - c, key_r, c, Vec(x, y, 0)).fuse(cyl(key_r, TEST_H - c, x, y, c))
             keys[i] = k.common(taper)
     body = body.fuse(fuse_all(keys)).removeSplitter()
-    v_notch = Part.Face(Part.makePolygon([Vec(ro + 1, -3, TEST_H + 0.1), Vec(ro + 1, 3, TEST_H + 0.1),
-                                          Vec(ro - 3, 0, TEST_H + 0.1), Vec(ro + 1, -3, TEST_H + 0.1)]))
-    notch = v_notch.extrude(Vec(0, 0, -4.0))
+    # V slot through the full height of the outer wall, 3 mm deep radially: seen from either face
+    v_notch = Part.Face(Part.makePolygon([Vec(ro + 1, -3, -0.1), Vec(ro + 1, 3, -0.1),
+                                          Vec(ro - 3, 0, -0.1), Vec(ro + 1, -3, -0.1)]))
+    notch = v_notch.extrude(Vec(0, 0, TEST_H + 0.2))
     return body.cut(notch)
 
 
