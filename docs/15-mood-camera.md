@@ -52,7 +52,7 @@ out.
 | Part | Why | Need | Price |
 |---|---|---|---|
 | Seeed XIAO ESP32-S3 Sense | Small ESP32-S3 with 8 MB PSRAM (holds a 5 MP picture), a 24-pin camera connector and a LiPo charger on board | 1 | ~170 kr |
-| OV5640 fisheye camera, 200-220°, 24-pin, ~75 mm FPC | 5 MP with a lens that sees the whole ring. Swap it in for the camera the XIAO comes with. The long cable reaches from the board to the lens. | 1 | ~90-130 kr |
+| OV5640 fisheye camera, 200-220°, 24-pin, 100-150 mm FPC | 5 MP with a lens that sees the whole ring. Swap it in for the camera the XIAO comes with. The long cable reaches from the board to the lens. | 1 | ~90-130 kr |
 | LiPo cell 3.7 V, ~1500 mAh, flat (about 50 × 34 × 10 mm) with JST plug | Runs the cover for a night | 1 | ~60-90 kr |
 | Mini slide switch | Hard off: no power, no camera | 1 | spare from the base |
 | 3 mm red LED + 1 kΩ | The goat's eyes: lit while the camera is on | 2 | ~5 kr |
@@ -68,20 +68,22 @@ lens.
 The camera sits in a 3D goat head standing on the cover, with the lens on its crown. This is a concept drawing, not
 modelled in FreeCAD yet.
 
-- **Head:** about 52 mm from nose to back of the head and 72 mm across the ears, the same low-poly style as the goat
-  logo, facing the tap. Like a real goat, it has a muzzle that points straight forward, level, with a straight top line from the brow to the nose, with a dark nose
-  pad and wide nostrils at the end and the beard hanging under the chin. It
-  stands on a Ø32 neck in the middle of the cover. Print it in white, with the horns in a second colour.
-- **Lens:** a 220° fisheye on top of the head, pointing up, in a small dark bezel. It ends up about 72 mm above the
-  cover and 100 mm above the top of the tower.
-- **Horns:** they sweep back and down, so nothing on the head is higher than the lens. Horns that point up, like the
-  logo's, would block the view sideways.
+- **Head:** shaped after a real goat in profile, in the same low-poly style as the logo, facing the tap. About 52 mm
+  from nose to the back of the skull and 72 mm across the ears. A long, straight face from the forehead to the nose,
+  level, with a dark nose pad and only a small goatee under the chin. Print it in white, with the horns in a second
+  colour.
+- **Horns:** they arc up and back like the photo's, then curve down behind the head. Their highest point stays below
+  the lens, so they only hide a little of the view behind the head.
+- **Ears:** point out and back, from behind the eyes.
+- **Lens:** a 220° fisheye on a short stem on the crown, pointing up, in a small dark bezel. It ends up about 78 mm
+  above the cover and 108 mm above the top of the tower.
 - **Eyes:** the privacy light. A red LED behind each eye, lit whenever the camera is on.
-- **Neck:** holds the XIAO board, lying flat, with its USB-C socket at the back of the neck for charging. The camera
-  cable runs from the board up through the head to the lens.
-- **Cover:** grows from 22 to about 30 mm tall (`COVER_H`) and becomes the battery box, holding the LiPo cell, with
-  the on/off switch in its skirt. A floor plate, held by 4 M3×10 screws, seals it from the cold beer below, so
-  condensation stays out, and comes off to reach the battery. The flat goat logo on top gives way to the head, and
+- **Neck:** slants back from the head to the cover, like a real goat's, about 26 mm wide. It only carries the
+  camera cable, so the fisheye module needs a 100-150 mm cable.
+- **Cover:** grows from 22 to about 30 mm tall (`COVER_H`) and becomes the box for everything else: the LiPo cell,
+  and the XIAO board lying flat at the back with its USB-C socket through the skirt for charging. The on/off switch
+  sits in the skirt on the front side. A floor plate, held by 4 M3×10 screws, seals it from the cold beer below, so
+  condensation stays out, and comes off to reach the inside. The flat goat logo on top gives way to the head, and
   "GOAT" moves to the front of the skirt or to the top in front of the neck.
 
 What the camera can see:
@@ -89,13 +91,13 @@ What the camera can see:
 | What | Hides the view below | Where |
 |---|---|---|
 | The lens itself | 20° below level | All round |
-| Horns | About 11° below level | Two narrow slices behind the head, to the back left and back right |
-| Ears | About 32° below level | Left and right |
-| Cover edge | About 46° below level | All round |
-| Muzzle | About 30° below level | Front |
+| Horns | About 14° below level | Behind the head, to the back left and back right |
+| Ears | About 37° below level | Left and right |
+| Cover edge | About 48° below level | All round |
+| Muzzle | About 38° below level | Front |
 
 Seated heads are about 100 mm below the top of the tower: 11° below level at 0.5 m away, 6° at 1 m, 3° at 2 m.
-With the lens this high, they're all in view, all the way round. The horn slices only cut off someone leaning in
+With the lens this high, they're all in view, all the way round. The horns only cut off someone leaning in close
 behind the head. A lens straight on the cover would have been worse: the cover's own edge would hide everything
 below about 12°.
 
