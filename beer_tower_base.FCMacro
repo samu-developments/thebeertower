@@ -97,6 +97,7 @@ LEVER_BADGE_T = 4.0
 LEVER_BADGE_TAB_W = 1.75        # ... with 3 tabs, 120 deg apart (21 mm triangle), pushed 1 mm further into slots
 LEVER_BADGE_TAB_L = 1.0
 LEVER_BADGE_FIT = 0.1           # printed badge is this much smaller per side than the measured pocket
+LEVER_BADGE_CLIP_L = 0.4        # printed goat badge tabs (horn tips, beard) reach this far past the 24 mm circle (user, 2026-10-27)
 LEVER_BADGE_X, LEVER_BADGE_Z = 0.0, 118.0  # badge centre from the pivot (scan: middle of the round head)
 LEVER_HEAD_R = 14.5             # round lever head around the badge pocket (scan: 27 front to back)
 # Replacement badge: a white goat head on its own, its beard and horn tips running out into the 3 slots.
@@ -1285,7 +1286,7 @@ def make_lever_badge():
     The two horn tips and the beard are the badge's 3 tabs, so it clips into the slots on its own.
     """
     w = LEVER_BADGE_TAB_W / 2.0 - LEVER_BADGE_FIT
-    tip = LEVER_BADGE_D / 2.0 + LEVER_BADGE_TAB_L - LEVER_BADGE_FIT
+    tip = LEVER_BADGE_D / 2.0 + LEVER_BADGE_CLIP_L     # printed tab tips; shorter than the slots (LEVER_BADGE_TAB_L)
     root = LEVER_BADGE_D / 2.0 - LEVER_BADGE_FIT
     d = (math.sin(math.radians(60.0)), math.cos(math.radians(60.0)))   # up-right tab direction
     n = (-d[1], d[0])
