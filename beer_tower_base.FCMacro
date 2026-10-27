@@ -1248,12 +1248,12 @@ def lever_section(dz, back, front, width):
 
 def badge_outline(grow, depth):
     """
-    The badge shape (disc and its 3 tabs, one pointing up) flat on XY, extruded +Z.
+    The badge shape (disc and its 3 tabs, one pointing down) flat on XY, extruded +Z. The goat's horns are +Y.
     """
     r = LEVER_BADGE_D / 2.0 + grow
     tab = Part.makeBox(LEVER_BADGE_TAB_W + 2.0 * grow, r + LEVER_BADGE_TAB_L,
                        depth, Vec(-LEVER_BADGE_TAB_W / 2.0 - grow, 0, 0))
-    return fuse_all([cyl(r, depth, 0, 0, 0)] + [rotated(tab, a) for a in (0.0, 120.0, 240.0)]).removeSplitter()
+    return fuse_all([cyl(r, depth, 0, 0, 0)] + [rotated(tab, a) for a in (60.0, 180.0, 300.0)]).removeSplitter()
 
 
 def make_lever_badge():
@@ -1277,7 +1277,7 @@ def badge_placements(shape, half_w):
         c = shape.copy()
         c.translate(Vec(0, 0, -LEVER_BADGE_T))         # top face at z = 0
         if side > 0:
-            c.rotate(Vec(0, 0, 0), Vec(0, 0, 1), 180.0)   # so the tab still points up after the turn below
+            c.rotate(Vec(0, 0, 0), Vec(0, 0, 1), 180.0)   # so the goat stays upright after the turn below
         c.rotate(Vec(0, 0, 0), Vec(1, 0, 0), -90.0 * side)  # top face toward +-Y
         c.translate(centre.add(Vec(0, side * half_w, 0)))
         out.append(c)
