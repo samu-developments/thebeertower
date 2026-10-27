@@ -11,8 +11,8 @@ strip, next to how loud the room is, and turns both into a "mood" score: quiet, 
 **One fisheye camera, pointing straight up, in the top cover: the "goat cam".**
 
 - A XIAO ESP32-S3 Sense board with a 220° fisheye OV5640 camera, a small LiPo cell and a switch, all inside a
-  taller version of the [top cover](06-top-cover.md). The lens looks up from a short pod in the middle of the cover, and the goat's
-  eye glows red whenever the camera has power.
+  goat head standing on the [top cover](06-top-cover.md). The lens looks up from the goat's crown, and its eyes glow
+  red while the camera is on.
 - A 220° lens pointing up sees the ceiling and the whole ring round the tower, down to about 20° below level. The
   top of the tower is the highest point on the table (about 580 mm above it), so nothing on the tower blocks the
   view, and the faces round the table sit just below level, inside the picture.
@@ -35,7 +35,7 @@ Build it in three steps, each useful on its own:
 
 | Option | What it is | For | Against | Cost |
 |---|---|---|---|---|
-| **Fisheye up, in the cover** (pick) | 1 board, 220° lens looking up | One camera, no seams, no moving parts, sees over everything on the table, own battery | Less sharp at the edges, where the faces are. Cover gets taller. | ~350-400 kr |
+| **Fisheye up, in the cover** (pick) | 1 board, 220° lens looking up | One camera, no seams, no moving parts, sees over everything on the table, own battery | Less sharp at the edges, where the faces are. The tower gets about 100 mm taller with the head. | ~350-400 kr |
 | 3-4 cameras round the cover | 3-4 camera boards with 120-160° lenses facing out | Sharper faces | 3-4 boards, batteries and Wi-Fi clients. Seams to line up. Cover gets crowded. | ~550-700 kr |
 | One camera that turns | 1 board on a small stepper or servo in the cover, 5-6 shots per round | Sharp, cheap | Moving parts and noise in a push-fit cover. A round takes ~10 s, so people move between shots and the seams tear. | ~300 kr |
 | Cameras on the column | Boards on the column, powered from the base battery | No extra battery | The tower blocks a wide wedge behind it, the glasses block the rest, and it looks at stomachs, not faces. | ~400-600 kr |
@@ -55,32 +55,50 @@ out.
 | OV5640 fisheye camera, 200-220°, 24-pin, ~75 mm FPC | 5 MP with a lens that sees the whole ring. Swap it in for the camera the XIAO comes with. The long cable reaches from the board to the lens. | 1 | ~90-130 kr |
 | LiPo cell 3.7 V, ~1500 mAh, flat (about 50 × 34 × 10 mm) with JST plug | Runs the cover for a night | 1 | ~60-90 kr |
 | Mini slide switch | Hard off: no power, no camera | 1 | spare from the base |
-| 3 mm red LED + 1 kΩ | The goat's eye: lit whenever the board has power | 1 | ~5 kr |
+| 3 mm red LED + 1 kΩ | The goat's eyes: lit while the camera is on | 2 | ~5 kr |
 
 About **350-400 kr** in all. Check the fisheye module's pinout says "for ESP32" (some OV5640 modules are wired for
 other boards), and check the XIAO version: newer Sense boards ship an OV3660, which also works but has a narrower
 lens.
 
-### Where it goes
+### Where it goes: a goat head on the cover
 
-- The cover grows from 22 mm to about 40 mm tall (`COVER_H`), still Ø146.5, so the board, cell and switch fit in a
-  closed compartment above the clear tube. A floor plate seals it from the beer below, so condensation from the
-  cold tube stays out.
-- The lens sits in the middle of the cover, on a slim pod (about Ø25 mm) that holds it about 15 mm above the flat
-  top. The lens can see 20° below level, but the cover's own edge hides anything below the line from the lens to
-  that edge: with the edge 69 mm out and the lens 15 mm up, that's about 12° below level, the same all round.
-- That covers seated people. Their heads are about 100 mm below the top of the tower (about 580 mm above the
-  table against about 450-500 mm), which is 11° below level at 0.5 m away, 6° at 1 m and 3° at 2 m. Someone
-  leaning right next to the tower drops out below the edge.
-- Off centre doesn't work: a lens 5 mm up through the **O** of "GOAT" (36 mm off centre) would be cut off below
-  about 3° on the far side, where the cover edge is 109 mm away, and miss people sitting across from it.
-- The goat and "GOAT" stay on the top, round the pod. The goat may need to shrink or move up a little to clear it.
-- The goat's eye becomes a small light pipe: a hole under the white inlay with the red LED behind it. The thin white
-  inlay glows red when the camera is on.
-- The XIAO's USB-C comes out through the skirt next to the thumbnail notch for charging, and the slide switch sits
-  beside it.
-- Being off centre doesn't matter for a fisheye looking up; the page just needs the picture's centre once
-  (see [setting it up](#setting-it-up)).
+![Goat head concept](img/goat-cam-concept.png)
+
+The camera sits in a 3D goat head standing on the cover, with the lens on its crown. This is a concept drawing, not
+modelled in FreeCAD yet.
+
+- **Head:** about 82 mm tall and 72 mm across the ears, the same low-poly style as the goat logo, facing the tap. It
+  stands on a Ø32 neck in the middle of the cover. Print it in white, with the horns in a second colour.
+- **Lens:** a 220° fisheye on top of the head, pointing up, in a small dark bezel. It ends up about 72 mm above the
+  cover and 100 mm above the top of the tower.
+- **Horns:** they sweep back and down, so nothing on the head is higher than the lens. Horns that point up, like the
+  logo's, would block the view sideways.
+- **Eyes:** the privacy light. A red LED behind each eye, lit whenever the camera is on.
+- **Neck:** holds the XIAO board, lying flat, with its USB-C socket at the back of the neck for charging. The camera
+  cable runs from the board up through the head to the lens.
+- **Cover:** grows from 22 to about 30 mm tall (`COVER_H`) and becomes the battery box, holding the LiPo cell, with
+  the on/off switch in its skirt. A floor plate, held by 4 M3×10 screws, seals it from the cold beer below, so
+  condensation stays out, and comes off to reach the battery. The flat goat logo on top gives way to the head, and
+  "GOAT" moves to the front of the skirt or to the top in front of the neck.
+
+What the camera can see:
+
+| What | Hides the view below | Where |
+|---|---|---|
+| The lens itself | 20° below level | All round |
+| Horns | About 11° below level | Two narrow slices behind the head, to the back left and back right |
+| Ears | About 32° below level | Left and right |
+| Cover edge | About 46° below level | All round |
+| Snout | About 56° below level | Front |
+
+Seated heads are about 100 mm below the top of the tower: 11° below level at 0.5 m away, 6° at 1 m, 3° at 2 m.
+With the lens this high, they're all in view, all the way round. The horn slices only cut off someone leaning in
+behind the head. A lens straight on the cover would have been worse: the cover's own edge would hide everything
+below about 12°.
+
+The cover still turns with the tower, and the page just needs to know where the middle of the picture is once (see
+[setting it up](#setting-it-up)).
 
 ### Power
 
@@ -172,7 +190,8 @@ People in the room are being photographed, so:
 
 - **Off by default.** Turned on from the page (with the PIN), and it turns itself off after 4 hours, or at
   `nightStart` the next day, whichever comes first.
-- **You can see it's on.** The goat's eye is lit straight from the board's power, so no firmware can hide it.
+- **You can see it's on.** The goat's eyes glow red while the camera is on. The firmware turns them on before it starts
+  the camera.
 - **Hard off.** The slide switch cuts the power. Or just lift the cover off.
 - **Nothing is stored.** Pictures live in the camera's memory until the next one replaces them. No SD card, no
   cloud, no history. Only numbers (motion, brightness, noise) are kept.
@@ -193,8 +212,8 @@ faces the right way. That's saved on the tower.
 
 ## Still to decide
 
-- Whether a 40 mm tall cover is all right next to the goat design, or whether the camera gets a separate small pod.
-- Fisheye listing, and the pod size it needs. A taller pod sees lower (20 mm up: about 16° below level).
+- The goat head's look: size, horns, and whether a whole standing goat would be better than a head.
+- Fisheye listing: the lens size sets the bezel on the crown.
 - The update rate (10 s gives a lively page, 30 s a full day of battery).
 - Whether the mood should also drive the lights, for example the logos turning from amber to party colours as the
   score climbs.
