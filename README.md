@@ -74,6 +74,7 @@ stands under the middle of the spout opening, 130.3 mm out; 135 is its outermost
 Ø144.5, measured 2026-10-27) matches the scan; the tube tapers the same way. The collar is Ø96 inside
 (`COLLAR_WALL` 4.5) and opens out above it to the clear tube; the beer container's floor is 85.5 mm above the collar bottom, with a Ø59 valve hanging under its middle to 62 mm and a Ø20 outlet pipe through the middle
 (`TUBE_FLOOR_Z`, `VALVE_*`, `OUTLET_*`). The spout widens from Ø11 at the tip to Ø19 at the valve body.
-The white flower on each side of the lever head is a Ø24 × 4 insert with three 1.75 mm push-in tabs; `lever_badge`
+The white flower on each side of the lever head is a Ø23 × 4 insert (the head ring is Ø27 with a 2 mm wall) with three
+1.75 mm push-in tabs; `lever_badge`
 is a white goat head that replaces it, its horn tips and beard clipping into the three slots as 0.4 mm tabs
 (`LEVER_BADGE_CLIP_L`).

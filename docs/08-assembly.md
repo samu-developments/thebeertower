@@ -23,7 +23,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `cup_body` + `cup_inlay` + `cup_glow` | green + white + clear | 1 | Floor on the bed. |
 | `tap_sensor_arm` | green | 1 | Upright as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
-| `lever_badge` | white | 2 | Optional: a goat head that replaces the white flower on each side of the tap lever. Its horn tips and beard are the 3 push-in tabs, 0.4 mm long past the Ø24 circle (`LEVER_BADGE_CLIP_L`, `LEVER_BADGE_*`, `BADGE_GOAT_*`). Flat on the bed. |
+| `lever_badge` | white | 2 | Optional: a goat head that replaces the white flower on each side of the tap lever. Its horn tips and beard are the 3 push-in tabs, 0.4 mm long past the Ø23 circle (`LEVER_BADGE_CLIP_L`, `LEVER_BADGE_*`, `BADGE_GOAT_*`). Flat on the bed. |
 | `fit_test_ring` | any | 1 | Chamfered face on the bed, as exported. Print this first, see [before you start](#before-you-start). |
 
 ### Screws and inserts
