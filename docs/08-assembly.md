@@ -24,7 +24,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `tap_sensor_arm` | green | 1 | Upright as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
 | `lever_badge` | white | 2 | Optional: a goat head that replaces the white flower on each side of the tap lever. Its horn tips and beard are the 3 push-in tabs (`LEVER_BADGE_*`, `BADGE_GOAT_*`). Flat on the bed. |
-| `fit_test_ring` | any | 1 | Print this first, see [before you start](#before-you-start). |
+| `fit_test_ring` | any | 1 | Chamfered face on the bed, as exported. Print this first, see [before you start](#before-you-start). |
 
 ### Screws and inserts
 
@@ -80,8 +80,9 @@ clear tape, a 3 mm and a 2.5 mm hex key.
 
 ## Before you start
 
-1. **Fit test.** Push the tower collar into `fit_test_ring`. It should slide in with the four ribs in the collar
-   grooves. Read the angle from the V-notch to the tap and set `TAP_FROM_NOTCH_DEG` (see [cup](05-cup.md#fit-test-ring)).
+1. **Fit test.** `fit_test_ring` has no floor. Slide it over the tower collar from the bottom, chamfered side first,
+   with the four ribs in the collar grooves, and push it up to the shoulder. It should slide smoothly the whole way.
+   Read the angle from the V-notch to the tap and set `TAP_FROM_NOTCH_DEG` (see [cup](05-cup.md#fit-test-ring)).
 2. **Measure** the bearing, the slip ring and the tap lever, set their parameters and re-run the macro. The list is
    in [open items](#open-items).
 3. **Flash the ESP32** while it's still loose on the bench. Once it's in the column you can only update it over

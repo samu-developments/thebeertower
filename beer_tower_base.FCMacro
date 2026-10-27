@@ -8,7 +8,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets and the
               three hall switches that tell the ESP32 which glass position the tap is at
   - cup     : rotating socket the tower collar drops into, LED ring in the floor, goat + CAPRA logos lit from behind
-  - fit test: thin slice of the socket for checking collar fit and key alignment
+  - fit test: bottomless slice of the socket that slides along the collar, for checking fit and key alignment
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
   - speaker : seat and grille for a 40 mm speaker in the column wall (sounds when the tap opens)
   - mic     : hole and flat spot for an I2S microphone in the column wall (light follows music)
@@ -355,10 +355,10 @@ SLIP_TAB_W = 2.0
 SLIP_SOCKET_WALL = 1.6
 SLIP_FIT = 0.3
 
-# Fit test ring
+# Fit test ring (no floor: it slides along the whole collar)
 TEST_H = 10.0
-TEST_FLOOR = 2.0
 TEST_WALL = 5.0
+TEST_CHAMFER = 1.0              # 45 deg lead-in on the bore and rib edges at the bottom (bed) face
 
 # ----------------------------------------------------------------------------------------------
 # Derived heights
@@ -1171,19 +1171,33 @@ def make_cup():
 
 def make_fit_test():
     """
-    Socket slice printed flat at z=0. Drop the tower in, read where the tap
-    points relative to the V notch (= cup marker) and set TAP_FROM_NOTCH_DEG.
+    Socket slice printed flat at z=0, open top and bottom. Slide it over the collar from the
+    bottom up to the shoulder to check the fit along the whole collar, then read where the tap
+    points relative to the V notch (= cup marker) and set TAP_FROM_NOTCH_DEG. The bore and rib
+    edges at the bottom face are chamfered as a lead-in; that face goes onto the collar first.
     """
+    if TEST_H > KEY_H - KEY_LEAD:
+        raise ValueError("TEST_H reaches the key lead-in slope; the fit test ribs would not be full depth")
     ro = SOCKET_R + TEST_WALL
-    body = cyl(ro, TEST_H, 0, 0, 0).cut(cyl(SOCKET_R, TEST_H, 0, 0, TEST_FLOOR))
-    body = body.cut(cyl(SOCKET_R - COLLAR_WALL - 8.0, TEST_FLOOR, 0, 0, 0))
+    c = TEST_CHAMFER
+    bore = cyl(SOCKET_R, TEST_H, 0, 0, 0)
+    if c > 0:   # bore opens out by c at the bottom face
+        bore = bore.fuse(Part.makeCone(SOCKET_R + c, SOCKET_R, c, Vec(0, 0, 0)))
+    body = cyl(ro, TEST_H, 0, 0, 0).cut(bore)
     keys = [k.copy() for k in cup_keys()]
-    [k.translate(Vec(0, 0, TEST_FLOOR - RAISE)) for k in keys]
+    [k.translate(Vec(0, 0, -RAISE)) for k in keys]     # rib bottoms at z = 0; the lead-in stays far above TEST_H
     keys = [k.common(cyl(ro, TEST_H, 0, 0, 0)) for k in keys]
+    if c > 0:   # rib arcs shrink by c at the bottom face (same circles as in cup_keys())
+        key_r, r_c = GROOVE_R - KEY_FIT, COLLAR_D / 2.0 + GROOVE_SET
+        for i, k in enumerate(keys):
+            x, y = polar(r_c, -TAP_FROM_NOTCH_DEG + i * 360.0 / NOTCH_COUNT)
+            taper = Part.makeCone(key_r - c, key_r, c, Vec(x, y, 0)).fuse(cyl(key_r, TEST_H - c, x, y, c))
+            keys[i] = k.common(taper)
+    body = body.fuse(fuse_all(keys)).removeSplitter()
     v_notch = Part.Face(Part.makePolygon([Vec(ro + 1, -3, TEST_H + 0.1), Vec(ro + 1, 3, TEST_H + 0.1),
                                           Vec(ro - 3, 0, TEST_H + 0.1), Vec(ro + 1, -3, TEST_H + 0.1)]))
     notch = v_notch.extrude(Vec(0, 0, -4.0))
-    return body.fuse(fuse_all(keys)).cut(notch)
+    return body.cut(notch)
 
 
 # ----------------------------------------------------------------------------------------------

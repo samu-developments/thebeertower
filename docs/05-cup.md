@@ -67,6 +67,10 @@ is measured; the macro checks that too.
 
 ## Fit test ring
 
-`fit_test_ring` is a 10 mm tall slice of the socket with the same keys and a V-notch in place of the tap marker.
-Print it first: push the collar in to check the fit (adjust `SOCKET_CLEARANCE` or `KEY_*` if needed), then read the
-angle from the V-notch to the tap, counter-clockwise seen from above, and put it in `TAP_FROM_NOTCH_DEG`.
+`fit_test_ring` is a 10 mm tall slice of the socket with the same key ribs and a V-notch in place of the tap marker.
+It has no floor, so it tests the whole collar, not just its bottom 10 mm. Print it first, chamfered face down (no
+supports). Slide it over the collar from the bottom, chamfered side first (`TEST_CHAMFER` is the lead-in on the bore
+and rib edges), with the four ribs in the collar grooves, and push it all the way up to the shoulder. It should slide
+smoothly the whole way without binding or rocking; if not, adjust `SOCKET_CLEARANCE` or `KEY_*`. The V-notch is then
+on the lower rim, cut through the outer wall over a rib, so it marks the same groove either way up. Read the angle
+from the V-notch to the tap, counter-clockwise seen from above, and put it in `TAP_FROM_NOTCH_DEG`.
