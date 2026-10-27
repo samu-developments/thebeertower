@@ -41,7 +41,7 @@ Vec = App.Vector
 # Tower interface
 COLLAR_D = 106.0                # fit test print 2026-10-27 was 1 mm too tight at 105; the first measurement and the scan both said 106
 COLLAR_H = 50.0                 # measured
-SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
+SOCKET_CLEARANCE = 2.5          # diametral clearance between collar and socket (was 1.5: fit test print 2026-10-27 was very tight, user asked 1 mm wider)
 COLLAR_WALL = 5.0               # wall thickness of the collar, so the inside is 96 across at its narrowest (measured 2026-10-27)
 SOCKET_DEPTH = COLLAR_H - 4.0   # leaves 4 mm under the tower shoulder
 NOTCH_COUNT = 4                 # the collar has four grooves on the outside, in a square, running rim to shoulder
@@ -49,7 +49,7 @@ GROOVE_W = 11.0                 # the grooves are 11 mm across at the collar sur
 GROOVE_ARC = 120.0              # ... and a third of a circle, not a half (user, 2026-10-27)
 GROOVE_R = GROOVE_W / 2.0 / math.sin(math.radians(GROOVE_ARC / 2.0))   # 6.35
 GROOVE_SET = GROOVE_R * math.cos(math.radians(GROOVE_ARC / 2.0))      # circle centre outside the collar surface, 3.2
-KEY_FIT = 0.5                   # the round key ribs are this much smaller in radius than the grooves
+KEY_FIT = 0.75                  # the round key ribs are this much smaller in radius than the grooves (was 0.5: fit test print 2026-10-27 was very tight)
 KEY_H = SOCKET_DEPTH            # key ribs run the full socket height, since the grooves do too
 KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guides the tower in
 TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
@@ -316,7 +316,7 @@ LOGO_FACE = 0.6                 # outer layer of the logos in white (looks as be
 # Glowing logos: a light box in the cup wall behind each logo, with a few LEDs from a WS2812B strip on its back
 # wall facing out. Open at the cup underside for fitting the strip. The strip pieces are chained after the uplight
 # ring in the cup floor, which is fed through the slip ring's 3 LED circuits (5 V, GND, data).
-GLOW_BOX_RI = 61.5              # back wall of the boxes, where the strip is stuck. 7.75 mm of socket wall in front
+GLOW_BOX_RI = 61.5              # back wall of the boxes, where the strip is stuck. 7.25 mm of socket wall in front
 GLOW_MARGIN = 2.0               # box past the logo on every side
 GLOW_BRIDGE = 5.0               # flat part of the box roof; the rest slopes at 45 deg so it prints without support
 GLOW_LED_PITCH = 1000.0 / 60    # 60 LEDs/m strip, 10 mm wide
