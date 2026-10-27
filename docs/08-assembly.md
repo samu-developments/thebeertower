@@ -20,7 +20,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `glass_plate` | green | 3 | The same STL three times. |
 | `column_body` | green | 1 | Upside down, top plate on the bed. |
 | `halo_ring` | clear | 1 | |
-| `cup_body` + `cup_window` + `cup_inlay` + `cup_glow` | green + clear + white + clear | 1 | Floor on the bed. Window and glow can share one clear PETG. |
+| `cup_body` + `cup_inlay` + `cup_glow` | green + white + clear | 1 | Floor on the bed. |
 | `tap_sensor_arm` | green | 1 | Upright as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
 | `fit_test_ring` | any | 1 | Print this first, see [before you start](#before-you-start). |
@@ -137,12 +137,11 @@ battery socket empty; power comes from the charger module.
 |---|---|---|
 | Battery holder + / − | Charger B+ / B− | Red / black, about 15 cm |
 | Charger 5V+ | Switch, middle pin | Red, about 10 cm |
-| Switch, outer pin | ESP32 5V and LED ring 5V | Red |
-| Charger 5V− | ESP32 GND and LED ring GND | Black |
-| ESP32 GPIO4 | 330 Ω resistor, then LED ring DIN | Yellow, resistor close to the ESP32 |
-| 1000 µF capacitor | Across LED ring 5V and GND, at the ring | Long leg (+) to 5V |
+| Switch, outer pin | ESP32 5V | Red |
+| Charger 5V− | ESP32 GND | Black |
 | ESP32 3V3, GND, GPIO3 | Slip ring socket (6-pin, female), pins 1-3, about 25 cm | 3-core |
-| LED ring DOUT, 5V, GND (its output pads) | Slip ring socket pins 4-6 (data, 5 V, GND), about 15 cm | Thin, for the logo LEDs |
+| ESP32 GPIO4, 5V, GND | 330 Ω resistor, then slip ring socket pins 4-6 (data, 5 V, GND), about 25 cm | 3-core, resistor close to the ESP32, for all the LEDs |
+| 1000 µF capacitor | Across socket pins 5 and 6 (LED 5V and GND), at the socket | Long leg (+) to 5V, heat-shrink over it |
 | Switched 5 V and GND | Amp Vin and GND | Red / black, from the ESP32's 5V and GND pins |
 | ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
 | Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
@@ -158,8 +157,9 @@ column has to come down over the post after they're connected.
 The sensor socket is the end of a short lead that runs **up** the inside of the post and out of the hole in the post
 cap. The slip ring plugs into it at step 8, which is the only way to connect it once the column is on.
 
-**Test before mounting:** insert the cells (check the polarity), switch on, and the LED ring should light up in WLED's
-default orange. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you haven't yet, including the
+**Test before mounting:** solder the LED ring to three wires with a 6-pin plug on the bench (DIN, 5V, GND to pins
+4-6), plug it into the socket, insert the cells (check the polarity) and switch on. The ring should light up in
+WLED's default orange. Unsolder it again afterwards: in the cup it gets its wires from the slip ring. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you haven't yet, including the
 [sounds](10-esp32-setup.md#7-sounds). With the speaker plugged in, wave the spare magnet past the sensor: a pull
 sound should play. Switch off again.
 
@@ -187,12 +187,8 @@ microphone, which sit in the column wall. In the picture the column is cut away 
 2. **HX711** flat against the post at 270° (opposite the ESP32), low down, with foam tape. Twist the three cells'
    leads together by colour and solder them to it (wiring table above). Keep the leads off the seat floor where the
    column rim lands.
-3. **LED ring** on top of the post cap, LEDs up. Put the wires through the notch at the foot of the small socket in
-   the middle, then down through the cap hole. They come out of the slot at the foot of the post. Fix the ring with
-   a few dots of hot glue at its edge.
-4. **Slip ring socket lead:** push the sensor lead up through the post from the bottom slot and out of the cap hole,
-   next to the LED wires. Solder the three logo wires to the ring's output pads (DOUT, 5V, GND) and put them in the
-   same 6-pin socket. Leave the socket lying on the cap for now.
+3. **Slip ring socket lead:** push the 6-wire socket lead (sensor and LEDs) up through the post from the bottom slot
+   and out of the cap hole. Leave the socket lying on the cap for now. The LED ring goes in the cup later (step 7).
 5. **Battery holder** against the post on the side facing away from the USB slot (the slot is over one lobe; the
    holder goes over the lobe gap opposite it). Hold it with two zip ties through the slots in the post. Cells in.
 6. **ESP32 (Lolin S3 Pro)** flat and upright against the post, a quarter turn round from the battery, its bottom
@@ -266,10 +262,14 @@ With the base still upside down:
 2. **Washers for the inner ring:** put a drop of superglue on each of the four M3 inserts in the column top and stick
    the washers (two per insert if they're 0.5 mm) on, centred over the holes. They're impossible to place later.
 3. **Slip ring:** turn the cup upside down on the bench. Glue the slip ring's flange into the round pocket under the
-   window with epoxy. Thread three of its housing leads up through the hole in the window for the sensor, and lay
-   the other three into the deep groove that runs out from under the flange, for the logo LEDs.
-4. **Logo LEDs:** cut three pieces of 5 LEDs from the strip. Run the three logo leads from step 3 along the deep
-   groove to the light box it leads into. Solder them to the input end (DIN, 5V, GND) of the first piece and stick it
+   floor with epoxy. Thread all six housing leads up through the hole in the middle: three for the sensor, three for
+   the LEDs.
+   **LED ring:** turn the cup over. Solder the three LED leads to the ring's input pads (DIN, 5V, GND) and three
+   wires about 10 cm long to its output pads (DOUT, 5V, GND). Push the output wires down through the slot where the
+   deep groove breaks through the pocket floor, and lay the ring in the pocket, LEDs up. A few dots of hot glue at
+   its edge hold it.
+4. **Logo LEDs:** turn the cup upside down again. Cut three pieces of 5 LEDs from the strip. Run the three wires
+   from the ring's output along the deep groove to the light box it leads into. Solder them to the input end (DIN, 5V, GND) of the first piece and stick it
    on the back wall of that box, LEDs facing out, with the strip's arrows pointing away from the groove. Link the
    next box with three short wires in the groove round the underside, and so on round the cup. Hold the wires in
    the grooves with dabs of hot glue, so nothing hangs below the underside. Close each box's open bottom with
@@ -279,7 +279,7 @@ With the base still upside down:
    ![Glowing logos](img/assembly/glow.png)
 
 5. **Key:** push `slip_ring_key` onto the rotor stub, tabs out, and glue it with superglue. Cut the rotor leads to
-   about 6 cm and crimp or solder all six into the 6-pin plug, matching the socket: sensor 3V3, GND, out, then logo
+   about 6 cm and crimp or solder all six into the 6-pin plug, matching the socket: sensor 3V3, GND, out, then LED
    data, 5 V, GND. Note which colours they are.
 6. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
    ring with **4× M3×10**, a washer under the ring on each screw, so the ring stands off the cup. The screw heads end
@@ -293,14 +293,15 @@ With the base still upside down:
    down through the cap hole into the post.
 2. Set the cup on the column. The key tabs drop into the slots of the small socket on the post cap. The bearing's
    inner ring lands on the washers you glued on.
-3. Look down through the access hole in the cup floor (next to the window). Turn the bearing's inner ring until a
+3. Look down through the access hole in the cup floor (next to the LED ring). Turn the bearing's inner ring until a
    hole lines up with an insert under it, then drive an **M3×10** through the access hole. Turn the cup a quarter turn
    and do the next one, four in all. The heads run in a groove in the cup floor.
 4. The cup should now turn freely all the way round and click into the three detents. If it rubs, a screw head
    is catching: loosen it and check its washers.
 
 The right picture is a section through the joint: the inner ring is fixed to the column, the outer ring to the cup,
-and the slip ring hangs from the cup window with its keyed rotor held still by the post.
+and the slip ring hangs from the cup floor with its keyed rotor held still by the post. The LED ring lies in the
+cup floor above it.
 
 ## 9. Tower and tap sensor
 
@@ -316,10 +317,11 @@ and the slip ring hangs from the cup window with its keyed rotor held still by t
 4. **Wire:** cut the sensor wire about 2 cm below the cup rim and put the second 3-pin plug and socket in the cut,
    so the tower can come off (see [Lifting the tower off](#lifting-the-tower-off)). The sensor half runs down the
    tower body under clear tape and ends in the plug just above the rim. The cup half runs from the rim down the
-   channel in the socket wall (next to the tap, the collar covers it) and across the floor to the hole in the window,
+   channel in the socket wall (next to the tap, the collar covers it) and across the floor to the hole in the middle,
    with about 3 cm sticking up out of the channel at the rim. Join it to the slip ring's housing leads at the hole:
    same colours as the rotor plug, so 3V3 goes to sensor pin 1, GND to pin 2 and GPIO3 to pin 3.
-5. Seal the hole in the window with a drop of hot glue. The window then keeps spills out of the base.
+5. Seal the hole in the middle and the slot under the ring with hot glue, so spills stay out of the base. A thin
+   coat of clear nail varnish or conformal coating on the ring's back keeps a drip off its pads.
 6. Plug the rim connector together and tuck it against the tower body, behind the tap.
 
 ## 10. Switch on

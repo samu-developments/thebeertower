@@ -26,10 +26,10 @@ def save(name, shape):
     mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.15, AngularDeflection=0.3, Relative=False)
     mesh.write(os.path.join(OUT, name + ".stl"))
 
-cup_body, cup_window, cup_inlay, cup_glow = make_cup()
+cup_body, cup_inlay, cup_glow = make_cup()
 parts = {
     "foot_body": make_foot(), "foot_inlay": fuse_all(foot_inlays()), "column_body": make_column(),
-    "halo_ring": make_halo(), "cup_body": cup_body, "cup_window": cup_window, "cup_inlay": cup_inlay, "cup_glow": cup_glow,
+    "halo_ring": make_halo(), "cup_body": cup_body, "cup_inlay": cup_inlay, "cup_glow": cup_glow,
     "tap_sensor_arm": make_sensor_arm(), "slip_ring_key": make_slip_key(),
 }
 plate = make_glass_plate()
@@ -96,9 +96,10 @@ for dy in (-1.27, 0.0, 1.27):
     sw = sw.fuse(Part.makeBox(1.6, 0.45, 0.4, Vec(MAGNET_POS_R - 3.1, dy - 0.22, sw_top - 1.0)))
     sw = sw.fuse(Part.makeBox(0.45, 0.45, sw_top - Z_COL_TOP + 0.5, Vec(MAGNET_POS_R - 3.1, dy - 0.22, Z_COL_TOP - 1.5)))
 hw["pos_switches"] = fuse_all([rotated(sw, a) for a in position_angles()])
-# LED ring on the post cap
-hw["led_ring"] = ring(25, 16, 1.6, Z_POST_TOP)
-hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, Z_POST_TOP + 1.6)).translate(Vec(*polar(20.5, i * 30.0), 0)) for i in range(12)])
+# uplight LED ring in the cup floor pocket, LEDs up
+z_ring = RAISE - UPLIGHT_POCKET_DEPTH
+hw["led_ring"] = ring(UPLIGHT_D / 2, UPLIGHT_D / 2 - 7, 1.6, z_ring)
+hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, z_ring + 1.6)).translate(Vec(*polar(UPLIGHT_D / 2 - 3.5, i * 30.0), 0)) for i in range(12)])
 # logo LED strips on the back wall of each light box, LEDs facing out
 logo_span = cup_logo()[1]
 n_glow = glow_leds_per_logo(logo_span)

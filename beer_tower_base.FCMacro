@@ -7,7 +7,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - column  : twisted, fluted hourglass column (printed upside down)
   - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets and the
               three hall switches that tell the ESP32 which glass position the tap is at
-  - cup     : rotating socket the tower collar drops into, clear light window, goat + CAPRA logos lit from behind
+  - cup     : rotating socket the tower collar drops into, LED ring in the floor, goat + CAPRA logos lit from behind
   - fit test: thin slice of the socket for checking collar fit and key alignment
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
   - speaker : seat and grille for a 40 mm speaker in the column wall (sounds when the tap opens)
@@ -20,7 +20,7 @@ Usage:
 Edit the parameters below and re-run. STL + STEP files are written to ./out,
 the model document to ./out/beer_tower_base.FCStd.
 
-Multi-colour parts are exported as one STL per colour (e.g. cup_body + cup_window + cup_inlay + cup_glow).
+Multi-colour parts are exported as one STL per colour (e.g. cup_body + cup_inlay + cup_glow).
 In Bambu Studio select all files of one part and import together, answer "Yes" to
 "load as a single object with multiple parts", then assign a filament per part.
 """
@@ -206,13 +206,13 @@ POS_HOLE_D = 5.0                # the A3144 passes through it edgeways
 LED_WIRE_D = 5.0
 LED_WIRE_POS_R = 57.0
 
-# LED post (uplight ring sits on top)
+# LED post (carries the slip ring socket; the uplight ring is in the cup floor now)
 POST_R = 16.0
 POST_WALL = 2.5
 CAP_R = 27.0
 CAP_T = 2.0
 CAP_WIRE_D = 12.0
-LED_RING_H = 3.5
+LED_RING_H = 3.5                # gap left over the post cap (it used to carry the LED ring)
 TIE_SLOT_W = 6.0
 TIE_SLOT_H = 3.0
 
@@ -245,7 +245,13 @@ MIC_FLAT_H = 18.0
 
 # Cup
 CUP_FLOOR = 8.0
-WINDOW_R = BEARING_ID / 2.0 - 2.0
+# Uplight: a 12-LED WS2812 ring lies in a pocket in the cup floor, LEDs up, under the tower collar, so it shines
+# straight up into the beer and turns with the cup. It gets 5 V, GND and data from the slip ring and passes the
+# data on to the logo LEDs.
+UPLIGHT_D = 37.0                # common 12-LED ring outside diameter. VERIFY on the real part
+UPLIGHT_POCKET_DEPTH = 4.0      # ring with LEDs is ~3.2 mm, so it sits just under the collar
+UPLIGHT_FEED_R = 13.0           # the logo feed groove starts here, outside the slip ring flange; under the ring it
+                                # breaks through the pocket floor, so the ring's output wires drop straight into it
 ACCENT_Z = 20.0                 # above cup bottom
 ACCENT_H = 3.0
 ACCENT_DEPTH = 0.8
@@ -277,16 +283,16 @@ LOGO_FACE = 0.6                 # outer layer of the logos in white (looks as be
                                 # the rest of the depth is clear, so the light reaches it
 
 # Glowing logos: a light box in the cup wall behind each logo, with a few LEDs from a WS2812B strip on its back
-# wall facing out. Open at the cup underside for fitting the strip. The strip pieces are chained on the uplight
-# ring's data line, fed through the slip ring's 3 spare circuits (5 V, GND, data).
+# wall facing out. Open at the cup underside for fitting the strip. The strip pieces are chained after the uplight
+# ring in the cup floor, which is fed through the slip ring's 3 LED circuits (5 V, GND, data).
 GLOW_BOX_RI = 61.5              # back wall of the boxes, where the strip is stuck. 8 mm of socket wall in front
 GLOW_MARGIN = 2.0               # box past the logo on every side
 GLOW_BRIDGE = 5.0               # flat part of the box roof; the rest slopes at 45 deg so it prints without support
 GLOW_LED_PITCH = 1000.0 / 60    # 60 LEDs/m strip, 10 mm wide
 GLOW_STRIP_W = 10.0
-GLOW_WIRE_W = 3.5               # groove in the cup underside that links the boxes and runs in to the slip ring
+GLOW_WIRE_W = 3.5               # groove in the cup underside that links the boxes and runs in to the uplight ring
 GLOW_WIRE_DEPTH = 3.0
-GLOW_FEED_ANGLE = 90.0          # cup angle (tap marker at 0) of the groove in from the slip ring
+GLOW_FEED_ANGLE = 90.0          # cup angle (tap marker at 0) of the groove in from the uplight ring
 GLOW_FEED_DEPTH = SCREW_HEAD_H + 2.0   # deeper, so the wire stays clear of the inner-ring screw heads turning below
 RIM_CHAMFER = 1.5
 
@@ -307,15 +313,15 @@ HALL_SKIN = 0.8                 # wall between the sensor face and the magnet
 SENSOR_WIRE_W = 3.5             # channel for the 3-wire lead under the arm, down the socket wall and across the floor
 SENSOR_WIRE_DEPTH = 2.5
 
-# Slip ring: carries the 3 sensor wires from the turning cup down to the ESP32. A 12.5 mm capsule slip ring:
-# its flange is glued under the cup window, and its rotor stub, in a printed key, drops into a slotted socket on
+# Slip ring: carries the sensor and LED wires from the turning cup down to the ESP32. A 12.5 mm capsule slip ring:
+# its flange is glued under the cup floor, and its rotor stub, in a printed key, drops into a slotted socket on
 # the LED post. VERIFY on the real part.
 SLIP_FLANGE_D = 24.0
 SLIP_FLANGE_T = 1.5
 SLIP_L = 15.0                   # flange top to rotor tip
 SLIP_ROTOR_D = 7.0
 SLIP_ROTOR_L = 4.0              # rotor stub length out of the housing
-SLIP_WIRE_HOLE_D = 5.0          # housing leads go up through the cup floor here
+SLIP_WIRE_HOLE_D = 6.0          # all 6 housing leads go up through the cup floor here
 SLIP_KEY_WALL = 1.5
 SLIP_TAB_W = 2.0
 SLIP_SOCKET_WALL = 1.6
@@ -346,7 +352,7 @@ SLIP_KEY_R = SLIP_ROTOR_D / 2.0 + SLIP_KEY_WALL
 SLIP_SOCKET_RI = SLIP_KEY_R + SLIP_FIT
 SLIP_SOCKET_RO = SLIP_SOCKET_RI + SLIP_SOCKET_WALL
 SLIP_SOCKET_TOP = SLIP_TIP_Z + SLIP_ROTOR_L - 0.5
-assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the LED ring"
+assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the post cap"
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 assert Z_COL_BOT < SPEAKER_Z - SPEAKER_D / 2.0 - SPEAKER_PAD_WALL, "speaker too low for the column"
@@ -518,7 +524,7 @@ def glow_boxes(logo_span):
     """
     Light box behind each logo: from the cup underside up to just above the logo, between the strip
     wall and the logo skin. The roof slopes up from the strip wall at 45 deg to a short flat bridge.
-    Plus the wire groove in the underside that links the boxes and runs in to the slip ring.
+    Plus the wire groove in the underside that links the boxes and runs in to the uplight ring.
     """
     r0, r1 = GLOW_BOX_RI, COLUMN_R_END - LOGO_DEPTH
     top = LOGO_Z + max(LOGO_GOAT_H, LOGO_TEXT_H) / 2.0 + GLOW_MARGIN
@@ -538,7 +544,8 @@ def glow_boxes(logo_span):
     assert GLOW_BOX_RI + 0.5 < MAGNET_POS_R - MAGNET_D / 2.0 - 1.0, "wire groove runs into the detent magnets"
     assert OUTER_HOLE_PCD / 2.0 + INSERT_M3_D / 2.0 < GLOW_BOX_RI - GLOW_WIRE_W - 1.0, "wire groove runs into the bearing inserts"
     assert GLOW_FEED_DEPTH + SENSOR_WIRE_DEPTH < CUP_FLOOR, "wire grooves cut through the cup floor"
-    feed = Part.makeBox(GLOW_BOX_RI, GLOW_WIRE_W, GLOW_FEED_DEPTH, Vec(0, -GLOW_WIRE_W / 2.0, Z_CUP0))
+    feed = Part.makeBox(GLOW_BOX_RI - UPLIGHT_FEED_R, GLOW_WIRE_W, GLOW_FEED_DEPTH,
+                        Vec(UPLIGHT_FEED_R, -GLOW_WIRE_W / 2.0, Z_CUP0))
     return [rotated(box, a) for a in logo_angles()] + [groove, rotated(feed, GLOW_FEED_ANGLE)]
 
 
@@ -904,8 +911,8 @@ def make_post():
 def slip_socket():
     """
     Tube on the post cap that the slip ring key drops into. Its two slots hold the key's
-    tabs so the rotor stays still while the housing turns with the cup. A notch at the
-    base lets the LED ring wires in, down through the cap hole with the slip ring leads.
+    tabs so the rotor stays still while the housing turns with the cup. The slip ring
+    leads go down through the cap hole.
     """
     tube = ring(SLIP_SOCKET_RO, SLIP_SOCKET_RI, SLIP_SOCKET_TOP - Z_POST_TOP, Z_POST_TOP)
     slot_h = SLIP_SOCKET_TOP - (SLIP_TIP_Z - 1.0)
@@ -1050,7 +1057,7 @@ def sensor_channel_angle():
 def sensor_wire_cuts():
     """
     Channel for the sensor lead: down the socket wall from the rim, across the floor under
-    the collar to the middle, then a hole down to the slip ring. A pocket under the window
+    the collar to the middle, then a hole down to the slip ring. A pocket under the floor
     takes the slip ring flange.
     """
     w, d = SENSOR_WIRE_W, SENSOR_WIRE_DEPTH
@@ -1062,6 +1069,19 @@ def sensor_wire_cuts():
     return [channel, hole, flange]
 
 
+def uplight_cuts():
+    """
+    Pocket in the cup floor for the uplight LED ring, under the tower collar. The slip ring leads
+    come up the middle to its input pads; its output wires go down where the logo feed groove in
+    the underside breaks through the pocket floor, hidden under the ring.
+    """
+    assert UPLIGHT_FEED_R > SLIP_FLANGE_D / 2.0 + 0.5, "logo feed groove runs into the slip ring flange"
+    assert UPLIGHT_FEED_R + 3.0 < UPLIGHT_D / 2.0, "LED wire opening not hidden under the ring"
+    assert UPLIGHT_POCKET_DEPTH + SLIP_FLANGE_T < CUP_FLOOR - 2.0, "LED pocket too deep over the slip ring flange"
+    assert UPLIGHT_D / 2.0 + 0.5 < SOCKET_R - 10.0, "LED ring pocket reaches the socket wall"
+    return [cyl(UPLIGHT_D / 2.0 + 0.5, UPLIGHT_POCKET_DEPTH, 0, 0, RAISE - UPLIGHT_POCKET_DEPTH)]
+
+
 def make_cup():
     outer = cyl(COLUMN_R_END, CUP_H, 0, 0, Z_CUP0)
     top_edge = [e for e in outer.Edges
@@ -1070,8 +1090,7 @@ def make_cup():
     socket = cyl(SOCKET_R, SOCKET_DEPTH, 0, 0, RAISE)
     body = chamfered.cut(socket).fuse(fuse_all(cup_keys()))
 
-    window = cyl(WINDOW_R, CUP_FLOOR, 0, 0, Z_CUP0)
-    wire_cuts = sensor_wire_cuts()
+    wire_cuts = sensor_wire_cuts() + uplight_cuts()
     accent = ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, ACCENT_H, Z_CUP0 + ACCENT_Z)
     marker = cup_marker_prism().common(ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, CUP_H, Z_CUP0))
 
@@ -1095,12 +1114,10 @@ def make_cup():
         assert gap > glow_box_span(logo_span) / 2.0 + marker_half, "position marker magnet runs into a logo light box"
     App.Console.PrintMessage("Logo light boxes span {:.1f} deg: {} LEDs each, {} in all.\n".format(
         glow_box_span(logo_span), glow_leds_per_logo(logo_span), LOGO_COUNT * glow_leds_per_logo(logo_span)))
-    cup_body = cut_all(body, [window, inlay, glow] + boxes + magnets + bearing_inserts + access + head_relief
-                       + wire_cuts)
-    window = cut_all(window, wire_cuts + boxes)
+    cup_body = cut_all(body, [inlay, glow] + boxes + magnets + bearing_inserts + access + head_relief + wire_cuts)
     # Built with the tap marker at 0 deg; turned into its first detent so the
     # marker, magnets and logos line up with the tap ghost over GAP_ANGLES[0].
-    return [rotated(shape, GAP_ANGLES[0]) for shape in (cup_body, window, inlay, glow)]
+    return [rotated(shape, GAP_ANGLES[0]) for shape in (cup_body, inlay, glow)]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1292,7 +1309,7 @@ def export_part(shape, name, out):
 
 def main():
     out = output_dir()
-    cup_body, cup_window, cup_inlay, cup_glow = make_cup()
+    cup_body, cup_inlay, cup_glow = make_cup()
     foot = make_foot()
 
     parts = [
@@ -1301,7 +1318,6 @@ def main():
         ("column_body", make_column(), (0.10, 0.22, 0.15), True),
         ("halo_ring", make_halo(), (0.85, 0.95, 1.00), True),
         ("cup_body", cup_body, (0.10, 0.22, 0.15), True),
-        ("cup_window", cup_window, (0.85, 0.95, 1.00), True),
         ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
         ("cup_glow", cup_glow, (0.85, 0.95, 1.00), True),
         ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),

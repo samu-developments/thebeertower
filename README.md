@@ -23,7 +23,7 @@ From the table up:
 | 2 | [Glass plates](docs/02-glass-plates.md) | One per tap position: glass recess, and the stability edge under the tap | `glass_plate` ×3 |
 | 3 | [Column](docs/03-column.md) | Twisted, fluted hourglass that carries the bearing | `column_body` (upside down) |
 | 4 | [Halo ring and bearing](docs/04-halo-and-bearing.md) | Turntable bearing, glowing ring and magnetic detents | `halo_ring` |
-| 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with window and glowing CAPRA logos | `cup_body` + `cup_window` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
+| 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with the uplight LED ring in its floor and glowing CAPRA logos | `cup_body` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with the goat and "GOAT" | `cover_body` + `cover_inlay`, `cover_fit_test` |
 | 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 

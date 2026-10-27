@@ -2,8 +2,8 @@
 
 The rotating socket the tower collar drops into. Made by `beer_tower_base.FCMacro`.
 
-**Prints:** `cup_body` (green) + `cup_window` (clear) + `cup_inlay` (white) + `cup_glow` (clear), as one multi-colour
-object, floor on the bed. `cup_window` and `cup_glow` can share the same clear or translucent PETG.
+**Prints:** `cup_body` (green) + `cup_inlay` (white) + `cup_glow` (clear), as one multi-colour object, floor on the
+bed.
 
 ## Socket
 
@@ -19,14 +19,16 @@ object, floor on the bed. `cup_window` and `cup_glow` can share the same clear o
 
 ## Floor
 
-- `cup_window`: a clear disc in the floor that lets the uplight LED ring shine up into the beer. It fuses into the
-  floor when printed, so it stays watertight once the slip ring wire hole in its middle is sealed with hot glue.
+- **Uplight pocket:** the 12-LED ring lies in a Ø38 × 4 mm pocket in the middle of the floor, LEDs up, just under
+  the tower collar, so it shines straight up into the beer and turns with the cup (`UPLIGHT_*`). The slip ring
+  leads come up a Ø6 hole in the middle to its input pads. Under the ring, the logo feed groove in the underside
+  breaks through the pocket floor, and the ring's output wires drop down there to the logos. The ring hides both.
 - 4× M3 inserts for the bearing outer ring, 3 detent magnets, a screw access hole and a groove for the screw heads.
   See [halo ring and bearing](04-halo-and-bearing.md).
 - A fourth magnet pocket, 12° from one detent magnet (the logo light boxes fill the rest), for the marker that tells the halo switches which
   glass the tap is over (`POS_MARKER_DEG`). See [pour stats](14-pour-stats.md).
-- Tap sensor: a wire channel down the socket wall and across the floor to a hole in the middle of the window, and
-  a pocket under the window for the slip ring flange. See [tap sensor](09-tap-sensor.md).
+- Tap sensor: a wire channel down the socket wall and across the floor to the hole in the middle, and a pocket
+  under the floor for the slip ring flange. See [tap sensor](09-tap-sensor.md).
 
 ## Decoration (`cup_inlay`)
 
@@ -40,7 +42,7 @@ White, flush with the surface:
 
 ![Glowing logos](img/assembly/glow.png)
 
-The uplight ring can't light the logos: it shines straight up through the window, and behind the logos there was
+The uplight ring can't light the logos: it shines straight up into the beer, and behind the logos there was
 20 mm of solid green wall with the tower collar behind that. So each logo now has its own light:
 
 - **The logos go right through the green skin** (`LOGO_DEPTH` 2 mm). The outer 0.6 mm is white (`cup_inlay`,
@@ -53,9 +55,9 @@ The uplight ring can't light the logos: it shines straight up through the window
 - **5 LEDs per logo**, cut from a 60 LED/m WS2812B strip (10 mm wide) and stuck on the back wall facing the logo,
   about 8 mm behind it. The macro prints how many fit.
 - **Wiring:** a groove (3.5 wide, 3 deep) round the cup underside (r 58-62) links the three boxes, and a 3.5 mm wide groove
-  (`GLOW_FEED_*`) runs in to the slip ring under the window. It is 5 mm deep, so the wires stay clear of the
-  inner-ring screw heads turning in their groove. The strips are fed through the slip ring's three spare circuits
-  and chained after the uplight ring on the same data line. See [electronics](07-electronics.md#glowing-logos).
+  (`GLOW_FEED_*`) runs in to the uplight pocket. It is 5 mm deep, so the wires stay clear of the
+  inner-ring screw heads turning in their groove. The strips are chained after the uplight ring, fed from its
+  output pads. See [electronics](07-electronics.md#glowing-logos).
 - After the strips are in, close each box's bottom with a strip of aluminium tape. It keeps the light in and stops it
   shining down onto the column.
 

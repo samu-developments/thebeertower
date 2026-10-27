@@ -14,14 +14,14 @@ const off = (list, o, extra = {}) => list.map(p => ({ ...p, o: p.o ? p.o.map((v,
 const foot = () => [P("foot_body", G, { id: "foot" }), P("foot_inlay", W)];
 const plates = () => [0, 1, 2].map(i => P(`glass_plate_${i}`, G));
 const column = () => [P("column_body", G, { id: "col" })];
-const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_window", CLR, { op: 0.6 }), P("cup_inlay", W), P("cup_glow", CLR)];
+const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_inlay", W), P("cup_glow", CLR),
+  P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 })];
 const logoStrips = () => [P("logo_strips", 0xf2f2f2), P("logo_chips", 0xfff6d0, { glow: 1 })];
 const halo = () => [P("halo_ring", CLR, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 })];
 const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1 })];
 const scale = () => [P("load_cells", 0xc9ced3, { metal: 1 }), P("cell_domes", ST, { metal: 1 }), P("hx711", 0xb8322a)];
 const postElectronics = () => [
   P("battery_holder", BLK), P("cells", BLU), P("esp32_board", 0x1f3d7a), P("esp32_parts", 0xb8b8b8, { metal: 1 }),
-  P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }),
   P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57), ...scale(),
 ];
 const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a),
@@ -44,7 +44,7 @@ const WIRES = {
 const fpol = (r, cupDeg, z) => pol(r, -(cupDeg + 60), z);
 const LBL1 = [
   { t: "open bottom of a light box:\nstick the strip on its back wall", p: fpol(66, 180, -80), dx: 10, dy: -150 },
-  { t: "3 LED wires from the slip ring,\nin a groove under the window", p: fpol(30, 90, -80), dx: 20, dy: 290 },
+  { t: "logo LED wires from the uplight\nring, in a groove in the underside", p: fpol(30, 90, -80), dx: 20, dy: 290 },
   { t: "groove links\nthe boxes", p: fpol(59.8, 240, -80), dx: 40, dy: -200 },
 ];
 const LBL2 = [
@@ -68,7 +68,7 @@ export const SCENES = {
       labels: [
         { t: "Glass plates ×3", p: pol(135, 300, -62), dx: 120, dy: 40 },
         { t: "Foot with LED post", p: [-100, 30, 20], dx: -110, dy: 10 },
-        { t: "Battery, ESP32 and LED ring\non the post", p: [-20, -10, 80], dx: 230, dy: 20 },
+        { t: "Battery and ESP32\non the post", p: [-20, -10, 80], dx: 230, dy: 20 },
         { t: "Column", p: [-60, -40, 180], dx: -150, dy: -10 },
         { t: "Halo ring", p: [-60, -40, 292], dx: -160, dy: 0 },
         { t: "Bearing", p: [-40, -30, 330], dx: -190, dy: 0 },
@@ -141,7 +141,6 @@ export const SCENES = {
         labels: [
           { t: "2× 18650 holder\n(parallel)", p: [-38, 0, 75], dx: -110, dy: 0 },
           { t: "zip ties through\nthe post slots", p: [-17, 0, 97.5], dx: -120, dy: -90 },
-          { t: "LED ring on the post cap", p: [-20, -10, 144], dx: -40, dy: -80 },
           { t: "battery leads to charger", p: [-12, -28, 80], dx: 120, dy: 50 },
         ] },
       { rect: [700, 0, 700, 900], caption: "Front of the post (ESP32, charger, switch)", ...cam([0, 0, 75], 380, 55, 14),
@@ -154,8 +153,7 @@ export const SCENES = {
           { t: "USB-C charger, its socket\nin the column slot", p: [44, 0, 50], dx: -120, dy: 60 },
           { t: "toggle switch, beside the USB slot", p: pol(52, 25, 42), dx: -150, dy: 40 },
           { t: "INMP441 mic, over the\nhole in the column wall", p: pol(44, 120, 82), dx: -20, dy: -190 },
-          { t: "LED + slip ring wires\nleave the post here", p: [17, 0, 31], dx: -60, dy: 130 },
-          { t: "LED ring", p: [10, 22, 144], dx: 90, dy: -40 },
+          { t: "slip ring wires\nleave the post here", p: [17, 0, 31], dx: -60, dy: 130 },
         ] },
     ],
   },
@@ -269,7 +267,7 @@ export const SCENES = {
         ],
         labels: [
           { t: "cup, upside down", p: [-70, 0, -165], dx: -80, dy: 60 },
-          { t: "slip ring flange in the\npocket under the window", p: [12, 0, -55], dx: 200, dy: 140 },
+          { t: "slip ring flange in the\npocket under the floor", p: [12, 0, -55], dx: 200, dy: 140 },
           { t: "key glued on the rotor", p: [0, 0, -12], dx: 190, dy: 30 },
           { t: "M3 washer between\nring and cup", p: pol(44, 255, -46), dx: -150, dy: 50 },
           { t: "bearing", p: pol(50, 200, -26), dx: -130, dy: -20 },
@@ -294,15 +292,14 @@ export const SCENES = {
                 P("bearing_inner", ST, { metal: 1, clip: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1, clip: 1 }),
                 ...cup().map(p => ({ ...p, clip: 1 })), P("m3_inner", HL, { metal: 1, clip: 1 }), P("m3_outer", HL, { metal: 1, clip: 1 }),
                 P("washer_inner", ST, { clip: 1 }), P("washer_outer", ST, { clip: 1 }),
-                P("foot_body", G, { clip: 1 }), P("led_ring", 0x1a1a1a, { clip: 1 }), P("led_chips", 0xfff6d0, { glow: 1, clip: 1 }),
+                P("foot_body", G, { clip: 1 }),
                 P("slip_ring", 0xc9a227, { metal: 1, clip: 1 }), P("slip_ring_key", HL, { clip: 1 })],
         labels: [
           { t: "inner ring → column", p: [31, 0, 157], dx: -60, dy: 140 },
           { t: "outer ring → cup", p: [-44, 0, 160], dx: -40, dy: -170 },
-          { t: "slip ring", p: [0, 0, 160], dx: -120, dy: -80 },
+          { t: "slip ring", p: [0, 0, 146], dx: -120, dy: -60 },
           { t: "key in the post socket", p: [0, 0, 153], dx: -130, dy: 40 },
-          { t: "LED ring", p: [-20, 0, 144], dx: -100, dy: 80 },
-          { t: "cup window", p: [-15, 0, 169], dx: -80, dy: -100 },
+          { t: "uplight LED ring\nin the cup floor", p: [15, 0, 156.5], dx: 10, dy: -150 },
         ] },
     ],
   },

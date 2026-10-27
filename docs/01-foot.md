@@ -26,7 +26,7 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
   turn, they are lift stops.
 - **Plate recesses**: three slots underneath, one per lobe gap, where the glass plate tongues fit. Each has two M5
   heat-set inserts. See [glass plates](02-glass-plates.md).
-- **LED post**: a hollow tube in the middle that carries the uplight LED ring up to just under the cup window, with
+- **LED post**: a hollow tube in the middle that carries the slip ring socket up to just under the cup, with
   zip-tie slots for the electronics. A slotted socket on its cap holds the tap sensor's slip ring rotor still. See
   [electronics](07-electronics.md) and [tap sensor](09-tap-sensor.md).
 
