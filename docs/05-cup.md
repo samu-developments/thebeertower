@@ -7,7 +7,7 @@ bed.
 
 ## Socket
 
-- Fits the tower's 105 mm collar with 1.5 mm of clearance, 46 mm deep, so the tower shoulder sits 4 mm above the
+- Fits the tower's 106 mm collar with 1.5 mm of clearance, 46 mm deep, so the tower shoulder sits 4 mm above the
   cup rim (`COLLAR_D`, `COLLAR_H` 50).
 - **Keys:** 4 ribs running the full height of the socket wall (`NOTCH_COUNT`, `KEY_*`), matching the 4 grooves on
   the collar. The grooves are a third of a circle, 11 mm across and about 3.2 mm deep (`GROOVE_W`,
@@ -49,7 +49,7 @@ The uplight ring can't light the logos: it shines straight up into the beer, and
   `LOGO_FACE`), so they look as before when the light is off and the white spreads the light when it's on. The 1.4 mm
   behind it is clear (`cup_glow`) and carries the light through.
 - **A light box behind each logo**, hollow inside the cup wall: from the cup underside up to just above the logo,
-  between the logo skin and a back wall 61.5 mm from the axis (`GLOW_BOX_RI`). That leaves 8 mm of wall round the
+  between the logo skin and a back wall 61.5 mm from the axis (`GLOW_BOX_RI`). That leaves 7.75 mm of wall round the
   socket. The roof slopes at 45° to a 5 mm bridge, so it prints without supports. The boxes are open at the bottom,
   which is how the LEDs go in.
 - **5 LEDs per logo**, cut from a 60 LED/m WS2812B strip (10 mm wide) and stuck on the back wall facing the logo,

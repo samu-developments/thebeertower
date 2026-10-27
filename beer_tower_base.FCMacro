@@ -39,10 +39,10 @@ Vec = App.Vector
 # ----------------------------------------------------------------------------------------------
 
 # Tower interface
-COLLAR_D = 105.0                # measured 2026-10-26
+COLLAR_D = 106.0                # fit test print 2026-10-27 was 1 mm too tight at 105; the first measurement and the scan both said 106
 COLLAR_H = 50.0                 # measured
 SOCKET_CLEARANCE = 1.5          # diametral clearance between collar and socket
-COLLAR_WALL = 4.5               # wall thickness of the collar (inside is 96 across at its narrowest, measured 2026-10-27)
+COLLAR_WALL = 5.0               # wall thickness of the collar, so the inside is 96 across at its narrowest (measured 2026-10-27)
 SOCKET_DEPTH = COLLAR_H - 4.0   # leaves 4 mm under the tower shoulder
 NOTCH_COUNT = 4                 # the collar has four grooves on the outside, in a square, running rim to shoulder
 GROOVE_W = 11.0                 # the grooves are 11 mm across at the collar surface (measured) ...
@@ -316,7 +316,7 @@ LOGO_FACE = 0.6                 # outer layer of the logos in white (looks as be
 # Glowing logos: a light box in the cup wall behind each logo, with a few LEDs from a WS2812B strip on its back
 # wall facing out. Open at the cup underside for fitting the strip. The strip pieces are chained after the uplight
 # ring in the cup floor, which is fed through the slip ring's 3 LED circuits (5 V, GND, data).
-GLOW_BOX_RI = 61.5              # back wall of the boxes, where the strip is stuck. 8 mm of socket wall in front
+GLOW_BOX_RI = 61.5              # back wall of the boxes, where the strip is stuck. 7.75 mm of socket wall in front
 GLOW_MARGIN = 2.0               # box past the logo on every side
 GLOW_BRIDGE = 5.0               # flat part of the box roof; the rest slopes at 45 deg so it prints without support
 GLOW_LED_PITCH = 1000.0 / 60    # 60 LEDs/m strip, 10 mm wide
