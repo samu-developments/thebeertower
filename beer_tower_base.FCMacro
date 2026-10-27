@@ -99,7 +99,7 @@ LEVER_HEAD_R = 14.5             # round lever head around the badge pocket (scan
 # Replacement badge: a white goat head on its own, its beard and horn tips running out into the 3 slots.
 # Right half in mm from the badge centre, forehead to chin; the horn and beard tips are added from the tab sizes.
 BADGE_GOAT_HORN = [(0.0, 3.0), (1.0, 3.9), (3.4, 5.7), (6.4, 6.9), (9.0, 7.0)]
-BADGE_GOAT_FACE = [(8.5, 4.2), (5.8, 3.0), (4.2, 1.6), (8.0, 0.8), (7.0, -0.4), (4.0, -0.6), (3.6, -1.2),
+BADGE_GOAT_FACE = [(8.7, 5.5), (6.3, 5.3), (3.9, 4.1), (2.8, 2.6), (4.2, 1.6), (8.0, 0.8), (7.0, -0.4), (4.0, -0.6), (3.6, -1.2),
                    (3.2, -4.0), (2.4, -6.8), (1.6, -8.6), (1.3, -9.6)]
 BADGE_GOAT_EYE = [(1.4, -2.0), (2.6, -1.5), (2.7, -2.3), (1.7, -2.6)]
 LEVER_T = 16.0                  # lever thickness, front to back, at the cam foot where the magnet is glued (measured)
