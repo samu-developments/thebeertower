@@ -11,7 +11,7 @@ strip, next to how loud the room is, and turns both into a "mood" score: quiet, 
 **One fisheye camera, pointing straight up, in the top cover: the "goat cam".**
 
 - A XIAO ESP32-S3 Sense board with a 220° fisheye OV5640 camera, a small LiPo cell and a switch, all inside a
-  taller version of the [top cover](06-top-cover.md). The lens looks up through the **O** of "GOAT", and the goat's
+  taller version of the [top cover](06-top-cover.md). The lens looks up from a short pod in the middle of the cover, and the goat's
   eye glows red whenever the camera has power.
 - A 220° lens pointing up sees the ceiling and the whole ring round the tower, down to about 20° below level. The
   top of the tower is the highest point on the table (about 580 mm above it), so nothing on the tower blocks the
@@ -66,8 +66,15 @@ lens.
 - The cover grows from 22 mm to about 40 mm tall (`COVER_H`), still Ø146.5, so the board, cell and switch fit in a
   closed compartment above the clear tube. A floor plate seals it from the beer below, so condensation from the
   cold tube stays out.
-- The lens pokes up about 5 mm through the **O** of "GOAT" (36 mm off centre). From there the rounded cover edge
-  only hides the view below about 8° under level, well clear of the faces.
+- The lens sits in the middle of the cover, on a slim pod (about Ø25 mm) that holds it about 15 mm above the flat
+  top. The lens can see 20° below level, but the cover's own edge hides anything below the line from the lens to
+  that edge: with the edge 69 mm out and the lens 15 mm up, that's about 12° below level, the same all round.
+- That covers seated people. Their heads are about 100 mm below the top of the tower (about 580 mm above the
+  table against about 450-500 mm), which is 11° below level at 0.5 m away, 6° at 1 m and 3° at 2 m. Someone
+  leaning right next to the tower drops out below the edge.
+- Off centre doesn't work: a lens 5 mm up through the **O** of "GOAT" (36 mm off centre) would be cut off below
+  about 3° on the far side, where the cover edge is 109 mm away, and miss people sitting across from it.
+- The goat and "GOAT" stay on the top, round the pod. The goat may need to shrink or move up a little to clear it.
 - The goat's eye becomes a small light pipe: a hole under the white inlay with the red LED behind it. The thin white
   inlay glows red when the camera is on.
 - The XIAO's USB-C comes out through the skirt next to the thumbnail notch for charging, and the slide switch sits
@@ -187,7 +194,7 @@ faces the right way. That's saved on the tower.
 ## Still to decide
 
 - Whether a 40 mm tall cover is all right next to the goat design, or whether the camera gets a separate small pod.
-- Fisheye listing, and whether its lens and cable fit the **O**.
+- Fisheye listing, and the pod size it needs. A taller pod sees lower (20 mm up: about 16° below level).
 - The update rate (10 s gives a lively page, 30 s a full day of battery).
 - Whether the mood should also drive the lights, for example the logos turning from amber to party colours as the
   score climbs.
