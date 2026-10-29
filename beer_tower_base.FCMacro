@@ -50,14 +50,17 @@ GROOVE_W = 11.0                 # the grooves are 11 mm across at the collar sur
 GROOVE_ARC = 120.0              # ... and a third of a circle, not a half (user, 2026-10-27)
 GROOVE_R = GROOVE_W / 2.0 / math.sin(math.radians(GROOVE_ARC / 2.0))   # 6.35
 GROOVE_SET = GROOVE_R * math.cos(math.radians(GROOVE_ARC / 2.0))      # circle centre outside the collar surface, 3.2
-KEY_FIT = 1.0                   # the round key ribs are this much smaller in radius than the grooves (0.5, then 0.75, were too
-                                # tight on the fit test prints of 2026-10-27 and 2026-10-29)
+KEY_FIT = 0.4                   # the round key ribs are this much smaller in radius than the grooves: 0.4 mm gap at the flanks.
+                                # User 2026-10-29: the ring with 1.0 fitted but twisted side to side. The tips can't bind on the
+                                # groove bottom, they are clipped flat by KEY_DEPTH.
 KEY_DEPTH = 1.5                 # ribs stand at most this far in from the collar surface (tips clipped at r = COLLAR_D / 2 - KEY_DEPTH):
                                 # shallow ribs give room for a slightly tapered collar (user felt it binding above ~15 mm,
                                 # 2026-10-29); the grooves are full depth all the way up (user)
 KEY_H = SOCKET_DEPTH            # key ribs run the full socket height, since the grooves do too
 KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guides the tower in
-TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
+TAP_FROM_NOTCH_DEG = 45.0       # angle from a notch centre to the tap, CCW seen from above. Measured with the fit test ring on
+                                # 2026-10-29: the tap points midway between two grooves. With 4 identical ribs, +45 and -45 give
+                                # the same rib set; the sign only changes which groove is called the first one.
                                 # The tower fits in NOTCH_COUNT orientations, so only 0 .. 360 / NOTCH_COUNT matters;
                                 # always seat it the same way round (tap over the cup marker).
 TOWER_D_BOT = 140.0             # the green shell tapers from this just above the collar ... (measured 141, photo scan 139.2:

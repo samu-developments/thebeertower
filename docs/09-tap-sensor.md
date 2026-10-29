@@ -33,7 +33,7 @@ the tap, so it can't be fitted without taking the tap apart.
 | Where | What | Parameters |
 |---|---|---|
 | `tap_sensor_arm` | A 40 × 30 mm pad curved to the Ø139 clear tube (the tap comes out through a window in the green shell, so the pad sits in that window), with an arm out to 86.5 mm from the tower axis. The pad's bottom edge is notched round the shank seal. The sensor drops into a pocket at the tip, flat (marked) face toward the lever, legs down into a 3.5 mm wire channel under the arm. | `SENSOR_*`, `ARM_*`, `PAD_*`, `HALL_*`, `SEAL_*` |
-| Cup | A 3.5 × 2.5 mm channel down the socket wall and across the floor to the Ø6 hole in the middle of the floor, in the uplight pocket. It sits next to the tap (the macro prints the angle, −22° with `TAP_FROM_NOTCH_DEG` 0), clear of the key ribs and the bearing inserts. The tower collar covers it. | `SENSOR_WIRE_*`, `SLIP_WIRE_HOLE_D` |
+| Cup | A 3.5 × 2.5 mm channel down the socket wall and across the floor to the Ø6 hole in the middle of the floor, in the uplight pocket. It sits next to the tap (the macro prints the angle, −22° with `TAP_FROM_NOTCH_DEG` 45), clear of the key ribs and the bearing inserts. The tower collar covers it. | `SENSOR_WIRE_*`, `SLIP_WIRE_HOLE_D` |
 | Cup floor, underside | A Ø24.4 × 1.5 mm pocket for the slip ring flange. The ring hangs down through the bearing and the hole in the column top. | `SLIP_FLANGE_*` |
 | LED post | A slotted socket on the cap. The key on the slip ring's rotor drops into its slots, so the rotor stays still while the housing turns with the cup. | `SLIP_SOCKET_*`, `SLIP_TAB_W` |
 | `slip_ring_key` | A sleeve glued on the rotor stub, with two tabs. | `SLIP_ROTOR_*`, `SLIP_KEY_WALL` |

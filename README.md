@@ -60,7 +60,6 @@ Print the fit test rings first.
 ## Still to measure
 
 - The bearing (`BEARING_*` and the screw-hole circles).
-- The tap direction, using the fit test ring (`TAP_FROM_NOTCH_DEG`).
 - The slip ring (`SLIP_*`).
 - The load cells (`LOAD_CELL_*`): length and thread positions.
 

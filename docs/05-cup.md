@@ -12,7 +12,7 @@ bed.
   `SOCKET_CLEARANCE`).
 - **Keys:** 4 ribs running the full height of the socket wall (`NOTCH_COUNT`, `KEY_*`), matching the 4 grooves on
   the collar. The grooves are a third of a circle, 11 mm across and about 3.2 mm deep (`GROOVE_W`,
-  `GROOVE_ARC`), so the ribs are the same arc, 1 mm smaller in radius (`KEY_FIT`), with their tips cut flat 1.5 mm
+  `GROOVE_ARC`), so the ribs are the same arc, 0.4 mm smaller in radius (`KEY_FIT`), with their tips cut flat 1.5 mm
   in from the collar surface (`KEY_DEPTH`). Each has a sloped top that guides the tower in. The grooves are full depth
   all the way up, but the collar seemed to bind above ~15 mm, so the shallow ribs and the wide bore leave room for a
   collar that widens slightly (to about Ø108) toward the shoulder. The tower can go in 4 ways, so always seat it with
@@ -76,5 +76,7 @@ tap marker. It has no floor, so it tests the whole collar, not just its bottom. 
 supports). Slide it over the collar from the bottom, chamfered side first (`TEST_CHAMFER` is the lead-in on the bore
 and rib edges), with the four ribs in the collar grooves, and push it all the way up to the shoulder. It should slide
 smoothly the whole way without binding or rocking; if not, adjust `SOCKET_CLEARANCE` or `KEY_*`. The V-notch is a
-slot through the full height of the outer wall over a rib, so it marks the same groove either way up. Read the angle
-from the V-notch to the tap, counter-clockwise seen from above, and put it in `TAP_FROM_NOTCH_DEG`.
+slot through the full height of the outer wall at the cup marker, so it shows either way up. The angle from a groove
+to the tap, counter-clockwise seen from above, goes in `TAP_FROM_NOTCH_DEG`. It was measured on 2026-10-29: the tap
+points midway between two grooves, so it is 45 and the notch sits midway between two ribs; with the ring on, the tap
+should line up with the notch.
