@@ -384,9 +384,9 @@ SLIP_SOCKET_WALL = 1.6
 SLIP_FIT = 0.3
 
 # Fit test ring (no floor: it slides along the whole collar)
-TEST_H = 3.4                    # 17 layers at 0.2 (user 2026-10-27, saves filament)
+TEST_H = 1.6                    # 8 layers at 0.2 (user: 3.4 on 2026-10-27, halved 2026-10-29, saves filament and time)
 TEST_WALL = 5.0
-TEST_CHAMFER = 1.0              # 45 deg lead-in on the bore and rib edges at the bottom (bed) face
+TEST_CHAMFER = 0.6              # 45 deg lead-in on the bore and rib edges at the bottom (bed) face; leaves 1 mm straight
 
 # ----------------------------------------------------------------------------------------------
 # Derived heights

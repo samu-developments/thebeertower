@@ -71,7 +71,7 @@ is measured; the macro checks that too.
 
 ## Fit test ring
 
-`fit_test_ring` is a 3.4 mm tall slice of the socket (`TEST_H`) with the same key ribs and a V-notch in place of the
+`fit_test_ring` is a 1.6 mm tall slice of the socket (`TEST_H`) with the same key ribs and a V-notch in place of the
 tap marker. It has no floor, so it tests the whole collar, not just its bottom. Print it first, chamfered face down (no
 supports). Slide it over the collar from the bottom, chamfered side first (`TEST_CHAMFER` is the lead-in on the bore
 and rib edges), with the four ribs in the collar grooves, and push it all the way up to the shoulder. It should slide
