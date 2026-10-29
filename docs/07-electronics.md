@@ -42,7 +42,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
   sound hole over the Ø2 mm hole in the wall. Its lead plugs into the ESP32 before the column goes on.
 - **Load cells:** three bars on the seat floor of the foot, under the column's waist, at 105°, 255° and 337.5°.
 - **HX711:** flat on the post at 270°, opposite the ESP32, from just above the foot to about 60 mm up.
-- **Halo strip:** in the slot in the halo underside, LEDs facing in. Its 4-wire lead goes down through the Ø5 wire
+- **Halo strip:** in the slot in the halo underside, LEDs facing out. Its 4-wire lead goes down through the Ø5 wire
   hole at 90° in the column top and plugs into the ESP32's lead before the column goes on.
 - **Glass position switches:** in pockets in the halo underside, at the column top. Their 5-wire lead runs down
   the inside of the column wall and plugs into the ESP32 before the column goes on.
@@ -104,8 +104,8 @@ each logo has a light box with 5 LEDs behind it. The cup side is in [cup](05-cup
 The clear halo ring round the bearing glows from a strip inside it. The halo side is in
 [halo ring and bearing](04-halo-and-bearing.md#halo-light).
 
-- **Strip:** 26 LEDs of 5 mm wide WS2812B (60/m), on its edge in a slot in the halo, LEDs facing in so the
-  light scatters through the halo and it glows evenly, with no bright spot per LED.
+- **Strip:** 26 LEDs of 5 mm wide WS2812B (60/m), on its edge in a slot in the halo, LEDs facing out through a
+  1.25 mm skin. Each LED shows as a soft spot.
 - **Data:** first in the chain, LEDs 0-25 on GPIO4. Its DOUT goes to the slip ring's data circuit, so the cup LEDs
   follow on the same pin with no second resistor. If the halo lead is unplugged, the cup LEDs go dark too, since
   their data passes through it.

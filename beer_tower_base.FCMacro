@@ -5,7 +5,7 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - foot    : trefoil foot with goat-head inlays, ballast pockets, column seat and LED post
   - plate   : glass plate in the lobe gap under the tap, bolted into a recess under the foot
   - column  : twisted, fluted hourglass column (printed upside down)
-  - halo    : translucent white ring hiding the bearing gap; glows evenly from an LED strip inside it facing in,
+  - halo    : translucent white ring hiding the bearing gap; lit by an LED strip inside it facing out through a thin skin,
               holds the fixed detent magnets and the three hall switches that tell the ESP32 which glass position the tap is at
   - cup     : rotating socket the tower collar drops into, LED ring in the floor, goat + CAPRA logos lit from behind
   - fit test: bottomless slice of the socket that slides along the collar, for checking fit and key alignment
@@ -237,19 +237,19 @@ POS_HOLE_D = 5.0                # the A3144 passes through it edgeways
 LED_WIRE_D = 5.0                # halo strip lead (4 x 22 AWG silicone, ~1.6 each, bundle ~3.9) down into the column
 LED_WIRE_POS_R = 57.0
 # Halo light: 5 mm wide WS2812B strip (60/m, 2020 LEDs) standing on its edge like a band in a slot inside the halo,
-# LEDs facing IN toward the axis: the strip's back lies against the outer slot wall and the LEDs shine into the
-# halo body, so the light scatters through ~6 mm of plastic and the whole ring glows evenly instead of showing a
-# spot per LED. Print the halo in translucent white PETG with 100% infill (or all walls), so no infill pattern
-# shows. The slot is open at the halo underside: the strip goes in from below before the halo is glued down. Its
+# LEDs facing OUT through a ~1.25 mm outer skin. A strip bent into a circle springs outward, so the LED tips press
+# on the outer slot wall and the PCB rides HALO_LED_CHIP_H inside it, clear of the inner wall: no glue needed. The
+# thin skin shows a soft spot per LED (accepted); print the halo in translucent white PETG so the skin diffuses
+# them. The slot is open at the halo underside: the strip goes in from below before the halo is glued down. Its
 # ends meet at HALO_LED_FEED_ANGLE, where 4 wires (5 V, GND, DIN, and DOUT back down to the slip ring data circuit)
 # drop into a groove in the column top that runs in to the LED wire hole. The halo strip is first in the data chain.
-HALO_LED_SLOT_RI = 69.2         # 1 mm outside the switch pockets (r 68.2); under the detent magnet pockets (r 69.6,
-                                # top 3.1 mm only), with 1.8 mm of plastic between
-HALO_LED_SLOT_W = 2.2           # strip PCB + 2020 LED, with room to slide in
+HALO_LED_SLOT_RI = 69.8         # 1.6 mm outside the switch pockets (r 68.2); just outside the detent magnet pockets
+                                # (r 69.6), which are only in the halo's top 3.1 mm, well above the slot
+HALO_LED_SLOT_W = 2.2           # strip PCB + 2020 LED, with room to slide in; outer skin to COLUMN_R_END 1.25 mm
 HALO_LED_STRIP_W = 5.0
 HALO_LED_SLOT_H = HALO_LED_STRIP_W + 0.5
-HALO_LED_PCB_T = 0.3            # strip PCB; the bent strip springs out and lies with its back on the outer slot wall
-HALO_LED_CHIP_H = 0.9           # 2020 LED height over the PCB, facing in
+HALO_LED_PCB_T = 0.3            # strip PCB; the bent strip springs out, so it rides on its LED tips, PCB off the inner wall
+HALO_LED_CHIP_H = 0.9           # 2020 LED height over the PCB, facing out, tips on the outer slot wall
 HALO_LED_PITCH = 1000.0 / 60
 HALO_LED_JOINT = 10.0           # strip left out at the feed for the solder joints, where the ends meet
 HALO_LED_FEED_ANGLE = 90.0      # over the LED wire hole
@@ -397,7 +397,8 @@ Z_PLATE = Z_COL_TOP - PLATE_T
 Z_POST_TOP = Z_PLATE - LED_RING_H - 0.5
 HALO_H = BEARING_GAP - HALO_CLEARANCE + HALO_SEAT
 HALO_LED_SLOT_RO = HALO_LED_SLOT_RI + HALO_LED_SLOT_W
-HALO_LED_R = HALO_LED_SLOT_RO - HALO_LED_PCB_T / 2.0   # strip PCB mid radius, which sets the length round the slot
+HALO_LED_R = HALO_LED_SLOT_RO - HALO_LED_CHIP_H - HALO_LED_PCB_T / 2.0   # strip PCB mid radius (LED tips on the outer wall),
+                                                                         # which sets the length round the slot
 HALO_LEDS = int((2.0 * math.pi * HALO_LED_R - HALO_LED_JOINT) / HALO_LED_PITCH)
 CUP_H = CUP_FLOOR + SOCKET_DEPTH
 LOBE_ANGLES = [i * 360.0 / 3 for i in range(3)]
@@ -1602,7 +1603,7 @@ def main():
         "Glass position switches at {} deg, marker magnet {:.1f} mm above them.\n".format(
             ", ".join("{:.0f}".format(a % 360.0) for a in position_angles()), POS_SKIN + HALO_CLEARANCE))
     App.Console.PrintMessage(
-        "Halo light: {} LEDs facing in, on edge in a slot r {:.1f}-{:.1f} mm, {:.1f} mm tall, {:.2f} mm outer skin, "
+        "Halo light: {} LEDs facing out, on edge in a slot r {:.1f}-{:.1f} mm, {:.1f} mm tall, {:.2f} mm outer skin, "
         "lead at {:.0f} deg.\n".format(HALO_LEDS, HALO_LED_SLOT_RI, HALO_LED_SLOT_RO, HALO_LED_SLOT_H,
                                      COLUMN_R_END - HALO_LED_SLOT_RO, HALO_LED_FEED_ANGLE))
     App.Console.PrintMessage(

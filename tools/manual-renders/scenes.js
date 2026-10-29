@@ -53,25 +53,25 @@ const LBL2 = [
   { t: "logos go through the green:\nwhite face, clear behind", p: pol(73.3, 252, 190), dx: -20, dy: -170 },
 ];
 const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
-// halo strip lead: its ends meet at 90 deg (gap 84.2-95.8); 3 wires from the DIN end, data out from the other,
-// soldered on the strip's inner (LED) face, down the notch and the column top groove to the wire hole at r 57
+// halo strip lead: its ends meet at 90 deg (gap 85.0-95.0); 3 wires from the DIN end, data out from the other,
+// soldered on the strip's outer (LED) face, round its end, down the notch and the column top groove to the wire hole at r 57
 const haloLead = (dz = 0) => [[RED, -0.9, 0.4], [BLK, 0, 0.4], [YEL, 0.9, 0.4], [YEL, 0, -0.4]].map(([c, s, side]) => ({
   c, r: 0.75, pts: side > 0
-    ? [pol(70.4, 84.6, 141.5 + dz), pol(69.9, 86.5, 140 + dz), pol(66, 89.2 + s * 0.6, 138 + dz), pol(58, 90 + s * 0.6, 137.6 + dz), pol(57.4, 90 + s * 0.6, 128 + dz)]
-    : [pol(70.4, 95.4, 141.5 + dz), pol(69.9, 93.5, 140 + dz), pol(66, 90.8, 139 + dz), pol(58, 90.4, 139 + dz), pol(56.6, 90.4, 128 + dz)],
+    ? [pol(71.4, 84.6, 141.5 + dz), pol(69.9, 86.5, 140 + dz), pol(66, 89.2 + s * 0.6, 138 + dz), pol(58, 90 + s * 0.6, 137.6 + dz), pol(57.4, 90 + s * 0.6, 128 + dz)]
+    : [pol(71.4, 95.4, 141.5 + dz), pol(69.9, 93.5, 140 + dz), pol(66, 90.8, 139 + dz), pol(58, 90.4, 139 + dz), pol(56.6, 90.4, 128 + dz)],
 }));
 
 // halo close-up: export.py cuts column, halo and strip through the halo LED nearest the first detent magnet
-// (HALO_SEC in info.json, 64.1 deg) and keeps a wedge on the higher-angle side; the camera looks at the cut face
+// (HALO_SEC in info.json, 64.8 deg) and keeps a wedge on the higher-angle side; the camera looks at the cut face
 // with the axis to the left
-const HSEC = 64.1;
-const halosec = (fov = 8) => ({ fov, ...cam(pol(68, HSEC, 142), 260, HSEC - 64, 12),
+const HSEC = 64.8;
+const halosec = (fov = 8) => ({ fov, ...cam(pol(69.5, HSEC, 142), 260, HSEC - 64, 12),
   parts: [P("column_body_sec", G), P("halo_ring_sec", HW), P("halo_strip_sec", 0x2b2b2b), P("halo_chips_sec", 0xfff6d0, { glow: 1 }),
           P("halo_light_sec", 0xffd04a, { op: 0.4, glow: 1 })] });
 const HALOSEC_LBL = [
-  { t: "LED strip: back on the outer\nwall, LEDs shine in", p: pol(70.7, HSEC, 141.8), dx: 40, dy: 170 },
-  { t: "1.85 mm outer skin", p: pol(72.3, HSEC, 146), dx: 40, dy: -150 },
-  { t: "light scatters through\nthe white PETG", p: pol(66, HSEC, 145), dx: -40, dy: -160 },
+  { t: "LED strip: LEDs face out,\ntips on the outer wall", p: pol(71.0, HSEC, 141.0), dx: 30, dy: 170 },
+  { t: "1.25 mm outer skin", p: pol(72.6, HSEC, 144), dx: 40, dy: -150 },
+  { t: "light out through\nthe skin: a soft\nspot per LED", p: pol(75.0, HSEC, 141.5), dx: 20, dy: 110 },
   { t: "column top", p: pol(60, HSEC, 140), dx: -60, dy: 150 },
 ];
 
@@ -153,10 +153,10 @@ export const SCENES = {
     ],
   },
 
-  // 2c. Halo light: 5 mm strip on its edge in a slot in the halo underside, LEDs facing in
+  // 2c. Halo light: 5 mm strip on its edge in a slot in the halo underside, LEDs facing out
   haloleds: {
     w: 1500, h: 650, panels: [
-      { rect: [0, 0, 500, 650], caption: "Halo underside: strip on edge, LEDs in", ...cam([0, 0, 145], 420, -90, -62),
+      { rect: [0, 0, 500, 650], caption: "Halo underside: strip on edge, LEDs out", ...cam([0, 0, 145], 420, -90, -62),
         parts: [P("halo_ring", HW, { op: 0.6 }), P("magnets_halo", MAG, { metal: 1 }), P("pos_switches", HL, {}), ...haloStrip()],
         labels: [{ t: "26 LEDs, 5 mm strip,\npushed into the slot", p: pol(71.3, 200, 141), dx: 90, dy: 60 },
                  { t: "ends meet at 90°:\nsolder the lead here", p: pol(71, 90, 141), dx: -60, dy: -60 },
@@ -294,7 +294,7 @@ export const SCENES = {
         parts: [...column(), ...off(halo(), [0, 0, 40])],
         labels: [{ t: "halo ring (translucent white)", p: pol(70, 20, 200), dx: -30, dy: -130 },
                  { t: "magnets on top", p: pol(66.5, 300, 205), dx: 40, dy: 80 },
-                 { t: "LED strip already in its slot,\nLEDs facing in", p: pol(71, 230, 182), dx: 40, dy: 230 },
+                 { t: "LED strip already in its slot,\nLEDs facing out", p: pol(71, 230, 182), dx: 40, dy: 230 },
                  { t: "glue into this groove", p: pol(66, 330, 155), dx: -60, dy: 150 }] },
       { rect: [560, 0, 840, 900], caption: "Cup upside down: slip ring, then bearing outer ring", fov: 26,
         ...cam([0, 0, -130], 820, -70, 40),

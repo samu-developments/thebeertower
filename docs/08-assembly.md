@@ -19,7 +19,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `foot_body` + `foot_inlay` | green + white | 1 | Flat side down, thick bridges on. See [foot](01-foot.md). |
 | `glass_plate` | green | 3 | The same STL three times. |
 | `column_body` | green | 1 | Upside down, top plate on the bed. |
-| `halo_ring` | translucent white | 1 | 100% infill, so it glows evenly. |
+| `halo_ring` | translucent white | 1 | 100% infill, so no infill pattern shows when lit. |
 | `cup_body` + `cup_inlay` + `cup_glow` | green + white + clear | 1 | Floor on the bed. |
 | `tap_sensor_arm` | green | 1 | Upright as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
@@ -267,8 +267,8 @@ With the base still upside down:
    face up, legs toward the middle and the lead in the groove. A dot of hot glue holds it.
    **Halo strip:** cut 26 LEDs from the 5 mm strip. Solder the halo lead to it, DIN, 5V and GND to the input end and
    the DOUT wire to the output end, so both ends meet over the wire groove at 90°. Stand the strip on its edge in the
-   slot in the halo underside, LEDs facing **in** (toward the middle), and push it all the way round. A few dabs of hot glue on the back
-   hold it. Switch on and check that the halo lights before gluing.
+   slot in the halo underside, LEDs facing **out**, and push it all the way round. It springs out against the outer wall and holds
+   itself there. Switch on and check that the halo lights before gluing.
    **Halo:** glue the clear halo ring into the groove round the column top, magnets up and the switch pockets over
    the holes. Use a thin bead of epoxy in the groove and keep it off the top face, which has to stay 0.6 mm below the
    cup. Keep epoxy out of the lead grooves.
