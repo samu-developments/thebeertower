@@ -1,7 +1,7 @@
 # 10. ESP32 setup
 
 The Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM) runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
-[`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the 12-LED uplight ring and gives you an app
+[`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the halo strip, the uplight ring and the logo LEDs and gives you an app
 and a web page for colours and effects. The usermod reads the tap sensor, makes the light follow the pour and plays
 a sound through the speaker when the lever is pulled. WLED's AudioReactive usermod, built in as well, reads the
 microphone so the light can follow music ([music mode](12-music.md)).
@@ -81,17 +81,18 @@ for ESP32-S3 straight from Chrome (pick the 16 MB build). It has no `tap_pour`, 
 |---|---|---|
 | LED type | WS281x | The ring is WS2812B. |
 | Colour order | GRB | WS2812 standard. If red and green are swapped, this is wrong. |
-| Length | 27 | The uplight ring (12), then the logo strips in the cup (3 × 5). |
+| Length | 53 | The halo strip (26), then the uplight ring (12), then the logo strips in the cup (3 × 5). |
 | GPIO | 4 | The data pin. |
 | Automatic brightness limiter | On | |
-| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 27 LEDs at full white could draw about 1.6 A. |
+| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 53 LEDs at full white could draw about 3 A. |
 | Apply preset at boot | 1 | The "Idle" preset from step 6. Set it once the preset exists. |
 
-Save. The ring and the logos should light up, and the colour wheel on the main page should change them.
+Save. The halo, the ring and the logos should light up, and the colour wheel on the main page should change them.
 
-Then split the strip into two segments on the main page, under **Segments**: segment 0 from LED 0 to 12 (the
-uplight; WLED's stop number is one past the last LED) and segment 1 from 12 to 27 (the logos). Name them "Uplight"
-and "Logos". Each can now have its own colour, effect and brightness, and the presets below store both. A steady warm
+Then split the strip into three segments on the main page, under **Segments**: segment 0 from LED 0 to 26 (the
+halo; WLED's stop number is one past the last LED), segment 1 from 26 to 38 (the uplight) and segment 2 from 38 to
+53 (the logos). Name them "Halo", "Uplight" and "Logos". Each can now have its own colour, effect and brightness,
+and the presets below store all three. Keep the halo as segment 0: the beer level gauge draws on it. A steady warm
 white or amber on the logos at about half brightness looks best and leaves the current budget to the uplight.
 
 ## 5. Calibrate the tap sensor

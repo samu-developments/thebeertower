@@ -123,11 +123,18 @@
   <text x="1170" y="150" class="s">12 × WS2812, in the cup floor</text>
   <text x="1116" y="174" class="pin">5V</text><text x="1116" y="194" class="pin">GND</text><text x="1116" y="214" class="pin">DIN</text>
   <text x="1188" y="242" class="pin">5V</text><text x="1234" y="242" class="pin">GND</text><text x="1284" y="242" class="pin">DOUT</text>
-  <!-- capacitor, across LED 5V and GND at the slip ring socket -->
-  <line x1="836" y1="478" x2="864" y2="478" stroke="#333" stroke-width="3"/>
-  <path d="M 836 488 Q 850 483 864 488" stroke="#333" stroke-width="3" fill="none"/>
-  <text x="760" y="512" class="s">1000 µF 16 V</text>
-  <text x="760" y="526" class="s">at the socket</text>
+  <!-- halo strip, in the slot inside the translucent white halo ring, LEDs facing in: first in the LED data chain -->
+  <rect class="box" x="680" y="290" width="210" height="100"/>
+  <text x="688" y="320" class="pin">5V</text><text x="688" y="360" class="pin">GND</text>
+  <text x="732" y="314" class="t">Halo strip</text>
+  <text x="732" y="334" class="s">26 × WS2812B 2020,</text>
+  <text x="732" y="350" class="s">in the halo, facing in</text>
+  <text x="760" y="382" class="pin">DIN</text><text x="836" y="382" class="pin">DOUT</text>
+  <!-- capacitor, across the LED 5V and GND at the halo lead's plug -->
+  <line x1="631" y1="330" x2="659" y2="330" stroke="#333" stroke-width="3"/>
+  <path d="M 631 340 Q 645 335 659 340" stroke="#333" stroke-width="3" fill="none"/>
+  <text x="482" y="330" class="s">1000 µF 16 V</text>
+  <text x="482" y="346" class="s">at the halo plug</text>
   <!-- resistor -->
   <rect x="700" y="436" width="60" height="18" rx="3" fill="#e8d9b5" stroke="#333"/>
   <text x="704" y="430" class="s">330 Ω</text>
@@ -165,12 +172,15 @@
   <!-- ground -->
   <path class="w k" d="M 570 228 L 595 228 L 595 548 L 580 548"/>
   <path class="w k" d="M 595 530 L 920 530 L 920 560" style="stroke-width:2.5"/>
-  <!-- cap across LED 5V/GND at the slip ring socket -->
-  <path class="w r" d="M 850 460 L 850 478" style="stroke-width:2"/>
-  <path class="w k" d="M 850 488 L 850 530" style="stroke-width:2"/>
-  <!-- data -->
+  <!-- halo strip power from the rail, with the cap across it at the plug -->
+  <path class="w r" d="M 610 315 L 680 315"/>
+  <path class="w k" d="M 595 355 L 680 355" style="stroke-width:2.5"/>
+  <path class="w r" d="M 645 315 L 645 330" style="stroke-width:2"/>
+  <path class="w k" d="M 645 340 L 645 355" style="stroke-width:2"/>
+  <!-- data: GPIO4 -> 330 ohm -> halo DIN, halo DOUT -> slip ring data circuit -> ring -> logos -->
   <path class="w y" d="M 580 628 L 625 628 L 625 445 L 700 445"/>
-  <path class="w y" d="M 760 445 L 935 445 L 935 560"/>
+  <path class="w y" d="M 760 445 L 775 445 L 775 390"/>
+  <path class="w y" d="M 855 390 L 855 420 L 935 420 L 935 560"/>
   <!-- all LEDs through 3 slip ring circuits: ring in the cup floor, logos chained after it -->
   <path class="w r" d="M 955 560 L 955 170 L 1110 170"/>
   <path class="w k" d="M 970 560 L 970 190 L 1110 190" style="stroke-width:2.5"/>
@@ -213,6 +223,7 @@
     <line x1="690" y1="0" x2="720" y2="0" class="w g"/><text x="728" y="5" class="s">I2S mic</text>
     <line x1="810" y1="0" x2="840" y2="0" class="w c"/><text x="848" y="5" class="s">scale data</text>
   </g>
+  <text x="1010" y="1061" class="s">LED chain on GPIO4: 26 halo + 12 ring + 15 logos = 53</text>
 </svg></div>
 <script>document.title = "done";</script>
 </body></html>

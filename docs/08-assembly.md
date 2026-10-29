@@ -19,7 +19,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `foot_body` + `foot_inlay` | green + white | 1 | Flat side down, thick bridges on. See [foot](01-foot.md). |
 | `glass_plate` | green | 3 | The same STL three times. |
 | `column_body` | green | 1 | Upside down, top plate on the bed. |
-| `halo_ring` | clear | 1 | |
+| `halo_ring` | translucent white | 1 | 100% infill, so it glows evenly. |
 | `cup_body` + `cup_inlay` + `cup_glow` | green + white + clear | 1 | Floor on the bed. |
 | `tap_sensor_arm` | green | 1 | Upright as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
@@ -56,6 +56,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - USB-C 5 V charge/boost module (the Type-C 5V 2A module on the buy list)
 - 2× protected 18650 cells and a 2-cell **parallel** holder
 - 12-LED WS2812 ring
+- For the halo light: 26 LEDs (about 45 cm) of 5 V WS2812B strip, 60 LEDs/m, **5 mm wide**, bare (IP30), and a
+  4-pin plug and socket. See [halo light](04-halo-and-bearing.md#halo-light).
 - For the glowing logos: 15 LEDs (25 cm) of 5 V WS2812B strip, 60 LEDs/m, 10 mm wide, bare (IP30), plus a roll of
   aluminium tape. See [cup](05-cup.md#glowing-logos).
 - Mini toggle switch (6 mm thread), 330 Ω resistor, 1000 µF 16 V capacitor
@@ -142,8 +144,10 @@ battery socket empty; power comes from the charger module.
 | Switch, outer pin | ESP32 5V | Red |
 | Charger 5V− | ESP32 GND | Black |
 | ESP32 3V3, GND, GPIO3 | Slip ring socket (6-pin, female), pins 1-3, about 25 cm | 3-core |
-| ESP32 GPIO4, 5V, GND | 330 Ω resistor, then slip ring socket pins 4-6 (data, 5 V, GND), about 25 cm | 3-core, resistor close to the ESP32, for all the LEDs |
-| 1000 µF capacitor | Across socket pins 5 and 6 (LED 5V and GND), at the socket | Long leg (+) to 5V, heat-shrink over it |
+| ESP32 GPIO4, 5V, GND | 330 Ω resistor, then the halo socket (4-pin, female) DIN, 5 V, GND, about 20 cm | Resistor close to the ESP32, for all the LEDs |
+| Halo socket DOUT, 5V, GND | Slip ring socket pins 4-6 (data, 5 V, GND), about 25 cm | 3-core. The cup LEDs get their data from the halo strip's DOUT |
+| 1000 µF capacitor | Across the halo socket's 5V and GND | Long leg (+) to 5V, heat-shrink over it |
+| 4-pin plug | Halo lead: DIN, 5V, GND, DOUT, about 30 cm, up through the column top | Thin 4-core, 22 AWG for 5V and GND |
 | Switched 5 V and GND | Amp Vin and GND | Red / black, from the ESP32's 5V and GND pins |
 | ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
 | Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
@@ -221,7 +225,10 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    Stick the module onto the flat spot inside the wall at the waist, opposite the speaker, with the module's tiny
    sound hole over the Ø2 mm hole in the wall. Plug its 5-pin lead into the ESP32's lead. See
    [music mode](12-music.md).
-5. **Glass position switches:** from inside, push each switch edgeways up through one of the three Ø5 holes in the
+5. **Halo lead:** from inside, push the 4-wire halo lead up through the Ø5 wire hole at 90° in the column top and
+   lay it in the groove running out from it, with a strip of tape. Plug it into the ESP32's halo socket, leaving it
+   slack.
+   **Glass position switches:** from inside, push each switch edgeways up through one of the three Ø5 holes in the
    column top (beside the halo groove) and lay it flat in the short groove next to the hole, where it sits below the
    surface, so the base can stand on the column top in the next steps. A strip of tape holds it. Plug the 5-pin lead
    into the ESP32's lead, leaving it slack like the others.
@@ -258,6 +265,10 @@ With the base still upside down:
 1. **Glass position switches:** take the tape off the three switches parked in the column top. Set the halo ring
    over the groove with a switch pocket over each hole, and push each switch up into its pocket from below, marked
    face up, legs toward the middle and the lead in the groove. A dot of hot glue holds it.
+   **Halo strip:** cut 26 LEDs from the 5 mm strip. Solder the halo lead to it, DIN, 5V and GND to the input end and
+   the DOUT wire to the output end, so both ends meet over the wire groove at 90°. Stand the strip on its edge in the
+   slot in the halo underside, LEDs facing **in** (toward the middle), and push it all the way round. A few dabs of hot glue on the back
+   hold it. Switch on and check that the halo lights before gluing.
    **Halo:** glue the clear halo ring into the groove round the column top, magnets up and the switch pockets over
    the holes. Use a thin bead of epoxy in the groove and keep it off the top face, which has to stay 0.6 mm below the
    cup. Keep epoxy out of the lead grooves.

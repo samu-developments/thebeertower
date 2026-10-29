@@ -97,6 +97,18 @@ for dy in (-1.27, 0.0, 1.27):
     sw = sw.fuse(Part.makeBox(1.6, 0.45, 0.4, Vec(MAGNET_POS_R - 3.1, dy - 0.22, sw_top - 1.0)))
     sw = sw.fuse(Part.makeBox(0.45, 0.45, sw_top - Z_COL_TOP + 0.5, Vec(MAGNET_POS_R - 3.1, dy - 0.22, Z_COL_TOP - 1.5)))
 hw["pos_switches"] = fuse_all([rotated(sw, a) for a in position_angles()])
+# halo LED strip standing on its edge in the halo slot, back on the outer slot wall, LEDs facing in toward the axis;
+# its ends meet at the feed angle
+z_halo0 = Z_COL_TOP - HALO_SEAT
+halo_pcb_ri = HALO_LED_R - HALO_LED_PCB_T / 2
+halo_span = HALO_LEDS * HALO_LED_PITCH / HALO_LED_R * 180 / math.pi
+halo_band = ring(HALO_LED_R + HALO_LED_PCB_T / 2, halo_pcb_ri, HALO_LED_STRIP_W, z_halo0).common(
+    Part.makeCylinder(HALO_LED_R + 1, HALO_LED_STRIP_W, Vec(0, 0, z_halo0), Vec(0, 0, 1), halo_span))
+hw["halo_strip"] = rotated(halo_band, HALO_LED_FEED_ANGLE + (360.0 - halo_span) / 2)
+hw["halo_chips"] = fuse_all([rotated(Part.makeBox(HALO_LED_CHIP_H, 2.0, 2.0,
+                                                  Vec(halo_pcb_ri - HALO_LED_CHIP_H, -1.0, z_halo0 + HALO_LED_STRIP_W / 2 - 1.0)),
+                                     HALO_LED_FEED_ANGLE + (k + 0.5) * HALO_LED_PITCH / HALO_LED_R * 180 / math.pi + (360.0 - halo_span) / 2)
+                             for k in range(HALO_LEDS)])
 # uplight LED ring in the cup floor pocket, LEDs up
 z_ring = RAISE - UPLIGHT_POCKET_DEPTH
 hw["led_ring"] = ring(UPLIGHT_D / 2, UPLIGHT_D / 2 - 7, 1.6, z_ring)
@@ -177,6 +189,23 @@ hw["hx711"] = rotated(hx, 270.0)
 foot2d = trefoil_face()
 hw["cork"] = foot2d.extrude(Vec(0, 0, 2)).fuse(fuse_all([parts["glass_plate_%d" % n].common(Part.makeBox(400, 400, 2, Vec(-200, -200, 0))) for n in range(3)])).translate(Vec(0, 0, -2))
 
+# halo close-up: the column top, halo, strip and magnets cut through the halo LED nearest the first detent magnet,
+# keeping a 50 deg wedge of r 54-80 on the higher-angle side, so the cut faces are solid in the render
+halo_chip_angles = [(HALO_LED_FEED_ANGLE + (k + 0.5) * HALO_LED_PITCH / HALO_LED_R * 180 / math.pi + (360.0 - halo_span) / 2) % 360.0
+                    for k in range(HALO_LEDS)]
+HALO_SEC = min(halo_chip_angles, key=lambda a: angle_gap(a, GAP_ANGLES[0]))
+sec_wedge = rotated(Part.makeCylinder(80, 30, Vec(0, 0, Z_COL_TOP - 15), Vec(0, 0, 1), 50).cut(
+    Part.makeCylinder(54, 30, Vec(0, 0, Z_COL_TOP - 15))), HALO_SEC)
+for name, shape in (("column_body", parts["column_body"]), ("halo_ring", parts["halo_ring"]), ("magnets_halo", hw["magnets_halo"]),
+                    ("pos_switches", hw["pos_switches"]), ("halo_strip", hw["halo_strip"]), ("halo_chips", hw["halo_chips"])):
+    hw[name + "_sec"] = shape.common(sec_wedge)
+# light fan from the cut LED into the halo, just in front of the cut face (drawn translucent)
+chip_ri = halo_pcb_ri - HALO_LED_CHIP_H
+z_chip = z_halo0 + HALO_LED_STRIP_W / 2
+fan = Part.Face(Part.makePolygon([Vec(chip_ri, 0, z_chip - 0.6), Vec(chip_ri, 0, z_chip + 0.6), Vec(HALO_RI + 0.5, 0, z_halo0 + HALO_H - 0.6),
+                                  Vec(HALO_RI + 0.5, 0, z_halo0 + 0.4), Vec(chip_ri, 0, z_chip - 0.6)])).extrude(Vec(0, 0.15, 0))
+hw["halo_light_sec"] = rotated(fan.translate(Vec(0, -0.3, 0)), HALO_SEC)
+
 for k, v in list(parts.items()) + list(hw.items()):
     save(k, v)
 
@@ -184,6 +213,7 @@ info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT
             Z_PLATE=Z_PLATE, USB_Z=USB_Z, SWITCH_Z=SWITCH_Z, CUP_ROT=CUP_ROT, GAP_ANGLES=GAP_ANGLES,
             ACCESS=ACCESS_ANGLE + CUP_ROT, INNER_PCD=INNER_HOLE_PCD, channel=sensor_channel_angle() + CUP_ROT,
             SOCKET_R=SOCKET_R, CELL_ANGLES=LOAD_CELL_ANGLES, Z_DOME_TOP=Z_DOME_TOP, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z,
-            POS_ANGLES=position_angles(), POS_HOLE_R=POS_HOLE_R)
+            POS_ANGLES=position_angles(), POS_HOLE_R=POS_HOLE_R,
+            HALO_LEDS=HALO_LEDS, HALO_LED_FEED=HALO_LED_FEED_ANGLE, HALO_SEC=HALO_SEC, HALO_LED_R=HALO_LED_R, LED_WIRE_POS_R=LED_WIRE_POS_R)
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)

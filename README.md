@@ -3,8 +3,9 @@
 A rotating, LED-lit, battery-powered base for a 3.5 L beer tower ("Trefoil Pedestal"), plus a goat-logo top cover.
 A hall sensor behind the tap lever makes the light follow the pour: the further the tap is open, the stronger the effect.
 Pulling the lever also plays a sound from a small speaker in the column. The three goat + CAPRA logos on the cup
-glow: a few LEDs sit in a light box behind each one, on the same data line as the uplight. Load cells under the
-column weigh the tower, so the ring shows how much beer is left after each pour and warns when it's nearly empty.
+glow: a few LEDs sit in a light box behind each one, on the same data line as the uplight. The clear halo ring round
+the bearing glows too, from a narrow strip inside it. Load cells under the
+column weigh the tower, so the halo shows how much beer is left after each pour and warns when it's nearly empty.
 Every pour is counted per glass and per night on a stats page served by the tower.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
@@ -30,7 +31,7 @@ From the table up:
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
 (microphone so the light follows music), [beer level](docs/13-beer-level.md) (load cells, fuel gauge on the
-ring, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the halo know which glass is under the
+halo, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the halo know which glass is under the
 tap; pours, litres and nights at `http://<tower>/stats.htm`), [mood camera](docs/15-mood-camera.md) (plan, head and cover modelled: a
 fisheye camera in the top cover shows the room 360° on the stats page, with the noise level as a mood score), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).

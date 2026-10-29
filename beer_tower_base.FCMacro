@@ -5,8 +5,8 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - foot    : trefoil foot with goat-head inlays, ballast pockets, column seat and LED post
   - plate   : glass plate in the lobe gap under the tap, bolted into a recess under the foot
   - column  : twisted, fluted hourglass column (printed upside down)
-  - halo    : clear ring hiding the bearing gap; lit from inside, holds the fixed detent magnets and the
-              three hall switches that tell the ESP32 which glass position the tap is at
+  - halo    : translucent white ring hiding the bearing gap; glows evenly from an LED strip inside it facing in,
+              holds the fixed detent magnets and the three hall switches that tell the ESP32 which glass position the tap is at
   - cup     : rotating socket the tower collar drops into, LED ring in the floor, goat + CAPRA logos lit from behind
   - fit test: bottomless slice of the socket that slides along the collar, for checking fit and key alignment
   - sensor  : arm taped to the tower that holds a hall sensor behind the tap lever, and the slip ring key
@@ -234,8 +234,28 @@ POS_POCKET_RI = 64.0            # the switch lies flat, face up, legs toward the
 POS_GROOVE_DEPTH = 2.0          # lead groove in the column top, from under the pocket in to the lead hole
 POS_HOLE_R = 57.5               # lead hole down through the top plate; under the plate the bore is only ~60 mm out
 POS_HOLE_D = 5.0                # the A3144 passes through it edgeways
-LED_WIRE_D = 5.0
+LED_WIRE_D = 5.0                # halo strip lead (4 x 22 AWG silicone, ~1.6 each, bundle ~3.9) down into the column
 LED_WIRE_POS_R = 57.0
+# Halo light: 5 mm wide WS2812B strip (60/m, 2020 LEDs) standing on its edge like a band in a slot inside the halo,
+# LEDs facing IN toward the axis: the strip's back lies against the outer slot wall and the LEDs shine into the
+# halo body, so the light scatters through ~6 mm of plastic and the whole ring glows evenly instead of showing a
+# spot per LED. Print the halo in translucent white PETG with 100% infill (or all walls), so no infill pattern
+# shows. The slot is open at the halo underside: the strip goes in from below before the halo is glued down. Its
+# ends meet at HALO_LED_FEED_ANGLE, where 4 wires (5 V, GND, DIN, and DOUT back down to the slip ring data circuit)
+# drop into a groove in the column top that runs in to the LED wire hole. The halo strip is first in the data chain.
+HALO_LED_SLOT_RI = 69.2         # 1 mm outside the switch pockets (r 68.2); under the detent magnet pockets (r 69.6,
+                                # top 3.1 mm only), with 1.8 mm of plastic between
+HALO_LED_SLOT_W = 2.2           # strip PCB + 2020 LED, with room to slide in
+HALO_LED_STRIP_W = 5.0
+HALO_LED_SLOT_H = HALO_LED_STRIP_W + 0.5
+HALO_LED_PCB_T = 0.3            # strip PCB; the bent strip springs out and lies with its back on the outer slot wall
+HALO_LED_CHIP_H = 0.9           # 2020 LED height over the PCB, facing in
+HALO_LED_PITCH = 1000.0 / 60
+HALO_LED_JOINT = 10.0           # strip left out at the feed for the solder joints, where the ends meet
+HALO_LED_FEED_ANGLE = 90.0      # over the LED wire hole
+HALO_LED_NOTCH_H = 1.5          # notch in the halo underside at the feed, from the slot in, so the wires bend down
+HALO_LED_WIRE_W = 3.6           # groove in the column top from under the slot in to the wire hole: 4 wires two by two
+HALO_LED_WIRE_DEPTH = 3.5       # below the column top (2.5 below the halo seat, plus the notch over it)
 
 # LED post (carries the slip ring socket; the uplight ring is in the cup floor now)
 POST_R = 16.0
@@ -376,6 +396,9 @@ Z_COL_BOT = FOOT_H - COLUMN_SEAT + (SCALE_GAP if SCALE else 0.0)
 Z_PLATE = Z_COL_TOP - PLATE_T
 Z_POST_TOP = Z_PLATE - LED_RING_H - 0.5
 HALO_H = BEARING_GAP - HALO_CLEARANCE + HALO_SEAT
+HALO_LED_SLOT_RO = HALO_LED_SLOT_RI + HALO_LED_SLOT_W
+HALO_LED_R = HALO_LED_SLOT_RO - HALO_LED_PCB_T / 2.0   # strip PCB mid radius, which sets the length round the slot
+HALO_LEDS = int((2.0 * math.pi * HALO_LED_R - HALO_LED_JOINT) / HALO_LED_PITCH)
 CUP_H = CUP_FLOOR + SOCKET_DEPTH
 LOBE_ANGLES = [i * 360.0 / 3 for i in range(3)]
 SLIP_TIP_Z = Z_CUP0 + SLIP_FLANGE_T - SLIP_L
@@ -849,7 +872,8 @@ def make_column():
                                       Z_COL_TOP - INSERT_M3_DEPTH)
     halo_groove = [ring(COLUMN_R_END + 1.0, HALO_RI - 0.2, HALO_SEAT, Z_COL_TOP - HALO_SEAT)]
     head_relief = [screw_head_relief(OUTER_HOLE_PCD, Z_COL_TOP - SCREW_HEAD_H)]
-    led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, 90.0), Z_PLATE)]
+    led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, HALO_LED_FEED_ANGLE), Z_PLATE),
+                halo_led_groove()]
 
     usb = rotated(Part.makeBox(30.0, USB_W, USB_H, Vec(45.0, -USB_W / 2.0, USB_Z - USB_H / 2.0)), PORT_ANGLE)
     switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)),
@@ -892,13 +916,70 @@ def position_lead_cuts():
     assert POS_HOLE_R + POS_HOLE_D / 2.0 < bore_radius(Z_PLATE) - 0.5, "switch lead hole runs into the column wall"
     assert POS_HOLE_R - POS_HOLE_D / 2.0 > OUTER_HOLE_PCD / 2.0 + SCREW_HEAD_D, "switch lead hole hits the screw groove"
     for a in position_angles():
-        gap = math.radians(abs((a - 90.0 + 180.0) % 360.0 - 180.0)) * LED_WIRE_POS_R
+        gap = math.radians(abs((a - HALO_LED_FEED_ANGLE + 180.0) % 360.0 - 180.0)) * LED_WIRE_POS_R
         assert gap > (POS_HOLE_D + LED_WIRE_D) / 2.0 + 2.0, "switch lead hole runs into the LED wire hole"
     r_out = POS_POCKET_RI + 2.0
     groove = Part.makeBox(r_out - POS_HOLE_R, HALL_W, POS_GROOVE_DEPTH + 0.1,
                           Vec(POS_HOLE_R, -HALL_W / 2.0, Z_COL_TOP - POS_GROOVE_DEPTH))
     hole = cyl(POS_HOLE_D / 2.0, PLATE_T + 0.1, POS_HOLE_R, 0, Z_PLATE - 0.05)
     return [rotated(groove.fuse(hole), a) for a in position_angles()]
+
+
+def angle_gap(a, b):
+    return abs((a - b + 180.0) % 360.0 - 180.0)
+
+
+def halo_led_checks():
+    """
+    The LED slot has to miss the detent magnets and the switch pockets, and its wire groove the
+    switch leads and the bearing screw heads.
+    """
+    magnet_ro = MAGNET_POS_R + (MAGNET_D + MAGNET_FIT) / 2.0
+    magnet_z0 = HALO_H - MAGNET_H - 0.1                 # magnet pocket bottom above the halo underside
+    assert HALO_LED_SLOT_RI > magnet_ro + 1.0 or HALO_LED_SLOT_H < magnet_z0 - 1.0, "halo LED slot hits the magnet pockets"
+    assert HALO_LED_SLOT_RI - (MAGNET_POS_R + HALL_H / 2.0) >= 1.0, "halo LED slot too close to the switch pockets"
+    assert COLUMN_R_END - HALO_LED_SLOT_RO >= 1.0, "halo outer skin over the LED strip under 1 mm"
+    assert HALO_LED_SLOT_H < HALO_H - 2.0, "halo LED slot leaves too little roof"
+    assert HALO_LED_SLOT_W > HALO_LED_PCB_T + HALO_LED_CHIP_H + 0.3, "halo LED slot too narrow for the strip"
+    assert HALO_LEDS >= 20, "halo LED strip too short"
+    half_w = HALO_LED_WIRE_W / 2.0
+    for a in position_angles():
+        gap = math.radians(angle_gap(a, HALO_LED_FEED_ANGLE)) * POS_HOLE_R
+        assert gap > half_w + max(HALL_W, POS_HOLE_D) / 2.0 + 2.0, "halo LED wire groove runs into a switch lead groove"
+    for a in GAP_ANGLES:
+        gap = math.radians(angle_gap(a, HALO_LED_FEED_ANGLE)) * MAGNET_POS_R
+        assert gap > half_w + (MAGNET_D + MAGNET_FIT) / 2.0 + 1.0, "halo LED wire notch runs under a magnet"
+    relief_ro = OUTER_HOLE_PCD / 2.0 + SCREW_HEAD_D / 2.0 + 0.75
+    assert LED_WIRE_POS_R - LED_WIRE_D / 2.0 > relief_ro + 1.0, "LED wire hole/groove hits the screw head relief"
+    assert LED_WIRE_POS_R + LED_WIRE_D / 2.0 < bore_radius(Z_PLATE) - 0.5, "LED wire hole runs into the column wall"
+    assert LED_WIRE_D > 2.42 * 1.6, "LED wire hole too small for 4 x 22 AWG"
+    assert HALO_LED_WIRE_W * (HALO_LED_WIRE_DEPTH + HALO_LED_NOTCH_H - HALO_SEAT) > 4 * 1.6 ** 2, \
+        "halo LED wire channel too small for 4 x 22 AWG"
+    assert HALO_LED_WIRE_DEPTH < PLATE_T - 3.0, "halo LED wire groove too deep for the top plate"
+
+
+def halo_led_groove():
+    """
+    Groove in the column top at the feed angle, from under the LED slot in to the LED wire hole,
+    for the strip's 4 wires.
+    """
+    halo_led_checks()
+    r0 = LED_WIRE_POS_R
+    groove = Part.makeBox(HALO_LED_SLOT_RO - r0, HALO_LED_WIRE_W, HALO_LED_WIRE_DEPTH + 0.1,
+                          Vec(r0, -HALO_LED_WIRE_W / 2.0, Z_COL_TOP - HALO_LED_WIRE_DEPTH))
+    return rotated(groove, HALO_LED_FEED_ANGLE)
+
+
+def halo_led_cuts():
+    """
+    Slot for the LED strip, open at the halo underside, and a notch from it in to the inner wall
+    at the feed angle so the wires bend down into the column groove.
+    """
+    z0 = Z_COL_TOP - HALO_SEAT
+    slot = ring(HALO_LED_SLOT_RO, HALO_LED_SLOT_RI, HALO_LED_SLOT_H + 0.1, z0 - 0.1)
+    notch = Part.makeBox(HALO_LED_SLOT_RI - HALO_RI + 2.0, HALO_LED_WIRE_W, HALO_LED_NOTCH_H + 0.1,
+                         Vec(HALO_RI - 1.0, -HALO_LED_WIRE_W / 2.0, z0 - 0.1))
+    return [slot, rotated(notch, HALO_LED_FEED_ANGLE)]
 
 
 def make_halo():
@@ -908,7 +989,7 @@ def make_halo():
         cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, a), z0 + HALO_H - MAGNET_H - 0.1)
         for a in GAP_ANGLES
     ]
-    return cut_all(body, magnets + position_pockets())
+    return cut_all(body, magnets + position_pockets() + halo_led_cuts())
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1520,6 +1601,10 @@ def main():
     App.Console.PrintMessage(
         "Glass position switches at {} deg, marker magnet {:.1f} mm above them.\n".format(
             ", ".join("{:.0f}".format(a % 360.0) for a in position_angles()), POS_SKIN + HALO_CLEARANCE))
+    App.Console.PrintMessage(
+        "Halo light: {} LEDs facing in, on edge in a slot r {:.1f}-{:.1f} mm, {:.1f} mm tall, {:.2f} mm outer skin, "
+        "lead at {:.0f} deg.\n".format(HALO_LEDS, HALO_LED_SLOT_RI, HALO_LED_SLOT_RO, HALO_LED_SLOT_H,
+                                     COLUMN_R_END - HALO_LED_SLOT_RO, HALO_LED_FEED_ANGLE))
     App.Console.PrintMessage(
         "Speaker seat {:.1f} mm from the axis, {:.1f} mm left behind the speaker to the post, {} grille holes.\n"
         .format(speaker_face_x() + SPEAKER_SEAT, speaker_face_x() - SPEAKER_DEPTH - POST_R, len(grille_holes(0.0))))

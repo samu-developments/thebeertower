@@ -1,6 +1,6 @@
 // Scene definitions for the assembly manual renders. World coordinates are the macro's (mm, Z up),
 // with the tap over GAP_ANGLES[0] = 60 deg.
-const G = 0x3c7a5a, W = 0xf2f2f2, CLR = 0x9fd3ea, BR = 0xd1a32a, ST = 0xa7b0ba, MAG = 0x7d7f90, HL = 0xe0662a;
+const G = 0x3c7a5a, W = 0xf2f2f2, CLR = 0x9fd3ea, HW = 0xe9ecec, BR = 0xd1a32a, ST = 0xa7b0ba, MAG = 0x7d7f90, HL = 0xe0662a;
 const RED = 0xd23b2f, BLK = 0x262626, YEL = 0xe8c21c, BLU = 0x2f6fd0, GRY = 0x8a8a8a;
 
 const rad = d => d * Math.PI / 180;
@@ -17,7 +17,8 @@ const column = () => [P("column_body", G, { id: "col" })];
 const cup = () => [P("cup_body", G, { id: "cup" }), P("cup_inlay", W), P("cup_glow", CLR),
   P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 })];
 const logoStrips = () => [P("logo_strips", 0xf2f2f2), P("logo_chips", 0xfff6d0, { glow: 1 })];
-const halo = () => [P("halo_ring", CLR, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 })];
+const haloStrip = () => [P("halo_strip", 0xf2f2f2), P("halo_chips", 0xfff6d0, { glow: 1 })];
+const halo = () => [P("halo_ring", HW, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 }), ...haloStrip()];
 const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1 })];
 const scale = () => [P("load_cells", 0xc9ced3, { metal: 1 }), P("cell_domes", ST, { metal: 1 }), P("hx711", 0xb8322a)];
 const postElectronics = () => [
@@ -52,6 +53,27 @@ const LBL2 = [
   { t: "logos go through the green:\nwhite face, clear behind", p: pol(73.3, 252, 190), dx: -20, dy: -170 },
 ];
 const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
+// halo strip lead: its ends meet at 90 deg (gap 84.2-95.8); 3 wires from the DIN end, data out from the other,
+// soldered on the strip's inner (LED) face, down the notch and the column top groove to the wire hole at r 57
+const haloLead = (dz = 0) => [[RED, -0.9, 0.4], [BLK, 0, 0.4], [YEL, 0.9, 0.4], [YEL, 0, -0.4]].map(([c, s, side]) => ({
+  c, r: 0.75, pts: side > 0
+    ? [pol(70.4, 84.6, 141.5 + dz), pol(69.9, 86.5, 140 + dz), pol(66, 89.2 + s * 0.6, 138 + dz), pol(58, 90 + s * 0.6, 137.6 + dz), pol(57.4, 90 + s * 0.6, 128 + dz)]
+    : [pol(70.4, 95.4, 141.5 + dz), pol(69.9, 93.5, 140 + dz), pol(66, 90.8, 139 + dz), pol(58, 90.4, 139 + dz), pol(56.6, 90.4, 128 + dz)],
+}));
+
+// halo close-up: export.py cuts column, halo and strip through the halo LED nearest the first detent magnet
+// (HALO_SEC in info.json, 64.1 deg) and keeps a wedge on the higher-angle side; the camera looks at the cut face
+// with the axis to the left
+const HSEC = 64.1;
+const halosec = (fov = 8) => ({ fov, ...cam(pol(68, HSEC, 142), 260, HSEC - 64, 12),
+  parts: [P("column_body_sec", G), P("halo_ring_sec", HW), P("halo_strip_sec", 0x2b2b2b), P("halo_chips_sec", 0xfff6d0, { glow: 1 }),
+          P("halo_light_sec", 0xffd04a, { op: 0.4, glow: 1 })] });
+const HALOSEC_LBL = [
+  { t: "LED strip: back on the outer\nwall, LEDs shine in", p: pol(70.7, HSEC, 141.8), dx: 40, dy: 170 },
+  { t: "1.85 mm outer skin", p: pol(72.3, HSEC, 146), dx: 40, dy: -150 },
+  { t: "light scatters through\nthe white PETG", p: pol(66, HSEC, 145), dx: -40, dy: -160 },
+  { t: "column top", p: pol(60, HSEC, 140), dx: -60, dy: 150 },
+];
 
 export const SCENES = {
   // 0. Everything, exploded
@@ -101,7 +123,7 @@ export const SCENES = {
   magnets: {
     w: 1400, h: 600, panels: [
       { rect: [0, 0, 700, 600], caption: "Halo: 3 magnets, same pole UP", ...cam([0, 0, 160], 380, -90, 60),
-        parts: [P("halo_ring", CLR, { op: 0.7 }), P("magnets_halo", HL, {})],
+        parts: [P("halo_ring", HW, { op: 0.7 }), P("magnets_halo", HL, {})],
         labels: [{ t: "6×3 magnet\nall the same way up", p: pol(66.5, 300, 162), dx: 80, dy: 60 }] },
       { rect: [700, 0, 700, 600], caption: "Cup underside: 3 magnets, the OTHER pole down", ...cam([0, 0, 180], 520, -90, -58),
         parts: [...cup(), P("magnets_cup", HL, {}), P("magnet_marker", BLU, {})],
@@ -114,7 +136,7 @@ export const SCENES = {
   positions: {
     w: 1400, h: 600, panels: [
       { rect: [0, 0, 470, 600], caption: "Halo underside: an A3144 in each pocket", ...cam([0, 0, 145], 420, -90, -62),
-        parts: [P("halo_ring", CLR, { op: 0.6 }), P("magnets_halo", MAG, { metal: 1 }), P("pos_switches", HL, {})],
+        parts: [P("halo_ring", HW, { op: 0.6 }), P("magnets_halo", MAG, { metal: 1 }), P("pos_switches", HL, {})],
         labels: [{ t: "switch flat, marked face up,\nlegs toward the middle", p: pol(66.5, 168, 147), dx: 40, dy: 70 },
                  { t: "detent magnet", p: pol(66.5, 300, 157), dx: 30, dy: -50 }] },
       { rect: [470, 0, 470, 600], caption: "Column top: leads in through the plate", ...cam([0, 0, 135], 400, -90, 62),
@@ -123,11 +145,30 @@ export const SCENES = {
                  { t: "switch", p: pol(66.5, 168, 148), dx: -40, dy: -40 }] },
       { rect: [940, 0, 460, 600], caption: "Section: tap at glass 1", fov: 22, ...cam([...pol(50, 48, 145)], 240, -42, 10),
         clip: { n: [-Math.sin(rad(48)), Math.cos(rad(48)), 0], d: 0 },
-        parts: [...column().map(p => ({ ...p, clip: 1 })), P("halo_ring", CLR, { op: 0.7, clip: 1 }), P("pos_switches", HL, {}),
+        parts: [...column().map(p => ({ ...p, clip: 1 })), P("halo_ring", HW, { op: 0.7, clip: 1 }), P("pos_switches", HL, {}),
                 ...cup().map(p => ({ ...p, clip: 1 })), P("magnet_marker", BLU, {})],
         labels: [{ t: "marker magnet,\nsouth face down", p: pol(66.5, 48, 151.5), dx: -20, dy: -110 },
                  { t: "A3144, 1.4 mm under it", p: pol(66.5, 48, 147.8), dx: -190, dy: 40 },
                  { t: "leads to the ESP32", p: pol(57.5, 48, 133), dx: -130, dy: 130 }] },
+    ],
+  },
+
+  // 2c. Halo light: 5 mm strip on its edge in a slot in the halo underside, LEDs facing in
+  haloleds: {
+    w: 1500, h: 650, panels: [
+      { rect: [0, 0, 500, 650], caption: "Halo underside: strip on edge, LEDs in", ...cam([0, 0, 145], 420, -90, -62),
+        parts: [P("halo_ring", HW, { op: 0.6 }), P("magnets_halo", MAG, { metal: 1 }), P("pos_switches", HL, {}), ...haloStrip()],
+        labels: [{ t: "26 LEDs, 5 mm strip,\npushed into the slot", p: pol(71.3, 200, 141), dx: 90, dy: 60 },
+                 { t: "ends meet at 90°:\nsolder the lead here", p: pol(71, 90, 141), dx: -60, dy: -60 },
+                 { t: "switch pocket", p: pol(66.5, 288, 141), dx: 40, dy: -50 }] },
+      { rect: [500, 0, 500, 650], caption: "Section through an LED", ...halosec(),
+        labels: HALOSEC_LBL },
+      { rect: [1000, 0, 500, 650], caption: "Lead into the column (halo see-through)", fov: 22, ...cam([...pol(64, 90, 138)], 230, 60, 48),
+        parts: [P("column_body", G), ...haloStrip(), P("halo_ring", HW, { op: 0.3 })],
+        wires: haloLead(),
+        labels: [{ t: "5 V, GND, data in", p: pol(70.5, 85, 141), dx: 70, dy: 40 },
+                 { t: "data out, back down\nto the slip ring", p: pol(70.5, 95, 141), dx: -110, dy: -60 },
+                 { t: "groove to the Ø5 hole", p: pol(60, 90, 138), dx: -90, dy: 80 }] },
     ],
   },
 
@@ -251,9 +292,10 @@ export const SCENES = {
     w: 1400, h: 900, panels: [
       { rect: [0, 0, 560, 900], caption: "Glue the halo into the column groove", ...cam([0, 0, 150], 520, -70, 35),
         parts: [...column(), ...off(halo(), [0, 0, 40])],
-        labels: [{ t: "halo ring (clear)", p: pol(70, 20, 200), dx: -30, dy: -130 },
+        labels: [{ t: "halo ring (translucent white)", p: pol(70, 20, 200), dx: -30, dy: -130 },
                  { t: "magnets on top", p: pol(66.5, 300, 205), dx: 40, dy: 80 },
-                 { t: "glue into this groove", p: pol(66, 330, 155), dx: 10, dy: 150 }] },
+                 { t: "LED strip already in its slot,\nLEDs facing in", p: pol(71, 230, 182), dx: 40, dy: 230 },
+                 { t: "glue into this groove", p: pol(66, 330, 155), dx: -60, dy: 150 }] },
       { rect: [560, 0, 840, 900], caption: "Cup upside down: slip ring, then bearing outer ring", fov: 26,
         ...cam([0, 0, -130], 820, -70, 40),
         parts: [
@@ -288,7 +330,7 @@ export const SCENES = {
         ] },
       { rect: [700, 0, 700, 900], caption: "Section through the joint", ...cam([0, 0, 150], 400, -90, 8),
         clip: { n: [0, 1, 0], d: 0 },
-        parts: [...column().map(p => ({ ...p, clip: 1 })), P("halo_ring", CLR, { op: 0.6, clip: 1 }),
+        parts: [...column().map(p => ({ ...p, clip: 1 })), P("halo_ring", HW, { op: 0.6, clip: 1 }),
                 P("bearing_inner", ST, { metal: 1, clip: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1, clip: 1 }),
                 ...cup().map(p => ({ ...p, clip: 1 })), P("m3_inner", HL, { metal: 1, clip: 1 }), P("m3_outer", HL, { metal: 1, clip: 1 }),
                 P("washer_inner", ST, { clip: 1 }), P("washer_outer", ST, { clip: 1 }),

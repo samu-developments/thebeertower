@@ -100,7 +100,17 @@ sections above. Both are under 50 NOK, so take the best-rated listing.
 | 6-pin plug and socket | Joins the slip ring's six rotor leads to the post: three for the sensor, three for the logos. Replaces the 3-pin pair at the post. | 1 pair | "JST SH 1.0 6 pin" or a 6-pin Dupont housing | Small enough to push down through the post cap hole (Ø10.6 with the other wires). |
 | Aluminium tape | Closes the open bottom of each light box, so the light stays in and doesn't shine onto the column. | ~30 cm | "aluminium foil tape 20mm" | Any self-adhesive foil tape 15-25 mm wide. Often already in a toolbox. |
 
-The clear PETG for `cup_glow` is the same filament as the halo.
+`cup_glow` is clear PETG. The halo is best in translucent white (natural) PETG, which spreads the halo light.
+
+## Halo light
+
+For the [strip inside the halo ring](04-halo-and-bearing.md#halo-light). **Not live-checked yet**, like the sections
+above. It's under 50 NOK, so take the best-rated listing.
+
+| Part | Why you need it | Need | Search for | What to check |
+|---|---|---|---|---|
+| Narrow LED strip | Stands on its edge in a slot inside the clear halo ring, so the ring round the bearing glows. 5 mm is the widest that fits the 5.5 mm slot. | 26 LEDs, about 45 cm (buy 1 m) | "WS2812B 5mm LED strip 60 LEDs/m 5V" (often sold as 2020 or "ECO" narrow strip) | **WS2812B, 5 V, 60 LEDs/m, 5 mm wide PCB, IP30** (bare). The LED with PCB must be under 2.2 mm thick (2020 LEDs are). Not the usual 10 mm strip: that won't fit. Not 144/m: more LEDs than the current budget wants. Usually 15-40 NOK per metre. |
+| 4-pin plug and socket | Joins the halo lead to the ESP32's lead, so the column can come off. | 1 pair | "JST SM 4 pin" or a 4-pin Dupont housing | Any small 4-pin pair. The plug stays inside the column; only the bare wires go up through the Ø5 hole, so solder the strip after threading them. |
 
 ## Beer level
 
@@ -158,7 +168,7 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 
 Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-170 NOK. The
 [tap sensor](#tap-sensor), [pour stats](#pour-stats) and [sound](#sound) parts aren't in this total yet, since their
-listings haven't been checked live; they add roughly 40-80 NOK, 5-15 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK,
+listings haven't been checked live; they add roughly 40-80 NOK, 5-15 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK, the [halo light](#halo-light) about 20-50 NOK,
 and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK. The
 [goat cam](#goat-cam) adds about 350-400 NOK.
 
@@ -183,8 +193,9 @@ No LED ring or strip comes with a connector, resistor and capacitor on board. A 
 ## Bearing size
 
 The only well-rated 4" round bearing on AliExpress is listed at about Ø120 × Ø70 × 8.5 mm, not the Ø100 × Ø50 × 8
-the macro assumes (`BEARING_*`). It still clears the halo (Ø126), only just. The halo LEDs are dropped, so nothing
-else competes for that space. Order the bearing first, and leave the macro until it's measured.
+the macro assumes (`BEARING_*`). It still clears the halo (Ø126), only just. The halo LEDs now sit in a slot inside
+the halo itself, outside the magnets, so nothing else competes for that space (the older 45-LED Ø120 ring would
+have). Order the bearing first, and leave the macro until it's measured.
 
 ## Leads to check
 
@@ -199,4 +210,5 @@ These turned up in a web search but haven't been checked live, so they aren't in
 
 ## Lighting
 
-The halo LEDs are dropped. The only uplight is the 12-LED ring in the cup floor.
+The halo glows from 26 LEDs of 5 mm strip in a slot inside it (see [Halo light](#halo-light)). The uplight is the
+12-LED ring in the cup floor, and 15 LEDs light the logos. 53 LEDs in all, under the same 0.7 A cap.

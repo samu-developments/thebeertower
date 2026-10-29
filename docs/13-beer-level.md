@@ -1,6 +1,6 @@
 # 13. Beer level
 
-The base weighs the tower, so it knows how much beer is left. After each pour the LED ring shows a fuel gauge for a
+The base weighs the tower, so it knows how much beer is left. After each pour the halo shows a fuel gauge for a
 few seconds, a red blink warns when it's nearly empty, and the pour stats page can show the
 level and measure each pour as the weight that left the tower.
 
@@ -83,9 +83,10 @@ next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-build-the-firmware)).
 
 - It reads the HX711 ten times a second and only uses a settled reading: the spread over the last second has to be
   under `stableGrams`. Pulling the lever, turning the tower or a hand on it shows up as movement and is skipped.
-- **Fuel gauge:** when the level has dropped by more than `gaugeMinMl` and settled, the ring shows how full the tower
-  is for `gaugeMs`: one LED per twelfth, green when full, turning red as it empties.
-- **Low beer:** under `lowPercent`, the first LED gives a short red blink every 3 seconds.
+- **Fuel gauge:** when the level has dropped by more than `gaugeMinMl` and settled, the halo shows how full the tower
+  is for `gaugeMs`: it lights round from LED 0, one LED per 1/26, green when full, turning red as it empties. It
+  draws on WLED segment 0, which is the halo; the uplight and logos keep their effect.
+- **Low beer:** under `lowPercent`, the first halo LED gives a short red blink every 3 seconds.
 - **Info page:** "Beer left" in ml and %, and the raw scale reading.
 - **JSON:** `GET /api/level` returns
   `{"ml": 2140, "pct": 61, "capacityMl": 3500, "raw": 512345, "grams": 2161.4, "stable": true, "tared": true, "low": false}`.

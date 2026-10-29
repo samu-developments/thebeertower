@@ -154,17 +154,19 @@ class BeerLevelUsermod : public Usermod {
 
     void handleOverlayDraw() override {
       if (!enabled || isnan(BeerLevel::ml) || !stable) return;
-      unsigned n = strip.getLengthTotal();
+      // The gauge goes round segment 0, the halo, so the cup LEDs keep their effect.
+      Segment& seg = strip.getSegment(0);
+      unsigned first = seg.start, n = seg.stop > seg.start ? seg.stop - seg.start : 0;
       if (!n) return;
       uint8_t pct = percent();
       if (gaugeUntil && millis() < gaugeUntil) {
         unsigned lit = (pct * n + 99) / 100;
         uint32_t c = RGBW32(255 - pct * 255 / 100, pct * 255 / 100, 0, 0);
-        for (unsigned i = 0; i < n; i++) strip.setPixelColor(i, i < lit ? c : 0);
+        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, i < lit ? c : 0);
         return;
       }
       gaugeUntil = 0;
-      if (lowBlink && pct < lowPercent && millis() % 3000 < 250) strip.setPixelColor(0, RGBW32(255, 0, 0, 0));
+      if (lowBlink && pct < lowPercent && millis() % 3000 < 250) strip.setPixelColor(first, RGBW32(255, 0, 0, 0));
     }
 
     void addToJsonInfo(JsonObject& root) override {
