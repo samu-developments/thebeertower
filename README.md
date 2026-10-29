@@ -65,7 +65,7 @@ Print the fit test rings first.
 - The load cells (`LOAD_CELL_*`): length and thread positions.
 
 The tower and tap were measured on 2026-10-26: collar Ø106 × 50 (a 105 fit test was 1 mm too tight) with four 11 mm wide grooves, 380 mm tall
-without the cover, green shell tapering from Ø141 at the bottom to Ø144.5 at the top over a Ø139 clear tube (3.5 mm
+without the cover, green shell tapering from Ø140 at the bottom to Ø144.5 at the top over a Ø139 clear tube (3.5 mm
 wall) that sticks up 7 mm, spout 135 mm and lever pivot 99.5 mm from the axis, shank 76 mm and the spout's inside lip 13 mm above the collar bottom, and a 109 mm lever that
 stands upright when closed and tips 90° out to open.
 
@@ -74,7 +74,7 @@ stands upright when closed and tips 90° out to open.
 opposite. The ghost tower (green shell, clear tube) shows them, and the ghost tap's Ø21 valve body, the housing round
 the lever foot (to 20 mm above the shank), the sloping spout and the lever (`LEVER_PROFILE`, head centre 114 mm up) are
 traced from the scans. The glass
-stands under the middle of the spout opening, 130.3 mm out; 135 is its outermost tip. The shell taper (Ø141 to
+stands under the middle of the spout opening, 130.3 mm out; 135 is its outermost tip. The shell taper (Ø140 to
 Ø144.5, measured 2026-10-27) matches the scan; the tube tapers the same way. The collar is Ø96 inside
 (`COLLAR_WALL` 5) and opens out above it to the clear tube; the beer container's floor is 85.5 mm above the collar bottom, with a Ø59 valve hanging under its middle to 62 mm and a Ø20 outlet pipe through the middle
 (`TUBE_FLOOR_Z`, `VALVE_*`, `OUTLET_*`). The spout widens from Ø11 at the tip to Ø19 at the valve body.

@@ -60,7 +60,8 @@ KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guid
 TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
                                 # The tower fits in NOTCH_COUNT orientations, so only 0 .. 360 / NOTCH_COUNT matters;
                                 # always seat it the same way round (tap over the cup marker).
-TOWER_D_BOT = 141.0             # the green shell tapers from this just above the collar ... (measured 2026-10-27)
+TOWER_D_BOT = 140.0             # the green shell tapers from this just above the collar ... (measured 141, photo scan 139.2:
+                                # the middle, user 2026-10-29)
 TOWER_D_TOP = 144.5             # ... to this at the top rim (measured; the scan agrees)
 TOWER_H = 380.0                 # collar bottom to the top rim, cover off
 TUBE_D = 139.0                  # clear inner tube (beer goes in it) at the top, where it sticks out (measured). It is
@@ -91,6 +92,9 @@ TAP_END_R = 135.0               # tower centre -> end of the chrome knob on the 
 TAP_BODY_D = 21.0               # valve body (scans: 21-22)
 TAP_HOUSING_D = 23.0            # round housing on top of the body that the lever foot sits in (scans) ...
 TAP_HOUSING_H = 20.0            # ... its top above the shank; the lever shows 108 mm above it (measured 109)
+SEAL_D = 29.0                   # chrome seal ring round the shank, on the outside of the clear tube (tap scan) ...
+SEAL_T = 6.0                    # ... and this thick. The sensor pad is notched round it.
+SEAL_GAP = 1.0                  # notch clearance round the seal
 SPOUT_D = 11.0                  # nozzle outside at the tip (measured) ...
 SPOUT_ROOT_D = 19.0             # ... widening to this where it meets the valve body under the lever (measured)
 SPOUT_BORE_D = 8.0              # nozzle bore (guess, 1.5 mm wall)
@@ -1335,7 +1339,9 @@ def make_sensor_arm():
     legs = Part.makeBox(HALL_T, HALL_W, ARM_H, Vec(pocket_r, -HALL_W / 2.0, z0))
     channel = Part.makeBox(pocket_r - body_r + 1.0, SENSOR_WIRE_W, SENSOR_WIRE_DEPTH,
                            Vec(body_r - 1.0, -SENSOR_WIRE_W / 2.0, z0))
-    solid = cut_all(pad.fuse(arm).removeSplitter(), [pocket, legs, channel])
+    seal = rod(SEAL_D / 2.0 + SEAL_GAP, Vec(body_r - 5.0, 0, RAISE + TAP_SHANK_Z),
+               Vec(body_r + SEAL_T + SEAL_GAP, 0, RAISE + TAP_SHANK_Z))  # notch round the shank seal
+    solid = cut_all(pad.fuse(arm).removeSplitter(), [pocket, legs, channel, seal])
     return rotated(solid, GAP_ANGLES[0])
 
 
@@ -1445,6 +1451,8 @@ def make_tap():
     body = rod(TAP_BODY_D / 2.0, Vec(VALVE_D / 2.0 - 1.0, 0, shank_z), Vec(TAP_END_R - 7.0, 0, shank_z))
     knob = rod(TAP_BODY_D / 2.0 - 1.5, Vec(TAP_END_R - 7.0, 0, shank_z), Vec(TAP_END_R, 0, shank_z))
     housing = cyl(TAP_HOUSING_D / 2.0, TAP_HOUSING_H + 15.0, LEVER_PIVOT_R + 0.5, 0, shank_z - 15.0)
+    seal_r = tube_r(TAP_SHANK_Z)
+    seal = rod(SEAL_D / 2.0, Vec(seal_r - 1.0, 0, shank_z), Vec(seal_r + SEAL_T, 0, shank_z))
 
     a = math.radians(SPOUT_ANGLE)
     tip = Vec(spout_x(), 0, RAISE + SPOUT_HEIGHT + SPOUT_BORE_D / 2.0 * math.sin(a))  # middle of the opening
@@ -1459,7 +1467,7 @@ def make_tap():
     lever = cut_all(lever.fuse(head).removeSplitter(), badge_placements(badge_outline(0.0, LEVER_BADGE_T), hw))
     magnet = Part.makeBox(MAGNET_H, MAGNET_D, MAGNET_D,
                           Vec(lever_back_r(SENSOR_Z) - MAGNET_H, -MAGNET_D / 2.0, shank_z + SENSOR_Z - MAGNET_D / 2.0))
-    return rotated(fuse_all([body, knob, housing, spout, lever, magnet]), GAP_ANGLES[0])
+    return rotated(fuse_all([body, knob, housing, seal, spout, lever, magnet]), GAP_ANGLES[0])
 
 
 def window_outline(x, half_w, z0, z1, rc):
