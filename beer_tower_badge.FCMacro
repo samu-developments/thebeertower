@@ -46,19 +46,24 @@ LOBE_ANGLES = (90.0, 210.0, 330.0)
 LOBE_PROFILE = [(0, 43.4), (4, 42.86), (8, 41.58), (12, 39.14), (16, 34.18), (20, 31.84), (24, 30.6), (32, 30.35),
                 (40, 30.45), (50, 30.4), (60, 30.4)]
 RECESS_GROW = 0.1               # gap the stock badge leaves round itself in the recess (ASSUMED, too small to scan)
-TONGUE_W = 8.0                  # the raised cap tongue in each slot between the lobes (measured by the user ~8 mm)
-TONGUE_END_R = 10.25            # where the tongue ends, from the middle (stock badge scan)
-MOUTH_R = 6.0                   # rounding where the slots open out (stock badge scan)
+TONGUE_W = 7.5                  # the raised cap tongue in each slot between the lobes. Outline test print 1: an
+                                # 8.3 mm slot was visibly loose round it. Cap scan ~8 at half depth (blurred), stock
+                                # badge slot ~7 at its back face; 7.5 sits between them
+TONGUE_END_R = 10.25            # where the tongue ends, from the middle (cap scan and stock badge scan agree)
+MOUTH_R = 5.0                   # rounding of the recess corners where the slots open out. Outline test print 1 (with
+                                # 6.0, copied from the stock badge) left ~1 mm of recess floor showing round every one
+                                # of these corners: the recess's slot walls run straight out to r~24 before turning (the
+                                # stock badge's turn at r~22.4); cap scan R 5-5.5
 
 # Holes in the recess floor
 PIN_HOLE_PCD_R = 60.0 / math.sqrt(3.0)  # 3 x D5 round holes, 60 mm apart, on the lobe axes (measured); covered
 PIN_HOLE_D = 5.0
 HOLE_W = 5.0                    # 6 square holes, a pair beside each slot (measured)
-HOLE_PAIR_PITCH = 25.0          # centre to centre between neighbouring holes of two adjacent slots (measured)
-# Hole positions are inferred, not measured. CHECK on the cap (print badge_outline_test first):
+# Hole positions, from outline test print 1 (photo of it in the cap): the real holes sat ~1.2 mm further out along
+# the slot than the squares printed at 18.2 (derived from a 25 mm "pitch" that turned out not to be the centre
+# distance between the holes either side of a lobe; that comes out ~27.4 mm here). CHECK with the next outline test.
 HOLE_OFFSET = (TONGUE_W + HOLE_W) / 2.0                 # hole centre from the slot centre line: holes touch the tongue
-HOLE_R = (HOLE_PAIR_PITCH + HOLE_OFFSET) / math.sqrt(3.0)   # hole centre from the middle, along the slot, so the
-                                # neighbouring holes of two slots (60 deg apart) are HOLE_PAIR_PITCH apart
+HOLE_R = 19.4                   # hole centre from the middle, along the slot
 CAP_WALL_T = 2.0                # cap top wall at the square holes, under the recess floor. NOT MEASURED: from where
                                 # the stock badge's clips catch (scan, +-0.3). Measure through a hole and set it
 
@@ -473,6 +478,10 @@ def main():
     doc.saveAs(os.path.join(out, "beer_tower_badge.FCStd"))
 
     bb = face.BoundBox
+    hc = hole_centres()
+    pitch = min(math.dist(p[2], q[2]) for p in hc for q in hc if p[0] != q[0])
+    App.Console.PrintMessage("Clip holes: {:.1f} mm from the middle along the slot, {:.2f} mm off its centre line, "
+                             "{:.1f} mm centre to centre either side of a lobe\n".format(HOLE_R, HOLE_OFFSET, pitch))
     App.Console.PrintMessage(
         "Beer tower badge built: {:.1f} x {:.1f} mm, plate {:.2f} mm, lobe tips {:.1f} mm apart. Clips catch "
         "{:.2f} mm past the hole edge, for a cap wall of {:.2f}-{:.2f} mm. Files in {}\n".format(
