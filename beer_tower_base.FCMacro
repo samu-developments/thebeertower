@@ -52,6 +52,9 @@ GROOVE_R = GROOVE_W / 2.0 / math.sin(math.radians(GROOVE_ARC / 2.0))   # 6.35
 GROOVE_SET = GROOVE_R * math.cos(math.radians(GROOVE_ARC / 2.0))      # circle centre outside the collar surface, 3.2
 KEY_FIT = 1.0                   # the round key ribs are this much smaller in radius than the grooves (0.5, then 0.75, were too
                                 # tight on the fit test prints of 2026-10-27 and 2026-10-29)
+KEY_DEPTH = 1.5                 # ribs stand at most this far in from the collar surface (tips clipped at r = COLLAR_D / 2 - KEY_DEPTH):
+                                # shallow ribs give room for a slightly tapered collar (user felt it binding above ~15 mm,
+                                # 2026-10-29); the grooves are full depth all the way up (user)
 KEY_H = SOCKET_DEPTH            # key ribs run the full socket height, since the grooves do too
 KEY_LEAD = 6.0                  # lead-in slope at the top of each rib that guides the tower in
 TAP_FROM_NOTCH_DEG = 0.0        # angle from a notch centre to the tap, CCW seen from above. Measure with the fit test ring.
@@ -1145,6 +1148,10 @@ def make_glass_plate():
 # ----------------------------------------------------------------------------------------------
 
 
+def rib_tip_r():
+    return COLLAR_D / 2.0 - KEY_DEPTH
+
+
 def cup_keys():
     """
     Key ribs run up the socket wall from the floor and slide into the collar grooves.
@@ -1153,9 +1160,10 @@ def cup_keys():
     """
     key_r = GROOVE_R - KEY_FIT
     r_c, r_out = COLLAR_D / 2.0 + GROOVE_SET, SOCKET_R + 1.0   # r_c: groove circle centre
-    r_in = r_c - key_r
+    r_in = max(r_c - key_r, rib_tip_r())   # rib tip, clipped to KEY_DEPTH
     z0, z1 = RAISE, RAISE + KEY_H
     key = cyl(key_r, KEY_H, r_c, 0, z0).common(cyl(r_out, KEY_H, 0, 0, z0))   # the part inside the socket, 1 mm into the wall
+    key = key.cut(cyl(rib_tip_r(), KEY_H, 0, 0, z0))
     lead = Part.Face(Part.makePolygon([Vec(r_in - 1.0, -key_r - 1.0, z1 - KEY_LEAD), Vec(SOCKET_R, -key_r - 1.0, z1),
                                        Vec(r_in - 1.0, -key_r - 1.0, z1 + 1.0),
                                        Vec(r_in - 1.0, -key_r - 1.0, z1 - KEY_LEAD)]))
@@ -1279,7 +1287,7 @@ def make_fit_test():
         for i, k in enumerate(keys):
             x, y = polar(r_c, -TAP_FROM_NOTCH_DEG + i * 360.0 / NOTCH_COUNT)
             taper = Part.makeCone(key_r - c, key_r, c, Vec(x, y, 0)).fuse(cyl(key_r, TEST_H - c, x, y, c))
-            keys[i] = k.common(taper)
+            keys[i] = k.common(taper).cut(Part.makeCone(rib_tip_r() + c, rib_tip_r(), c, Vec(0, 0, 0)))   # and the flat tips
     body = body.fuse(fuse_all(keys)).removeSplitter()
     # V slot through the full height of the outer wall, 3 mm deep radially: seen from either face
     v_notch = Part.Face(Part.makePolygon([Vec(ro + 1, -3, -0.1), Vec(ro + 1, 3, -0.1),
