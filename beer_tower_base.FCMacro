@@ -95,7 +95,7 @@ LEVER_LEAN = 0.0                # the closed lever stands upright and tips 90 de
 TAP_END_R = 135.0               # tower centre -> end of the chrome knob on the valve body
 TAP_BODY_D = 21.0               # valve body (scans: 21-22)
 TAP_HOUSING_D = 23.0            # round housing on top of the body that the lever foot sits in (scans) ...
-TAP_HOUSING_H = 20.0            # ... its top above the shank; the lever shows 108 mm above it (measured 109)
+TAP_HOUSING_H = 17.0            # ... its top above the shank (measured 93 from the table, 2026-10-29; scans said 20)
 SEAL_D = 29.0                   # chrome seal ring round the shank, on the outside of the clear tube (tap scan) ...
 SEAL_T = 6.0                    # ... and this thick. The sensor pad is notched round it.
 SEAL_GAP = 1.0                  # notch clearance round the seal
@@ -370,8 +370,9 @@ RIM_CHAMFER = 1.5
 
 # Tap sensor: an SS49E linear hall sensor on an arm taped to the clear tube, behind the tap lever. A 6x3 magnet
 # glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open.
-SENSOR_Z = 15.0                 # magnet and sensor height above the pivot. Low, so the 90 deg lever swing
-                                # moves the magnet away slowly; at 30 the signal is gone ~20 deg open
+SENSOR_Z = 23.0                 # magnet and sensor height above the pivot. As low as it goes: the round housing reaches
+                                # TAP_HOUSING_H and sticks out behind the lever, so the magnet and arm sit just above it.
+                                # Low, so the 90 deg lever swing moves the magnet away slowly; at 30 the signal is gone ~20 deg open
 SENSOR_GAP = 2.0                # sensor face to magnet with the tap closed
 ARM_W = 10.0
 ARM_H = 8.0
@@ -431,6 +432,7 @@ SLIP_SOCKET_TOP = SLIP_TIP_Z + SLIP_ROTOR_L - 0.5
 assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the post cap"
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
+assert SENSOR_Z - max(MAGNET_D, ARM_H) / 2.0 > TAP_HOUSING_H + 1.0, "magnet or sensor arm down in the lever housing"
 
 
 def shell_r(z):

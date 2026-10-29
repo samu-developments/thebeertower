@@ -324,7 +324,7 @@ cup floor above it.
 
 1. Seat the tower in the cup with the **tap over the triangle marker**. The four ribs only let it in four ways, and
    only one of them puts the tap over the marker.
-2. **Magnet:** glue the spare 6×3 magnet to the back of the tap lever (the side facing the tower), 15 mm above the
+2. **Magnet:** glue the spare 6×3 magnet to the back of the tap lever (the side facing the tower), 23 mm above the
    shank, with epoxy.
 3. **Sensor:** solder the SS49E to the thin 3-core wire, flat face toward the lever, and push it into the pocket in
    the tip of `tap_sensor_arm`, legs down into the channel. Stick the arm to the tower with VHB tape so the tip sits

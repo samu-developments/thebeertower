@@ -11,14 +11,15 @@ spare 6×3 mm detent magnet. See [AliExpress parts](aliexpress-parts.md#tap-sens
 
 ## How it works
 
-- A 6×3 mm magnet is glued to the back of the tap lever (the side facing the tower), 15 mm above the pivot
+- A 6×3 mm magnet is glued to the back of the tap lever (the side facing the tower), 23 mm above the pivot
   (`SENSOR_Z`).
 - `tap_sensor_arm` is taped to the tower body just above the tap. Its arm reaches out to 2 mm behind the magnet
   (`SENSOR_GAP`) and holds an SS49E **linear** hall sensor. Pulling the lever swings the magnet away, and the
   sensor's output voltage falls smoothly with the distance.
 - The lever stands upright when closed and tips 90° out to open. The field from a small magnet is nearly gone
-  20 mm away, so the reading only changes over roughly the first 40° of the swing. That is why the magnet sits low on
-  the lever: at 30 mm up it would be out of range after about 20°. Calibrate "full" at half open (see
+  20 mm away, so the reading only changes over roughly the first 25-30° of the swing. That is why the magnet sits as
+  low on the lever as the housing allows (23 mm): at 30 mm up it would be out of range after about 20°. Calibrate "full"
+  at about a third open, 30° (see
   [ESP32 setup](10-esp32-setup.md)); anything beyond reads as fully open. A reed or on/off hall switch would only say open or
   closed, so it can't tell a trickle from a full pour.
 - The ESP32 reads the sensor on an ADC pin. The `tap_pour` usermod turns the reading into 0-100 % open.
@@ -44,11 +45,13 @@ lever is upright), `LEVER_T` (16, the thickness of its flat cam foot) and `TAP_S
 rather than a fixed pin; check the 2 mm gap on the real tap before taping the arm down. The tap comes out through
 the front window of the green shell (3D scan), so the pad is curved to the clear tube (`TUBE_D` 139) and tapes onto
 it inside that window, 3.75 mm deeper than the shell. The ghost tap in the model shows the magnet, so you can check
-the gap. The photo scans of the tap (2026-10-29) show the round housing the lever foot sits in reaching about 20 mm
-above the shank, and the lever's back about 7 mm behind the pivot there rather than 8: check that the magnet,
-15 mm up, is clear of the housing on the real tap before printing the arm.
+the gap. The round housing the lever foot sits in reaches 17 mm above the shank (93 from the table, measured
+2026-10-29; `TAP_HOUSING_H`) and sticks out behind the lever, so the magnet and arm sit just above it at 23 mm
+(`SENSOR_Z`); the macro stops if they would reach down into it. The photo scans put the lever's back there about
+7 mm behind the pivot rather than 8, so check the 2 mm gap before taping the arm down.
 The chrome seal ring round the shank (Ø29 x 6, `SEAL_D`/`SEAL_T`, on the outside of the tube) reaches 14.5 mm
-above the shank, higher than the pad's bottom edge at 11, so the pad has a notch round it with 1 mm clearance (`SEAL_GAP`).
+above the shank. The pad's bottom edge is now well above it at 19, and the pad is still notched round it with 1 mm
+clearance (`SEAL_GAP`) in case the sensor is lowered.
 
 The slip ring sizes (`SLIP_*`) are typical for a 12.5 mm capsule ring, but listings differ. Measure yours: flange
 diameter and thickness, overall length from the flange top to the rotor tip, and the rotor stub's diameter and
@@ -89,7 +92,7 @@ ESP32-S3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
 5. Plug the rotor leads into that socket, push the plug down into the post, and set the cup on the column. Turn it
    until the key tabs drop into the socket slots. The key floats a little up and down, so bearing play doesn't load
    the slip ring. See [assembly](08-assembly.md#8-cup-onto-the-column).
-6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 15 mm above the pivot.
+6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 23 mm above the pivot.
 7. Solder the sensor to the wire, push it into the arm pocket, and stick the arm to the tower with VHB tape so its tip
    sits 2 mm behind the magnet with the tap closed. Run the wire down the tower body (clear tape holds it) to a small
    3-pin plug just above the cup rim. A short lead with the matching socket goes from the rim down the cup channel

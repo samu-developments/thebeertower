@@ -34,7 +34,7 @@ the KY-003 modules: those have a pull-up to the 5 V supply on the board.
 - A pour starts when the tap opens and ends when it has been closed for `closeDelay` (1.5 s), the same as the light.
   It's put on the position the tap was at when it opened.
 - **Volume from the tap:** `flowRate` (ml per second with the tap fully open, 30 to start with) × how far it's open
-  × how long. The opening is the tap sensor's 0-100 % before the light's curve, so it saturates at half open, the
+  × how long. The opening is the tap sensor's 0-100 % before the light's curve, so it saturates at about a third open, the
   same as the [calibration](10-esp32-setup.md#5-calibrate-the-tap-sensor).
 - **Volume from the weight:** with the [beer level sensor](#beer-level) built in, the pour is the drop in beer
   weight instead, read `weighDelay` (4 s) after the tap closes so the scale has settled. Each weighed pour also
