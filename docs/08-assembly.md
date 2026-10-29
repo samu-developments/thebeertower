@@ -375,7 +375,12 @@ These come from the parts list and the macro and haven't been tried on real part
   is tight, add a washer or deepen the column holes. The cup floor is too thin to deepen.
 - **Bearing holes:** the macro assumes 4 holes per ring on fixed circles. The listed bearing has 3 per ring. Set
   `INNER_HOLE_*` and `OUTER_HOLE_*` from the real bearing.
-- **Switch:** if the 6 mm thread is too short for the column wall, glue it in from inside.
+- **Switch:** if the 6 mm thread is too short for the column wall, glue it in from inside. The bore narrows above
+  the hole, so the switch body bears on the wall at its top edge; the wall along the hole is about 8 mm thick and
+  its outside slopes, so a nut won't sit square.
+- **Uplight ring and sensor lead:** the sensor channel in the cup floor is shallower than the ring's pocket, so the
+  three slip ring leads cross over the ring's board on their way to the channel. Lay the ring with a gap between two
+  LEDs over the channel.
 - **Logo light boxes:** if the green round the logos glows too, the skin is too thin for that filament: raise
   `LOGO_DEPTH` to 2.5. If one end of a logo is darker, the strip piece is off-centre in its box.
 - **Battery holder:** the 78 × 42 × 20 mm holder clears the column waist by about 3 mm with its back on the post.

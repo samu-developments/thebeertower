@@ -7,7 +7,7 @@ const srv = http.createServer((q, r) => { const f = path.join(root, decodeURICom
 srv.listen(8765, async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const names = process.argv.length > 2 ? process.argv.slice(2) : ['overview', 'inserts', 'magnets', 'positions', 'haloleds', 'electronics', 'scale', 'speaker', 'wiring', 'column', 'plates', 'cupbearing', 'cupon', 'sensor', 'glow', 'final'];
-  const outDir = path.join(root, '..', '..', 'docs', 'img', 'assembly');
+  const outDir = process.env.OUT || path.join(root, '..', '..', 'docs', 'img', 'assembly');
   fs.mkdirSync(outDir, { recursive: true });
   for (const n of names) {
     const p = await b.newPage({ viewport: { width: 1500, height: 1400 } });

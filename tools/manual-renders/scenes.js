@@ -1,7 +1,11 @@
 // Scene definitions for the assembly manual renders. World coordinates are the macro's (mm, Z up),
 // with the tap over GAP_ANGLES[0] = 60 deg.
 const G = 0x3c7a5a, W = 0xf2f2f2, CLR = 0x9fd3ea, HW = 0xe9ecec, BR = 0xd1a32a, ST = 0xa7b0ba, MAG = 0x7d7f90, HL = 0xe0662a;
-const RED = 0xd23b2f, BLK = 0x262626, YEL = 0xe8c21c, BLU = 0x2f6fd0, GRY = 0x8a8a8a;
+const RED = 0xd23b2f, BLK = 0x262626, YEL = 0xe8c21c, BLU = 0x2f6fd0;
+
+// wire meshes per run, from export.py (the macro's make_wiring()): {run: ["wire_<run>_<colour>", ...]}
+const INFO = await (await fetch("meshes/info.json")).json();
+const WC = { red: RED, black: BLK, yellow: YEL, blue: BLU, orange: 0xee7f1f, green: 0x2e9e57, white: 0xeeeeee };
 
 const rad = d => d * Math.PI / 180;
 const pol = (r, deg, z) => [r * Math.cos(rad(deg)), r * Math.sin(rad(deg)), z];
@@ -23,24 +27,17 @@ const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 
 const scale = () => [P("load_cells", 0xc9ced3, { metal: 1 }), P("cell_domes", ST, { metal: 1 }), P("hx711", 0xb8322a)];
 const postElectronics = () => [
   P("battery_holder", BLK), P("cells", BLU), P("esp32_board", 0x1f3d7a), P("esp32_parts", 0xb8b8b8, { metal: 1 }),
-  P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57), ...scale(),
+  P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57), P("zip_ties", 0xf2f2ee), ...scale(),
 ];
+const harness = () => [...["plug_speaker", "plug_mic", "plug_positions", "plug_halo", "plug_slip_ring"].map(n => P(n, 0x2b2b2b)),
+  P("resistor", 0xd9c08c), P("capacitor", 0x1f3473)];
 const wallElectronics = () => [P("charger_board", 0x2a5fb0), P("charger_usb", 0xc8c8c8, { metal: 1 }), P("switch", 0x3a3a3a),
   P("speaker", 0x3a3a3a, { metal: 1 }), P("mic", 0x1f6e3a)];
 
-// wires as point lists (world)
-const WIRES = {
-  batPlus: { c: RED, pts: [[-27, -6, 106], [-27, -12, 110], [-20, -24, 96], [0, -30, 72], [22, -20, 54], [30, -3, 49]] },
-  batMinus: { c: BLK, pts: [[-27, 6, 106], [-27, 0, 111], [-22, -20, 98], [2, -27, 72], [24, -17, 54], [30, 0, 49]] },
-  out5v: { c: RED, pts: [[30, 4, 49], [33, 9, 47], [36, 14, 44], [38, 16, 42]] },
-  sw5v: { c: RED, pts: [[36, 18, 40], [26, 22, 42], [14, 21, 50], [6, 18.6, 60]] },
-  gnd: { c: BLK, pts: [[30, 7, 49], [24, 14, 50], [12, 19, 52], [6, 18.6, 56]] },
-  led: { c: YEL, r: 1.4, pts: [[0, 3, 142.5], [0, 2, 130], [0, 2, 40], [6, 0, 31], [19, 0, 31], [18, 10, 38], [-5, 18.8, 46]] },
-  sensor: { c: GRY, r: 1.4, pts: [[0, 0, 151.5], [-2, -3, 135], [-2, -3, 40], [6, -3, 30], [20, -3, 30], [22, 12, 36], [-6, 18.8, 50]] },
-  spkPlus: { c: RED, r: 1.2, pts: [[24.5, -2, 81], [23, -8, 83], pol(20, 330, 82), pol(20.5, 305, 82)] },
-  spkMinus: { c: BLK, r: 1.2, pts: [[24.5, 2, 81], [23, -6, 79], pol(19.5, 330, 79), pol(20.5, 305, 79)] },
-  mic: { c: GRY, r: 1.4, pts: [pol(43, 120, 76), pol(36, 118, 74), [-13, 23, 72], [-9, 18.8, 70]] },
-};
+// wires: the exported meshes of the macro's runs, coloured by the colour in their name
+const wires = (runs, extra = {}) => runs.flatMap(r => INFO.WIRES[r].map(n => P(n, WC[n.split("_").pop()], extra)));
+const POST_RUNS = ["battery", "power", "amp", "speaker", "mic", "hx711", "load_cells", "positions", "halo_feed", "halo_lead",
+  "slip_ring_lead"];
 // cup frame (tap marker at 0) to world, with the cup turned upside down about X and lifted 70
 const fpol = (r, cupDeg, z) => pol(r, -(cupDeg + 60), z);
 const LBL1 = [
@@ -52,15 +49,6 @@ const LBL2 = [
   { t: "5 LEDs of a WS2812B strip\nbehind each logo", p: pol(61.9, 236, 187.5), dx: 40, dy: 210 },
   { t: "logos go through the green:\nwhite face, clear behind", p: pol(73.3, 252, 190), dx: -20, dy: -170 },
 ];
-const wires = (names, extra = {}) => names.map(n => ({ ...WIRES[n], ...extra }));
-// halo strip lead: its ends meet at 90 deg (gap 85.0-95.0); 3 wires from the DIN end, data out from the other,
-// soldered on the strip's outer (LED) face, round its end, down the notch and the column top groove to the wire hole at r 57
-const haloLead = (dz = 0) => [[RED, -0.9, 0.4], [BLK, 0, 0.4], [YEL, 0.9, 0.4], [YEL, 0, -0.4]].map(([c, s, side]) => ({
-  c, r: 0.75, pts: side > 0
-    ? [pol(71.4, 84.6, 141.5 + dz), pol(69.9, 86.5, 140 + dz), pol(66, 89.2 + s * 0.6, 138 + dz), pol(58, 90 + s * 0.6, 137.6 + dz), pol(57.4, 90 + s * 0.6, 128 + dz)]
-    : [pol(71.4, 95.4, 141.5 + dz), pol(69.9, 93.5, 140 + dz), pol(66, 90.8, 139 + dz), pol(58, 90.4, 139 + dz), pol(56.6, 90.4, 128 + dz)],
-}));
-
 // halo close-up: export.py cuts column, halo and strip through the halo LED nearest the first detent magnet
 // (HALO_SEC in info.json, 64.8 deg) and keeps a wedge on the higher-angle side; the camera looks at the cut face
 // with the axis to the left
@@ -164,10 +152,9 @@ export const SCENES = {
       { rect: [500, 0, 500, 650], caption: "Section through an LED", ...halosec(),
         labels: HALOSEC_LBL },
       { rect: [1000, 0, 500, 650], caption: "Lead into the column (halo see-through)", fov: 22, ...cam([...pol(64, 90, 138)], 230, 60, 48),
-        parts: [P("column_body", G), ...haloStrip(), P("halo_ring", HW, { op: 0.3 })],
-        wires: haloLead(),
-        labels: [{ t: "5 V, GND, data in", p: pol(70.5, 85, 141), dx: 70, dy: 40 },
-                 { t: "data out, back down\nto the slip ring", p: pol(70.5, 95, 141), dx: -110, dy: -60 },
+        parts: [P("column_body", G), ...haloStrip(), P("halo_ring", HW, { op: 0.3 }), ...wires(["halo_lead"])],
+        labels: [{ t: "5 V, GND, data in", p: pol(70.5, 95, 141), dx: 70, dy: 40 },
+                 { t: "data out, back down\nto the slip ring", p: pol(70.5, 85, 141), dx: -110, dy: -60 },
                  { t: "groove to the Ø5 hole", p: pol(60, 90, 138), dx: -90, dy: 80 }] },
     ],
   },
@@ -177,17 +164,18 @@ export const SCENES = {
     w: 1400, h: 900, panels: [
       { rect: [0, 0, 700, 900], caption: "Back of the post (battery side)", ...cam([0, 0, 85], 470, 200, 14),
         clip: { n: [-Math.cos(rad(200)), -Math.sin(rad(200)), 0], d: 0 },
-        parts: [...foot(), ...postElectronics(), P("column_body", G, { clip: 1 })],
-        wires: wires(["batPlus", "batMinus", "led", "sensor"]),
+        parts: [...foot(), ...postElectronics(), P("column_body", G, { clip: 1 }),
+                ...wires(["battery", "load_cells", "hx711", "slip_ring_lead"])],
         labels: [
           { t: "2× 18650 holder\n(parallel)", p: [-38, 0, 75], dx: -110, dy: 0 },
-          { t: "zip ties through\nthe post slots", p: [-17, 0, 97.5], dx: -120, dy: -90 },
-          { t: "battery leads to charger", p: [-12, -28, 80], dx: 120, dy: 50 },
+          { t: "zip ties through\nthe post slots", p: [-38.5, 0, 98.8], dx: -120, dy: -90 },
+          { t: "battery leads to charger", p: [-20, 10, 110.5], dx: 120, dy: -50 },
         ] },
       { rect: [700, 0, 700, 900], caption: "Front of the post (ESP32, charger, switch)", ...cam([0, 0, 75], 380, 55, 14),
         clip: { n: [-Math.cos(rad(55)), -Math.sin(rad(55)), 0], d: 0 },
-        parts: [...foot(), ...postElectronics(), ...wallElectronics(), P("column_body", G, { clip: 1 })],
-        wires: wires(["batPlus", "batMinus", "out5v", "sw5v", "gnd", "led", "sensor", "spkPlus", "spkMinus", "mic"]),
+        parts: [...foot(), ...postElectronics(), ...wallElectronics(), P("column_body", G, { clip: 1 }),
+                ...["plug_speaker", "plug_mic", "plug_halo"].map(n => P(n, 0x2b2b2b)),
+                ...wires(["battery", "power", "slip_ring_lead", "speaker", "mic"])],
         labels: [
           { t: "Lolin S3 Pro (ESP32-S3)\non the post", p: [0, 19.5, 60], dx: 90, dy: 120 },
           { t: "MAX98357A amp,\non the charger side", p: [19, 0, 74], dx: -130, dy: -60 },
@@ -350,8 +338,8 @@ export const SCENES = {
   sensor: {
     w: 1400, h: 950, panels: [
       { rect: [0, 0, 760, 950], caption: "Sensor arm on the tower, wire into the cup", fov: 24, ...cam([50, 60, 230], 620, 15, 18),
-        parts: [P("ghost_tower", 0x2f6b4a), P("ghost_tube", 0xbfbfbf, { op: 0.3 }), P("ghost_tap", 0x333333), P("ghost_badges", 0xf2f2f2), P("tap_sensor_arm", HL), ...cup(), ...halo(), ...column()],
-        wires: [{ c: GRY, r: 1.3, pts: [[...pol(76, 60, 265)].map((v, i) => i < 2 ? v : v), pol(71.5, 60, 262), pol(70.6, 55, 245), pol(70.5, 45, 228), pol(70.4, 38, 222), pol(54, 38, 220), pol(54, 38, 205)] }],
+        parts: [P("ghost_tower", 0x2f6b4a), P("ghost_tube", 0xbfbfbf, { op: 0.3 }), P("ghost_tap", 0x333333), P("ghost_badges", 0xf2f2f2), P("tap_sensor_arm", HL), ...cup(), ...halo(), ...column(),
+                ...wires(["tap_sensor"])],
         labels: [
           { t: "sensor arm (VHB tape)\nSS49E in the tip", p: pol(90, 60, 266), dx: -170, dy: -40 },
           { t: "magnet on the lever back", p: pol(103, 60, 265), dx: 60, dy: -90 },
@@ -359,8 +347,8 @@ export const SCENES = {
           { t: "into the cup channel at the rim", p: pol(70.4, 38, 220), dx: 60, dy: 70 },
         ] },
       { rect: [760, 0, 640, 950], caption: "Cup channel, tower lifted out", ...cam([0, 0, 180], 520, -80, 62),
-        parts: [...cup(), ...halo(), ...column()],
-        wires: [{ c: GRY, r: 1.3, pts: [pol(56, 38, 225), pol(54, 38, 218), pol(54, 38, 176), pol(50, 38, 172), pol(20, 38, 172), pol(3, 38, 172), [0, 0, 170]] }],
+        clip: { n: [0, 0, -1], d: 204 },                   // the lead only up to the rim, the tower being out
+        parts: [...cup(), ...halo(), ...column(), ...wires(["tap_sensor", "uplight_in"], { clip: 1 })],
         labels: [
           { t: "channel down the wall", p: pol(54, 38, 200), dx: -60, dy: -80 },
           { t: "across the floor to the\nhole above the slip ring", p: pol(20, 38, 172), dx: 20, dy: 200 },
@@ -374,10 +362,7 @@ export const SCENES = {
     w: 1500, h: 900, panels: [
       { rect: [0, 0, 560, 900], caption: "Cup upside down: a strip in each light box", fov: 24,
         ...cam([0, 0, -95], 700, -90, 70),
-        parts: [...off([...cup(), ...logoStrips()], [0, 0, 0]).map(p => ({ ...p, rx: 180, o: [0, 0, 70] }))],
-        wires: [{ c: YEL, r: 1.2, pts: [[0, 0, -81.5], fpol(30, 90, -81.5), fpol(55, 90, -81.5), fpol(60, 95, -86), fpol(62, 98, -100)] },
-                { c: YEL, r: 1.2, pts: [fpol(62, 22, -100), fpol(60, 18, -86), fpol(59.8, 5, -81.5), fpol(59.8, -5, -81.5), fpol(60, -18, -86), fpol(62, -22, -100)] },
-                { c: YEL, r: 1.2, pts: [fpol(62, -98, -100), fpol(60, -102, -86), fpol(59.8, -115, -81.5), fpol(59.8, -125, -81.5), fpol(60, -138, -86), fpol(62, -142, -100)] }],
+        parts: [...off([...cup(), ...logoStrips(), ...wires(["logo_leds"])], [0, 0, 0]).map(p => ({ ...p, rx: 180, o: [0, 0, 70] }))],
         labels: LBL1 },
       { rect: [560, 0, 470, 900], caption: "See-through: strip behind the logo", fov: 20, ...cam([0, 0, 186], 560, 240, 12),
         parts: [P("cup_body", G, { op: 0.28 }), P("cup_inlay", W), ...logoStrips(), ...halo(), ...column()],
@@ -387,6 +372,44 @@ export const SCENES = {
                 P("ghost_tower", 0x2f6b4a), P("ghost_tube", 0xbfbfbf, { op: 0.25 })],
         labels: [] },
     ],
+  },
+
+  // Not in the manual: everything inside the base (OUT=<folder> node shoot.js internals xray)
+  internals: {
+    w: 1500, h: 1100, panels: [0, 1].map(i => {
+      const az = [40, 215][i];
+      return { rect: [750 * i, 0, 750, 1100], caption: ["Section: ESP32, amp, charger side", "Section: battery and HX711 side"][i],
+        fov: 22, ...cam([0, 0, 106], 690, az, 12), clip: { n: [-Math.cos(rad(az)), -Math.sin(rad(az)), 0], d: 0 },
+        parts: [...foot(), ...plates(), ...column(), ...halo(), ...bearing(), ...cup()].map(p => ({ ...p, clip: 1 }))
+          .concat([...postElectronics(), ...wallElectronics(), ...harness(), P("slip_ring", 0xc9a227, { metal: 1 }),
+                   P("pos_switches", HL), P("ballast", 0x707378, { clip: 1 }), P("m5_column", ST, { metal: 1 }),
+                   P("m5_cells", ST, { metal: 1 }), ...wires([...POST_RUNS, "slip_ring_rotor", "uplight_in", "logo_leds"])]),
+        labels: i ? [
+          { t: "2× 18650", p: [-28.5, 10, 70], dx: -110, dy: -40 },
+          { t: "HX711", p: [0, -20, 45], dx: 120, dy: 60 },
+          { t: "load cell", p: pol(42, 255, 32), dx: -90, dy: 90 },
+          { t: "speaker", p: pol(30, 300, 81), dx: 130, dy: -60 },
+          { t: "lead shot", p: pol(36, 305, 10), dx: 90, dy: 50 },
+        ] : [
+          { t: "Lolin S3 Pro", p: [0, 21, 80], dx: -150, dy: -60 },
+          { t: "amp", p: [22, 0, 74], dx: 120, dy: -40 },
+          { t: "charger", p: [40, 0, 48.5], dx: 140, dy: 30 },
+          { t: "slip ring", p: [0, 0, 142], dx: 120, dy: -80 },
+          { t: "uplight ring", p: [0, 31.5, 154], dx: -120, dy: -70 },
+          { t: "halo socket", p: pol(42, 95, 104), dx: -130, dy: 40 },
+        ] };
+    }),
+  },
+  xray: {
+    w: 1100, h: 1300, panels: [{
+      ...cam([0, 0, 95], 900, -60, 16), fov: 22,
+      parts: [...foot(), ...plates(), ...column(), P("halo_ring", HW), P("cup_body", G), P("cup_inlay", W), P("cup_glow", CLR)]
+        .map(p => ({ ...p, op: 0.13 }))
+        .concat([...postElectronics(), ...wallElectronics(), ...harness(), ...bearing(), P("slip_ring", 0xc9a227, { metal: 1 }),
+                 P("pos_switches", HL), P("magnets_halo", MAG, { metal: 1 }), P("magnets_cup", MAG, { metal: 1 }), ...haloStrip(),
+                 P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }), ...logoStrips(),
+                 ...wires([...POST_RUNS, "slip_ring_rotor", "uplight_in", "logo_leds"])]),
+    }],
   },
 
   // 9. Finished

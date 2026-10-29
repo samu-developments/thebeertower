@@ -13,6 +13,8 @@ Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - speaker : seat and grille for a 40 mm speaker in the column wall (sounds when the tap opens)
   - mic     : hole and flat spot for an I2S microphone in the column wall (light follows music)
   - scale   : 3 bar load cells between foot and column weigh the tower, so the ESP32 knows how much beer is left
+  - hardware: stand-ins for the bought parts (screws, bearing, magnets, LEDs, battery, ESP32, ...) and the wiring,
+              in their assembled positions, in the Hardware and Wiring groups of the model. Not exported.
 
 Usage:
   GUI      : Macro > Macros... > Execute
@@ -1083,6 +1085,23 @@ def make_slip_key():
     return sleeve.fuse(tabs.cut(cyl(SLIP_ROTOR_D / 2.0 + 0.1, SLIP_ROTOR_L, 0, 0, SLIP_TIP_Z)))
 
 
+def ballast_pockets():
+    """
+    Pockets under the foot for the lead shot (open at the bottom, closed by the cork): one in each lobe and a ring
+    round the hub, with solid pillars left round the load cell screws.
+    """
+    lobe_pockets = [
+        cyl(LOBE_POCKET_R, FOOT_H - BALLAST_SKIN, *polar(LOBE_POCKET_DIST, a), 0)
+        .cut(cyl(HUB_R + 0.01, FOOT_H, 0, 0, 0))   # exactly HUB_R gives an invalid foot in recent FreeCAD
+        for a in LOBE_ANGLES
+    ]
+    hub_pocket = ring(HUB_POCKET_RO, HUB_POCKET_RI, HUB_POCKET_DEPTH, 0)
+    if SCALE:
+        fixed = [cell_point(a, s) for a in LOAD_CELL_ANGLES for s in cell_hole_s()[0]]
+        hub_pocket = cut_all(hub_pocket, [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed])
+    return lobe_pockets + [hub_pocket]
+
+
 def make_foot():
     solid = trefoil_face().extrude(Vec(0, 0, FOOT_H))
     top_edges = [e for e in solid.Edges if abs(e.BoundBox.ZMin - FOOT_H) < 1e-6 and abs(e.BoundBox.ZMax - FOOT_H) < 1e-6]
@@ -1090,16 +1109,9 @@ def make_foot():
 
     seat = [cyl(COLUMN_R_END + (SCALE_SEAT_CLEARANCE if SCALE else SEAT_CLEARANCE), COLUMN_SEAT, 0, 0,
                 FOOT_H - COLUMN_SEAT)]
-    lobe_pockets = [
-        cyl(LOBE_POCKET_R, FOOT_H - BALLAST_SKIN, *polar(LOBE_POCKET_DIST, a), 0)
-        .cut(cyl(HUB_R + 0.01, FOOT_H, 0, 0, 0))   # exactly HUB_R gives an invalid foot in recent FreeCAD
-        for a in LOBE_ANGLES
-    ]
-    hub_pocket = [ring(HUB_POCKET_RO, HUB_POCKET_RI, HUB_POCKET_DEPTH, 0)]
     cell_cuts = []
     if SCALE:
         fixed = [cell_point(a, s) for a in LOAD_CELL_ANGLES for s in cell_hole_s()[0]]
-        hub_pocket = [cut_all(hub_pocket[0], [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed])]
         cbore = Z_CELL0 - (12.0 - CELL_SCREW_ENGAGE)
         cell_cuts = ([cyl(BOLT_CLEAR_D / 2.0, Z_CELL0, x, y, 0) for x, y in fixed]
                      + [cyl(BOLT_CBORE_D / 2.0, cbore, x, y, 0) for x, y in fixed])
@@ -1112,7 +1124,7 @@ def make_foot():
 
     pedestals = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
                           FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES] if SCALE else []
-    body = cut_all(rounded, seat + lobe_pockets + hub_pocket + bolts + cbores + foot_inlays()
+    body = cut_all(rounded, seat + ballast_pockets() + bolts + cbores + foot_inlays()
                    + plate_recess + plate_inserts)
     body = body.fuse(make_post())
     return cut_all(body.fuse(pedestals), cell_cuts) if pedestals else body
@@ -1553,6 +1565,771 @@ def make_ghosts():
 
 
 # ----------------------------------------------------------------------------------------------
+# Bought parts and wiring (simple stand-ins in their assembled positions, not exported)
+# ----------------------------------------------------------------------------------------------
+# Sizes are the listing sizes in docs/aliexpress-parts.md where the macro has no parameter for them. Where no
+# listing gives one, the size or the place is a guess and says so. The manual renders (tools/manual-renders) use
+# these same shapes.
+
+STEEL, BRASS, MAGNET_GREY, BLACK_PLASTIC = (0.65, 0.69, 0.73), (0.82, 0.64, 0.16), (0.49, 0.50, 0.56), (0.15, 0.15, 0.15)
+WIRE_COLOURS = {"red": (0.82, 0.23, 0.18), "black": (0.15, 0.15, 0.15), "yellow": (0.91, 0.76, 0.11),
+                "orange": (0.93, 0.50, 0.12), "blue": (0.18, 0.44, 0.82), "green": (0.18, 0.62, 0.34),
+                "white": (0.92, 0.92, 0.92)}
+HOLDER_W, HOLDER_L, HOLDER_H = 21.0, 42.0, 78.0     # 2x18650 parallel holder (listing ~78 x 42 x 20), cells upright
+HOLDER_Z = 28.0                                     # holder bottom, clear of the HX711 leads on the seat floor
+CELL_D, CELL_L = 18.4, 66.0                         # 18650; protected ones are ~69 long, drawn 66 in the holder
+ESP_W, ESP_L, ESP_T = 25.4, 65.3, 1.2               # Lolin S3 Pro board
+CHARGER_L, CHARGER_W, CHARGER_T = 22.0, 18.0, 1.6   # USB-C charge/boost module (guess from the listing photos)
+AMP_W, AMP_L, AMP_Z = 17.8, 19.3, 64.0              # MAX98357A board; bottom just above the lower zip-tie slot
+HX711_W, HX711_L = 21.0, 34.0                       # HX711 board
+MIC_BOARD = 14.0                                    # INMP441 module, square
+TIE_W, TIE_T = 2.5, 0.8                             # small zip ties
+
+
+def screw_down(x, y, z_head_top, length, d, head_d, head_h, button=False):
+    """
+    Screw with its head on top at z_head_top and the shank pointing down.
+    """
+    head = cyl(head_d / 2.0, head_h, x, y, z_head_top - head_h)
+    if button:
+        head = Part.makeSphere(head_d / 2.0 * 1.05, Vec(x, y, z_head_top - head_d / 2.0 * 1.05)).common(head)
+    return head.fuse(cyl(d / 2.0, length, x, y, z_head_top - head_h - length))
+
+
+def screw_up(x, y, z_head_bot, length, d, head_d, head_h, button=False):
+    """
+    Screw with its head at the bottom, at z_head_bot, and the shank pointing up.
+    """
+    head = cyl(head_d / 2.0, head_h, x, y, z_head_bot)
+    if button:
+        head = Part.makeSphere(head_d / 2.0 * 1.05, Vec(x, y, z_head_bot + head_d / 2.0 * 1.05)).common(head)
+    return head.fuse(cyl(d / 2.0, length, x, y, z_head_bot + head_h))
+
+
+def insert(od, length, bore, x, y, z):
+    return cyl(od / 2.0, length, x, y, z).cut(cyl(bore / 2.0, length, x, y, z))
+
+
+def washer(x, y, z):
+    return cyl(3.5, WASHER_T, x, y, z).cut(cyl(1.6, WASHER_T, x, y, z))
+
+
+def halo_strip_span():
+    """
+    Angle the halo strip covers, and the angle its first LED end starts at (the ends meet at the feed).
+    """
+    span = math.degrees(HALO_LEDS * HALO_LED_PITCH / HALO_LED_R)
+    return span, HALO_LED_FEED_ANGLE + (360.0 - span) / 2.0
+
+
+def switch_face_x():
+    """
+    Distance from the axis to the inner wall face the toggle switch body (13 wide, 10 tall) bears on: the bore
+    slopes in toward the waist above SWITCH_Z, so the body's top corners touch first.
+    """
+    zs = [SWITCH_Z - 5.0 + i for i in range(11)]
+    return min(math.sqrt(bore_radius(z) ** 2 - 6.5 ** 2) for z in zs) - 0.2
+
+
+def esp_frame():
+    """
+    Lolin S3 Pro flat and upright on the post at 90 deg: front face y, x across, bottom z. USB-C down, module up.
+    """
+    return POST_R + 1.0 + ESP_T, FOOT_H - COLUMN_SEAT + 2.5
+
+
+def tie_loop(points, z):
+    """
+    Zip tie as a band TIE_T thick round the convex hull of 2D points, TIE_W tall from z.
+    """
+    pts = sorted(set(points))
+
+    def half(seq):
+        out = []
+        for p in seq:
+            while len(out) > 1 and ((out[-1][0] - out[-2][0]) * (p[1] - out[-2][1])
+                                    - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0])) <= 0:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+    hull = half(pts) + half(pts[::-1])
+    face = Part.Face(Part.makePolygon([Vec(x, y, z) for x, y in hull + hull[:1]]))
+    return face.makeOffset2D(TIE_T).cut(face).extrude(Vec(0, 0, TIE_W))
+
+
+def make_hardware():
+    """
+    Bought parts as (name, shape, colour): screws, inserts, washers, bearing, magnets, hall switches, LEDs, slip ring,
+    battery, ESP32, charger, switch, amp, speaker, mic, load cells, HX711, zip ties, lead shot, cork and the tap
+    sensor. The cup's parts are turned with it into its first detent, like make_cup().
+    """
+    cup_rot = GAP_ANGLES[0]
+    hw = []
+
+    def add(name, shape, colour):
+        hw.append((name, shape, colour))
+
+    # M5x12 column lift stops from below, heads in the counterbores; M5 inserts in the column bosses
+    add("m5_column", fuse_all([screw_up(*polar(BOLT_POS_R, a), BOLT_CBORE_DEPTH - 2.75, 12.0, 5.0, 9.5, 2.75, True)
+                               for a in LOBE_ANGLES]), STEEL)
+    add("ins_m5_column", fuse_all([insert(6.8, 8.0, 5.0, *polar(BOLT_POS_R, a), Z_COL_BOT) for a in LOBE_ANGLES]), BRASS)
+    # glass plate bolts and their inserts in the foot
+    plate_bolts = [rotated(Part.Vertex(Vec(x, y, 0)), GAP_ANGLES[i]).Point
+                   for i in GLASS_PLATE_GAPS for x, y in glass_plate_bolts()]
+    add("m5_plates", fuse_all([screw_up(p.x, p.y, GLASS_PLATE_CBORE_DEPTH - 2.75, 12.0, 5.0, 9.5, 2.75, True)
+                               for p in plate_bolts]), STEEL)
+    add("ins_m5_plates", fuse_all([insert(6.8, 8.0, 5.0, p.x, p.y, GLASS_PLATE_T) for p in plate_bolts]), BRASS)
+
+    # bearing: inner ring screwed down into the column, outer ring up into the cup, a washer under each
+    r_split = (BEARING_ID / 2.0 + BEARING_OD / 2.0) / 2.0
+    zb = Z_COL_TOP + WASHER_T
+    inner = ring(r_split - 0.5, BEARING_ID / 2.0, BEARING_H, zb)
+    outer = ring(BEARING_OD / 2.0, r_split + 0.5, BEARING_H, zb)
+    add("bearing_inner", cut_all(inner, holes_on_circle(1.7, BEARING_H, INNER_HOLE_PCD, INNER_HOLE_N, 0.0, zb)), STEEL)
+    add("bearing_outer", cut_all(outer, holes_on_circle(1.7, BEARING_H, OUTER_HOLE_PCD, OUTER_HOLE_N,
+                                                         OUTER_HOLE_ANGLE + cup_rot, zb)), (0.76, 0.79, 0.81))
+    ia = [i * 360.0 / INNER_HOLE_N for i in range(INNER_HOLE_N)]
+    oa = [OUTER_HOLE_ANGLE + cup_rot + i * 360.0 / OUTER_HOLE_N for i in range(OUTER_HOLE_N)]
+    add("m3_inner", fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2.0, a), zb + BEARING_H + SCREW_HEAD_H, 10.0, 3.0,
+                                         SCREW_HEAD_D, SCREW_HEAD_H) for a in ia]), STEEL)
+    add("washer_inner", fuse_all([washer(*polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP) for a in ia]), STEEL)
+    add("ins_m3_column", fuse_all([insert(4.5, 4.0, 3.0, *polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP - 4.0)
+                                   for a in ia]), BRASS)
+    add("m3_outer", fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2.0, a), zb - SCREW_HEAD_H, 10.0, 3.0, SCREW_HEAD_D,
+                                       SCREW_HEAD_H) for a in oa]), STEEL)
+    add("washer_outer", fuse_all([washer(*polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0 - WASHER_T) for a in oa]), STEEL)
+    add("ins_m3_cup", fuse_all([insert(4.5, 4.0, 3.0, *polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0) for a in oa]), BRASS)
+
+    # detent magnets in the halo top and the cup underside, and the glass position marker next to the first one
+    z_halo0 = Z_COL_TOP - HALO_SEAT
+    z_halo_top = z_halo0 + HALO_H
+    add("magnets_halo", fuse_all([cyl(MAGNET_D / 2.0, MAGNET_H, *polar(MAGNET_POS_R, a), z_halo_top - MAGNET_H)
+                                  for a in GAP_ANGLES]), MAGNET_GREY)
+    add("magnets_cup", fuse_all([cyl(MAGNET_D / 2.0, MAGNET_H, *polar(MAGNET_POS_R, cup_rot + i * 360.0 / DETENTS),
+                                      Z_CUP0) for i in range(DETENTS)]), MAGNET_GREY)
+    add("magnet_marker", cyl(MAGNET_D / 2.0, MAGNET_H, *polar(MAGNET_POS_R, cup_rot + POS_MARKER_DEG), Z_CUP0),
+        (0.18, 0.44, 0.82))
+    # A3144 glass position switches lying flat at the top of their halo pockets, legs bent down to the column top
+    sw_top = z_halo_top - POS_SKIN
+    sw = Part.makeBox(3.0, 4.0, 1.5, Vec(MAGNET_POS_R - 1.5, -2.0, sw_top - 1.5))
+    x_leg = POS_POCKET_RI + 0.15                     # legs bent down inside the pocket, then in along the lead groove
+    z_leg = Z_COL_TOP - POS_GROOVE_DEPTH + 0.4
+    r_in = HALO_RI - 0.4
+    for dy in (-1.27, 0.0, 1.27):
+        sw = sw.fuse(Part.makeBox(MAGNET_POS_R - 1.5 - x_leg, 0.45, 0.4, Vec(x_leg, dy - 0.22, sw_top - 1.0)))
+        sw = sw.fuse(Part.makeBox(0.45, 0.45, sw_top - 1.0 - z_leg, Vec(x_leg, dy - 0.22, z_leg)))
+        sw = sw.fuse(Part.makeBox(x_leg + 0.45 - r_in, 0.45, 0.45, Vec(r_in, dy - 0.22, z_leg)))
+    add("pos_switches", fuse_all([rotated(sw, a) for a in position_angles()]), (0.88, 0.40, 0.16))
+
+    # halo LED strip standing on its edge in the halo slot, LEDs facing out with their tips on the outer slot wall
+    # (the bent strip springs outward), PCB HALO_LED_CHIP_H inside it; its ends meet at the feed angle
+    halo_pcb_ri = HALO_LED_R - HALO_LED_PCB_T / 2.0
+    halo_pcb_ro = HALO_LED_R + HALO_LED_PCB_T / 2.0
+    halo_span, halo_a0 = halo_strip_span()
+    band = ring(halo_pcb_ro, halo_pcb_ri, HALO_LED_STRIP_W, z_halo0).common(
+        Part.makeCylinder(HALO_LED_R + 1.0, HALO_LED_STRIP_W, Vec(0, 0, z_halo0), Vec(0, 0, 1), halo_span))
+    add("halo_strip", rotated(band, halo_a0), (0.95, 0.95, 0.95))
+    chip = Part.makeBox(HALO_LED_CHIP_H, 2.0, 2.0, Vec(halo_pcb_ro, -1.0, z_halo0 + HALO_LED_STRIP_W / 2.0 - 1.0))
+    add("halo_chips", fuse_all([rotated(chip, halo_a0 + math.degrees((k + 0.5) * HALO_LED_PITCH / HALO_LED_R))
+                                for k in range(HALO_LEDS)]), (1.0, 0.96, 0.82))
+
+    # uplight LED ring in the cup floor pocket, LEDs up
+    z_ring = RAISE - UPLIGHT_POCKET_DEPTH
+    add("led_ring", ring(UPLIGHT_D / 2.0, UPLIGHT_ID / 2.0, 1.6, z_ring), (0.10, 0.10, 0.10))
+    chip = Part.makeBox(5.0, 5.0, 1.6, Vec((UPLIGHT_D + UPLIGHT_ID) / 4.0 - 2.5, -2.5, z_ring + 1.6))
+    add("led_chips", fuse_all([rotated(chip, i * 360.0 / UPLIGHT_N) for i in range(UPLIGHT_N)]), (1.0, 0.96, 0.82))
+    # logo LED strips on the back wall of each light box, LEDs facing out, and the aluminium tape over the open bottom
+    logo_span = cup_logo()[1]
+    n_glow = glow_leds_per_logo(logo_span)
+    box_span = glow_box_span(logo_span)
+    z_strip = Z_CUP0 + LOGO_Z
+    strips, chips, tape = [], [], []
+    for a in logo_angles():
+        span = math.degrees((n_glow - 0.2) * GLOW_LED_PITCH / GLOW_BOX_RI)
+        band = ring(GLOW_BOX_RI + 0.4, GLOW_BOX_RI, GLOW_STRIP_W, z_strip - GLOW_STRIP_W / 2.0).common(
+            Part.makeCylinder(GLOW_BOX_RI + 1.0, GLOW_STRIP_W, Vec(0, 0, z_strip - GLOW_STRIP_W / 2.0), Vec(0, 0, 1), span))
+        strips.append(rotated(band, cup_rot + a - span / 2.0))
+        for k in range(n_glow):
+            ang = cup_rot + a + math.degrees((k - (n_glow - 1) / 2.0) * GLOW_LED_PITCH / GLOW_BOX_RI)
+            chips.append(rotated(Part.makeBox(1.6, 5.0, 5.0, Vec(GLOW_BOX_RI + 0.4, -2.5, z_strip - 2.5)), ang))
+        cover = ring(COLUMN_R_END - LOGO_DEPTH + 1.0, GLOW_BOX_RI - 1.0, 0.1, Z_CUP0 - 0.1).common(
+            Part.makeCylinder(COLUMN_R_END, 0.1, Vec(0, 0, Z_CUP0 - 0.1), Vec(0, 0, 1), box_span))
+        tape.append(rotated(cover, cup_rot + a - box_span / 2.0))
+    add("logo_strips", fuse_all(strips), (0.95, 0.95, 0.95))
+    add("logo_chips", fuse_all(chips), (1.0, 0.96, 0.82))
+    add("alu_tape", fuse_all(tape), (0.80, 0.82, 0.85))   # 0.1 mm foil, 1 mm past the box on each side (guess)
+
+    # capsule slip ring: flange glued under the cup floor, housing down to the rotor stub in the post socket
+    add("slip_ring", fuse_all([cyl(SLIP_FLANGE_D / 2.0, SLIP_FLANGE_T, 0, 0, Z_CUP0),
+                               cyl(12.5 / 2.0, SLIP_L - SLIP_ROTOR_L - SLIP_FLANGE_T, 0, 0, SLIP_TIP_Z + SLIP_ROTOR_L),
+                               cyl(SLIP_ROTOR_D / 2.0, SLIP_ROTOR_L, 0, 0, SLIP_TIP_Z)]), (0.79, 0.64, 0.15))
+
+    # battery holder: 2 cells upright side by side over the lobe gap at 180 deg, back against the post
+    bx0 = -(POST_R + 1.0)
+    add("battery_holder", Part.makeBox(HOLDER_W, HOLDER_L, HOLDER_H, Vec(bx0 - HOLDER_W, -HOLDER_L / 2.0, HOLDER_Z)).cut(
+        Part.makeBox(HOLDER_W - 0.5, HOLDER_L - 3.0, HOLDER_H - 8.0, Vec(bx0 - HOLDER_W - 1.0, -HOLDER_L / 2.0 + 1.5,
+                                                                        HOLDER_Z + 4.0))), BLACK_PLASTIC)
+    add("cells", fuse_all([cyl(CELL_D / 2.0, CELL_L, bx0 - HOLDER_W / 2.0 - 0.5, s * 10.0, HOLDER_Z + 6.0)
+                           for s in (-1, 1)]), (0.18, 0.44, 0.82))
+    # Lolin S3 Pro at 90 deg, upright on the post, USB-C down, module and antenna up
+    ey, ez = esp_frame()
+    add("esp32_board", Part.makeBox(ESP_W, ESP_T, ESP_L, Vec(-ESP_W / 2.0, ey - ESP_T, ez)), (0.12, 0.24, 0.48))
+    add("esp32_parts", fuse_all([Part.makeBox(9.0, 3.2, 7.5, Vec(-4.5, ey, ez - 1.0)),            # USB-C
+                                 Part.makeBox(14.0, 2.0, 15.0, Vec(-7.0, ey, ez + 9.0)),          # microSD socket
+                                 Part.makeBox(18.0, 3.1, 25.5, Vec(-9.0, ey, ez + ESP_L - 25.5))]),  # ESP32-S3 module
+        (0.72, 0.72, 0.72))
+    # charger with its USB-C socket in the column slot, board 1 mm short of the wall under it
+    cx_out = bore_radius(USB_Z) - 1.0
+    add("charger_board", rotated(Part.makeBox(CHARGER_L, CHARGER_W, CHARGER_T, Vec(cx_out - CHARGER_L, -CHARGER_W / 2.0,
+                                                                                   USB_Z - 1.6 - CHARGER_T)),
+                                 PORT_ANGLE), (0.16, 0.37, 0.69))
+    add("charger_usb", rotated(Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out - 1.5, -4.45, USB_Z - 1.6)), PORT_ANGLE),
+        (0.78, 0.78, 0.78))
+    # MAX98357A amp flat on the post on the charger side, between the zip-tie slots, screw terminal up
+    add("amp_board", Part.makeBox(1.2, AMP_W, AMP_L, Vec(POST_R + 1.0, -AMP_W / 2.0, AMP_Z)), (0.48, 0.18, 0.56))
+    add("amp_parts", fuse_all([Part.makeBox(6.5, 8.0, 6.0, Vec(POST_R + 2.2, -4.0, AMP_Z + 12.0)),   # speaker terminal
+                               Part.makeBox(0.8, 3.0, 3.0, Vec(POST_R + 2.2, -1.5, AMP_Z + 4.0))]),  # chip
+        (0.18, 0.62, 0.34))
+    # speaker rim in its seat in the column wall, cone and magnet behind it (40 mm 3 W, ~20 deep: SPEAKER_DEPTH)
+    xs = speaker_face_x() + SPEAKER_SEAT
+    spk = Part.makeCylinder(SPEAKER_D / 2.0, 2.5, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(1, 0, 0)).fuse(
+        Part.makeCone(SPEAKER_D / 2.0 - 1.5, 12.0, 6.0, Vec(xs - 2.5, 0, SPEAKER_Z), Vec(-1, 0, 0))).fuse(
+        Part.makeCylinder(11.0, SPEAKER_DEPTH - 8.5, Vec(xs - SPEAKER_DEPTH, 0, SPEAKER_Z), Vec(1, 0, 0)))
+    add("speaker", rotated(spk, SPEAKER_ANGLE), (0.23, 0.23, 0.23))
+    # INMP441 module on the flat spot inside the wall at MIC_ANGLE, its sound port over the hole, pin header down
+    xm = mic_flat_x()
+    mic = Part.makeBox(1.2, MIC_BOARD, MIC_BOARD, Vec(xm - 1.2, -MIC_BOARD / 2.0, MIC_Z - MIC_BOARD / 2.0)).fuse(
+        Part.makeBox(2.5, MIC_BOARD, 2.5, Vec(xm - 3.7, -MIC_BOARD / 2.0, MIC_Z - MIC_BOARD / 2.0)))
+    add("mic", rotated(mic, MIC_ANGLE), (0.12, 0.43, 0.23))
+    # MTS-102 toggle switch through the column at SWITCH_Z, body inside, lever outside
+    sw_r = switch_face_x()
+    sw = Part.makeBox(10.0, 13.0, 10.0, Vec(sw_r - 10.0, -6.5, SWITCH_Z - 5.0)).fuse(
+        Part.makeCylinder(SWITCH_D / 2.0 - 0.1, 12.0, Vec(sw_r, 0, SWITCH_Z), Vec(1, 0, 0))).fuse(
+        Part.makeCylinder(1.5, 11.0, Vec(sw_r + 12.0, 0, SWITCH_Z), Vec(1, 0, 0.25)))
+    add("switch", rotated(sw, PORT_ANGLE + SWITCH_ANGLE), (0.23, 0.23, 0.23))
+
+    # load cells on their pedestals, M5 screws up into the fixed ends, domed M5 heads in the free ends; HX711 on the post
+    add("load_cells", fuse_all(load_cells()), (0.79, 0.81, 0.83))
+    fixed_s, free_s = cell_hole_s()
+    cbore = Z_CELL0 - (12.0 - CELL_SCREW_ENGAGE)
+    add("m5_cells", fuse_all([screw_up(*cell_point(a, s), cbore - 2.75, 12.0, 5.0, 9.5, 2.75, True)
+                              for a in LOAD_CELL_ANGLES for s in fixed_s]), STEEL)
+    add("cell_domes", fuse_all([screw_down(*cell_point(a, free_s[0]), Z_DOME_TOP, 12.0, 5.0, DOME_D, DOME_H, True)
+                                for a in LOAD_CELL_ANGLES]), STEEL)
+    hx = Part.makeBox(1.6, HX711_W, HX711_L, Vec(POST_R + 1.0, -HX711_W / 2.0, Z_CELL0 + 2.0)).fuse(
+        Part.makeBox(3.0, 12.0, 12.0, Vec(POST_R + 2.6, -6.0, Z_CELL0 + 13.0)))
+    add("hx711", rotated(hx, 270.0), (0.72, 0.20, 0.16))
+
+    # zip ties: two round the battery holder at the post's tie slots (drawn in the 1 mm gap to the post; the real
+    # ones also pass through the slots), and two round the post and the ESP32, one near each end of the board
+    slot_z = [FOOT_H - COLUMN_SEAT + 35.0, FOOT_H - COLUMN_SEAT + 75.0]   # as make_post()
+    holder = [(bx0 + 0.1, -HOLDER_L / 2.0), (bx0 + 0.1, HOLDER_L / 2.0), (bx0 - HOLDER_W, -HOLDER_L / 2.0),
+              (bx0 - HOLDER_W, HOLDER_L / 2.0)]
+    post = [polar(POST_R + 0.1, i * 10.0) for i in range(36)]
+    board = [(-ESP_W / 2.0 - 0.05, ey + 0.05), (ESP_W / 2.0 + 0.05, ey + 0.05)]
+    module = [(-9.05, ey + 3.15), (9.05, ey + 3.15)]
+    ties = [tie_loop(holder, z + (TIE_SLOT_H - TIE_W) / 2.0) for z in slot_z]
+    ties += [tie_loop(post + board, ez + 28.5), tie_loop(post + board + module, ez + ESP_L - 5.0)]
+    add("zip_ties", fuse_all(ties), (0.96, 0.96, 0.94))
+    # lead shot filling the ballast pockets, and the cork under the foot and the glass plates
+    add("ballast", fuse_all(ballast_pockets()), (0.44, 0.45, 0.47))
+    plate = make_glass_plate()
+    slab = Part.makeBox(400.0, 400.0, 2.0, Vec(-200.0, -200.0, 0))
+    add("cork", trefoil_face().extrude(Vec(0, 0, 2.0)).fuse(fuse_all(
+        [rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0]).common(slab) for i in GLASS_PLATE_GAPS]))
+        .translate(Vec(0, 0, -2.0)), (0.73, 0.54, 0.33))
+
+    # tap sensor: SS49E in the arm tip, flat face toward the lever magnet, legs down into the wire channel
+    face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
+    pocket_r = face_r - HALL_SKIN - HALL_T
+    zc = RAISE + TAP_SHANK_Z + SENSOR_Z
+    ss = Part.makeBox(1.5, 4.0, 3.0, Vec(pocket_r + 0.15, -2.0, zc - 1.5))
+    for dy in (-1.27, 0.0, 1.27):
+        ss = ss.fuse(Part.makeBox(0.4, 0.4, ARM_H / 2.0 - 2.0, Vec(pocket_r + 0.7, dy - 0.2, zc - ARM_H / 2.0 + 0.5)))
+    add("tap_hall", rotated(ss, GAP_ANGLES[0]), (0.15, 0.15, 0.15))
+    return hw
+
+
+# Wires: 22 AWG silicone (~1.6 mm) for the battery, 5 V and GND, thin wire (~1.2 mm) for signals, and the slip
+# ring's own ~1 mm leads. Each run follows the grooves, holes and channels made for it in the printed parts.
+WIRE_POWER_D, WIRE_THIN_D, WIRE_SLIP_D = 1.6, 1.2, 1.0
+WIRE_BEND = 2.5                 # bend radius of the drawn wires, at the centre line
+
+
+def pc(r, deg, z):
+    """
+    Point at radius r, angle deg and height z, as a tuple.
+    """
+    return polar(r, deg) + (z,)
+
+
+def wire_solid(points, d, bend=WIRE_BEND):
+    """
+    Round wire of diameter d along a polyline, its corners rounded to bend (less on short legs).
+    """
+    pts = [Vec(*p) for p in points]
+    pts = [p for k, p in enumerate(pts) if k == 0 or p.sub(pts[k - 1]).Length > 1e-3]
+    edges, start = [], pts[0]
+    for k in range(1, len(pts) - 1):
+        a, p, b = pts[k - 1], pts[k], pts[k + 1]
+        d1, d2 = p.sub(a), b.sub(p)
+        l1, l2 = d1.Length, d2.Length
+        d1.normalize()
+        d2.normalize()
+        phi = math.acos(max(-1.0, min(1.0, -d1.dot(d2))))   # angle at the corner
+        if math.pi - phi < 1e-3:
+            continue
+        t = min(bend / math.tan(phi / 2.0), l1 / 2.0, l2 / 2.0)
+        rr = t * math.tan(phi / 2.0)
+        t1, t2 = p.sub(Vec(d1).multiply(t)), p.add(Vec(d2).multiply(t))
+        bisector = Vec(d2).sub(d1)
+        bisector.normalize()
+        mid = p.add(bisector.multiply(t / math.cos(phi / 2.0) - rr))
+        if start.sub(t1).Length > 1e-6:
+            edges.append(Part.makeLine(start, t1))
+        edges.append(Part.Arc(t1, mid, t2).toShape())
+        start = t2
+    edges.append(Part.makeLine(start, pts[-1]))
+    path = Part.Wire(edges)
+    e0 = path.OrderedEdges[0]
+    profile = Part.Wire(Part.makeCircle(d / 2.0, pts[0], e0.tangentAt(e0.FirstParameter)))
+    try:
+        solid = path.makePipeShell([profile], True, False)
+        if solid.isValid() and solid.Volume > 0:
+            return solid
+    except Part.OCCError:
+        pass
+    # fallback: straight pieces with a ball at each corner
+    return fuse_all([Part.makeCylinder(d / 2.0, b.sub(a).Length, a, b.sub(a)) for a, b in zip(pts, pts[1:])]
+                    + [Part.makeSphere(d / 2.0, p) for p in pts[1:-1]])
+
+
+def side_vector(direction, point, previous):
+    """
+    Direction to lay the wires of a bundle side by side at a point: across the run and along the wall it lies on
+    (tangential for a run up a wall or out along a groove, stacked for a run round the axis).
+    """
+    radial = Vec(point.x, point.y, 0)
+    radial = radial.normalize() if radial.Length > 1e-6 else Vec(1, 0, 0)
+    side = direction.cross(radial)
+    if side.Length < 0.3:
+        side = direction.cross(Vec(0, 0, 1))
+    side.normalize()
+    if previous is not None and side.dot(previous) < 0:
+        side = side.negative()
+    return side
+
+
+def bundle(core, n, pitch, starts=None, ends=None, flat=False):
+    """
+    n wires side by side along the core polyline, pitch apart; each one can start and end at its own point
+    (a pad or pin). Spread as side_vector() says, or flat: side by side on the floor.
+    """
+    pts = [Vec(*p) for p in core]
+    sides, prev = [], None
+    for k in range(len(pts) - 1):
+        d = pts[k + 1].sub(pts[k])
+        d.normalize()
+        across = d.cross(Vec(0, 0, 1))
+        if flat and across.Length > 0.3:
+            across.normalize()
+            prev = across.negative() if prev is not None and across.dot(prev) < 0 else across
+        else:
+            prev = side_vector(d, pts[k], prev)
+        sides.append(prev)
+    at = [sides[0]] + [(sides[k - 1].add(sides[k])).normalize() for k in range(1, len(sides))] + [sides[-1]]
+    lines = []
+    for i in range(n):
+        f = (i - (n - 1) / 2.0) * pitch
+        line = [tuple(p.add(Vec(s).multiply(f))) for p, s in zip(pts, at)]
+        lines.append(([starts[i]] if starts else []) + line + ([ends[i]] if ends else []))
+    return lines
+
+
+def connector(n, centre, pitch=2.54, depth=2.6, length=28.0):
+    """
+    Mated plug and socket (Dupont-size housings, pitch apart) standing along the axis through centre, with the
+    points where the wires enter it at each end, pins spread along its width (along the tangent at centre).
+    """
+    c = Vec(*centre)
+    t = Vec(-c.y, c.x, 0)
+    t = t.normalize() if t.Length > 1e-6 else Vec(0, 1, 0)
+    r = Vec(c.x, c.y, 0)
+    r = r.normalize() if r.Length > 1e-6 else Vec(1, 0, 0)
+    w = n * pitch
+    up = Vec(0, 0, 1)
+    origin = c.sub(Vec(t).multiply(w / 2.0)).sub(Vec(r).multiply(depth / 2.0)).sub(Vec(up).multiply(length / 2.0))
+    m = App.Matrix(t.x, r.x, up.x, origin.x, t.y, r.y, up.y, origin.y, t.z, r.z, up.z, origin.z, 0, 0, 0, 1)
+    box = Part.makeBox(w, depth, length).transformGeometry(m)
+    pins = [(i - (n - 1) / 2.0) * pitch for i in range(n)]
+    bottom = [tuple(c.add(Vec(t).multiply(p)).sub(Vec(0, 0, length / 2.0 + 0.65))) for p in pins]
+    top = [tuple(c.add(Vec(t).multiply(p)).add(Vec(0, 0, length / 2.0 + 0.65))) for p in pins]
+    return box, bottom, top
+
+
+def turned(p, deg):
+    """
+    Point p turned deg about the axis.
+    """
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return (p[0] * c - p[1] * s, p[0] * s + p[1] * c, p[2])
+
+
+def arc_points(r, a0, a1, z0, z1, step=3.0):
+    """
+    Points round the axis from angle a0 to a1, rising from z0 to z1; r is a number or a function of z.
+    Short steps, so the straight pieces between them stay on the curved wall.
+    """
+    n = max(1, int(abs(a1 - a0) / step + 0.999))
+    pts = []
+    for i in range(n + 1):
+        f = i / n
+        z = z0 + f * (z1 - z0)
+        pts.append(pc(r(z) if callable(r) else r, a0 + f * (a1 - a0), z))
+    return pts
+
+
+# Lolin S3 Pro pads used, as (edge, height above the board bottom): edge +1 is the one toward PORT_ANGLE (charger
+# and amp), -1 the one toward the battery. A guess at the layout: wire to the pins by the labels on the board.
+ESP_PINS = {"5V": (1, 11.0), "GND": (1, 13.5), "3V3": (1, 16.0), "IO3": (1, 18.5), "IO4": (1, 21.0),
+            "IO39": (1, 23.5), "IO40": (1, 26.0), "IO1": (1, 33.5), "IO2": (1, 36.0), "IO8": (1, 38.5),
+            "IO5": (1, 41.0), "IO6": (1, 43.5), "IO7": (1, 46.0),
+            "3V3_2": (-1, 11.0), "GND_2": (-1, 13.5), "IO15": (-1, 16.0), "IO16": (-1, 18.5), "IO17": (-1, 21.0)}
+
+
+def make_wiring():
+    """
+    The harness as (name, shape, colour): one shape per run and wire colour (red 5 V and battery +, black GND,
+    orange 3V3, yellow LED data, blue digital signals, green the tap sensor; the load cells' own red, black, white
+    and green), plus the plugs, the 330 ohm resistor and the 1000 uF capacitor. The runs follow the wiring table in
+    docs/08-assembly.md.
+    """
+    cup_rot = GAP_ANGLES[0]
+    runs, extra = [], []
+
+    def run(name, colours, lines, d, bend=WIRE_BEND):
+        for colour, line in zip(colours, lines):
+            runs.append((name, colour, line, d, bend))
+
+    ey, ez = esp_frame()
+
+    def esp(pin, d=WIRE_THIN_D):
+        edge, dz = ESP_PINS[pin]
+        return (edge * (ESP_W / 2.0 - 1.3), ey + d / 2.0, ez + dz)
+
+    def esp_off(pin, out=2.5):
+        """just past the board edge, in front of the pad"""
+        edge, dz = ESP_PINS[pin]
+        return (edge * (ESP_W / 2.0 + out), ey + 2.5, ez + dz)
+
+    # battery holder top -> charger B+ / B-, round the ESP32 side of the post and down to the charger at the USB slot
+    bx0 = -(POST_R + 1.0)
+    cx_out = bore_radius(USB_Z) - 1.0
+    ctop = USB_Z - 1.6                                    # charger board top
+    cpad = {k: (cx_out - CHARGER_L + 2.0, y, ctop + WIRE_POWER_D / 2.0)   # pads at the inner end (a guess)
+            for k, y in (("B+", -3.5), ("B-", -6.0), ("OUT+", 3.5), ("OUT-", 6.0))}
+    core = [(bx0 - HOLDER_W / 2.0, 0, HOLDER_Z + HOLDER_H + 3.5), pc(25.0, 125.0, HOLDER_Z + HOLDER_H + 3.5),
+            pc(26.0, 110.0, 100.0), pc(26.0, 90.0, 95.0), pc(28.0, 45.0, 72.0), pc(31.0, 5.0, ctop + 5.0)]
+    run("battery", ["red", "black"],
+        bundle(core, 2, WIRE_POWER_D + 0.1,
+               starts=[(bx0 - HOLDER_W / 2.0, s * 3.0, HOLDER_Z + HOLDER_H + WIRE_POWER_D / 2.0) for s in (-1, 1)],
+               ends=[cpad["B+"], cpad["B-"]]), WIRE_POWER_D)
+
+    # charger OUT+ -> switch middle pin, switch outer pin -> ESP32 5V; charger OUT- -> ESP32 GND
+    sa = PORT_ANGLE + SWITCH_ANGLE
+    sw_in = switch_face_x() - 10.0                        # inner face of the switch body
+    pin = lambda y, dx=0.0: turned((sw_in - WIRE_POWER_D / 2.0 - 0.2 - dx, y, SWITCH_Z), sa)
+    run("power", ["red"], [[cpad["OUT+"], (cpad["OUT+"][0] + 1.0, 3.5, ctop + 3.0),
+                            (cpad["OUT+"][0] + 2.0, CHARGER_W / 2.0 + 2.5, ctop + 3.0), pin(0.0, 4.0), pin(0.0)]],
+        WIRE_POWER_D)
+    run("power", ["red"], [[pin(4.7), pin(4.7, 4.0), (22.0, 22.0, SWITCH_Z - 2.0), esp_off("5V"),
+                            esp("5V", WIRE_POWER_D)]], WIRE_POWER_D)
+    run("power", ["black"], [[cpad["OUT-"], (cpad["OUT-"][0] + 1.0, 8.0, ctop + 3.0), (21.0, 23.0, ez + 15.0),
+                              esp_off("GND"), esp("GND", WIRE_POWER_D)]], WIRE_POWER_D)
+
+    # ESP32 -> amp: 5 V, GND and the three I2S lines to the header along the amp's bottom edge
+    amp_x = POST_R + 1.0 + 1.2 + WIRE_THIN_D / 2.0
+    for pins, amp_y, core in ((("5V", "GND"), (7.62, 5.08), [pc(22.5, 50.0, 45.0), pc(22.0, 32.0, AMP_Z - 4.0),
+                                                            (amp_x, 6.35, AMP_Z - 4.0)]),
+                              (("IO5", "IO6", "IO7"), (-5.08, -7.62, -2.54),     # BCLK, LRC, DIN
+                               [pc(23.0, 45.0, AMP_Z + 2.0), pc(22.0, 25.0, AMP_Z - 4.0), (amp_x, -1.0, AMP_Z - 4.0)])):
+        lines = bundle(core, len(pins), WIRE_THIN_D + 0.1, starts=[esp_off(p) for p in pins])
+        run("amp", ["red", "black"] if len(pins) == 2 else ["blue"] * 3,
+            [[esp(p)] + l + [(amp_x, y, l[-1][2]), (amp_x, y, AMP_Z + 1.5)] for p, y, l in zip(pins, amp_y, lines)],
+            WIRE_THIN_D)
+
+    # amp screw terminal -> 2-pin plug -> speaker tabs on the back of its frame (tab place a guess)
+    plug, bot, top = connector(2, pc(27.0, 330.0, 100.0))
+    extra.append(("plug_speaker", plug))
+    term = [(POST_R + 2.2 + 3.25, s * 1.75, AMP_Z + 18.0 + WIRE_THIN_D / 2.0) for s in (-1, 1)]
+    xs = speaker_face_x() + SPEAKER_SEAT
+    tabs = [turned((xs - 5.3, s * 3.0, SPEAKER_Z + 17.0), SPEAKER_ANGLE) for s in (1, -1)]
+    run("speaker", ["red", "black"],
+        [[term[i], (term[i][0], term[i][1], AMP_Z + 21.0), (bot[i][0], bot[i][1], bot[i][2] - 2.0), bot[i]]
+         for i in range(2)], WIRE_THIN_D)
+    run("speaker", ["red", "black"],
+        [[top[i], (top[i][0], top[i][1], top[i][2] + 2.0), turned((xs - 6.0, (1 - 2 * i) * 3.0, SPEAKER_Z + 26.0),
+                                                                  SPEAKER_ANGLE), tabs[i]] for i in range(2)],
+        WIRE_THIN_D)
+
+    # ESP32 -> 5-pin plug -> INMP441 header (VDD, GND, SCK, WS, SD; L/R tied to GND on the module)
+    plug, bot, top = connector(5, pc(36.0, 115.0, 66.0))
+    extra.append(("plug_mic", plug))
+    xm = mic_flat_x()
+    mic_pins = [turned((xm - 3.7 - WIRE_THIN_D / 2.0, y, MIC_Z - MIC_BOARD / 2.0 + 1.25), MIC_ANGLE)
+                for y in (-5.08, -2.54, 0.0, 2.54, 5.08)]
+    colours = ["orange", "black", "blue", "blue", "blue"]
+    run("mic", colours, [[esp(p), esp_off(p), pc(25.0, 108.0, ESP_PINS[p][1] + ez), (b[0], b[1], b[2] - 3.0), b]
+                         for p, b in zip(("3V3_2", "GND_2", "IO15", "IO16", "IO17"), bot)], WIRE_THIN_D)
+    run("mic", colours, [[t, (t[0], t[1], t[2] + 2.0), turned((xm - 7.0, m_y, MIC_Z - 4.0), MIC_ANGLE), m]
+                         for t, m, m_y in zip(top, mic_pins, (-5.08, -2.54, 0.0, 2.54, 5.08))], WIRE_THIN_D)
+
+    # ESP32 -> HX711 (VCC, GND, DT, SCK at its top end), round the charger side of the post under the amp
+    hx_x = POST_R + 1.0 + 1.6 + WIRE_THIN_D / 2.0 + 0.05
+    hx_top = [turned((hx_x, y, Z_CELL0 + 2.0 + HX711_L - 2.0), 270.0) for y in (-3.81, -1.27, 1.27, 3.81)]
+    core = [pc(23.0, 45.0, ez + 18.0), pc(23.0, 0.0, 57.5), pc(23.0, 315.0, 58.0), pc(23.5, 285.0, 59.0)]
+    pins = ("3V3", "GND", "IO39", "IO40")
+    lines = bundle(core, 4, WIRE_THIN_D + 0.1, starts=[esp_off(p) for p in pins], ends=hx_top)
+    run("hx711", ["orange", "black", "white", "blue"], [[esp(p)] + l for p, l in zip(pins, lines)], WIRE_THIN_D)
+
+    # load cells -> HX711 E+, E-, A-, A+ at its bottom end: each cell's 4-wire lead from its fixed end along the
+    # seat floor to the post, all three joined at the pads
+    hx_bot = [turned((hx_x, y, Z_CELL0 + 4.0), 270.0) for y in (-3.81, -1.27, 1.27, 3.81)]
+    z_floor = FOOT_H - COLUMN_SEAT + WIRE_THIN_D / 2.0 + 0.15
+    z_mid = Z_CELL0 + LOAD_CELL_H / 2.0
+    half = LOAD_CELL_L / 2.0
+    ways = {105.0: [pc(30.0, 165.0, z_floor), pc(27.0, 200.0, z_floor), pc(25.0, 245.0, z_floor)],
+            255.0: [pc(30.0, 285.0, z_floor)],
+            337.5: [pc(30.0, 10.0, z_floor), pc(28.0, 330.0, z_floor), pc(25.0, 290.0, z_floor)]}
+    s_lead = half + 4.0                                   # clear of the pedestal under the fixed end
+    for a in LOAD_CELL_ANGLES:
+        core = ([cell_point(a, half + 0.8) + (z_mid,), cell_point(a, half + 3.0) + (z_mid,),
+                 cell_point(a, s_lead) + (z_floor,), cell_point(a, s_lead, -12.0) + (z_floor,)]
+                + ways[a] + [pc(23.0, 268.0, z_floor)])
+        run("load_cells", ["red", "black", "white", "green"],
+            bundle(core, 4, WIRE_THIN_D + 0.1, ends=hx_bot, flat=True), WIRE_THIN_D)
+
+    # glass position switches: ESP32 -> 5-pin plug -> up the wall to the first lead hole; under the top plate on
+    # round to the next ones; up each hole and out along its groove to the switch legs (Vcc, GND, out)
+    plug, bot, top = connector(5, pc(34.0, 60.0, 102.0))
+    extra.append(("plug_positions", plug))
+    pins = ("5V", "GND", "IO1", "IO2", "IO8")
+    colours = ["red", "black", "blue", "blue", "blue"]
+    lines = bundle([pc(27.0, 66.0, ez + 25.0), pc(30.0, 62.0, bot[2][2] - 8.0)], 5,
+                   WIRE_THIN_D + 0.1, starts=[esp_off(p) for p in pins], ends=[(b[0], b[1], b[2] - 3.0) for b in bot])
+    run("positions", colours, [[esp(p)] + l + [b] for p, l, b in zip(pins, lines, bot)], WIRE_THIN_D)
+    z_under = Z_PLATE - WIRE_THIN_D / 2.0 - 0.1
+    pa = position_angles()
+    pitch = WIRE_THIN_D + 0.1
+
+    def up_hole(a, dt):
+        """from under the plate up through the lead hole at a and out along the groove to a switch leg"""
+        z_g = Z_COL_TOP - POS_GROOVE_DEPTH + WIRE_THIN_D / 2.0
+        da = math.degrees(dt / POS_HOLE_R)
+        r_end = HALO_RI - 0.2 - WIRE_THIN_D / 2.0 - 0.2   # the switch legs run in along the groove to here
+        return [pc(POS_HOLE_R, a + da, z_under - 1.0), pc(POS_HOLE_R, a + da, z_g),
+                pc(r_end, a + math.degrees(dt / r_end), z_g)]
+
+    legs = (-1.27, 0.0, 1.27)                          # Vcc, GND, out
+    for k, (t, c) in enumerate(zip(top, colours)):
+        lead = [t, (t[0], t[1], t[2] + 3.0)] + arc_points(52.0 - pitch * k, 60.0, pa[0] + 6.0, z_under - 5.0,
+                                                           z_under - 0.2 - pitch * 0, 4.0)
+        if k < 3:                                      # 5V, GND, out 1 up to the first switch
+            run("positions", [c], [lead + up_hole(pa[0], legs[k])], WIRE_THIN_D)
+        else:                                          # out 2 and out 3 on round under the plate
+            target = pa[k - 2]
+            way = arc_points(52.0 - pitch * k, pa[0] + 6.0, target - 6.0, z_under - 0.2, z_under - 0.2, 4.0)
+            run("positions", [c], [lead + way + up_hole(target, legs[2])], WIRE_THIN_D)
+    for i in (1, 2):                                   # 5V and GND on from under one hole to the next switch
+        for j, c in ((0, "red"), (1, "black")):
+            z_link = z_under - 0.2 - pitch                 # a layer under the wires coming round from the plug
+            way = arc_points(52.0 - pitch * j, pa[i - 1], pa[i] - 6.0, z_link, z_link, 4.0)
+            run("positions", [c], [[pc(POS_HOLE_R - 1.0, pa[i - 1], z_link)] + way + up_hole(pa[i], legs[j])],
+                WIRE_THIN_D)
+
+    # halo socket (4-pin) on the ESP32 lead: GPIO4 through the 330 ohm resistor, 5 V and GND in; DOUT, 5 V and GND
+    # out to the slip ring socket in the post. The 1000 uF capacitor sits across its 5 V and GND (place a guess).
+    plug, bot, top = connector(4, pc(42.0, 95.0, 104.0))
+    extra.append(("plug_halo", plug))
+    halo_bot = bot                                       # pins: DIN, DOUT, 5V, GND
+    pins = ("IO4", "5V", "GND")
+    lines = bundle([pc(25.0, 62.0, ez + 15.0), pc(25.0, 82.0, 66.0), pc(25.0, 82.0, 78.0), pc(36.0, 92.0, 86.0)], 3,
+                   WIRE_POWER_D + 0.6, starts=[esp_off(p) for p in pins],          # room for the resistor
+                   ends=[(b[0], b[1], b[2] - 3.0) for b in (bot[0], bot[2], bot[3])])
+    run("halo_feed", ["yellow"], [[esp("IO4")] + lines[0] + [bot[0]]], WIRE_THIN_D)
+    run("halo_feed", ["red", "black"], [[esp(p, WIRE_POWER_D)] + l + [b] for p, l, b in
+                                         zip(pins[1:], lines[1:], (bot[2], bot[3]))], WIRE_POWER_D)
+    r0, r1 = Vec(*lines[0][2]), Vec(*lines[0][3])        # the resistor on the data wire's straight run up the post
+    resistor = Part.makeCylinder(1.15, 6.5, r0.add(r1).multiply(0.5).sub(Vec(0, 0, 3.25)), Vec(0, 0, 1))
+    cap_c = pc(34.0, 104.0, 98.0)
+    capacitor = Part.makeCylinder(5.0, 16.0, Vec(cap_c[0], cap_c[1], cap_c[2] - 8.0), Vec(0, 0, 1))
+    run("halo_feed", ["red", "black"],
+        [[(cap_c[0] + s * 2.5 * math.cos(math.radians(14.0)), cap_c[1] + s * 2.5 * math.sin(math.radians(14.0)),
+           cap_c[2] - 8.0 - 0.6), (cap_c[0], cap_c[1], cap_c[2] - 11.0), (b[0], b[1], b[2] - 2.0), b]
+         for s, b in ((-1, bot[2]), (1, bot[3]))], WIRE_THIN_D)
+
+    # halo lead: socket top -> up the wall to the LED wire hole at the feed angle, up it two by two, out along the
+    # column top groove under the strip, up into the gap between the strip's ends and along to its pads
+    fa = HALO_LED_FEED_ANGLE
+    pd = WIRE_POWER_D + 0.1
+    z_lo = Z_COL_TOP - HALO_LED_WIRE_DEPTH + WIRE_POWER_D / 2.0 + 0.1
+    z_hi = z_lo + pd
+    span, a0 = halo_strip_span()
+    r_slot = (HALO_LED_SLOT_RI + HALO_LED_SLOT_RO) / 2.0
+    z_slot0 = Z_COL_TOP - HALO_SEAT + WIRE_POWER_D / 2.0 + 0.2
+    # (colour, socket pin, tangential offset, upper/lower in the groove, strip end, height in the slot)
+    halo = [("yellow", 0, -pd / 2.0, z_hi, a0, z_slot0 + 2 * pd), ("red", 2, pd / 2.0, z_hi, a0, z_slot0 + pd),
+            ("black", 3, pd / 2.0, z_lo, a0, z_slot0), ("yellow", 1, -pd / 2.0, z_lo, a0 + span - 360.0, z_slot0 + pd)]
+    for c, i, dt, zg, end, zs in halo:
+        dr = pd / 2.0 if zg == z_lo else -pd / 2.0
+        da = math.degrees(dt / LED_WIRE_POS_R)
+        towards = 1.0 if end == a0 else -1.0
+        line = [top[i], (top[i][0], top[i][1], top[i][2] + 2.0), pc(50.0 + dr, fa + da, Z_PLATE - 7.0),
+                pc(LED_WIRE_POS_R + dr, fa + da, Z_PLATE - 2.0), pc(LED_WIRE_POS_R + dr, fa + da, zg),
+                pc(r_slot, fa + math.degrees(dt / r_slot), zg), pc(r_slot, fa + math.degrees(dt / r_slot), zs),
+                pc(r_slot, fa + towards * 1.5, zs)]
+        line += arc_points(r_slot, fa + towards * 1.5, end - towards * 0.5, zs, zs, 1.0)[1:]
+        run("halo_lead", [c], [line], WIRE_POWER_D, 1.0)
+
+    # slip ring socket lead: 6-pin socket at the top of the post bore (the rotor plug pushed down into it), down the
+    # bore and out of the slot at its foot: 3V3, GND and the sensor out to the ESP32, LED data, 5 V and GND up to
+    # the halo socket
+    slip_c = (0.0, 0.0, Z_POST_TOP - CAP_T - 12.0)
+    plug, bot, top = connector(6, slip_c, pitch=1.3, depth=4.3, length=9.0)
+    extra.append(("plug_slip_ring", plug))
+    z_exit = FOOT_H - COLUMN_SEAT + 8.0                  # middle of the slot at the foot of the post
+    colours = ["orange", "black", "green", "yellow", "red", "black"]
+    down = [[b, (b[0], b[1], b[2] - 3.0), (0.0, b[1], z_exit + 4.0), (12.0, b[1], z_exit), (POST_R + 3.0, b[1], z_exit)]
+            for b in bot]
+    pins = ("3V3", "GND", "IO3")
+    to_esp = bundle([pc(24.0, 20.0, z_exit + 3.0), pc(23.5, 45.0, 40.0)], 3, WIRE_THIN_D + 0.1,
+                    ends=[esp_off(p) for p in pins])
+    to_halo = bundle([pc(24.0, 12.0, z_exit + 6.0), pc(24.0, 40.0, 60.0), pc(25.0, 55.0, 80.0), pc(30.0, 75.0, 92.0),
+                      pc(38.0, 88.0, 84.0)], 3, WIRE_THIN_D + 0.1,
+                     ends=[(b[0], b[1], b[2] - 3.0) for b in (halo_bot[1], halo_bot[2], halo_bot[3])])
+    lines = ([down[k] + to_esp[k] + [esp(p)] for k, p in enumerate(pins)]
+             + [down[3 + k] + to_halo[k] + [b] for k, b in enumerate((halo_bot[1], halo_bot[2], halo_bot[3]))])
+    run("slip_ring_lead", colours, lines, WIRE_THIN_D)
+
+    # slip ring rotor leads, down out of the rotor tip through the post socket and the cap hole to the plug
+    run("slip_ring_rotor", colours,
+        [[(0.0, t[1], SLIP_TIP_Z - WIRE_SLIP_D / 2.0), (0.0, t[1], t[2] + 3.0), t] for t in top], WIRE_SLIP_D)
+
+    # slip ring housing leads, up out of the flange through the hole in the cup floor: three over the uplight ring's
+    # board (between two LEDs: the floor channel is shallower than the ring pocket) and along the sensor channel, up
+    # the socket wall, over the rim under the tower shoulder, up the shell and the clear tube in the tap window to the
+    # arm and the SS49E; three to the ring's input pads (DIN, 5V, GND) at its inner edge
+    ch = sensor_channel_angle() + cup_rot
+    z_ring_top = RAISE - UPLIGHT_POCKET_DEPTH + 1.6
+    z_ch = z_ring_top + WIRE_SLIP_D / 2.0 + 0.05
+    z_rim = Z_CUP0 + CUP_H + WIRE_SLIP_D / 2.0 + 0.3
+    r_ch = SOCKET_R + 1.0
+    hole = [(x * 1.1, y * 1.1) for x in (-1, 0, 1) for y in (-0.5, 0.5)]
+    face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
+    pocket_r = face_r - HALL_SKIN - HALL_T
+    z_arm = RAISE + TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0
+    tube_at = lambda z: tube_r(z - RAISE) + WIRE_SLIP_D / 2.0 + 0.05
+    shell_at = lambda z: shell_r(z - RAISE) + WIRE_SLIP_D / 2.0 + 0.1
+    z_sill = RAISE + WINDOW_Z0 + 1.0
+    step = 360.0 / UPLIGHT_N
+    gap = (math.floor(ch / step) + 0.5) * step              # between the two ring LEDs either side of the channel
+
+    def across(r, deg, z, t):
+        """point at r, deg, z moved t sideways (tangentially)"""
+        x, y = polar(r, deg)
+        return (x - t * math.sin(math.radians(deg)), y + t * math.cos(math.radians(deg)), z)
+    colours = ["orange", "black", "green"]
+    lines = []
+    for k, (hx, hy) in enumerate(hole[:3]):
+        f = (k - 1) * (WIRE_SLIP_D + 0.05)
+        da = lambda r: math.degrees(f / r)
+        gf, gz = ((-0.5, 0.0), (0.5, 0.0), (0.0, WIRE_SLIP_D))[k]
+        line = [(hx, hy, Z_CUP0 + SLIP_FLANGE_T + WIRE_SLIP_D / 2.0), (hx, hy, z_ch - 1.5),
+                across(3.0, gap, z_ch + gz, gf), across(UPLIGHT_D / 2.0 + 1.0, gap, z_ch + gz, gf),
+                across(UPLIGHT_D / 2.0 + 3.0, ch, z_ch, f), pc(r_ch, ch + da(r_ch), z_ch),
+                pc(r_ch, ch + da(r_ch), z_rim), pc(shell_at(RAISE + COLLAR_H) + 1.5, ch + da(70.0), z_rim),
+                pc(shell_at(RAISE + COLLAR_H), ch + da(70.0), RAISE + COLLAR_H + 1.0),
+                pc(shell_at(z_sill), ch + da(70.0), z_sill), pc(tube_at(z_sill + 1.0), ch + da(70.0), z_sill + 1.0)]
+        # straight up the tube, clear of the chrome seal round the tap shank, then over it and along under the arm
+        assert angle_gap(ch, GAP_ANGLES[0]) > math.degrees((SEAL_D / 2.0 + 2.0) / tube_r(TAP_SHANK_Z)), \
+            "sensor wire channel under the tap shank seal"
+        z_over = (RAISE + TAP_SHANK_Z + SEAL_D / 2.0 + z_arm) / 2.0
+        line += [pc(tube_at(z_over - f), ch + da(68.0), z_over - f)]
+        line += arc_points(tube_at, ch + da(68.0), GAP_ANGLES[0], z_over - f, z_over - f, 2.0)[1:]
+        legs_y = (-1.27, 0.0, 1.27)[k]
+        line += [pc(tube_at(z_arm) + 1.0, GAP_ANGLES[0] + da(68.0), z_arm + 0.6),
+                 turned((pocket_r + 0.1, legs_y, z_arm + 0.6), GAP_ANGLES[0])]
+        lines.append(line)
+    run("tap_sensor", colours, lines, WIRE_SLIP_D, 1.5)
+    lead_a = cup_rot + GLOW_FEED_ANGLE - 10.0             # ring input pads, next to the output (a guess)
+    z_floor = RAISE - UPLIGHT_POCKET_DEPTH + WIRE_SLIP_D / 2.0 + 0.05
+    lines = []
+    for k, (hx, hy) in enumerate(hole[3:]):
+        f = (k - 1) * (WIRE_SLIP_D + 0.1)
+        lines.append([(hx, hy, Z_CUP0 + SLIP_FLANGE_T + WIRE_SLIP_D / 2.0), (hx, hy, z_floor),
+                      pc(4.0, lead_a + math.degrees(f / 4.0), z_floor),
+                      pc(UPLIGHT_ID / 2.0 - WIRE_SLIP_D / 2.0, lead_a + math.degrees(f / 27.0), z_floor)])
+    run("uplight_in", ["yellow", "red", "black"], lines, WIRE_SLIP_D, 1.0)
+
+    # ring output pads -> down where the feed groove breaks through the pocket floor, out along it into the groove
+    # round the cup underside, and up the back wall of each light box to its strip; then box to box
+    logo_span = cup_logo()[1]
+    n_glow = glow_leds_per_logo(logo_span)
+    strip_half = math.degrees((n_glow - 0.2) * GLOW_LED_PITCH / GLOW_BOX_RI) / 2.0
+    box_half = glow_box_span(logo_span) / 2.0
+    feed = cup_rot + GLOW_FEED_ANGLE
+    r_groove = GLOW_BOX_RI - GLOW_WIRE_W / 2.0 + 0.25
+    z_groove = Z_CUP0 + GLOW_WIRE_DEPTH / 2.0
+    r_front = GLOW_BOX_RI + 0.4 + 1.6 + WIRE_THIN_D / 2.0 + 0.4     # in front of the strip's LEDs
+    r_pad = GLOW_BOX_RI + 0.4 + WIRE_THIN_D / 2.0 + 0.05           # on the strip's face
+    z_strip = Z_CUP0 + LOGO_Z
+
+    def up_to_strip(end, inward, f):
+        """from the groove up the box, in front of the strip, onto the pads at its end (inward: toward its middle)"""
+        a = end + inward * 2.0
+        fa = math.degrees(f / r_front)
+        return [pc(r_groove + f, a, z_groove), pc(r_front, a + fa, z_groove + 1.0),
+                pc(r_front, a + fa, z_strip - GLOW_STRIP_W / 2.0 - 2.0), pc(r_pad, end + inward * 0.8, z_strip + f)]
+    boxes = sorted([(cup_rot + a) % 360.0 for a in logo_angles()], key=lambda b: (feed - b) % 360.0)
+    pitch = WIRE_THIN_D + 0.1
+    for k, c in enumerate(["yellow", "red", "black"]):
+        f = (k - 1) * pitch
+        b0 = boxes[0] + (360.0 if feed - boxes[0] > 180.0 else 0.0)
+        z_feed = Z_CUP0 + GLOW_FEED_DEPTH / 2.0 + f      # stacked: the feed groove is deep but narrow
+        line = [pc(UPLIGHT_FEED_R + 1.5 + pitch * k, feed, RAISE - UPLIGHT_POCKET_DEPTH - WIRE_THIN_D / 2.0),
+                pc(UPLIGHT_FEED_R + 5.0 + pitch * k, feed, z_feed), pc(r_front, feed, z_feed)]
+        if angle_gap(feed, b0) < box_half:            # the feed groove runs straight into this box
+            end = b0 + strip_half if feed > b0 else b0 - strip_half
+            inward = -1.0 if feed > b0 else 1.0
+            # along at its own height, the top wire turning up first, then up side by side to the pads
+            a = end + inward * 2.0 + inward * math.degrees(f / r_front)
+            line += [pc(r_front, a, z_feed), pc(r_front, a, z_strip - GLOW_STRIP_W / 2.0 - 2.0),
+                     pc(r_pad, end + inward * 0.8, z_strip + f)]
+        else:                                          # or round the underside groove to it
+            line[-1] = pc(r_groove + f, feed, z_groove)
+            line += arc_points(r_groove + f, feed, b0 + strip_half - 2.0, z_groove, z_groove, 1.5)[1:]
+            line += up_to_strip(b0 + strip_half, -1.0, f)[1:]
+        run("logo_leds", [c], [line], WIRE_THIN_D)
+        for i in (1, 2):                                       # from the far end of one strip to the next box
+            a_from = boxes[i - 1] + (360.0 if feed - boxes[i - 1] > 180.0 else 0.0) - strip_half
+            a_to = boxes[i] + (360.0 if feed - boxes[i] > 180.0 else 0.0)
+            while a_to > a_from:
+                a_to -= 360.0
+            line = up_to_strip(a_from, 1.0, f)[::-1]
+            line += arc_points(r_groove + f, a_from - 2.0, a_to + box_half - 2.0, z_groove, z_groove)[1:]
+            line += up_to_strip(a_to + strip_half, -1.0, f)
+            run("logo_leds", [c], [line], WIRE_THIN_D)
+
+    out = {}
+    for name, colour, line, d, bend in runs:
+        out.setdefault("wire_{}_{}".format(name, colour), []).append(wire_solid(line, d, bend))
+    result = [(n, Part.makeCompound(s), WIRE_COLOURS[n.rsplit("_", 1)[1]]) for n, s in out.items()]
+    result += [(n, s, BLACK_PLASTIC) for n, s in extra]
+    result += [("resistor", resistor, (0.85, 0.75, 0.55)), ("capacitor", capacitor, (0.12, 0.20, 0.45))]
+    return result
+
+
+# ----------------------------------------------------------------------------------------------
 # Build, show, export
 # ----------------------------------------------------------------------------------------------
 
@@ -1606,6 +2383,13 @@ def main():
     doc = App.newDocument("BeerTowerBase")
     objects = [(doc.addObject("Part::Feature", name), name, shape, colour, export)
                for name, shape, colour, export in parts + ghosts]
+    # bought parts and wires, in two groups so they can be hidden together (Space on the group in the tree)
+    for label, items in (("Hardware", make_hardware()), ("Wiring", make_wiring())):
+        group = doc.addObject("App::DocumentObjectGroup", label)
+        for name, shape, colour in items:
+            obj = doc.addObject("Part::Feature", name)
+            group.addObject(obj)
+            objects.append((obj, name, shape, colour, False))
     [setattr(obj, "Shape", shape) for obj, _, shape, _, _ in objects]
     doc.recompute()
 

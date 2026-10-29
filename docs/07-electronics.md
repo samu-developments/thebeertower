@@ -51,6 +51,18 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 - **LED ring:** in its pocket in the cup floor. Three of the slip ring's housing leads come up the middle to its
   input pads, and its output pads feed the logo LEDs through the floor.
 
+## In the model
+
+The macro also builds a stand-in for every bought part in the base, and the wiring, in their assembled places:
+screws, inserts, washers, bearing, magnets, hall switches and sensor, LED strips and ring, slip ring, battery,
+ESP32, charger, switch, amp, speaker, microphone, load cells, HX711, zip ties, plugs, the resistor and capacitor,
+lead shot and cork. The wires are tubes coloured by what they carry (red 5 V, black GND, orange 3V3, yellow LED data,
+blue signals, green the tap sensor) and run along the grooves, holes and channels in the printed parts, as in the
+[wiring table](08-assembly.md#3-wiring). In `out/beer_tower_base.FCStd` they're in the **Hardware** and **Wiring**
+groups: select a group in the tree and press Space to hide or show it. None of it is exported, so the STL files don't
+change. Sizes are from the listings; where there's none, such as the ESP32 pad positions or where the plugs hang, the
+macro says it's a guess.
+
 ## Why the Lolin S3 Pro
 
 It replaced the ESP32-C3 SuperMini, which only had about 1 MB for files (some 20 seconds of sound). The S3 Pro is
