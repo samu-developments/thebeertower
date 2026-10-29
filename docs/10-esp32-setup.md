@@ -81,17 +81,17 @@ for ESP32-S3 straight from Chrome (pick the 16 MB build). It has no `tap_pour`, 
 |---|---|---|
 | LED type | WS281x | The ring is WS2812B. |
 | Colour order | GRB | WS2812 standard. If red and green are swapped, this is wrong. |
-| Length | 53 | The halo strip (26), then the uplight ring (12), then the logo strips in the cup (3 × 5). |
+| Length | 65 | The halo strip (26), then the uplight ring (24), then the logo strips in the cup (3 × 5). |
 | GPIO | 4 | The data pin. |
 | Automatic brightness limiter | On | |
-| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 53 LEDs at full white could draw about 3 A. |
+| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 65 LEDs at full white could draw about 3.9 A. |
 | Apply preset at boot | 1 | The "Idle" preset from step 6. Set it once the preset exists. |
 
 Save. The halo, the ring and the logos should light up, and the colour wheel on the main page should change them.
 
 Then split the strip into three segments on the main page, under **Segments**: segment 0 from LED 0 to 26 (the
-halo; WLED's stop number is one past the last LED), segment 1 from 26 to 38 (the uplight) and segment 2 from 38 to
-53 (the logos). Name them "Halo", "Uplight" and "Logos". Each can now have its own colour, effect and brightness,
+halo; WLED's stop number is one past the last LED), segment 1 from 26 to 50 (the uplight) and segment 2 from 50 to
+65 (the logos). Name them "Halo", "Uplight" and "Logos". Each can now have its own colour, effect and brightness,
 and the presets below store all three. Keep the halo as segment 0: the beer level gauge draws on it. A steady warm
 white or amber on the logos at about half brightness looks best and leaves the current budget to the uplight.
 

@@ -11,7 +11,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 - USB-C charge/boost module ([Type-C 5V 2A module](aliexpress-parts.md#electronics-and-lighting)) (5 V, 2.1 A), with 2× protected 18650 cells in a parallel holder
 - 26 LEDs of 5 mm wide WS2812B strip (60/m) standing on edge in a slot inside the clear halo ring, so the halo glows.
   First in the data chain. See [halo light](#halo-light).
-- WS2812 12-LED ring in a pocket in the cup floor, under the tower collar. It shines up into the beer and turns
+- WS2812 24-LED ring (Ø72 × Ø54) in a pocket in the cup floor, under the tower collar. It shines up into the beer and turns
   with the cup.
 - 15 LEDs of WS2812B strip (60/m), 5 in a light box behind each CAPRA logo on the cup, chained after the ring. See
   [glowing logos](#glowing-logos).
@@ -77,11 +77,11 @@ all three, outputs to GPIO1, GPIO2 and GPIO8 (the ESP32's own pull-ups, no resis
 Logo LEDs: the ring's DOUT, 5V and GND pads → the three logo strips in a chain, all inside the cup. See below.
 
 Current: LEDs capped at 0.7 A, ESP32 up to about 0.35 A, amp up to about 0.75 A at full volume. That's about 1.8 A
-at worst, inside the charger's 2.1 A. The logo LEDs don't change this: the 0.7 A cap covers all 27 LEDs together,
+at worst, inside the charger's 2.1 A. The logo LEDs don't change this: the 0.7 A cap covers all 39 cup LEDs together,
 so WLED dims them all a little if everything is at full white at once. The halo strip doesn't change it either: the
-cap now covers all 53 LEDs.
+cap now covers all 65 LEDs.
 
-In WLED, set 53 LEDs on GPIO4 (26 halo + 12 ring + 15 logos) and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
+In WLED, set 65 LEDs on GPIO4 (26 halo + 24 ring + 15 logos) and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
 usermod; see [ESP32 setup](10-esp32-setup.md).
 
 ## Glowing logos
@@ -89,14 +89,14 @@ usermod; see [ESP32 setup](10-esp32-setup.md).
 The uplight ring can't reach the logos (it points up into the beer, and the logos sat in front of solid wall), so
 each logo has a light box with 5 LEDs behind it. The cup side is in [cup](05-cup.md#glowing-logos).
 
-- **Data:** the logo strips are LEDs 38-52 on the same GPIO4 line. The ring's DOUT pad feeds them, so there's no
+- **Data:** the logo strips are LEDs 50-64 on the same GPIO4 line. The ring's DOUT pad feeds them, so there's no
   new ESP32 pin and no second resistor.
-- **Through the slip ring:** the sensor uses 3 of its 6 circuits; the 27 cup LEDs (ring and logos) take the other 3
+- **Through the slip ring:** the sensor uses 3 of its 6 circuits; the 39 cup LEDs (ring and logos) take the other 3
   (5 V, GND, data). The LED GND gets its own circuit instead of sharing the sensor's: the LED current through the
   thin ring contacts would otherwise shift the sensor's ground and make the tap reading jump with the light.
-- **Current through the slip ring:** all 27 LEDs could draw well over 1 A at full white, but the 0.7 A cap holds the
+- **Current through the slip ring:** the 39 cup LEDs could draw over 2 A at full white, but the 0.7 A cap holds the
   whole chain below that. 12.5 mm capsule rings are usually rated 1-2 A per circuit; check the listing.
-- **In WLED** make three segments, LEDs 0-25 (halo), 26-37 (uplight) and 38-52 (logos), so each can run its own
+- **In WLED** make three segments, LEDs 0-25 (halo), 26-49 (uplight) and 50-64 (logos), so each can run its own
   colour or effect. Details in [ESP32 setup](10-esp32-setup.md#4-led-settings).
 
 ## Halo light

@@ -16,7 +16,7 @@ The `BEARING_*` and `*_HOLE_PCD` values are placeholders until the real bearing 
   relief groove for them.
 - **Order:** screw the outer ring to the cup first, with the cup upside down on the bench. Then set them on the
   column and drive the inner-ring screws from above through the access hole in the cup floor, turning the cup a
-  quarter turn for each screw. The tower collar hides the hole afterwards.
+  quarter turn for each screw. The LED ring lies over the hole afterwards, and the tower collar over that.
 
 ## Halo ring
 

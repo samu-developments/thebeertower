@@ -42,8 +42,7 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | | | | [LiitoKala NCR18650B F1L](https://www.aliexpress.com/item/32855382122.html) | NCR18650B-PCB | 10,58 kr (65) | 4.7 (28) | 500+ | Same cell. Not every country accepts cells from AliExpress; if yours doesn't, buy locally. |
 | 18650 holder | Holds the two cells and wires them in parallel. | 1 | [JKEE 18650 parallel holder](https://www.aliexpress.com/item/1005005449039449.html) | 2×18650 parallel 3.7 V | 10,58 kr | 4.8 (1639) | 10,000+ | Wired parallel, as the charger needs. About 78×42×20 mm; check it fits beside the post. |
 | | | | [18650 parallel battery box](https://www.aliexpress.com/item/1005003099547301.html) | 2× parallel | 2,04 kr | 4.8 (35) | 2,000+ | Same. |
-| Uplight ring | Lies in the cup floor and shines up into the beer. | 1 | [YX WS2812 5050 ring](https://www.aliexpress.com/item/1005007580679026.html) | 12 bit | 10,58 kr (48,5) | 4.9 (163) | 4,000+ | The listing gives a 50 mm OD but no ID. The common 12-LED ring is Ø37 × Ø21.5. The cup pocket is made for the Ø37 ring (`UPLIGHT_D`); a Ø50 ring needs `UPLIGHT_D` changed. |
-| | | | [WCMCU WS2812 ring](https://www.aliexpress.com/item/32953186414.html) | 12 bit | 5,05 kr | 4.9 (109) | 2,000+ | Same. |
+| Uplight ring | Lies in the cup floor and shines up into the beer. | 1 | [YX WS2812 5050 ring](https://www.aliexpress.com/item/1005007580679026.html) | **24 bit** | not re-checked | 4.9 (163) | 4,000+ | **24-LED, Ø72 × Ø54, 9 mm board** (sizes from the listing picked 2026-10-29; check this store's 24-bit option matches, or buy from that listing). The cup pocket is made for it (`UPLIGHT_D`, `UPLIGHT_ID`). The 35-LED Ø96 ring doesn't fit: its pocket would cut into the bearing inserts. |
 | Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 1 | [DQLZV MTS-102 toggle switch](https://www.aliexpress.com/item/1005008322436920.html) | MTS-102, 3 pcs (MTS-101 also listed) | 10,58 kr | 4.8 (158) | 1,000+ | 6 mm thread fits the Ø6.2 hole (`SWITCH_D`). MTS-101 is ON-OFF, which is all you need. |
 | | | | [MTS-102 toggle switch 5 pcs](https://www.aliexpress.com/item/1005002461701337.html) | MTS-102, 5 pcs | 10,58 kr (28) | 4.8 (102) | 1,000+ | Same. |
 | Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 1 | [ZLH (Rubycon) electrolytic, 10 pcs](https://www.aliexpress.com/item/1005010683427820.html) | 16 V 1000 µF, 10×16 mm | 12,26 kr | 5.0 (75) | 600+ | Across 5 V and GND at the LED input. |
@@ -159,7 +158,7 @@ between the two. Add AliExpress shipping, plus lead shot bought locally (~1.5 kg
 | Charge/boost module | 1 | 10,58 kr (56,67) |
 | 18650 cells | 2 pcs | 57,38 kr |
 | 18650 holder | 1 | 10,58 kr |
-| Uplight ring | 12 LEDs | 10,58 kr (48,5) |
+| Uplight ring | 24 LEDs | not re-checked |
 | Toggle switch | 3 pcs | 10,58 kr |
 | Capacitor | 10 pcs | 12,26 kr |
 | Resistor kit | 600 pcs | 10,58 kr (59) |
@@ -188,7 +187,7 @@ No LED ring or strip comes with a connector, resistor and capacitor on board. A 
 ## Couldn't verify
 
 - **Bulk lead shot:** not sold on AliExpress. Buy it locally.
-- **Bearing hole PCD** and the **12-LED ring's ID:** not given in any listing. Measure them on arrival.
+- **Bearing hole PCD** and the **24-LED ring's** real size: measure both on arrival.
 
 ## Bearing size
 
@@ -211,4 +210,4 @@ These turned up in a web search but haven't been checked live, so they aren't in
 ## Lighting
 
 The halo glows from 26 LEDs of 5 mm strip in a slot inside it (see [Halo light](#halo-light)). The uplight is the
-12-LED ring in the cup floor, and 15 LEDs light the logos. 53 LEDs in all, under the same 0.7 A cap.
+24-LED ring in the cup floor, and 15 LEDs light the logos. 65 LEDs in all, under the same 0.7 A cap.

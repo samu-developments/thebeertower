@@ -23,10 +23,15 @@ bed.
 
 ## Floor
 
-- **Uplight pocket:** the 12-LED ring lies in a Ø38 × 4 mm pocket in the middle of the floor, LEDs up, just under
-  the tower collar, so it shines straight up into the beer and turns with the cup (`UPLIGHT_*`). The slip ring
-  leads come up a Ø6 hole in the middle to its input pads. Under the ring, the logo feed groove in the underside
-  breaks through the pocket floor, and the ring's output wires drop down there to the logos. The ring hides both.
+- **Uplight pocket:** the 24-LED ring (Ø72 × Ø54) lies in a Ø73 × 3.5 mm pocket in the middle of the floor, LEDs
+  up, just under the tower collar, so it shines straight up into the beer and turns with the cup (`UPLIGHT_*`). Its
+  LEDs sit on about Ø63, well inside the collar's Ø96 opening. The slip ring leads come up a Ø6 hole in the middle,
+  across the ring's open centre to its input pads. The logo feed groove in the underside breaks through the pocket
+  floor only under the ring's board (from r 29), and the ring's output wires drop down there to the logos.
+- The pocket's size is limited by the bearing's outer-ring inserts (Ø88 circle, 5.5 deep), not by the collar: it
+  has to stay inside about Ø82. Over the screw head groove the floor is 1.5 mm thick. The ring covers the screw
+  access hole, so it goes in for good only after the inner-ring screws (see [assembly](08-assembly.md#8-cup-onto-the-column)).
+  The macro stops with an error if the pocket meets the inserts, the head groove or the slip ring flange.
 - 4× M3 inserts for the bearing outer ring, 3 detent magnets, a screw access hole and a groove for the screw heads.
   See [halo ring and bearing](04-halo-and-bearing.md).
 - A fourth magnet pocket, 12° from one detent magnet (the logo light boxes fill the rest), for the marker that tells the halo switches which

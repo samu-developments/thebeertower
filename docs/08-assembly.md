@@ -55,7 +55,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Lolin S3 Pro (ESP32-S3), which you already have
 - USB-C 5 V charge/boost module (the Type-C 5V 2A module on the buy list)
 - 2× protected 18650 cells and a 2-cell **parallel** holder
-- 12-LED WS2812 ring
+- 24-LED WS2812 ring, Ø72 × Ø54
 - For the halo light: 26 LEDs (about 45 cm) of 5 V WS2812B strip, 60 LEDs/m, **5 mm wide**, bare (IP30), and a
   4-pin plug and socket. See [halo light](04-halo-and-bearing.md#halo-light).
 - For the glowing logos: 15 LEDs (25 cm) of 5 V WS2812B strip, 60 LEDs/m, 10 mm wide, bare (IP30), plus a roll of
@@ -279,8 +279,8 @@ With the base still upside down:
    the LEDs.
    **LED ring:** turn the cup over. Solder the three LED leads to the ring's input pads (DIN, 5V, GND) and three
    wires about 10 cm long to its output pads (DOUT, 5V, GND). Push the output wires down through the slot where the
-   deep groove breaks through the pocket floor, and lay the ring in the pocket, LEDs up. A few dots of hot glue at
-   its edge hold it.
+   deep groove breaks through the pocket floor, under where the ring's board will lie, and lay the ring in the
+   pocket, LEDs up. Don't glue it yet: it covers the screw access hole you need in step 8.
 4. **Logo LEDs:** turn the cup upside down again. Cut three pieces of 5 LEDs from the strip. Run the three wires
    from the ring's output along the deep groove to the light box it leads into. Solder them to the input end (DIN, 5V, GND) of the first piece and stick it
    on the back wall of that box, LEDs facing out, with the strip's arrows pointing away from the groove. Link the
@@ -306,9 +306,11 @@ With the base still upside down:
    down through the cap hole into the post.
 2. Set the cup on the column. The key tabs drop into the slots of the small socket on the post cap. The bearing's
    inner ring lands on the washers you glued on.
-3. Look down through the access hole in the cup floor (next to the LED ring). Turn the bearing's inner ring until a
-   hole lines up with an insert under it, then drive an **M3×10** through the access hole. Turn the cup a quarter turn
-   and do the next one, four in all. The heads run in a groove in the cup floor.
+3. Lift the LED ring out of its pocket and let it hang on its wires; the access hole in the cup floor is under it.
+   Look down through the hole, turn the bearing's inner ring until a hole lines up with an insert under it, then
+   drive an **M3×10** through the access hole. Turn the cup a quarter turn and do the next one, four in all. The
+   heads run in a groove in the cup floor. Lay the ring back in, LEDs up, and hold it with a few dots of hot glue at
+   its edge.
 4. The cup should now turn freely all the way round and click into the three detents. If it rubs, a screw head
    is catching: loosen it and check its washers.
 

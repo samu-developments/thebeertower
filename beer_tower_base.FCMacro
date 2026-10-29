@@ -315,13 +315,15 @@ MIC_FLAT_H = 18.0
 
 # Cup
 CUP_FLOOR = 8.0
-# Uplight: a 12-LED WS2812 ring lies in a pocket in the cup floor, LEDs up, under the tower collar, so it shines
+# Uplight: a 24-LED WS2812 ring lies in a pocket in the cup floor, LEDs up, under the tower collar, so it shines
 # straight up into the beer and turns with the cup. It gets 5 V, GND and data from the slip ring and passes the
 # data on to the logo LEDs.
-UPLIGHT_D = 37.0                # common 12-LED ring outside diameter. VERIFY on the real part
-UPLIGHT_POCKET_DEPTH = 4.0      # ring with LEDs is ~3.2 mm, so it sits just under the collar
-UPLIGHT_FEED_R = 13.0           # the logo feed groove starts here, outside the slip ring flange; under the ring it
-                                # breaks through the pocket floor, so the ring's output wires drop straight into it
+UPLIGHT_N = 24
+UPLIGHT_D = 72.0                # bought 24-LED ring: 72 outside, 54 inside, 9 mm board (listing). VERIFY on the real part
+UPLIGHT_ID = 54.0
+UPLIGHT_POCKET_DEPTH = 3.5      # ring with LEDs is ~3.2 mm; 3.5 leaves 1.5 mm of floor over the screw head groove
+UPLIGHT_FEED_R = 29.0           # the logo feed groove starts here; it breaks through the pocket floor under the ring's
+                                # board (not in its open middle), so the ring's output wires drop straight into it
 ACCENT_Z = 20.0                 # above cup bottom
 ACCENT_H = 3.0
 ACCENT_DEPTH = 0.8
@@ -1229,9 +1231,13 @@ def uplight_cuts():
     the underside breaks through the pocket floor, hidden under the ring.
     """
     assert UPLIGHT_FEED_R > SLIP_FLANGE_D / 2.0 + 0.5, "logo feed groove runs into the slip ring flange"
+    assert UPLIGHT_FEED_R > UPLIGHT_ID / 2.0 + 1.5, "LED wire opening shows in the middle of the ring"
     assert UPLIGHT_FEED_R + 3.0 < UPLIGHT_D / 2.0, "LED wire opening not hidden under the ring"
     assert UPLIGHT_POCKET_DEPTH + SLIP_FLANGE_T < CUP_FLOOR - 2.0, "LED pocket too deep over the slip ring flange"
+    assert UPLIGHT_POCKET_DEPTH + SCREW_HEAD_H <= CUP_FLOOR - 1.5, "LED pocket too thin over the screw head groove"
     assert UPLIGHT_D / 2.0 + 0.5 < SOCKET_R - 10.0, "LED ring pocket reaches the socket wall"
+    assert (UPLIGHT_D / 2.0 + 0.5 < OUTER_HOLE_PCD / 2.0 - INSERT_M3_D / 2.0 - 1.0
+            or UPLIGHT_POCKET_DEPTH + INSERT_M3_DEPTH < CUP_FLOOR), "LED ring pocket runs into the bearing inserts"
     return [cyl(UPLIGHT_D / 2.0 + 0.5, UPLIGHT_POCKET_DEPTH, 0, 0, RAISE - UPLIGHT_POCKET_DEPTH)]
 
 

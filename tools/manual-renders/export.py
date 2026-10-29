@@ -112,8 +112,8 @@ hw["halo_chips"] = fuse_all([rotated(Part.makeBox(HALO_LED_CHIP_H, 2.0, 2.0,
                              for k in range(HALO_LEDS)])
 # uplight LED ring in the cup floor pocket, LEDs up
 z_ring = RAISE - UPLIGHT_POCKET_DEPTH
-hw["led_ring"] = ring(UPLIGHT_D / 2, UPLIGHT_D / 2 - 7, 1.6, z_ring)
-hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, z_ring + 1.6)).translate(Vec(*polar(UPLIGHT_D / 2 - 3.5, i * 30.0), 0)) for i in range(12)])
+hw["led_ring"] = ring(UPLIGHT_D / 2, UPLIGHT_ID / 2, 1.6, z_ring)
+hw["led_chips"] = fuse_all([Part.makeBox(5, 5, 1.6, Vec(-2.5, -2.5, z_ring + 1.6)).translate(Vec(*polar((UPLIGHT_D + UPLIGHT_ID) / 4, i * 360.0 / UPLIGHT_N), 0)) for i in range(UPLIGHT_N)])
 # logo LED strips on the back wall of each light box, LEDs facing out
 logo_span = cup_logo()[1]
 n_glow = glow_leds_per_logo(logo_span)
