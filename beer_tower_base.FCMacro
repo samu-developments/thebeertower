@@ -74,36 +74,42 @@ VALVE_Z = 72.0                  # ... and its underside inside the rim is here (
 VALVE_RIM_T = 3.0               # rim wall (guess)
 OUTLET_D = 20.0                 # pipe through the middle of the floor where the beer leaves for the tap (measured) ...
 OUTLET_ABOVE_FLOOR = 10.0       # ... standing up into the container this far (guess)
-WINDOW_ARC = 72.0               # each of the 2 windows in the green shell spans this angle (3D scan, 2026-10-26).
-                                # One is centred on the tap and the tap comes out through it; the other faces away.
+WINDOW_ARC = 66.0               # each of the 2 windows in the green shell spans this angle (photo scan 2026-10-29: 64-66,
+                                # ~80 mm round the outside; the first scan said 72). One is centred on the tap and the tap
+                                # comes out through it; the other faces away.
 WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
 WINDOW_H = 299.0                # (measured)
-WINDOW_CORNER_R = 20.0          # window corner radius (3D scan)
+WINDOW_CORNER_R = 15.0          # window corner radius (photo scan 2026-10-29)
 SPOUT_HEIGHT = 13.0             # lowest point of the spout bore's lip above collar bottom (measured). Sets RAISE.
 SPOUT_RADIUS = 135.0            # tower centre -> outermost point of the spout tip (measured 187.5 from the far collar edge)
 TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
 LEVER_PIVOT_R = 99.5            # tower centre -> tap lever pivot (measured 152 from the far collar edge). Sets the arm reach.
 LEVER_LEAN = 0.0                # the closed lever stands upright and tips 90 deg out to open
-# Ghost tap shape, from the 3D scan (2026-10-26). Offsets are from the pivot (LEVER_PIVOT_R, TAP_SHANK_Z).
+# Ghost tap shape, from the 3D scans (2026-10-26, and the photo scans of the tap and tower of 2026-10-29).
+# Offsets are from the pivot (LEVER_PIVOT_R, TAP_SHANK_Z).
 TAP_END_R = 135.0               # tower centre -> end of the chrome knob on the valve body
-TAP_BODY_D = 18.0
+TAP_BODY_D = 21.0               # valve body (scans: 21-22)
+TAP_HOUSING_D = 23.0            # round housing on top of the body that the lever foot sits in (scans) ...
+TAP_HOUSING_H = 20.0            # ... its top above the shank; the lever shows 108 mm above it (measured 109)
 SPOUT_D = 11.0                  # nozzle outside at the tip (measured) ...
 SPOUT_ROOT_D = 19.0             # ... widening to this where it meets the valve body under the lever (measured)
 SPOUT_BORE_D = 8.0              # nozzle bore (guess, 1.5 mm wall)
 SPOUT_ANGLE = 31.0              # spout slope from vertical, leaning out
 # Lever side profile, bottom to top: (height above the shank, back, front, width side to side). It is a flat stem
-# that widens to a round head leaning back towards the tower; the head carries the flower badge (LEVER_BADGE_*).
-LEVER_PROFILE = [(12.0, -8.0, 13.5, 25.0), (22.0, -5.5, 13.5, 26.0), (34.0, -3.0, 11.0, 26.5),
-                 (46.0, -0.5, 12.0, 28.0), (58.0, 2.0, 14.3, 29.0), (70.0, 2.8, 16.0, 30.0),
-                 (82.0, 1.0, 16.5, 31.5), (94.0, -3.2, 16.9, 33.0), (106.0, -8.0, 16.3, 35.0),
-                 (118.0, -13.0, 13.9, 36.0), (128.0, -9.5, 10.5, 37.0), (134.0, -3.5, 4.5, 30.0)]
+# that bows out and comes back to a round head over the pivot; the head carries the flower badge (LEVER_BADGE_*).
+# Back and front from the tap photo scan (2026-10-29, scaled to the tower scan, 0.4 mm taken off each face);
+# widths follow the scan's taper but are pinned to the measured 27 at the foot and 37 at the top (the scan says 41.5).
+LEVER_PROFILE = [(14.0, -6.8, 9.2, 28.0), (26.0, -6.8, 9.2, 28.4), (34.0, -5.2, 9.3, 28.9),
+                 (46.0, -2.3, 10.3, 30.0), (58.0, 0.2, 12.2, 30.7), (70.0, 0.6, 13.9, 31.8),
+                 (82.0, -1.2, 14.6, 33.0), (94.0, -5.5, 14.6, 34.4), (106.0, -12.5, 14.1, 36.0),
+                 (114.0, -14.7, 13.1, 37.0), (120.0, -13.5, 11.5, 37.0), (126.0, -8.5, 6.9, 36.0)]
 LEVER_BADGE_D = 23.0            # opening in the lever head ring the badge sits in (user measured 2026-10-27: ring 27 OD, 2 wall) ...
 LEVER_BADGE_T = 4.0
 LEVER_BADGE_TAB_W = 1.75        # ... with 3 tabs, 120 deg apart (21 mm triangle), pushed 1 mm further into slots
 LEVER_BADGE_TAB_L = 1.0
 LEVER_BADGE_FIT = 0.1           # printed badge is this much smaller per side than the measured pocket
 LEVER_BADGE_CLIP_L = 0.4        # printed goat badge tabs (horn tips, beard) reach this far past the LEVER_BADGE_D circle (user, 2026-10-27)
-LEVER_BADGE_X, LEVER_BADGE_Z = 0.0, 118.0  # badge centre from the pivot (scan: middle of the round head)
+LEVER_BADGE_X, LEVER_BADGE_Z = 0.0, 114.0  # badge centre from the pivot (photo scan: middle of the round head)
 LEVER_HEAD_R = 13.5             # round ring on the lever head around the badge (user measured 2026-10-27: 27 OD, 2 wall)
 # Replacement badge: a white goat head on its own, its beard and horn tips running out into the 3 slots.
 # Right half in mm from the badge centre, forehead to chin; the horn and beard tips are added from the tab sizes.
@@ -1438,7 +1444,7 @@ def make_tap():
     shank_z = RAISE + TAP_SHANK_Z
     body = rod(TAP_BODY_D / 2.0, Vec(VALVE_D / 2.0 - 1.0, 0, shank_z), Vec(TAP_END_R - 7.0, 0, shank_z))
     knob = rod(TAP_BODY_D / 2.0 - 1.5, Vec(TAP_END_R - 7.0, 0, shank_z), Vec(TAP_END_R, 0, shank_z))
-    housing = cyl(12.0, 30.0, LEVER_PIVOT_R + 1.5, 0, shank_z - 15.0)
+    housing = cyl(TAP_HOUSING_D / 2.0, TAP_HOUSING_H + 15.0, LEVER_PIVOT_R + 0.5, 0, shank_z - 15.0)
 
     a = math.radians(SPOUT_ANGLE)
     tip = Vec(spout_x(), 0, RAISE + SPOUT_HEIGHT + SPOUT_BORE_D / 2.0 * math.sin(a))  # middle of the opening

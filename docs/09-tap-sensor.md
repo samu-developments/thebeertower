@@ -44,7 +44,9 @@ lever is upright), `LEVER_T` (16, the thickness of its flat cam foot) and `TAP_S
 rather than a fixed pin; check the 2 mm gap on the real tap before taping the arm down. The tap comes out through
 the front window of the green shell (3D scan), so the pad is curved to the clear tube (`TUBE_D` 139) and tapes onto
 it inside that window, 3.75 mm deeper than the shell. The ghost tap in the model shows the magnet, so you can check
-the gap.
+the gap. The photo scans of the tap (2026-10-29) show the round housing the lever foot sits in reaching about 20 mm
+above the shank, and the lever's back about 7 mm behind the pivot there rather than 8: check that the magnet,
+15 mm up, is clear of the housing on the real tap before printing the arm.
 
 The slip ring sizes (`SLIP_*`) are typical for a 12.5 mm capsule ring, but listings differ. Measure yours: flange
 diameter and thickness, overall length from the flange top to the rotor tip, and the rotor stub's diameter and
