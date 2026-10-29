@@ -1,0 +1,441 @@
+"""
+Beer tower cap badge - parametric FreeCAD macro.
+
+A green badge that clips into the three-lobed recess on top of the tower's ORIGINAL round green cap, in place of the
+stock white badge. It fills the recess flush with the cap top, so the cap looks plain green with the goat and
+"CAPRA" in white. It covers the three round pin holes and the mark in the middle. Six split snap clips go through the
+six square holes beside the slots and hook under the cap's top wall.
+  - badge_body  : the green plate with the clips
+  - badge_inlay : the white goat and text, flush in the top (second filament)
+
+The outline comes from the photo scans in photo_scans/ (stock badge, scaled so its pin holes are 60 mm apart, which
+makes it 75 mm lobe tip to lobe tip as measured), with the slot widths and hole positions from the measurements.
+
+Frame: z=0 is the floor of the recess (the badge's back), the top is at z=PLATE_T, the clips point down (-z).
+Seen from above, one lobe points to +Y (the goat sits in it), the other two point down left and down right, and the
+slot between them points to -Y.
+
+Usage:
+  GUI      : Macro > Macros... > Execute
+  headless : freecadcmd beer_tower_badge.FCMacro
+STL + STEP files are written to ./out, the model document to ./out/beer_tower_badge.FCStd.
+Print face down (the top on the bed) so the white inlay comes out on the smooth bed side; the clips point up and
+need no supports. Import badge_body + badge_inlay together as one object with two parts.
+"""
+import math
+import os
+from functools import reduce
+
+import FreeCAD as App
+import MeshPart
+import Part
+
+Vec = App.Vector
+
+# ----------------------------------------------------------------------------------------------
+# Parameters (mm / degrees)
+# ----------------------------------------------------------------------------------------------
+
+# Recess in the cap (from the scans and the measurements of 2026-10-29)
+RECESS_DEPTH = 1.0              # measured; the scan says 1.0-1.05
+LOBE_ANGLES = (90.0, 210.0, 330.0)
+# Outline of one lobe from the stock badge scan: (degrees from the lobe axis, radius). Mirrored about the lobe axis
+# and repeated for each lobe. 0-16 deg is the round tip (8.8 mm radius round the pin hole), then it blends into the
+# hub (radius 30.4) that the slots are cut from.
+LOBE_PROFILE = [(0, 43.4), (4, 42.86), (8, 41.58), (12, 39.14), (16, 34.18), (20, 31.84), (24, 30.6), (32, 30.35),
+                (40, 30.45), (50, 30.4), (60, 30.4)]
+RECESS_GROW = 0.1               # gap the stock badge leaves round itself in the recess (ASSUMED, too small to scan)
+TONGUE_W = 7.5                  # the raised cap tongue in each slot between the lobes (measured; scan 7.5-8)
+TONGUE_END_R = 10.25            # where the tongue ends, from the middle (stock badge scan)
+MOUTH_R = 6.0                   # rounding where the slots open out (stock badge scan)
+
+# Holes in the recess floor
+PIN_HOLE_PCD_R = 60.0 / math.sqrt(3.0)  # 3 x D5 round holes, 60 mm apart, on the lobe axes (measured); covered
+PIN_HOLE_D = 5.0
+HOLE_W = 5.0                    # 6 square holes, a pair beside each slot (measured)
+HOLE_R = 18.1                   # hole centre from the middle, along the slot (stock badge clips)
+HOLE_OFFSET = 6.25              # hole centre from the slot centre line: the holes touch the tongue edges, which
+                                # makes neighbouring holes of two slots 25 mm apart as measured. CHECK on the cap
+CAP_WALL_T = 2.0                # cap top wall at the square holes, under the recess floor. NOT MEASURED: from where
+                                # the stock badge's clips catch (scan, +-0.3). Measure through a hole and set it
+
+# Badge
+FIT_CLEARANCE = 0.15            # gap all round between the badge and the recess wall
+BADGE_PROUD = 0.0               # how far the badge top stands above the cap top; 0 = flush
+TOP_CHAMFER = 0.3               # break on the visible top edge (on the bed when printing, hides elephant's foot)
+CENTRE_RELIEF_D = 0.0           # pocket under the middle for the mark in the cap; the scan shows it below the
+CENTRE_RELIEF_DEPTH = 0.3       # recess floor, so none is needed. Set D to ~12 if your badge rocks on it
+
+# Snap clips: a 4 x 4 post in each 5 x 5 hole, split into two legs that squeeze together going in
+CLIP_W = 4.0                    # square section
+CLIP_SLIT = 2.0                 # slit between the two legs (legs are (CLIP_W - CLIP_SLIT) / 2 thick)
+CLIP_CATCH = 0.3                # how far each barb hooks past the hole edge (stock badge: ~0.35)
+CLIP_LEN = 5.0                  # below the badge back
+CLIP_TIP_IN = 0.3               # tip narrower than the post, so it finds the hole
+# The catch faces are 45 deg: they pull the badge down onto the floor, print without support face down, and let the
+# badge be pried out with a thin blade in a slot. The hole edge meets the catch face halfway up it.
+
+# Art (flush white inlay in the top)
+INLAY_DEPTH = 0.6               # 3 layers at 0.2 mm, like LOGO_FACE in beer_tower_base.FCMacro
+GOAT_H = 24.0                   # goat head in the top lobe, horns toward the tip
+GOAT_Y = 20.5
+BRAND_TEXT = "CAPRA"
+TEXT_H = 6.5                    # cap height
+TEXT_W_MAX = 36.0               # the text is made smaller if a wide font makes it longer than this
+TEXT_Y = -2.0                   # straight across the middle, under the goat, above the bottom slot
+TEXT_TRACKING = 1.0
+ART_MARGIN = 0.8                # minimum green between the art and the badge edge or a clip
+FONT_FILE = ""                  # path to a bold .ttf/.otf; leave empty to pick the first of FONT_CANDIDATES found
+FONT_CANDIDATES = [
+    "/usr/share/fonts/noto/NotoSans-Black.ttf",                     # Linux (Arch, Fedora)
+    "/usr/share/fonts/truetype/noto/NotoSans-Black.ttf",            # Linux (Debian, Ubuntu)
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
+    "/Library/Fonts/Arial Black.ttf",                               # macOS
+    "/System/Library/Fonts/Supplemental/Arial Black.ttf",
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+]
+
+# ----------------------------------------------------------------------------------------------
+# Derived
+# ----------------------------------------------------------------------------------------------
+
+PLATE_T = RECESS_DEPTH + BADGE_PROUD
+SLOT_ANGLES = tuple((a + 180.0) % 360.0 for a in LOBE_ANGLES)
+CLIP_BARB = (HOLE_W - CLIP_W) / 2.0 + CLIP_CATCH        # barb past the post face
+CATCH_START = CAP_WALL_T - (HOLE_W - CLIP_W) / 2.0 - CLIP_CATCH / 2.0   # depth where the catch face begins
+
+# ----------------------------------------------------------------------------------------------
+# Helpers
+# ----------------------------------------------------------------------------------------------
+
+
+def polar(r, deg):
+    return (r * math.cos(math.radians(deg)), r * math.sin(math.radians(deg)))
+
+
+def fuse_all(shapes):
+    return reduce(lambda a, b: a.fuse(b), shapes)
+
+
+def cut_all(shape, cutters):
+    return shape.cut(fuse_all(cutters)) if cutters else shape
+
+
+def disc_face(r, x, y):
+    return Part.Face(Part.Wire(Part.makeCircle(r, Vec(x, y, 0))))
+
+
+def slot_frame(slot_deg):
+    """
+    Unit vectors along the slot (outward) and across it (90 deg counter-clockwise).
+    """
+    u = polar(1.0, slot_deg)
+    return u, (-u[1], u[0])
+
+
+def placed(shape, slot_deg, along, across, z=0.0):
+    """
+    Moves a shape built round the origin (x across the slot, y along it) to a point in a slot's frame.
+    """
+    s = shape.copy()
+    s.rotate(Vec(0, 0, 0), Vec(0, 0, 1), slot_deg - 90.0)
+    (ux, uy), (wx, wy) = slot_frame(slot_deg)
+    s.translate(Vec(along * ux + across * wx, along * uy + across * wy, z))
+    return s
+
+
+# ----------------------------------------------------------------------------------------------
+# Outline
+# ----------------------------------------------------------------------------------------------
+
+
+def lobe_face():
+    """
+    The three lobes and the hub, without the slots, as scanned.
+    """
+    pts = {}
+    for lobe in LOBE_ANGLES:
+        for d, r in LOBE_PROFILE:
+            for a in {lobe - d, lobe + d}:
+                pts[round(a % 360.0, 6)] = r
+    angles = sorted(pts)
+    if angles[-1] - angles[0] > 359.999:
+        angles = angles[:-1]
+    poles = [Vec(*polar(pts[a], a), 0) for a in angles]
+    curve = Part.BSplineCurve()
+    curve.interpolate(poles, PeriodicFlag=True)
+    arcs = curve.toBiArcs(0.002)                    # arcs, so the 2D offsets below work
+    return Part.Face(Part.Wire([a.toShape() for a in arcs]))
+
+
+def tongue_face(slot_deg, grow):
+    """
+    The raised tongue of the cap in one slot: a strip from the outside in to TONGUE_END_R with a round end.
+    """
+    w = TONGUE_W / 2.0 + grow
+    end = TONGUE_END_R - grow + w                   # centre of the round end
+    pts = [Vec(-w, end, 0), Vec(w, end, 0), Vec(w, 60.0, 0), Vec(-w, 60.0, 0)]
+    strip = Part.Face(Part.makePolygon(pts + [pts[0]]))
+    tongue = strip.fuse(disc_face(w, 0.0, end)).removeSplitter()
+    assert len(tongue.Faces) == 1
+    return placed(tongue.Faces[0], slot_deg, 0.0, 0.0)
+
+
+def recess_face():
+    face = lobe_face().makeOffset2D(RECESS_GROW, join=0)
+    face = face.cut(fuse_all([tongue_face(a, 0.0) for a in SLOT_ANGLES])).removeSplitter()
+    assert len(face.Faces) == 1
+    return face.Faces[0].makeOffset2D(-MOUTH_R, join=0).makeOffset2D(MOUTH_R, join=0)
+
+
+def badge_face():
+    return recess_face().makeOffset2D(-FIT_CLEARANCE, join=0)
+
+
+# ----------------------------------------------------------------------------------------------
+# Clips
+# ----------------------------------------------------------------------------------------------
+
+
+def hole_centres():
+    out = []
+    for a in SLOT_ANGLES:
+        (ux, uy), (wx, wy) = slot_frame(a)
+        for side in (-1.0, 1.0):
+            out.append((a, side, (HOLE_R * ux + side * HOLE_OFFSET * wx, HOLE_R * uy + side * HOLE_OFFSET * wy)))
+    return out
+
+
+def clip_leg(sign):
+    """
+    One leg in the (across, z) plane, extruded along the slot. sign picks the side; its barb points away from the slit.
+    """
+    a, b = CLIP_SLIT / 2.0, CLIP_W / 2.0
+    s0, s1 = CATCH_START, CATCH_START + CLIP_BARB
+    prof = [(a, 0.5), (b, 0.5), (b, -s0), (b + CLIP_BARB, -s1), (b - CLIP_TIP_IN, -CLIP_LEN), (a, -CLIP_LEN)]
+    pts = [Vec(sign * x, -CLIP_W / 2.0, z) for x, z in prof]
+    face = Part.Face(Part.makePolygon(pts + [pts[0]]))
+    return face.extrude(Vec(0, CLIP_W, 0))
+
+
+def clip_solid():
+    """
+    Split post centred on the origin, legs either side of the slit across the slot; the barbs hook under the
+    slot-side and the far edge of the hole.
+    """
+    return clip_leg(1.0).fuse(clip_leg(-1.0))
+
+
+def clips():
+    out = []
+    for a, side, (x, y) in hole_centres():
+        c = clip_solid()
+        c.rotate(Vec(0, 0, 0), Vec(0, 0, 1), a - 90.0)
+        c.translate(Vec(x, y, 0))
+        out.append(c)
+    return out
+
+
+def clip_keepout(grow):
+    """
+    Footprints of the clips (for keeping the art off their roots).
+    """
+    out = []
+    for a, side, (x, y) in hole_centres():
+        sq = Part.makePlane(CLIP_W + 2 * grow, CLIP_W + 2 * grow, Vec(-CLIP_W / 2.0 - grow, -CLIP_W / 2.0 - grow, 0))
+        sq.rotate(Vec(0, 0, 0), Vec(0, 0, 1), a - 90.0)
+        sq.translate(Vec(x, y, 0))
+        out.append(sq)
+    return out
+
+
+# ----------------------------------------------------------------------------------------------
+# Art: goat head (from beer_tower_base.FCMacro) and text
+# ----------------------------------------------------------------------------------------------
+
+# Right half of a front-facing goat head in a 100-unit box (beard tip at y=0, horn tips at y=100)
+GOAT_HALF = [(0, 70), (5, 75), (10, 84), (17, 93), (26, 99), (34, 100), (29, 94), (22, 86), (17, 76), (16, 70),
+             (24, 70), (36, 68), (46, 62), (36, 58), (24, 58), (18, 55), (17, 46), (14, 36),
+             (12, 28), (10, 22), (7, 19), (6, 12), (3, 4), (0, 0)]
+GOAT_EYE = [(6, 48), (12, 51), (13, 47), (8, 45)]
+GOAT_NOSTRIL = [(3, 24), (6, 26), (6, 23)]
+
+
+def mirrored(points):
+    return [(-x, y) for x, y in reversed(points)]
+
+
+def prism(points, scale, depth):
+    pts = [Vec(x * scale, (y - 50.0) * scale, 0) for x, y in points]
+    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vec(0, 0, depth))
+
+
+def goat_solid(height, depth):
+    """
+    Goat head centred on the origin in XY, horns toward +Y, extruded +Z.
+    Eyes and nostrils are cut out so the base colour shows through.
+    """
+    scale = height / 100.0
+    outline = GOAT_HALF + mirrored(GOAT_HALF[1:-1])
+    holes = [GOAT_EYE, mirrored(GOAT_EYE), GOAT_NOSTRIL, mirrored(GOAT_NOSTRIL)]
+    return cut_all(prism(outline, scale, depth), [prism(h, scale, depth) for h in holes])
+
+
+def font_file():
+    candidates = [FONT_FILE] if FONT_FILE else FONT_CANDIDATES
+    for path in candidates:
+        if os.path.isfile(os.path.expanduser(path)):
+            return os.path.expanduser(path)
+    raise FileNotFoundError("No font found, set FONT_FILE to a .ttf/.otf on this machine. Tried: "
+                            + ", ".join(candidates))
+
+
+def text_glyphs(text, cap_height):
+    """
+    One face per glyph, scaled to the requested cap height (or smaller, to keep within TEXT_W_MAX) and centred on
+    the origin.
+    """
+    font = font_file()
+
+    def build(size):
+        chars = Part.makeWireString(text, font, size, TEXT_TRACKING)
+        return [Part.makeFace(wires, "Part::FaceMakerBullseye") for wires in chars if wires]
+
+    probe = Part.makeCompound(build(10.0)).BoundBox
+    size = min(10.0 * cap_height / probe.YLength, 10.0 * TEXT_W_MAX / probe.XLength)
+    glyphs = build(size)
+    bb = Part.makeCompound(glyphs).BoundBox
+    [g.translate(Vec(-bb.Center.x, -bb.Center.y, 0)) for g in glyphs]
+    return glyphs
+
+
+def make_inlay():
+    z = PLATE_T - INLAY_DEPTH
+    goat = goat_solid(GOAT_H, INLAY_DEPTH)
+    goat.translate(Vec(0, GOAT_Y, z))
+    text = [g.extrude(Vec(0, 0, INLAY_DEPTH)) for g in text_glyphs(BRAND_TEXT, TEXT_H)]
+    [t.translate(Vec(0, TEXT_Y, z)) for t in text]
+    return fuse_all([goat] + text)
+
+
+def check_art(inlay, face):
+    """
+    The art must stay ART_MARGIN inside the badge edge and off the clip roots.
+    """
+    allowed = face.makeOffset2D(-ART_MARGIN).cut(fuse_all(clip_keepout(ART_MARGIN)))
+    allowed = allowed.extrude(Vec(0, 0, PLATE_T + 1.0))
+    allowed.translate(Vec(0, 0, -0.5))
+    outside = inlay.cut(allowed).Volume
+    if outside > 1e-3:
+        App.Console.PrintWarning("Art reaches past the edge margin or onto a clip root ({:.2f} mm3)\n".format(outside))
+    return outside
+
+
+# ----------------------------------------------------------------------------------------------
+# Badge
+# ----------------------------------------------------------------------------------------------
+
+
+def make_plate(face):
+    plate = face.extrude(Vec(0, 0, PLATE_T))
+    if TOP_CHAMFER > 0:
+        top = [e for e in plate.Edges if abs(e.BoundBox.ZMin - PLATE_T) < 1e-6 and abs(e.BoundBox.ZMax - PLATE_T) < 1e-6]
+        try:
+            plate = plate.makeChamfer(TOP_CHAMFER, top)
+        except Part.OCCError:
+            App.Console.PrintWarning("Top chamfer failed, edge left sharp\n")
+    return plate
+
+
+def make_badge():
+    face = badge_face()
+    body = make_plate(face).fuse(fuse_all(clips()))
+    if CENTRE_RELIEF_D > 0:
+        body = body.cut(Part.makeCylinder(CENTRE_RELIEF_D / 2.0, CENTRE_RELIEF_DEPTH + 0.5, Vec(0, 0, -0.5)))
+    inlay = make_inlay()
+    check_art(inlay, face)
+    body = body.cut(inlay).removeSplitter()
+    return body, inlay.removeSplitter(), face
+
+
+# ----------------------------------------------------------------------------------------------
+# Checks
+# ----------------------------------------------------------------------------------------------
+
+
+def check_parts(parts, face):
+    for name, shape in parts.items():
+        assert shape.isValid() and len(shape.Solids) >= 1 and shape.Volume > 1.0, name + " is not a valid solid"
+    if len(parts["badge_body"].Solids) != 1:
+        App.Console.PrintWarning("badge_body has {} solids\n".format(len(parts["badge_body"].Solids)))
+    overlap = parts["badge_body"].common(parts["badge_inlay"]).Volume
+    assert overlap < 0.01, "body and inlay overlap by {:.2f} mm3".format(overlap)
+    assert CENTRE_RELIEF_D <= 0 or CENTRE_RELIEF_DEPTH + INLAY_DEPTH <= PLATE_T - 0.2, "centre relief too deep"
+    # every clip must sit inside the badge outline, clear of its edge
+    shrunk = face.makeOffset2D(-0.1)
+    for sq in clip_keepout(0.0):
+        assert sq.cut(shrunk).Area < 1e-3, "a clip root hangs over the badge edge"
+    # the pin holes are covered
+    for a in LOBE_ANGLES:
+        hole = disc_face(PIN_HOLE_D / 2.0 + 1.0, *polar(PIN_HOLE_PCD_R, a))
+        assert hole.cut(face).Area < 1e-3, "a pin hole is not covered"
+
+
+# ----------------------------------------------------------------------------------------------
+# Build, show, export
+# ----------------------------------------------------------------------------------------------
+
+
+def output_dir():
+    try:
+        base = os.path.dirname(os.path.abspath(__file__))
+    except NameError:
+        base = os.getcwd()
+    path = os.path.join(base, "out")
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def export_part(shape, name, out):
+    mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.02, AngularDeflection=0.2, Relative=False)
+    mesh.write(os.path.join(out, name + ".stl"))
+    shape.exportStep(os.path.join(out, name + ".step"))
+
+
+COLOURS = {"badge_body": (0.10, 0.22, 0.15), "badge_inlay": (0.95, 0.95, 0.95), "ghost_recess": (0.6, 0.6, 0.6)}
+
+
+def main():
+    out = output_dir()
+    body, inlay, face = make_badge()
+    parts = {"badge_body": body, "badge_inlay": inlay}
+    check_parts(parts, face)
+
+    recess = recess_face().extrude(Vec(0, 0, RECESS_DEPTH))     # for checking the fit only, not exported
+    doc = App.newDocument("BeerTowerBadge")
+    objects = []
+    for name, shape in list(parts.items()) + [("ghost_recess", recess)]:
+        obj = doc.addObject("Part::Feature", name)
+        obj.Shape = shape
+        objects.append((obj, name, shape))
+    doc.recompute()
+
+    if App.GuiUp:
+        import FreeCADGui
+        [setattr(obj.ViewObject, "ShapeColor", COLOURS[name]) for obj, name, _ in objects]
+        doc.getObject("ghost_recess").ViewObject.Visibility = False
+        FreeCADGui.SendMsgToActiveView("ViewFit")
+        FreeCADGui.activeDocument().activeView().viewIsometric()
+
+    [export_part(shape, name, out) for _, name, shape in objects if name in parts]
+    doc.saveAs(os.path.join(out, "beer_tower_badge.FCStd"))
+
+    bb = face.BoundBox
+    App.Console.PrintMessage(
+        "Beer tower badge built: {:.1f} x {:.1f} mm, plate {:.2f} mm, lobe tips {:.1f} mm apart. Clips catch "
+        "{:.2f} mm past the hole edge, for a cap wall of {:.2f}-{:.2f} mm. Files in {}\n".format(
+            bb.XLength, bb.YLength, PLATE_T, math.sqrt(3.0) * bb.YMax, CLIP_CATCH, CATCH_START + (HOLE_W - CLIP_W) / 2.0, CATCH_START + CLIP_BARB, out))
+
+
+main()
