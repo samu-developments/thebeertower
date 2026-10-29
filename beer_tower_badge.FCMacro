@@ -42,33 +42,41 @@ RECESS_DEPTH = 1.0              # measured; the scan says 1.0-1.05
 LOBE_ANGLES = (90.0, 210.0, 330.0)
 # Outline of one lobe from the stock badge scan: (degrees from the lobe axis, radius). Mirrored about the lobe axis
 # and repeated for each lobe. 0-16 deg is the round tip (8.8 mm radius round the pin hole), then it blends into the
-# hub (radius 30.4) that the slots are cut from.
+# hub (radius 30.4) that the slots are cut from. Scaled to SLOT_TO_TIP below.
 LOBE_PROFILE = [(0, 43.4), (4, 42.86), (8, 41.58), (12, 39.14), (16, 34.18), (20, 31.84), (24, 30.6), (32, 30.35),
                 (40, 30.45), (50, 30.4), (60, 30.4)]
+SLOT_TO_TIP = 53.0              # recess, from the inner end of a slot straight across the middle to the opposite lobe
+                                # tip (measured after outline test 2; the scan said 53.75). The lobe profile is scaled
+                                # to it (about 1.7 % smaller), the slot end stays at TONGUE_END_R
 RECESS_GROW = 0.1               # gap the stock badge leaves round itself in the recess (ASSUMED, too small to scan)
 TONGUE_W = 7.5                  # the raised cap tongue in each slot between the lobes. Outline test print 1: an
                                 # 8.3 mm slot was visibly loose round it. Cap scan ~8 at half depth (blurred), stock
-                                # badge slot ~7 at its back face; 7.5 sits between them
-TONGUE_END_R = 10.25            # where the tongue ends, from the middle (cap scan and stock badge scan agree)
-MOUTH_R = 5.0                   # rounding of the recess corners where the slots open out. Outline test print 1 (with
-                                # 6.0, copied from the stock badge) left ~1 mm of recess floor showing round every one
-                                # of these corners: the recess's slot walls run straight out to r~24 before turning (the
-                                # stock badge's turn at r~22.4); cap scan R 5-5.5
+                                # badge slot ~7 at its back face; 7.5 sits between them. Test 2 (7.8 slot): fine
+TONGUE_END_R = 10.25            # where the tongue ends, from the middle (both scans agree, outline test 2: good)
+# Shoulders: the round bulges either side of each slot mouth, where the slot wall turns out into the lobe edge.
+# Outline test 2 (an R 5 rounding of the sharp corner) turned too quickly there. Now each shoulder is a disc of
+# SHOULDER_R that touches the slot wall and reaches out to SHOULDER_W, blended into the lobe edge with SHOULDER_BLEND.
+SHOULDER_W = 41.5               # recess, across a lobe from shoulder to shoulder (measured after outline test 2;
+                                # the R 5 corners made it 42.8, the scan says ~42.2)
+SHOULDER_R = 6.5                # radius of the shoulder bulge (was an R 5 corner)
+SHOULDER_BLEND = 3.0            # hollow rounding from the bulge into the lobe edge
 
 # Holes in the recess floor
 PIN_HOLE_PCD_R = 60.0 / math.sqrt(3.0)  # 3 x D5 round holes, 60 mm apart, on the lobe axes (measured); covered
 PIN_HOLE_D = 5.0
 HOLE_W = 5.0                    # 6 square holes, a pair beside each slot (measured)
-# Hole positions, from outline test print 1 (photo of it in the cap): the real holes sat ~1.2 mm further out along
-# the slot than the squares printed at 18.2 (derived from a 25 mm "pitch" that turned out not to be the centre
-# distance between the holes either side of a lobe; that comes out ~27.4 mm here). CHECK with the next outline test.
+# Hole positions: outline test 1 printed the squares at 18.2 from the middle (from a 25 mm "pitch" that turned out not
+# to be the centre distance between the holes either side of a lobe) and they sat ~1.2 mm too far in; test 2 at 19.4
+# sat as far out. CHECK with the next outline test.
 HOLE_OFFSET = (TONGUE_W + HOLE_W) / 2.0                 # hole centre from the slot centre line: holes touch the tongue
-HOLE_R = 19.4                   # hole centre from the middle, along the slot
+HOLE_R = 18.8                   # hole centre from the middle, along the slot. Test 1 (18.19) was too far in, test 2
+                                # (19.4) as far out: the middle
 CAP_WALL_T = 2.0                # cap top wall at the square holes, under the recess floor. NOT MEASURED: from where
                                 # the stock badge's clips catch (scan, +-0.3). Measure through a hole and set it
 
 # Badge
-FIT_CLEARANCE = 0.15            # gap all round between the badge and the recess wall
+FIT_CLEARANCE = 0.3             # gap all round between the badge and the recess wall. 0.15 (outline test 2) had
+                                # to be pressed in
 BADGE_PROUD = 0.0               # how far the badge top stands above the cap top; 0 = flush
 TOP_CHAMFER = 0.3               # break on the visible top edge (on the bed when printing, hides elephant's foot)
 CENTRE_RELIEF_D = 0.0           # pocket under the middle for the mark in the cap; the scan shows it below the
@@ -171,11 +179,12 @@ def lobe_face():
     """
     The three lobes and the hub, without the slots, as scanned.
     """
+    scale = (SLOT_TO_TIP - TONGUE_END_R - RECESS_GROW) / LOBE_PROFILE[0][1]
     pts = {}
     for lobe in LOBE_ANGLES:
         for d, r in LOBE_PROFILE:
             for a in {lobe - d, lobe + d}:
-                pts[round(a % 360.0, 6)] = r
+                pts[round(a % 360.0, 6)] = r * scale
     angles = sorted(pts)
     if angles[-1] - angles[0] > 359.999:
         angles = angles[:-1]
@@ -199,11 +208,26 @@ def tongue_face(slot_deg, grow):
     return placed(tongue.Faces[0], slot_deg, 0.0, 0.0)
 
 
+def shoulder_discs():
+    """
+    One disc per shoulder: it touches the slot wall and its far side is SHOULDER_W / 2 from the axis of its lobe
+    (the lobe 60 deg round from the slot, so that direction is 30 deg off the slot axis).
+    """
+    h = TONGUE_W / 2.0
+    along = (SHOULDER_W / 2.0 - SHOULDER_R / 2.0 + h / 2.0) / math.cos(math.radians(30.0))
+    return [placed(disc_face(SHOULDER_R, 0.0, 0.0), a, along, side * (h + SHOULDER_R))
+            for a in SLOT_ANGLES for side in (-1.0, 1.0)]
+
+
 def recess_face():
     face = lobe_face().makeOffset2D(RECESS_GROW, join=0)
     face = face.cut(fuse_all([tongue_face(a, 0.0) for a in SLOT_ANGLES])).removeSplitter()
     assert len(face.Faces) == 1
-    return face.Faces[0].makeOffset2D(-MOUTH_R, join=0).makeOffset2D(MOUTH_R, join=0)
+    # round off the sharp corners where the slot walls meet the lobe edge, then add the shoulder bulges over them
+    face = face.Faces[0].makeOffset2D(-SHOULDER_R, join=0).makeOffset2D(SHOULDER_R, join=0)
+    face = face.fuse(fuse_all(shoulder_discs())).removeSplitter()
+    assert len(face.Faces) == 1
+    return face.Faces[0].makeOffset2D(SHOULDER_BLEND, join=0).makeOffset2D(-SHOULDER_BLEND, join=0)
 
 
 def badge_face():
