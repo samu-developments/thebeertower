@@ -17,8 +17,8 @@ bed.
   all the way up, but the collar seemed to bind above ~15 mm, so the shallow ribs and the wide bore leave room for a
   collar that widens slightly (to about Ø108) toward the shoulder. The tower can go in 4 ways, so always seat it with
   the tap over the marker.
-- The floor sits 158 mm above the table (`RAISE`), worked out from the glass height, the plate, a 10 mm spout
-  clearance and `SPOUT_HEIGHT` (13 mm, measured). Every millimetre that is off changes the clearance by the same
+- The floor sits 156 mm above the table (`RAISE`), worked out from the glass height, the plate, a 10 mm spout
+  clearance and `SPOUT_HEIGHT` (15 mm, the lowest point of the spout tip, measured). Every millimetre that is off changes the clearance by the same
   amount.
 
 ## Floor

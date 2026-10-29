@@ -81,7 +81,8 @@ WINDOW_ARC = 66.0               # each of the 2 windows in the green shell spans
 WINDOW_Z0 = COLLAR_H + 7.0      # window bottom above collar bottom (measured)
 WINDOW_H = 299.0                # (measured)
 WINDOW_CORNER_R = 15.0          # window corner radius (photo scan 2026-10-29)
-SPOUT_HEIGHT = 13.0             # lowest point of the spout bore's lip above collar bottom (measured). Sets RAISE.
+SPOUT_HEIGHT = 15.0             # lowest point of the spout tip above collar bottom (measured 2026-10-29; the far edge is ~20,
+                                # since the tip is cut square to the sloping spout). Sets RAISE.
 SPOUT_RADIUS = 135.0            # tower centre -> outermost point of the spout tip (measured 187.5 from the far collar edge)
 TAP_SHANK_Z = 76.0              # tap shank (and lever pivot) height above collar bottom (measured). Sets the sensor arm height.
 LEVER_PIVOT_R = 99.5            # tower centre -> tap lever pivot (measured 152 from the far collar edge). Sets the arm reach.

@@ -54,7 +54,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 ## Why the Lolin S3 Pro
 
 It replaced the ESP32-C3 SuperMini, which only had about 1 MB for files (some 20 seconds of sound). The S3 Pro is
-three times as long, but the column has room: the post face is free from 22.5 to 113 mm up, and the bore is at least
+three times as long, but the column has room: the post face is free from 22.5 to 111 mm up, and the bore is at least
 45 mm from the axis, against about 25 mm for the board's corners. The pins in use keep their numbers.
 
 **microSD:** the slot faces up or down inside the column, so the card can't be changed once the column is on. Add

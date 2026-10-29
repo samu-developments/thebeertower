@@ -9,7 +9,7 @@ column weigh the tower, so the halo shows how much beer is left after each pour 
 Every pour is counted per glass and per night on a stats page served by the tower.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
-The base lifts the tower 158 mm so the spout clears a 155 mm glass by 10 mm. That is too low to tilt the glass 45°
+The base lifts the tower 156 mm so the spout clears a 155 mm glass by 10 mm. That is too low to tilt the glass 45°
 under the spout, so start the pour upright.
 The tower turns on a bearing and clicks into three positions, each with a glass plate under the tap.
 It isn't screwed in: unplug the sensor at the cup rim and it lifts straight out for cleaning.
@@ -66,7 +66,7 @@ Print the fit test rings first.
 
 The tower and tap were measured on 2026-10-26: collar Ø106 × 50 (a 105 fit test was 1 mm too tight) with four 11 mm wide grooves, 380 mm tall
 without the cover, green shell tapering from Ø140 at the bottom to Ø144.5 at the top over a Ø139 clear tube (3.5 mm
-wall) that sticks up 7 mm, spout 135 mm and lever pivot 99.5 mm from the axis, shank 76 mm and the spout's inside lip 13 mm above the collar bottom, and a 109 mm lever that
+wall) that sticks up 7 mm, spout 135 mm and lever pivot 99.5 mm from the axis, shank 76 mm and the spout tip's lowest point 15 mm above the collar bottom, and a 109 mm lever that
 stands upright when closed and tips 90° out to open.
 
 3D scans of the tower (2026-10-26) and photo scans of the tower and tap (2026-10-29) place the two 299 × 66° windows
