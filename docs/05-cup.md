@@ -12,11 +12,9 @@ bed.
   `SOCKET_CLEARANCE`).
 - **Keys:** 4 ribs running the full height of the socket wall (`NOTCH_COUNT`, `KEY_*`), matching the 4 grooves on
   the collar. The grooves are a third of a circle, 11 mm across and about 3.2 mm deep (`GROOVE_W`,
-  `GROOVE_ARC`), so the ribs are the same arc, 0.4 mm smaller in radius (`KEY_FIT`), with their tips cut flat 1.5 mm
-  in from the collar surface (`KEY_DEPTH`). Each has a sloped top that guides the tower in. The grooves are full depth
-  all the way up, but the collar seemed to bind above ~15 mm, so the shallow ribs and the wide bore leave room for a
-  collar that widens slightly (to about Ø108) toward the shoulder. The tower can go in 4 ways, so always seat it with
-  the tap over the marker.
+  `GROOVE_ARC`), so the ribs are the same round arc, 0.9 mm smaller in radius (`KEY_FIT`). Each has a sloped top that
+  guides the tower in. On the fit test rings 1.0 fitted with a little play and 0.4 (with flat tips) was too tight. The
+  tower can go in 4 ways, so always seat it with the tap over the marker.
 - The floor sits 156 mm above the table (`RAISE`), worked out from the glass height, the plate, a 10 mm spout
   clearance and `SPOUT_HEIGHT` (15 mm, the lowest point of the spout tip, measured). Every millimetre that is off changes the clearance by the same
   amount.
