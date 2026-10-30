@@ -19,9 +19,12 @@ clips point up.
   [What outline test 3 showed](#what-outline-test-3-showed)). The macro holds one folded half-sector of it as a point
   list (`RECESS_HALF`, from the inner end of a slot to the tip of the next lobe), mirrors it about the lobe axis and
   repeats it for the three lobes, so it is exactly 3-fold and mirror symmetric. A smooth B-spline runs through the
-  points. The badge is 0.2 mm smaller than the recess all round (`FIT_CLEARANCE`).
-- Recess as traced: 73.3 mm lobe tip to lobe tip, 51.9 mm from the inner end of a slot to the opposite lobe tip,
-  39.9 mm across a lobe from shoulder to shoulder, 7.7 mm slots. The badge: 73.0, 51.5, 39.5 and 8.1 mm.
+  points. The trace is then scaled up uniformly about the middle (`RECESS_SCALE`, 1.021) so the slot end to the
+  opposite tip is the 53.0 mm measured with calipers (`SLOT_TO_TIP`), see
+  [What outline test 4 showed](#what-outline-test-4-showed). The badge is 0.2 mm smaller than the recess all round
+  (`FIT_CLEARANCE`).
+- Recess (scaled trace): 74.9 mm lobe tip to lobe tip, 53.0 mm from the inner end of a slot to the opposite lobe tip,
+  40.8 mm across a lobe from shoulder to shoulder, 7.9 mm slots. The badge: 74.5, 52.6, 40.4 and 8.3 mm.
 - The plate is 1 mm thick, the depth of the recess, so the top sits flush with the cap (`BADGE_PROUD` = 0). The goat
   (24 mm, centred 18 mm from the middle) is in one lobe with its horns toward the tip. CAPRA (6.5 mm) runs straight across the middle, above the
   slot between the other two lobes. Both are 0.6 mm deep flush white inlays, kept off the clip roots. The eyes and
@@ -47,6 +50,31 @@ into the recess:
   lower it.
 - Each square should sit inside a square hole of the cap, with about 0.5 mm of hole showing all round. If they are
   off, measure where the holes really are and set `HOLE_OFFSET` (across the slot) and `HOLE_R` (along it).
+
+### What outline test 4 showed
+
+![The scaled badge outline (magenta) and the test 4 outline (white, dashed) on the photo of the recess](img/cover-badge-outline-fix4.jpg)
+
+Test 4 (the traced outline as is, `FIT_CLEARANCE` 0.2) fitted with no binding, and the slot width and the tongues
+were fine, but it left a visible gap of about 0.5-1 mm all round. From the inner end of a slot to the opposite lobe
+tip it was about 1.5 mm short. The photo trace comes out small:
+
+| | Trace | Calipers |
+|---|---|---|
+| Slot end to opposite tip | 51.89 | 53.0 |
+| Across a lobe, shoulder to shoulder | 39.94 | 41.5 |
+| Tip to tip | 73.33 | ~75 (stock badge) |
+
+- **Scaled, not offset:** the traced recess is scaled uniformly about the middle by `RECESS_SCALE`, worked out so the
+  slot end to the opposite tip is `SLOT_TO_TIP` = 53.0 mm: 53.0 / 51.89 = 1.021. Offsetting the outline outward
+  instead would have narrowed the slots, which already fit the tongues.
+- **New recess:** 74.9 tip to tip, 53.0 slot end to tip, 40.8 shoulder to shoulder, 7.9 mm slots (was 7.7). **New
+  badge** (0.2 inside): 74.5, 52.6, 40.4 and 8.3 mm (test 4: 73.0, 51.5, 39.5, 8.1). So each lobe tip moves out
+  0.9 mm, slot end to tip grows 1.1 mm, each shoulder moves out 0.4 mm, and each slot gets 0.16 mm wider.
+- **Unchanged:** `FIT_CLEARANCE` 0.2, `HOLE_R` 18.8 and `HOLE_OFFSET` 6.25 (absolute positions, not scaled), the
+  goat and the text. The inner face of each clip is now 0.09 mm inside the slot edge (was 0.18).
+- Across a lobe the scaled recess is still 0.7 mm under the 41.5 mm measured. If test 5 still shows a gap at the
+  lobe flanks but the slot-end-to-tip length is right, the trace is a little narrow there rather than small overall.
 
 ### What outline test 3 showed
 
@@ -139,6 +167,7 @@ or textured PEI plate for the face. Push it in until it clicks.
 | `CLIP_CATCH` | 0.3 | How far each barb hooks. Lower it if pushing in is too hard, raise it if the badge is loose |
 | `CLIP_SLIT` | 2.0 | A wider slit gives thinner legs that bend more easily |
 | `FIT_CLEARANCE` | 0.2 | Gap round the outline, inside the traced floor edge. Raise it if the badge doesn't drop in |
+| `SLOT_TO_TIP`, `RECESS_SCALE` | 53.0, None | The traced recess is scaled about the middle so its slot end to opposite tip is `SLOT_TO_TIP` (scale 1.021). Set `RECESS_SCALE` to a number to override |
 | `RECESS_HALF` | traced | The recess outline: one folded half-sector as (x, y) points in mm, from the inner end of the slot at 30° to the lobe tip at 90°. Mirrored and repeated for the three lobes |
 | `HOLE_OFFSET`, `HOLE_R` | 6.25, 18.8 | Square hole centres: across the slot and out from the middle. `HOLE_R` between outline tests 1 and 2 |
 | `OUTLINE_TEST_W`, `OUTLINE_TEST_H`, `OUTLINE_TEST_BAR_W` | 2.5, 2.5, 2.0 | Frame width, height (of all of it) and bar width of the outline test |
@@ -149,14 +178,13 @@ or textured PEI plate for the face. Push it in until it clicks.
 
 - **`CAP_WALL_T`**: measure the thickness of the cap wall through a square hole with calipers. 2.0 mm is a guess,
   taken from where the stock badge's clips catch (±0.3 mm). It is the number that matters most for the clips.
-- **Outline test 4** (the traced outline): it should drop in without pressure with an even 0.2 mm gap all round, and
+- **Outline test 5** (the traced outline scaled by 1.021): it should drop in without pressure with an even 0.2 mm gap all round, and
   the squares should sit centred in the holes. The clips have 0.5 mm play each way in the holes. Good checks with
   calipers: the outer edge of a hole to the outer edge of the other hole at the same slot should be about 17.5 mm.
   The two holes either side of a lobe should be about 26.3 mm centre to centre. If one region is off, scale or edit
   the points of `RECESS_HALF` there.
-- **Across a lobe:** the trace makes the recess 39.9 mm shoulder to shoulder, where 41.5 mm was measured after
-  test 2. The tip to tip (73.3 mm) and slot end to tip (51.9 mm) are also under the 74-75 and 53 mm measured before.
-  The trace is the floor edge (inside the wall line), so some of this is expected; if test 4 shows a gap there,
-  lower `FIT_CLEARANCE` or grow the points.
+- **Across a lobe:** after scaling, the recess is 40.8 mm shoulder to shoulder, where 41.5 mm was measured. If
+  test 5 shows a gap at the lobe flanks only, widen the points of `RECESS_HALF` there (or raise `SLOT_TO_TIP` a
+  little if the gap is still all round).
 - The scans don't show the cap's underside, including the 80 mm ring inside it. The clips reach 5 mm below the
   recess floor, and the stock badge's clips reach 6 mm.
