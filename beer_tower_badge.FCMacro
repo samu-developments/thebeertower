@@ -65,8 +65,10 @@ RECESS_HALF = [
 # small. Calipers on the cap: 53 from the slot's inner end to the opposite lobe tip (trace 51.89), 41.5 across a
 # lobe's shoulders (trace 39.94). So the trace is scaled up uniformly about the middle until slot end to tip is
 # SLOT_TO_TIP. (Not offset outward: that would narrow the slots, whose width already fits the cap's tongues.)
-SLOT_TO_TIP = 53.0              # recess, inner end of a slot to the tip of the opposite lobe (calipers)
-RECESS_SCALE = None             # None: computed from SLOT_TO_TIP (~1.021). Or set a number to override
+# Outline test 5 (53.0) was very close but still had some play, so the user asked for it 0.5 % bigger.
+SLOT_TO_TIP = 53.0 * 1.005      # 53.265: recess, inner end of a slot to the tip of the opposite lobe (calipers 53.0,
+                                # +0.5 % after outline test 5)
+RECESS_SCALE = None             # None: computed from SLOT_TO_TIP (~1.0264). Or set a number to override
 
 # Holes in the recess floor
 PIN_HOLE_PCD_R = 60.0 / math.sqrt(3.0)  # 3 x D5 round holes, 60 mm apart, on the lobe axes (measured); covered
@@ -406,8 +408,8 @@ def check_parts(parts, face):
     overlap = parts["badge_body"].common(parts["badge_inlay"]).Volume
     assert overlap < 0.01, "body and inlay overlap by {:.2f} mm3".format(overlap)
     assert CENTRE_RELIEF_D <= 0 or CENTRE_RELIEF_DEPTH + INLAY_DEPTH <= PLATE_T - 0.2, "centre relief too deep"
-    # every clip must sit inside the badge outline, clear of its edge. The clip's inner face is ~0.09 inside the slot
-    # edge once the recess is scaled up (the slots get 0.16 wider), so 0.05 here
+    # every clip must sit inside the badge outline, clear of its edge. The clip's inner face is ~0.07 inside the slot
+    # edge once the recess is scaled up (the slots get 0.2 wider), so 0.05 here
     shrunk = face.makeOffset2D(-0.05)
     for sq in clip_keepout(0.0):
         assert sq.cut(shrunk).Area < 1e-3, "a clip root hangs over the badge edge"
