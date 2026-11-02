@@ -83,3 +83,8 @@ slot through the full height of the outer wall at the cup marker, so it shows ei
 to the tap, counter-clockwise seen from above, goes in `TAP_FROM_NOTCH_DEG`. It was measured on 2026-10-29: the tap
 points midway between two grooves, so it is 45 and the notch sits midway between two ribs; with the ring on, the tap
 should line up with the notch.
+
+Its outside is the cup's outside (`TEST_OUTER_R` = `COLUMN_R_END`, Ø146.5), so pushed up to the shoulder it also shows
+whether the cup sits flush with the green shell. The real cup rim stops 4 mm under the shoulder, so the ring sits a bit
+higher than the cup will. The shell measured 140-141 just above the collar, so expect the ring to stand out ~3 mm all
+round; if that looks wrong, change `COLUMN_R_END` (it also sets the column top and the halo, so check the switch lead hole).

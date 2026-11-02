@@ -85,6 +85,7 @@ clear tape, a 3 mm and a 2.5 mm hex key.
 1. **Fit test.** `fit_test_ring` has no floor. Slide it over the tower collar from the bottom, chamfered side first,
    with the four ribs in the collar grooves, and push it up to the shoulder. It should slide smoothly the whole way.
    The tap should line up with the V-notch (`TAP_FROM_NOTCH_DEG` 45, measured 2026-10-29; see [cup](05-cup.md#fit-test-ring)).
+   The ring's outside is the cup's outside, so also check how flush it sits with the green shell.
 2. **Measure** the bearing, the slip ring and the tap lever, set their parameters and re-run the macro. The list is
    in [open items](#open-items).
 3. **Flash the ESP32** while it's still loose on the bench. Once it's in the column you can only update it over
