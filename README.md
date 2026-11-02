@@ -23,7 +23,7 @@ From the table up:
 | 1 | [Foot](docs/01-foot.md) | 240 mm trefoil with ballast pockets | `foot_body` + `foot_inlay` |
 | 2 | [Glass plates](docs/02-glass-plates.md) | One per tap position: glass recess, and the stability edge under the tap | `glass_plate` ×3 |
 | 3 | [Column](docs/03-column.md) | Twisted, fluted hourglass that carries the bearing | `column_body` (upside down) |
-| 4 | [Halo ring and bearing](docs/04-halo-and-bearing.md) | Turntable bearing, glowing ring and magnetic detents | `halo_ring` |
+| 4 | [Halo ring and bearing](docs/04-halo-and-bearing.md) | Turntable bearing, glowing ring and magnetic detents | `halo_ring`, `bearing_test_column` + `bearing_test_cup` |
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with the uplight LED ring in its floor and glowing CAPRA logos | `cup_body` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with "GOAT", the goat cam's head and its battery box | `cover_body` + `cover_inlay`, `cover_floor`, `cover_fit_test`, `goat_*` (see [mood camera](docs/15-mood-camera.md)) |
 | 6b | [Cap badge](docs/16-cover-badge.md) | Green badge with the goat and CAPRA that clips into the recess on the original cap, flush | `badge_body` + `badge_inlay` |
@@ -55,7 +55,7 @@ Or run them from FreeCAD's Macro menu. All dimensions are parameters at the top 
 FreeCAD model go to `out/`. For a multi-colour part in Bambu Studio, select all of its STLs, choose "Load as single
 object with multiple parts", then assign the filaments.
 
-Print the fit test rings first.
+Print the fit test rings first, and the bearing test plates once the bearing is in hand.
 
 ## Still to measure
 

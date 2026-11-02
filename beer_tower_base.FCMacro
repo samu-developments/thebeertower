@@ -404,6 +404,12 @@ TEST_OUTER_R = COLUMN_R_END     # same outside as the cup, so at the shoulder th
                                 # flush with the green shell (user, 2026-11-02; was a 5 mm wall)
 TEST_CHAMFER = 0.6              # 45 deg lead-in on the bore and rib edges at the bottom (bed) face; leaves 1 mm straight
 
+# Bearing test print: the column top and cup floor around the bearing, cut from the real parts, so the bearing can be
+# screwed in and turned before the whole base is printed. Follows BEARING_*, *_HOLE_PCD/N and INSERT_M3_* above.
+BEARING_TEST_FLOOR = 1.2        # plastic left under the screw head relief grooves; the rest is cut away to save filament
+BEARING_TEST_BOSS = 2.5         # wall round each heat-set insert, kept at full insert depth
+BEARING_TEST_RIM = 2.0          # plate left outside the outer head groove / the inner one
+
 # ----------------------------------------------------------------------------------------------
 # Derived heights
 # ----------------------------------------------------------------------------------------------
@@ -1322,6 +1328,46 @@ def make_fit_test():
                                           Vec(ro - 3, 0, -0.1), Vec(ro + 1, -3, -0.1)]))
     notch = v_notch.extrude(Vec(0, 0, TEST_H + 0.2))
     return body.cut(notch)
+
+
+def make_bearing_test(column, cup_body):
+    """
+    Two thin plates that hold the bearing exactly like the base does, cut from the real column
+    top and cup floor: insert holes, screw head relief grooves, the screw access hole, the light
+    hole and the uplight pocket floor. Each is a web just thick enough for its head groove, with
+    bosses round its inserts. Both print with the bearing face on the bed.
+    """
+    relief_half = SCREW_HEAD_D / 2.0 + 0.75
+    web = SCREW_HEAD_H + BEARING_TEST_FLOOR
+    boss_h = INSERT_M3_DEPTH + BEARING_TEST_FLOOR
+    boss_r = INSERT_M3_D / 2.0 + BEARING_TEST_BOSS
+    r_out = max(OUTER_HOLE_PCD / 2.0 + relief_half, OUTER_HOLE_PCD / 2.0 + boss_r) + BEARING_TEST_RIM
+    r_in = INNER_HOLE_PCD / 2.0 - relief_half - BEARING_TEST_RIM
+    assert r_in > 0, "bearing test: inner hole circle too small for its head groove"
+    assert web <= PLATE_T and web <= CUP_FLOOR - UPLIGHT_POCKET_DEPTH + 0.01, "bearing test web thicker than the real part"
+
+    # column top, bearing face down: web plus bosses below the column top (the light hole is cut by the column)
+    col_mask = cyl(r_out, web, 0, 0, Z_COL_TOP - web).fuse(fuse_all(
+        holes_on_circle(boss_r, boss_h, INNER_HOLE_PCD, INNER_HOLE_N, 0.0, Z_COL_TOP - boss_h)))
+    col = column.common(col_mask)
+    col.rotate(Vec(0, 0, Z_COL_TOP), Vec(1, 0, 0), 180.0)
+    col.translate(Vec(0, 0, -Z_COL_TOP))
+
+    # cup floor, bearing face down. The cup is turned into its first detent; turn the bosses with it.
+    cup_mask = ring(r_out, r_in, web, Z_CUP0).fuse(fuse_all(
+        holes_on_circle(boss_r, boss_h, OUTER_HOLE_PCD, OUTER_HOLE_N, OUTER_HOLE_ANGLE + GAP_ANGLES[0], Z_CUP0)))
+    # the logo feed groove in the underside is deeper than the web: keep the full floor over it, as in the cup
+    rib_w = GLOW_WIRE_W + 2.0 * BEARING_TEST_BOSS
+    rib = Part.makeBox(r_out - UPLIGHT_FEED_R + 2.0, rib_w, CUP_FLOOR, Vec(UPLIGHT_FEED_R - 2.0, -rib_w / 2.0, Z_CUP0))
+    cup_mask = cup_mask.fuse(rotated(rib, GLOW_FEED_ANGLE + GAP_ANGLES[0]).common(cyl(r_out, CUP_FLOOR, 0, 0, Z_CUP0)))
+    cup = cup_body.common(cup_mask)
+    cup.translate(Vec(0, 0, -Z_CUP0))
+
+    App.Console.PrintMessage(
+        "Bearing test for a D{:.0f} x D{:.0f} x {:.1f} bearing: plates D{:.0f} mm, {:.1f} mm web, {:.1f} mm at the "
+        "inserts, {:.1f} + {:.1f} cm3.\n".format(BEARING_OD, BEARING_ID, BEARING_H, 2 * r_out, web, boss_h,
+                                                 col.Volume / 1000.0, cup.Volume / 1000.0))
+    return col.removeSplitter(), cup.removeSplitter()
 
 
 # ----------------------------------------------------------------------------------------------
@@ -2348,16 +2394,20 @@ def main():
     out = output_dir()
     cup_body, cup_inlay, cup_glow = make_cup()
     foot = make_foot()
+    column = make_column()
+    bearing_test_column, bearing_test_cup = make_bearing_test(column, cup_body)
 
     parts = [
         ("foot_body", foot, (0.10, 0.22, 0.15), True),
         ("foot_inlay", fuse_all(foot_inlays()), (0.95, 0.95, 0.95), True),
-        ("column_body", make_column(), (0.10, 0.22, 0.15), True),
+        ("column_body", column, (0.10, 0.22, 0.15), True),
         ("halo_ring", make_halo(), (0.85, 0.95, 1.00), True),
         ("cup_body", cup_body, (0.10, 0.22, 0.15), True),
         ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
         ("cup_glow", cup_glow, (0.85, 0.95, 1.00), True),
         ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),
+        ("bearing_test_column", bearing_test_column, (0.95, 0.60, 0.10), True),
+        ("bearing_test_cup", bearing_test_cup, (0.95, 0.60, 0.10), True),
         ("tap_sensor_arm", make_sensor_arm(), (0.10, 0.22, 0.15), True),
         ("slip_ring_key", make_slip_key(), (0.95, 0.60, 0.10), True),
         ("lever_badge", make_lever_badge(), (0.95, 0.95, 0.95), True),
@@ -2391,7 +2441,8 @@ def main():
         import FreeCADGui
         [setattr(obj.ViewObject, "ShapeColor", colour) for obj, _, _, colour, _ in objects]
         [setattr(obj.ViewObject, "Transparency", transparency[name]) for obj, name, _, _, _ in objects if name in transparency]
-        doc.getObject("fit_test_ring").ViewObject.Visibility = False
+        for name in ("fit_test_ring", "bearing_test_column", "bearing_test_cup"):
+            doc.getObject(name).ViewObject.Visibility = False
         FreeCADGui.SendMsgToActiveView("ViewFit")
         FreeCADGui.activeDocument().activeView().viewIsometric()
 

@@ -25,6 +25,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `slip_ring_key` | any | 1 | Tiny. |
 | `lever_badge` | white | 2 | Optional: a goat head that replaces the white flower on each side of the tap lever. Its horn tips and beard are the 3 push-in tabs, 0.4 mm long past the Ø23 circle (`LEVER_BADGE_CLIP_L`, `LEVER_BADGE_*`, `BADGE_GOAT_*`). Flat on the bed. |
 | `fit_test_ring` | any | 1 | Chamfered face on the bed, as exported. Print this first, see [before you start](#before-you-start). |
+| `bearing_test_column` + `bearing_test_cup` | any | 1 each | Bearing face on the bed, as exported. Print once the bearing is measured, see [bearing test print](04-halo-and-bearing.md#bearing-test-print). |
 
 ### Screws and inserts
 
@@ -87,7 +88,8 @@ clear tape, a 3 mm and a 2.5 mm hex key.
    The tap should line up with the V-notch (`TAP_FROM_NOTCH_DEG` 45, measured 2026-10-29; see [cup](05-cup.md#fit-test-ring)).
    The ring's outside is the cup's outside, so also check how flush it sits with the green shell.
 2. **Measure** the bearing, the slip ring and the tap lever, set their parameters and re-run the macro. The list is
-   in [open items](#open-items).
+   in [open items](#open-items). Then print the [bearing test plates](04-halo-and-bearing.md#bearing-test-print)
+   and screw the bearing between them, to check the inserts, screw lengths and access hole before the big prints.
 3. **Flash the ESP32** while it's still loose on the bench. Once it's in the column you can only update it over
    Wi-Fi. See [ESP32 setup](10-esp32-setup.md).
 
