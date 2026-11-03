@@ -18,5 +18,5 @@ so change a route in the macro, not here. The wiring diagram is plain SVG in `wi
 changing parameters that move parts.
 
 Two more views, not in the manual, show everything inside the base: `OUT=<folder> node shoot.js internals xray`
-(`OUT` sets where the pictures go). With `DRIVE_ENABLED` there are four more for the [RC drive](../../docs/17-rc-drive.md):
+(`OUT` sets where the pictures go). With `DRIVE_ENABLED` there are four more for the [RC drive](../../docs/18-rc-drive.md):
 `drive_under drive_section drive_whole skids_closeup`.

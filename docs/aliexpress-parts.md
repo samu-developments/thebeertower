@@ -152,7 +152,7 @@ The cover's 10 M3 inserts are counted in the [mechanical](#mechanical) table.
 
 ## RC drive
 
-For the optional [RC drive](17-rc-drive.md). **Not live-checked:** these are search terms and what to check, not picked listings.
+For the optional [RC drive](18-rc-drive.md). **Not live-checked:** these are search terms and what to check, not picked listings.
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|

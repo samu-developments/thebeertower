@@ -1,4 +1,4 @@
-# 17. RC drive
+# 18. RC drive
 
 Optional: makes the base a slow RC car. Two N20 gear motors drive LEGO Technic wheels from pods under two lobes, a
 ball caster sits under the third, and three cliff sensors stop it at a table edge. Made by `beer_tower_base.FCMacro`

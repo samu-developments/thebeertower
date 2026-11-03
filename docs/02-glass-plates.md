@@ -28,7 +28,7 @@ Made by `beer_tower_base.FCMacro`. Only one STL is exported: **print it three ti
 under the foot and is bolted up with 2× M5×12 button heads into heat-set inserts. The plate sits on the table at the
 same level as the foot, and the cork sheet covers both.
 With `DRIVE_ENABLED`, a shallow recess and an M3 insert under the tip take the skid riser for the
-[RC drive](17-rc-drive.md). The plate still sits flat without it.
+[RC drive](18-rc-drive.md). The plate still sits flat without it.
 
 ## Height
 

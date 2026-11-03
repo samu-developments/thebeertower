@@ -31,7 +31,7 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
   [electronics](07-electronics.md) and [tap sensor](09-tap-sensor.md).
 
 - **Drive pockets** (with `DRIVE_ENABLED`): wheel pods, caster mount and wire channels open underneath only. Without
-  wheels the pod plugs close them. See [RC drive](17-rc-drive.md).
+  wheels the pod plugs close them. See [RC drive](18-rc-drive.md).
 
 ## Stability
 
