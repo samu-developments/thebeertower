@@ -36,6 +36,11 @@ parts = {
 plate = make_glass_plate()
 for n, i in enumerate(GLASS_PLATE_GAPS):
     parts["glass_plate_%d" % n] = rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0])
+if DRIVE_ENABLED:
+    # the drive parts, a table under the wheels, and a section of pod a and its wheel along the axle line, keeping
+    # the half away from the caster so the cut face looks at it
+    parts.update(dict(drive_parts()))
+    parts["drive_table"] = Part.makeBox(800, 800, 3, Vec(-400, -400, -GROUND_CLEARANCE - 3))
 tower, tube, tap, glass, badges = make_ghosts()
 parts.update({"ghost_tower": tower, "ghost_tube": tube, "ghost_tap": tap, "ghost_glass": glass,
               "ghost_badges": badges})
@@ -79,6 +84,13 @@ fan = Part.Face(Part.makePolygon([Vec(chip_ro, 0, z_chip - 0.6), Vec(chip_ro, 0,
                                   Vec(fan_r, 0, z_chip - 2.6), Vec(chip_ro, 0, z_chip - 0.6)])).extrude(Vec(0, 0.15, 0))
 hw["halo_light_sec"] = rotated(fan.translate(Vec(0, -0.3, 0)), HALO_SEC)
 
+if DRIVE_ENABLED:
+    half = to_drive(Part.makeBox(300, 600, 200, Vec(-300 - AXLE_X, -300, -100)))
+    for name in ("foot_body", "drive_pod_a", "drive_wheel_adapter", "drive_wheel_stub"):
+        hw[name + "_dsec"] = parts[name].common(half)
+    for name in ("drive_tyres", "drive_rims", "drive_motors", "drive_m3", "ballast", "drive_cliff_heads"):
+        hw[name + "_dsec"] = hw[name].common(half)
+
 for k, v in list(parts.items()) + list(hw.items()):
     save(k, v)
 
@@ -88,6 +100,7 @@ info = dict(RAISE=RAISE, Z_CUP0=Z_CUP0, Z_COL_TOP=Z_COL_TOP, Z_COL_BOT=Z_COL_BOT
             SOCKET_R=SOCKET_R, CELL_ANGLES=LOAD_CELL_ANGLES, Z_DOME_TOP=Z_DOME_TOP, SPEAKER_ANGLE=SPEAKER_ANGLE, GLOW_FEED=GLOW_FEED_ANGLE + CUP_ROT, GLOW_BOX_RI=GLOW_BOX_RI, LOGO_ANGLES=[a + CUP_ROT for a in logo_angles()], SPEAKER_Z=SPEAKER_Z, SLIP_TIP_Z=SLIP_TIP_Z, TAP_SHANK_Z=TAP_SHANK_Z, SENSOR_Z=SENSOR_Z,
             POS_ANGLES=position_angles(), POS_HOLE_R=POS_HOLE_R,
             HALO_LEDS=HALO_LEDS, HALO_LED_FEED=HALO_LED_FEED_ANGLE, HALO_SEC=HALO_SEC, HALO_LED_R=HALO_LED_R, LED_WIRE_POS_R=LED_WIRE_POS_R,
-            WIRES=wire_runs)
+            WIRES=wire_runs, DRIVE=DRIVE_ENABLED, DRIVE_ROT=DRIVE_ROT, GROUND_CLEARANCE=GROUND_CLEARANCE,
+            AXLE_X=AXLE_X, AXLE_Z=AXLE_Z, WHEEL_Y=WHEEL_Y, CASTER_X=CASTER_X, SKID_X=skid_x(), SKID_H=skid_boss_h())
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)

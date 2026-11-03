@@ -233,6 +233,75 @@ RFID_LEAD_VIA = {2: (-4.5, 1.4)}  # wiring only: the lead from the plate at 300 
                                   # centreline to pass between two load cells at r 45 (by the fixed end of the cell at
                                   # 255, clear of the free, weighed end of the one at 337.5), lifted this much over the
                                   # 255 cell's own lead, and its plug lies inside the gap on that line
+# Drive: makes the base a slow RC car. Two N20 gear motors drive LEGO Technic wheels in removable pods under two
+# lobes, a ball caster under the third, felt skids under the plate tips and 3 cliff sensors. Everything that drives
+# is a separate part screwed into pockets that open only underneath, so the foot looks the same from the top and
+# sides; without wheels, pod plugs (with room for lead) close the pod pockets. False builds the stock foot.
+# The drive parts are laid out in a frame with the caster lobe on +X: wheel axles on the line x = -AXLE_X, wheels at
+# y = +-WHEEL_Y, then turned to the caster lobe. Pod "a" sits under the lobe at DRIVE_ROT + 120, "b" is its mirror.
+DRIVE_ENABLED = True
+DRIVE_CASTER_LOBE = 2           # index into LOBE_ANGLES (240 deg): wheels under the lobes at 0 and 120. With the
+                                # caster here no load cell screw is near the pods (cell 105's sit under lobe 120's
+                                # hub side, but on the far side of its pod's axle line)
+WHEEL_D = 43.2                  # LEGO Technic tyre 43.2 x 22 ZR on the 30.4 x 20 rim (56145)
+WHEEL_W = 22.0
+WHEEL_RIM_D = 30.4              # only drawn
+WHEEL_CLEAR = 2.0               # round the tyre, everywhere
+POD_TOP_SKIN = 3.0              # foot left over the wheel well, measured from the column seat floor (the lowest top)
+AXLE_X = 44.5                   # axle line from the centre. 43.9-44.8 keeps 2 mm to the column bolt and the plate recess
+WHEEL_Y = 75.0                  # wheel centres from the line through the centre and the caster. Less hits the column
+                                # bolt, more pushes the pod out of the lobe
+POD_SEAT = 5.0                  # pocket depth for the pod's top slab (and the plug); the wheel well goes up further
+POD_FIT = 0.3                   # pod and plug outline smaller than the pocket, per side
+POD_WALL = 1.5
+POD_RIM = 2.5                   # slab round the wheel opening; also the outer cheek in the slab
+POD_RIM_IN = 8.5                # wider on the hub side, for a screw
+POD_EAR_R = 4.5                 # pad round each M3 screw
+POD_CHEEK_T = 2.5               # inner cheek between motor and wheel adapter
+POD_OUT_CHEEK_T = 4.5           # outer cheek with the bushing for the wheel stub
+DRIVE_EDGE_WALL = 3.0           # pockets stay this far inside the foot outline
+MOTOR_T, MOTOR_W, MOTOR_L = 10.0, 12.0, 34.0   # N20 gear motor: 10 across, 12 tall (on edge, keeps the pod narrow),
+                                               # gearbox + motor (~9 + 25), shaft centred on the gearbox
+MOTOR_SHAFT_L = 10.0            # 3 mm D shaft (0.5 flat) out of the gearbox face
+MOTOR_SHAFT_D = 3.0
+MOTOR_FLAT = 0.5
+MOTOR_BOSS_D = 4.5              # bearing boss on the gearbox face (GUESS)
+MOTOR_FIT = 0.2
+MOTOR_WIRE_ROOM = 4.0           # behind the motor for its tabs and the soldered wires
+ADAPTER_D = 8.0                 # printed adapter: D hole for the shaft in a round part, cross axle stub into the hub
+AXLE_CROSS = 4.8                # LEGO cross axle: 4.8 across, 1.8 arms
+AXLE_CROSS_ARM = 1.8
+ADAPTER_STUB_L = 8.0
+STUB_PIN_D = 4.8                # printed outer stub: cross into the hub, round pin in the outer cheek bushing
+STUB_HOLE_D = 5.1
+STUB_HEAD_D = 7.0
+STUB_HEAD_T = 1.0
+DRIVE_SCREW_D = 3.4             # M3x10 from below through the pod / caster mount into M3 inserts in the foot
+DRIVE_CHANNEL_W = 4.0           # wire channels under the foot (under the cork) to a hole up into the LED post
+DRIVE_CHANNEL_DEPTH = POD_SEAT + 2.5
+DRIVE_CENTRE_HOLE_D = 10.0
+TIE_SLOT_DRIVE = 3.0            # zip-tie band round each motor bay (the strap that holds the motor)
+CASTER_X = 84.0                 # ball caster centre, from the centre toward the caster lobe tip
+CASTER_BALL_D = 15.0            # "CY-15A" style ball transfer unit, flange mount (all CASTER_* GUESS: measure yours)
+CASTER_BODY_D = 24.0            # cup round the ball, above the flange (sits in a bore in the mount)
+CASTER_BODY_H = 12.0
+CASTER_FLANGE_L, CASTER_FLANGE_W, CASTER_FLANGE_T = 38.0, 24.0, 2.0
+CASTER_HOLE_PITCH = 30.0        # 2 M3 holes along the flange
+CASTER_BALL_OUT = 8.0           # flange underside to the ball bottom
+CLIFF_HEAD_L, CLIFF_HEAD_W, CLIFF_HEAD_H = 10.2, 5.8, 7.0   # bare TCRT5000 head; its module board (32 x 14) goes on
+                                                           # the post with the DRV8833, 4 wires to each head
+CLIFF_GAP = 3.0                 # head face above the table (TCRT5000 works best at 1-5 mm)
+CLIFF_POD_POS = (-55.0, 95.0)   # head centre in pod a's lobe (drive frame): behind the axle line and outside the wheel
+CLIFF_CASTER_X = 108.0          # head centre in the caster lobe, ahead of the caster
+SKID_GAP = 1.5                  # skid pads under the plate tips stay this far above the table on wheels
+SKID_PAD_D = 18.0               # self-adhesive felt or PTFE glide
+SKID_PAD_T = 2.0
+SKID_PAD_RECESS = 1.0           # seat in the riser bottom
+SKID_RISER_D = 22.0             # separate riser screwed under each plate tip (M3x10 into an insert in the plate),
+SKID_INSET = 12.0               # only fitted with the wheels; its centre this far in from the plate tip
+SKID_LOCATE_D = 12.0            # shallow recess in the plate underside that centres the riser's spigot
+SKID_LOCATE_DEPTH = 0.6
+SKID_SCREW_ENGAGE = 5.0         # of the M3x10 in the plate insert; the head sits this far up in the riser
 
 # Column
 COLUMN_R_END = 146.5 / 2.0      # kept at the first shell guess: the switch lead hole needs this room (shell is 141-144.5)
@@ -471,6 +540,11 @@ GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 Z_PAD_FLOOR = GLASS_PLATE_T - GLASS_RECESS_DEPTH - GLASS_PAD_T if GLASS_PAD else None   # pad pocket floor
 if GLASS_PAD:
     assert Z_PAD_FLOOR - RFID_POCKET_DEPTH >= RFID_SKIN_MIN, "too little plastic between the reader and the pad"
+DRIVE_ROT = LOBE_ANGLES[DRIVE_CASTER_LOBE]
+WHEEL_WELL_TOP = FOOT_H - COLUMN_SEAT - POD_TOP_SKIN
+AXLE_Z = WHEEL_WELL_TOP - WHEEL_CLEAR - WHEEL_D / 2.0            # below the foot bottom: the wheel is taller than it
+GROUND_CLEARANCE = WHEEL_D / 2.0 - AXLE_Z                        # foot bottom above the table on wheels
+assert MOTOR_W / 2.0 + MOTOR_FIT + AXLE_Z < POD_SEAT - 1.0, "motor top too close to the pod top"
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 assert SENSOR_Z - max(MAGNET_D, ARM_H) / 2.0 > TAP_HOUSING_H + 1.0, "magnet or sensor arm down in the lever housing"
 
@@ -1161,7 +1235,10 @@ def ballast_pockets():
     if SCALE:
         fixed = [cell_point(a, s) for a in LOAD_CELL_ANGLES for s in cell_hole_s()[0]]
         hub_pocket = cut_all(hub_pocket, [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed])
-    return lobe_pockets + [hub_pocket]
+    pockets = lobe_pockets + [hub_pocket]
+    if DRIVE_ENABLED:
+        pockets = [p.cut(drive_keepout()) for p in pockets]
+    return pockets
 
 
 def make_foot():
@@ -1188,8 +1265,9 @@ def make_foot():
 
     pedestals = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
                           FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES] if SCALE else []
+    drive = drive_foot_cuts() if DRIVE_ENABLED else []
     body = cut_all(rounded, seat + ballast_pockets() + bolts + cbores + foot_inlays()
-                   + plate_recess + plate_inserts)
+                   + plate_recess + plate_inserts + drive)
     body = body.fuse(make_post())
     body = cut_all(body.fuse(pedestals), cell_cuts) if pedestals else body
     return cut_all(body, rfid_holes)
@@ -1302,7 +1380,35 @@ def glass_pad_cuts():
     return [pocket, notch, reader, groove, rfid_lead_hole(-1.0, GLASS_PLATE_T + 1.0)]
 
 
-def make_glass_plate():
+def skid_x():
+    return GLASS_PLATE_R_OUT - SKID_INSET
+
+
+def skid_boss_h():
+    """
+    Height of the skid riser under the plate tip: the pad in its seat ends SKID_GAP above the table when the base
+    stands on wheels.
+    """
+    return GROUND_CLEARANCE - SKID_GAP - (SKID_PAD_T - SKID_PAD_RECESS)
+
+
+def make_skid_riser():
+    """
+    Skid riser under the first plate's tip, in place: spigot up into the plate's locating recess, M3x10 up through
+    a counterbore from the pad seat into the insert in the plate, felt pad stuck in the seat over the screw head.
+    """
+    h, x = skid_boss_h(), skid_x()
+    r = SKID_RISER_D / 2.0
+    body = Part.makeCone(r - 1.0, r, h, Vec(x, 0, -h))          # widens toward the plate
+    body = body.fuse(cyl(SKID_LOCATE_D / 2.0 - 0.2, SKID_LOCATE_DEPTH - 0.1, x, 0, 0)).removeSplitter()
+    z_head = -(10.0 - SKID_SCREW_ENGAGE)
+    cuts = [cyl(SKID_PAD_D / 2.0 + 0.25, SKID_PAD_RECESS, x, 0, -h),
+            cyl(DRIVE_SCREW_D / 2.0, h + 1.0, x, 0, -h),
+            cyl(3.2, z_head + h, x, 0, -h)]
+    return rotated(cut_all(body, cuts), GAP_ANGLES[0])
+
+
+def make_glass_plate(skid=None):
     """
     Rounded slab in the first lobe gap that the glass stands on. Its sides
     sweep into the neighbouring lobes in concave curves, so foot and plates
@@ -1310,7 +1416,10 @@ def make_glass_plate():
     that goes into the recess under it.
     With GLASS_PAD, a personal pad lies in a pocket under the glass, over an RFID reader in a pocket underneath.
     All plates are identical, so one is exported; print one per entry in GLASS_PLATE_GAPS.
+    With DRIVE_ENABLED the underside gets a shallow locating recess and an M3 insert for the skid riser under the
+    tip; the plate still sits flat on the table without it.
     """
+    skid = DRIVE_ENABLED if skid is None else skid
     c = GLASS_PLATE_CORNER
     x0, x1, half_w = GLASS_PLATE_R_IN + c, GLASS_PLATE_R_OUT - c, GLASS_PLATE_W / 2.0 - c
     core = Part.Face(Part.makePolygon([Vec(x0, -half_w, 0), Vec(x1, -half_w, 0), Vec(x1, half_w, 0),
@@ -1329,7 +1438,364 @@ def make_glass_plate():
     bolts = [cyl(BOLT_CLEAR_D / 2.0, GLASS_PLATE_T, x, y, 0) for x, y in glass_plate_bolts()]
     cbores = [cyl(BOLT_CBORE_D / 2.0, GLASS_PLATE_CBORE_DEPTH, x, y, 0) for x, y in glass_plate_bolts()]
     pad = glass_pad_cuts() if GLASS_PAD else []
-    return rotated(cut_all(plate, [recess] + bolts + cbores + pad), GAP_ANGLES[0])
+    plate = cut_all(plate, [recess] + bolts + cbores + pad)
+    if skid:
+        plate = cut_all(plate, [cyl(SKID_LOCATE_D / 2.0, SKID_LOCATE_DEPTH, skid_x(), 0, 0),
+                                cyl(INSERT_M3_D / 2.0, SKID_LOCATE_DEPTH + INSERT_M3_DEPTH, skid_x(), 0, 0)])
+    return rotated(plate, GAP_ANGLES[0])
+
+
+# ----------------------------------------------------------------------------------------------
+# Drive (built in the drive frame, caster lobe on +X, then turned by DRIVE_ROT; see DRIVE_ENABLED)
+# ----------------------------------------------------------------------------------------------
+
+_DRIVE = {}
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return Part.makeBox(x1 - x0, y1 - y0, z1 - z0, Vec(x0, y0, z0))
+
+
+def ycyl(r, y0, y1, x, z):
+    return Part.makeCylinder(r, y1 - y0, Vec(x, y0, z), Vec(0, 1, 0))
+
+
+def plan_face(solid):
+    """
+    The z = 0 face(s) of a prism standing on z = 0, as a face or a compound of faces.
+    """
+    faces = [f for f in solid.removeSplitter().Faces if f.BoundBox.ZMax < 1e-6]
+    return faces[0] if len(faces) == 1 else Part.makeCompound(faces)
+
+
+def slab_prism(face, z0, z1):
+    f = face.copy()
+    f.translate(Vec(0, 0, z0))
+    return f.extrude(Vec(0, 0, z1 - z0))
+
+
+def to_drive(shape):
+    return rotated(shape, DRIVE_ROT)
+
+
+def foot_inset():
+    """
+    The foot outline in the drive frame, DRIVE_EDGE_WALL inside the edge, as a 1 mm prism.
+    """
+    return slab_prism(rotated(trefoil_face(), -DRIVE_ROT).makeOffset2D(-DRIVE_EDGE_WALL), 0, 1)
+
+
+def path_prism(points, w, z0, z1):
+    """
+    Channel w wide along a polyline (drive frame), z0 to z1, round at the joints.
+    """
+    parts = [cyl(w / 2.0, z1 - z0, x, y, z0) for x, y in points]
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        l = math.hypot(x1 - x0, y1 - y0)
+        seg = Part.makeBox(l, w, z1 - z0, Vec(0, -w / 2.0, z0))
+        seg.rotate(Vec(0, 0, 0), Vec(0, 0, 1), math.degrees(math.atan2(y1 - y0, x1 - x0)))
+        seg.translate(Vec(x0, y0, 0))
+        parts.append(seg)
+    return fuse_all(parts).removeSplitter()
+
+
+def pod_dims():
+    """
+    Pod a, along the axle (+Y outward): gearbox face, motor back, pod inner end, screw points and the cliff head.
+    """
+    uf = -WHEEL_W / 2.0 - MOTOR_SHAFT_L - 0.5           # gearbox face, from the wheel centre
+    y_face = WHEEL_Y + uf
+    y_back = y_face - MOTOR_L
+    y_end = y_back - MOTOR_WIRE_ROOM - POD_WALL
+    rw = WHEEL_D / 2.0 + WHEEL_CLEAR
+    wu = WHEEL_W / 2.0 + WHEEL_CLEAR
+    h = MOTOR_T / 2.0 + MOTOR_FIT + POD_WALL
+    screws = [(-AXLE_X, y_end - POD_EAR_R + 0.5), (-AXLE_X + rw + POD_RIM_IN / 2.0, WHEEL_Y)]
+    return dict(y_face=y_face, y_back=y_back, y_end=y_end, rw=rw, wu=wu, h=h, screws=screws, head=CLIFF_POD_POS)
+
+
+def pod_outline():
+    """
+    Plan of pod a's pocket (drive frame): slab round the wheel opening, the motor section in toward the hub, the
+    corner over the cliff head and the screw pads, kept DRIVE_EDGE_WALL inside the foot outline.
+    """
+    if "pod_outline" not in _DRIVE:
+        d = pod_dims()
+        hx, hy = d["head"]
+        pieces = [box(-AXLE_X - d["rw"] - POD_RIM, -AXLE_X + d["rw"] + POD_RIM_IN,
+                      WHEEL_Y - d["wu"] - POD_RIM, WHEEL_Y + d["wu"] + POD_RIM, 0, 1),
+                  box(-AXLE_X - d["h"], -AXLE_X + d["h"], d["y_end"], WHEEL_Y, 0, 1),
+                  box(hx - CLIFF_HEAD_L / 2.0 - 2.5, -AXLE_X + 6.0, WHEEL_Y + d["wu"], hy + CLIFF_HEAD_W / 2.0 + 3.5, 0, 1)]
+        pieces += [cyl(POD_EAR_R, 1, x, y, 0) for x, y in d["screws"]]
+        _DRIVE["pod_outline"] = plan_face(fuse_all(pieces).common(foot_inset()))
+    return _DRIVE["pod_outline"]
+
+
+def wheel_well(grow=0.0):
+    """
+    Room for the upper part of the tyre in the foot: a cylinder round the axle, clipped at the foot bottom.
+    """
+    d = pod_dims()
+    r = d["rw"] - grow
+    well = ycyl(r, WHEEL_Y - d["wu"] + grow, WHEEL_Y + d["wu"] - grow, -AXLE_X, AXLE_Z)
+    return well.common(box(-AXLE_X - r, -AXLE_X + r, 0, 200, 0, FOOT_H))
+
+
+def cliff_head_cuts(hx, hy):
+    """
+    Pocket for a bare TCRT5000 head, open at the bottom (head face flush with the block bottom), and a lead hole up.
+    """
+    z0 = -GROUND_CLEARANCE + CLIFF_GAP
+    pocket = box(hx - CLIFF_HEAD_L / 2.0 - 0.2, hx + CLIFF_HEAD_L / 2.0 + 0.2,
+                 hy - CLIFF_HEAD_W / 2.0 - 0.2, hy + CLIFF_HEAD_W / 2.0 + 0.2, z0 - 1.0, z0 + CLIFF_HEAD_H)
+    return [pocket, cyl(2.0, POD_SEAT + 1.0 - z0 - CLIFF_HEAD_H, hx, hy, z0 + CLIFF_HEAD_H)]
+
+
+def cliff_block(hx, hy):
+    z0 = -GROUND_CLEARANCE + CLIFF_GAP
+    m = POD_WALL + 0.2
+    return box(hx - CLIFF_HEAD_L / 2.0 - m, hx + CLIFF_HEAD_L / 2.0 + m, hy - CLIFF_HEAD_W / 2.0 - m,
+               hy + CLIFF_HEAD_W / 2.0 + m, z0, 0.0)
+
+
+def make_pod():
+    """
+    Pod a (drive frame): a slab that fills the pocket, with the wheel opening; below the foot the motor bay (open
+    on top, the motor drops in and a zip tie in the band round the bay holds it; the foot closes it from above),
+    the inner cheek with a slot for the gearbox boss, the outer cheek with the bushing for the wheel stub, and the
+    cliff head block. 2 x M3x10 from below into inserts in the foot.
+    """
+    if "pod" in _DRIVE:
+        return _DRIVE["pod"]
+    d = pod_dims()
+    A, za = AXLE_X, AXLE_Z
+    slab = slab_prism(pod_outline().makeOffset2D(-POD_FIT), 0, POD_SEAT)
+    bay_bot = za - MOTOR_W / 2.0 - MOTOR_FIT - POD_WALL
+    bay = box(-A - d["h"], -A + d["h"], d["y_end"], d["y_face"] + POD_CHEEK_T, bay_bot, 0.0)
+    cheek_b = za - STUB_HOLE_D / 2.0 - 3.5
+    out_cheek = box(-A - 8.0, -A + 8.0, WHEEL_Y + d["wu"], WHEEL_Y + d["wu"] + POD_OUT_CHEEK_T, cheek_b, 0.0)
+    body = fuse_all([slab, bay, out_cheek, cliff_block(*d["head"])]).removeSplitter()
+
+    hole_w = MOTOR_T / 2.0 + MOTOR_FIT
+    cuts = [box(-A - d["rw"], -A + d["rw"], WHEEL_Y - d["wu"], WHEEL_Y + d["wu"], -30.0, POD_SEAT + 1.0),
+            box(-A - hole_w, -A + hole_w, d["y_back"] - MOTOR_WIRE_ROOM, d["y_face"], za - MOTOR_W / 2.0 - MOTOR_FIT,
+                POD_SEAT + 1.0),
+            box(-A - MOTOR_BOSS_D / 2.0 - 0.2, -A + MOTOR_BOSS_D / 2.0 + 0.2, d["y_face"] - 0.1,
+                d["y_face"] + POD_CHEEK_T + 0.1, za, POD_SEAT + 1.0),
+            ycyl(MOTOR_BOSS_D / 2.0 + 0.2, d["y_face"] - 0.1, d["y_face"] + POD_CHEEK_T + 0.1, -A, za),
+            ycyl(ADAPTER_D / 2.0 + 1.0, d["y_face"] + POD_CHEEK_T, WHEEL_Y - d["wu"] + 0.1, -A, za),
+            ycyl(STUB_HOLE_D / 2.0, WHEEL_Y + d["wu"] - 0.1, WHEEL_Y + d["wu"] + POD_OUT_CHEEK_T + 0.1, -A, za)]
+    cuts += [cyl(DRIVE_SCREW_D / 2.0, POD_SEAT + 30.0, x, y, -30.0) for x, y in d["screws"]]
+    cuts += cliff_head_cuts(*d["head"])
+    # zip-tie bands round the bay, near both motor ends
+    for yc in (d["y_back"] + 6.0, d["y_face"] - 8.0):
+        band = box(-A - d["h"] - 1.0, -A + d["h"] + 1.0, yc - TIE_SLOT_DRIVE / 2.0, yc + TIE_SLOT_DRIVE / 2.0,
+                   bay_bot - 1.0, 0.0)
+        cuts.append(band.cut(box(-A - d["h"] + 1.0, -A + d["h"] - 1.0, yc - 2.0, yc + 2.0, bay_bot + 1.0, 0.0)))
+    _DRIVE["pod"] = cut_all(body, cuts).removeSplitter()
+    return _DRIVE["pod"]
+
+
+def make_pod_plug():
+    """
+    Pod a's blank: a tray that fills the slab pocket flush with the foot bottom. Fill the wheel well and the
+    tray with lead shot (foot upside down), then screw it in like the pod.
+    """
+    if "plug" in _DRIVE:
+        return _DRIVE["plug"]
+    d = pod_dims()
+    tray = slab_prism(pod_outline().makeOffset2D(-POD_FIT), 0, POD_SEAT)
+    inner = slab_prism(pod_outline().makeOffset2D(-POD_FIT - POD_WALL), POD_WALL, POD_SEAT + 1.0)
+    keep = [cyl(POD_EAR_R, POD_SEAT, x, y, 0) for x, y in d["screws"]]
+    plug = tray.cut(inner.cut(fuse_all(keep)))
+    _DRIVE["plug"] = cut_all(plug, [cyl(DRIVE_SCREW_D / 2.0, POD_SEAT + 2.0, x, y, -1.0)
+                                    for x, y in d["screws"]]).removeSplitter()
+    return _DRIVE["plug"]
+
+
+def caster_dims():
+    zf = -GROUND_CLEARANCE + CASTER_BALL_OUT                 # flange underside
+    hx = CASTER_FLANGE_W / 2.0 + 3.0
+    hy = CASTER_FLANGE_L / 2.0 + 2.0
+    screws = [(CASTER_X, s * (hy + POD_EAR_R + 0.5)) for s in (-1, 1)]
+    flange_holes = [(CASTER_X, s * CASTER_HOLE_PITCH / 2.0) for s in (-1, 1)]
+    return dict(zf=zf, hx=hx, hy=hy, screws=screws, flange_holes=flange_holes, head=(CLIFF_CASTER_X, 0.0))
+
+
+def caster_outline():
+    if "caster_outline" not in _DRIVE:
+        d = caster_dims()
+        sy = d["screws"][1][1] + POD_EAR_R
+        pieces = [box(CASTER_X - d["hx"] - 1.0, CLIFF_CASTER_X + CLIFF_HEAD_L / 2.0 + 3.0, -sy, sy, 0, 1)]
+        _DRIVE["caster_outline"] = plan_face(fuse_all(pieces).common(foot_inset()))
+    return _DRIVE["caster_outline"]
+
+
+def make_caster_mount():
+    """
+    Spacer that holds the ball caster so the ball bottom is level with the tyre bottoms, and the third cliff head
+    ahead of it. Slab in the pocket, 2 x M3x10 into foot inserts; the caster flange takes 2 x M3x10 into inserts here.
+    """
+    if "caster" in _DRIVE:
+        return _DRIVE["caster"]
+    d = caster_dims()
+    slab = slab_prism(caster_outline().makeOffset2D(-POD_FIT), 0, POD_SEAT)
+    spacer = box(CASTER_X - d["hx"], CASTER_X + d["hx"], -d["hy"], d["hy"], d["zf"], 0.0)
+    body = fuse_all([slab, spacer, cliff_block(*d["head"])]).removeSplitter()
+    cuts = [cyl(CASTER_BODY_D / 2.0 + 0.3, CASTER_BODY_H + 0.5, CASTER_X, 0, d["zf"] - 0.01)]
+    cuts += [cyl(INSERT_M3_D / 2.0, INSERT_M3_DEPTH + 1.0, x, y, d["zf"] - 0.01) for x, y in d["flange_holes"]]
+    cuts += [cyl(DRIVE_SCREW_D / 2.0, POD_SEAT + 2.0, x, y, -1.0) for x, y in d["screws"]]
+    cuts += cliff_head_cuts(*d["head"])
+    _DRIVE["caster"] = cut_all(body, cuts).removeSplitter()
+    return _DRIVE["caster"]
+
+
+def make_wheel_adapter():
+    """
+    On the motor shaft (D hole) with a cross axle stub that pushes into the wheel hub. Pod a's, in place.
+    """
+    d = pod_dims()
+    y0 = d["y_face"] + POD_CHEEK_T + 0.5
+    y1 = WHEEL_Y - WHEEL_W / 2.0
+    round_part = ycyl(ADAPTER_D / 2.0, y0, y1, -AXLE_X, AXLE_Z)
+    a, w = AXLE_CROSS - 0.1, AXLE_CROSS_ARM - 0.05
+    cross = (Part.makeBox(a, ADAPTER_STUB_L, w, Vec(-a / 2.0, 0, -w / 2.0))
+             .fuse(Part.makeBox(w, ADAPTER_STUB_L, a, Vec(-w / 2.0, 0, -a / 2.0))))
+    cross.translate(Vec(-AXLE_X, y1, AXLE_Z))
+    shaft = ycyl(MOTOR_SHAFT_D / 2.0 + 0.1, y0 - 0.1, y1 - 0.6, -AXLE_X, AXLE_Z)
+    flat = box(-AXLE_X - 3.0, -AXLE_X + 3.0, y0 - 0.1, y1 - 0.6, AXLE_Z + MOTOR_SHAFT_D / 2.0 + 0.1 - MOTOR_FLAT, AXLE_Z + 3.0)
+    return round_part.fuse(cross).removeSplitter().cut(shaft.cut(flat))
+
+
+def make_wheel_stub():
+    """
+    Pushed in from outside through the outer cheek bushing into the wheel hub: cross stub, round pin, small head.
+    """
+    d = pod_dims()
+    y1 = WHEEL_Y + WHEEL_W / 2.0
+    a, w = AXLE_CROSS - 0.1, AXLE_CROSS_ARM - 0.05
+    cross = (Part.makeBox(a, ADAPTER_STUB_L, w, Vec(-a / 2.0, 0, -w / 2.0))
+             .fuse(Part.makeBox(w, ADAPTER_STUB_L, a, Vec(-w / 2.0, 0, -a / 2.0))))
+    cross.translate(Vec(-AXLE_X, y1 - ADAPTER_STUB_L, AXLE_Z))
+    y2 = WHEEL_Y + d["wu"] + POD_OUT_CHEEK_T
+    pin = ycyl(STUB_PIN_D / 2.0, y1, y2, -AXLE_X, AXLE_Z)
+    head = ycyl(STUB_HEAD_D / 2.0, y2, y2 + STUB_HEAD_T, -AXLE_X, AXLE_Z)
+    return fuse_all([cross, pin, head]).removeSplitter()
+
+
+def mirror_y(shape):
+    return shape.mirror(Vec(0, 0, 0), Vec(0, 1, 0))
+
+
+def drive_channels():
+    """
+    Wire channels under the foot (drive frame), each pod's two (cliff head, and motor from the open back of its bay)
+    and the caster's, all to the hole up into the LED post.
+    """
+    d = pod_dims()
+    hx, hy = d["head"]
+    pod = [[(hx, hy), (-8.0, 90.0), (-4.0, 45.0), (0.0, 0.0)],     # keeps 3 mm to the lobe edge and 2.5 mm to
+                                                                    # the counterbores of cell 105 (under pod b)
+           [(-AXLE_X + 2.0, d["y_back"] - MOTOR_WIRE_ROOM / 2.0), (0.0, 0.0)]]
+    lines = pod + [[(x, -y) for x, y in p] for p in pod]
+    lines.append([(CLIFF_CASTER_X, 0.0), (CLIFF_CASTER_X - 8.0, 10.0), (30.0, 10.0), (0.0, 0.0)])
+    return lines
+
+
+def drive_cuts_local():
+    """
+    Everything the drive cuts into the foot, drive frame: pod and caster pockets, wheel wells, inserts, channels
+    and the hole up into the post.
+    """
+    if "cuts" in _DRIVE:
+        return _DRIVE["cuts"]
+    d, c = pod_dims(), caster_dims()
+    pod = fuse_all([slab_prism(pod_outline(), 0, POD_SEAT), wheel_well()]
+                   + [cyl(INSERT_M3_D / 2.0, INSERT_M3_DEPTH + 1.0, x, y, POD_SEAT) for x, y in d["screws"]])
+    caster = fuse_all([slab_prism(caster_outline(), 0, POD_SEAT)]
+                      + [cyl(INSERT_M3_D / 2.0, INSERT_M3_DEPTH + 1.0, x, y, POD_SEAT) for x, y in c["screws"]])
+    channels = [path_prism(p, DRIVE_CHANNEL_W, 0, DRIVE_CHANNEL_DEPTH) for p in drive_channels()]
+    hole = cyl(DRIVE_CENTRE_HOLE_D / 2.0, FOOT_H - COLUMN_SEAT + 0.1, 0, 0, 0)
+    _DRIVE["cuts"] = dict(pods=[pod, mirror_y(pod)], caster=caster, channels=channels, hole=hole)
+    return _DRIVE["cuts"]
+
+
+def drive_foot_cuts():
+    c = drive_cuts_local()
+    return [to_drive(s) for s in c["pods"] + [c["caster"]] + c["channels"] + [c["hole"]]]
+
+
+def drive_keepout():
+    """
+    Plan of the drive cuts grown by POD_WALL + 0.5 (2 mm), full height: taken out of the ballast pockets so they
+    keep a 2 mm wall to everything the drive cuts.
+    """
+    if "keepout" not in _DRIVE:
+        c = drive_cuts_local()
+        flat = [slab_prism(pod_outline(), 0, 1), slab_prism(mirror_y(pod_outline()), 0, 1), slab_prism(caster_outline(), 0, 1),
+                cyl(DRIVE_CENTRE_HOLE_D / 2.0, 1, 0, 0, 0)]
+        flat += [path_prism(p, DRIVE_CHANNEL_W, 0, 1) for p in drive_channels()]
+        face = plan_face(fuse_all(flat)).makeOffset2D(2.0, join=0)
+        _DRIVE["keepout"] = to_drive(slab_prism(face, -1.0, FOOT_H + 1.0))
+    return _DRIVE["keepout"]
+
+
+def drive_parts():
+    """
+    The printed drive parts in place (world frame), as (name, shape).
+    """
+    pod, plug = make_pod(), make_pod_plug()
+    adapter, stub = make_wheel_adapter(), make_wheel_stub()
+    return [("drive_pod_a", to_drive(pod)), ("drive_pod_b", to_drive(mirror_y(pod))),
+            ("drive_pod_plug_a", to_drive(plug)), ("drive_pod_plug_b", to_drive(mirror_y(plug))),
+            ("drive_caster_mount", to_drive(make_caster_mount())),
+            ("drive_wheel_adapter", to_drive(adapter)), ("drive_wheel_adapter_b", to_drive(mirror_y(adapter))),
+            ("drive_wheel_stub", to_drive(stub)), ("drive_wheel_stub_b", to_drive(mirror_y(stub)))]
+
+
+def drive_hardware():
+    """
+    Bought drive parts in place (world frame): tyres, rims, N20 motors, ball caster, cliff heads, skid pads, screws.
+    """
+    d, c = pod_dims(), caster_dims()
+    A, za = AXLE_X, AXLE_Z
+    tyre = ycyl(WHEEL_D / 2.0, WHEEL_Y - WHEEL_W / 2.0, WHEEL_Y + WHEEL_W / 2.0, -A, za).cut(
+        ycyl(WHEEL_RIM_D / 2.0, WHEEL_Y - WHEEL_W / 2.0, WHEEL_Y + WHEEL_W / 2.0, -A, za))
+    rim = ycyl(WHEEL_RIM_D / 2.0, WHEEL_Y - 10.0, WHEEL_Y + 10.0, -A, za).cut(
+        ycyl(AXLE_CROSS / 2.0, WHEEL_Y - 10.0, WHEEL_Y + 10.0, -A, za))
+    gear = box(-A - MOTOR_T / 2.0, -A + MOTOR_T / 2.0, d["y_face"] - 9.0, d["y_face"], za - MOTOR_W / 2.0, za + MOTOR_W / 2.0)
+    can = ycyl(MOTOR_W / 2.0, d["y_back"], d["y_face"] - 9.0, -A, za).common(
+        box(-A - MOTOR_T / 2.0, -A + MOTOR_T / 2.0, d["y_back"], d["y_face"], za - 6.0, za + 6.0))
+    shaft = ycyl(MOTOR_SHAFT_D / 2.0, d["y_face"], d["y_face"] + MOTOR_SHAFT_L, -A, za)
+    motor = fuse_all([gear, can, shaft])
+    screws = fuse_all([screw_up(x, y, -3.0, 10.0, 3.0, 5.5, 3.0) for x, y in d["screws"]])
+    zf = c["zf"]
+    caster = fuse_all([cyl(CASTER_BODY_D / 2.0, CASTER_BODY_H, CASTER_X, 0, zf),
+                       box(CASTER_X - CASTER_FLANGE_W / 2.0, CASTER_X + CASTER_FLANGE_W / 2.0,
+                           -CASTER_FLANGE_L / 2.0, CASTER_FLANGE_L / 2.0, zf - CASTER_FLANGE_T, zf)])
+    ball = Part.makeSphere(CASTER_BALL_D / 2.0, Vec(CASTER_X, 0, -GROUND_CLEARANCE + CASTER_BALL_D / 2.0))
+    z0 = -GROUND_CLEARANCE + CLIFF_GAP
+
+    def head(x, y):
+        return box(x - CLIFF_HEAD_L / 2.0, x + CLIFF_HEAD_L / 2.0, y - CLIFF_HEAD_W / 2.0, y + CLIFF_HEAD_W / 2.0,
+                   z0, z0 + CLIFF_HEAD_H)
+    heads = [head(*d["head"]), head(d["head"][0], -d["head"][1]), head(*c["head"])]
+    both = lambda s: to_drive(s.fuse(mirror_y(s)))
+    pads = [rotated(cyl(SKID_PAD_D / 2.0, SKID_PAD_T, skid_x(), 0, -skid_boss_h() - SKID_PAD_T + SKID_PAD_RECESS),
+                    GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS]
+    risers = [rotated(make_skid_riser(), GAP_ANGLES[i] - GAP_ANGLES[0]) for i in GLASS_PLATE_GAPS]
+    skid_screws = [rotated(screw_up(skid_x(), 0, -(10.0 - SKID_SCREW_ENGAGE) - 3.0, 10.0, 3.0, 5.5, 3.0), GAP_ANGLES[i])
+                   for i in GLASS_PLATE_GAPS]
+    caster_screws = [screw_up(x, y, -3.0, 10.0, 3.0, 5.5, 3.0) for x, y in c["screws"]]
+    caster_screws += [screw_up(x, y, zf - CASTER_FLANGE_T - 2.0, 10.0, 3.0, 5.5, 2.0) for x, y in c["flange_holes"]]
+    return [("drive_tyres", both(tyre), BLACK_PLASTIC), ("drive_rims", both(rim), (0.75, 0.75, 0.75)),
+            ("drive_motors", both(motor), (0.80, 0.70, 0.35)), ("drive_m3", both(screws).fuse(
+                to_drive(fuse_all(caster_screws))), STEEL),
+            ("drive_caster", to_drive(caster), (0.70, 0.72, 0.75)), ("drive_caster_ball", to_drive(ball), STEEL),
+            ("drive_cliff_heads", to_drive(fuse_all(heads)), (0.10, 0.10, 0.12)),
+            ("drive_skid_pads", fuse_all(pads), (0.85, 0.85, 0.80)),
+            ("drive_skid_risers", fuse_all(risers), (0.10, 0.22, 0.15)),
+            ("drive_skid_screws", fuse_all(skid_screws), STEEL)]
 
 
 # ----------------------------------------------------------------------------------------------
@@ -2031,9 +2497,14 @@ def make_hardware():
     add("ballast", fuse_all(ballast_pockets()), (0.44, 0.45, 0.47))
     plate = make_glass_plate()
     slab = Part.makeBox(400.0, 400.0, 2.0, Vec(-200.0, -200.0, 0))
-    add("cork", trefoil_face().extrude(Vec(0, 0, 2.0)).fuse(fuse_all(
+    cork = trefoil_face().extrude(Vec(0, 0, 2.0)).fuse(fuse_all(
         [rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0]).common(slab) for i in GLASS_PLATE_GAPS]))
-        .translate(Vec(0, 0, -2.0)), (0.73, 0.54, 0.33))
+    if DRIVE_ENABLED:      # cut round the pods and the caster mount, which sit flush with the foot bottom
+        cork = cork.cut(to_drive(fuse_all([slab_prism(pod_outline(), 0, 2.0), slab_prism(mirror_y(pod_outline()), 0, 2.0),
+                                           slab_prism(caster_outline(), 0, 2.0)])))
+    add("cork", cork.translate(Vec(0, 0, -2.0)), (0.73, 0.54, 0.33))
+    if DRIVE_ENABLED:
+        hw.extend(drive_hardware())
 
     # RFID readers in the pockets under the plates, antenna side up against the pocket ceiling, MFRC522, crystal and
     # header pads (at the inner end) hanging down; the personal pads in their pockets, each with its NTAG sticker
@@ -2646,6 +3117,13 @@ def main():
     parts += [("glass_plate" if n == 0 else "glass_plate_{}".format(n + 1),
                rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0]), (0.10, 0.22, 0.15), n == 0)
               for n, i in enumerate(GLASS_PLATE_GAPS)]
+    if DRIVE_ENABLED:
+        # drive parts in place. Both pods and plugs are exported (b is a's mirror); one adapter, stub and skid riser
+        # (print 2, 2 and one per plate)
+        orange = (0.95, 0.60, 0.10)
+        parts += [(n, s, orange if "adapter" in n or "stub" in n else (0.10, 0.22, 0.15),
+                   not n.endswith("adapter_b") and not n.endswith("stub_b")) for n, s in drive_parts()]
+        parts.append(("drive_skid_riser", make_skid_riser(), (0.10, 0.22, 0.15), True))
     tower, tube, tap, glass, badges = make_ghosts()
     ghosts = [("ghost_badges", badges, (0.95, 0.95, 0.95), False),
               ("ghost_tower", tower, (0.12, 0.35, 0.22), False),
@@ -2714,6 +3192,12 @@ def main():
     App.Console.PrintMessage(
         "Speaker seat {:.1f} mm from the axis, {:.1f} mm left behind the speaker to the post, {} grille holes.\n"
         .format(speaker_face_x() + SPEAKER_SEAT, speaker_face_x() - SPEAKER_DEPTH - POST_R, len(grille_holes(0.0))))
+    if DRIVE_ENABLED:
+        App.Console.PrintMessage(
+            "Drive: wheels under the lobes at {:.0f} and {:.0f} deg, caster at {:.0f}. Axle {:.1f} mm below the foot "
+            "bottom, which stands {:.1f} mm above the table on wheels; skid pads {:.1f} mm above it on {:.1f} mm "
+            "risers.\n".format((DRIVE_ROT + 120.0) % 360.0, (DRIVE_ROT + 240.0) % 360.0, DRIVE_ROT, -AXLE_Z,
+                               GROUND_CLEARANCE, SKID_GAP, skid_boss_h()))
 
 
 main()

@@ -29,6 +29,7 @@ From the table up:
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with the uplight LED ring in its floor and glowing CAPRA logos | `cup_body` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with "GOAT", the goat cam's head and its battery box | `cover_body` + `cover_inlay`, `cover_floor`, `cover_fit_test`, `goat_*` (see [mood camera](docs/15-mood-camera.md)) |
 | 6b | [Cap badge](docs/16-cover-badge.md) | Green badge with the goat and CAPRA that clips into the recess on the original cap, flush | `badge_body` + `badge_inlay` |
+| 1b | [RC drive](docs/17-rc-drive.md) | Optional: wheel pods, ball caster, skids and cliff sensors so the base drives like a slow RC car (25.7 mm higher on wheels) | `drive_pod_a` + `_b`, `drive_caster_mount`, `drive_wheel_adapter` ×2, `drive_wheel_stub` ×2, `drive_skid_riser` ×3, or `drive_pod_plug_a` + `_b` |
 | 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),

@@ -27,6 +27,8 @@ Made by `beer_tower_base.FCMacro`. Only one STL is exported: **print it three ti
 8 mm thick (`GLASS_PLATE_T`) so it doesn't flex when the base leans on it. A 36 mm wide tongue slides into a recess
 under the foot and is bolted up with 2× M5×12 button heads into heat-set inserts. The plate sits on the table at the
 same level as the foot, and the cork sheet covers both.
+With `DRIVE_ENABLED`, a shallow recess and an M3 insert under the tip take the skid riser for the
+[RC drive](17-rc-drive.md). The plate still sits flat without it.
 
 ## Height
 
