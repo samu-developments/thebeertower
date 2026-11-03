@@ -365,6 +365,9 @@ GLOW_WIRE_DEPTH = 3.0
 GLOW_FEED_ANGLE = 90.0          # cup angle (tap marker at 0) of the groove in from the uplight ring
 GLOW_FEED_DEPTH = SCREW_HEAD_H + 2.0   # deeper, so the wire stays clear of the inner-ring screw heads turning below
 RIM_CHAMFER = 1.5
+CUP_R_TOP = 140.9 / 2.0         # the cup wall tapers from COLUMN_R_END (flush with the halo) at its bottom to this at the
+                                # rim, flush with the green shell over the collar: the 146.5 fit test ring stood out
+                                # 2.8 mm all round at the shoulder (user, 2026-11-03; the tower scan says ~138.7 there)
 
 # Tap sensor: an SS49E linear hall sensor on an arm taped to the clear tube, behind the tap lever. A 6x3 magnet
 # glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open.
@@ -400,8 +403,8 @@ SLIP_FIT = 0.3
 
 # Fit test ring (no floor: it slides along the whole collar)
 TEST_H = 1.6                    # 8 layers at 0.2 (user: 3.4 on 2026-10-27, halved 2026-10-29, saves filament and time)
-TEST_OUTER_R = COLUMN_R_END     # same outside as the cup, so at the shoulder the ring also shows whether the cup sits
-                                # flush with the green shell (user, 2026-11-02; was a 5 mm wall)
+TEST_OUTER_R = CUP_R_TOP       # same outside as the cup rim, so at the shoulder the ring also shows whether the cup sits
+                                # flush with the green shell (user, 2026-11-02; was a 5 mm wall, then 146.5 until 11-03)
 TEST_CHAMFER = 0.6              # 45 deg lead-in on the bore and rib edges at the bottom (bed) face; leaves 1 mm straight
 
 # Bearing test print: the column top and cup floor around the bearing, cut from the real parts, so the bearing can be
@@ -438,6 +441,28 @@ assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the g
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 assert SENSOR_Z - max(MAGNET_D, ARM_H) / 2.0 > TAP_HOUSING_H + 1.0, "magnet or sensor arm down in the lever housing"
+
+
+def cup_r(z):
+    """
+    Outside radius of the tapered cup wall, z above the cup bottom.
+    """
+    return COLUMN_R_END + (CUP_R_TOP - COLUMN_R_END) * z / CUP_H
+
+
+def cup_cone(dr, h, z0):
+    """
+    Solid cone following the cup outside, grown by dr, from z0 (above the cup bottom) up h.
+    """
+    return Part.makeCone(cup_r(z0) + dr, cup_r(z0 + h) + dr, h, Vec(0, 0, Z_CUP0 + z0))
+
+
+def cup_skin(depth, h=None, z0=0.0):
+    """
+    Shell of the given depth under the cup outside (plus 1 mm outside it), from z0 up h.
+    """
+    h = CUP_H - z0 if h is None else h
+    return cup_cone(1.0, h, z0).cut(cup_cone(-depth, h, z0))
 
 
 def shell_r(z):
@@ -581,9 +606,10 @@ def wrap_on_cup(flat, u_offset, z_world):
     u_center = shape.BoundBox.Center.x
     shape.translate(Vec(-u_center, 0, 0))
     shape.transformShape(CUP_FRAME)
-    shape.translate(Vec(COLUMN_R_END - LOGO_DEPTH - 1.5, 0, z_world))
-    skin = ring(COLUMN_R_END, COLUMN_R_END - LOGO_DEPTH, CUP_H, Z_CUP0)
-    angle = LOGO_ANGLE + math.degrees((u_center + u_offset) / COLUMN_R_END)
+    r = cup_r(z_world - Z_CUP0)
+    shape.translate(Vec(r - LOGO_DEPTH - 1.5, 0, z_world))
+    skin = cup_cone(0.0, CUP_H, 0.0).cut(cup_cone(-LOGO_DEPTH, CUP_H, 0.0))
+    angle = LOGO_ANGLE + math.degrees((u_center + u_offset) / r)
     return rotated(shape.common(skin), angle)
 
 
@@ -602,7 +628,7 @@ def cup_logo():
     z_world = Z_CUP0 + LOGO_Z
     logo = fuse_all([wrap_on_cup(goat, goat_offset, z_world)] +
                     [wrap_on_cup(g, text_offset, z_world) for g in glyphs])
-    span = math.degrees((goat_w + LOGO_GAP + text_w) / COLUMN_R_END)
+    span = math.degrees((goat_w + LOGO_GAP + text_w) / cup_r(LOGO_Z))
     return fuse_all([rotated(logo, i * 360.0 / LOGO_COUNT) for i in range(LOGO_COUNT)]), span
 
 
@@ -611,7 +637,7 @@ def logo_angles():
 
 
 def glow_box_span(logo_span):
-    return logo_span + math.degrees(2.0 * GLOW_MARGIN / COLUMN_R_END)
+    return logo_span + math.degrees(2.0 * GLOW_MARGIN / cup_r(LOGO_Z))
 
 
 def glow_leds_per_logo(logo_span):
@@ -624,11 +650,12 @@ def glow_boxes(logo_span):
     wall and the logo skin. The roof slopes up from the strip wall at 45 deg to a short flat bridge.
     Plus the wire groove in the underside that links the boxes and runs in to the uplight ring.
     """
-    r0, r1 = GLOW_BOX_RI, COLUMN_R_END - LOGO_DEPTH
     top = LOGO_Z + max(LOGO_GOAT_H, LOGO_TEXT_H) / 2.0 + GLOW_MARGIN
     assert top <= CUP_H - 2.5, "logo too close to the rim for its light box"
-    slope = r1 - r0 - GLOW_BRIDGE
-    pts = [(r0, 0.0), (r1, 0.0), (r1, top), (r1 - GLOW_BRIDGE, top), (r0, top - slope), (r0, 0.0)]
+    r0, r1, r1_top = GLOW_BOX_RI, cup_r(0.0) - LOGO_DEPTH, cup_r(top) - LOGO_DEPTH   # front follows the taper
+    slope = r1_top - r0 - GLOW_BRIDGE
+    assert slope > 0, "cup wall too thin at the top of the light boxes"
+    pts = [(r0, 0.0), (r1, 0.0), (r1_top, top), (r1_top - GLOW_BRIDGE, top), (r0, top - slope), (r0, 0.0)]
     profile = Part.Face(Part.makePolygon([Vec(r, 0, Z_CUP0 + z) for r, z in pts]))
     span = glow_box_span(logo_span)
     box = profile.revolve(Vec(0, 0, 0), Vec(0, 0, 1), span)
@@ -1203,7 +1230,7 @@ def cup_marker_prism():
     pts = [Vec(0, -MARKER_W / 2.0, 0), Vec(0, MARKER_W / 2.0, 0), Vec(0, 0, MARKER_H), Vec(0, -MARKER_W / 2.0, 0)]
     face = Part.Face(Part.makePolygon(pts))
     prism = face.extrude(Vec(4.0, 0, 0))
-    prism.translate(Vec(COLUMN_R_END - 2.0, 0, Z_CUP0 + CUP_H - MARKER_H - 6.0))
+    prism.translate(Vec(cup_r(CUP_H - 6.0) - 2.0, 0, Z_CUP0 + CUP_H - MARKER_H - 6.0))
     return prism
 
 
@@ -1254,16 +1281,16 @@ def uplight_cuts():
 
 
 def make_cup():
-    outer = cyl(COLUMN_R_END, CUP_H, 0, 0, Z_CUP0)
+    outer = cup_cone(0.0, CUP_H, 0.0)
     top_edge = [e for e in outer.Edges
-                if abs(e.BoundBox.ZMin - (Z_CUP0 + CUP_H)) < 1e-6 and abs(e.Curve.Radius - COLUMN_R_END) < 1e-6]
+                if abs(e.BoundBox.ZMin - (Z_CUP0 + CUP_H)) < 1e-6 and abs(e.Curve.Radius - CUP_R_TOP) < 1e-6]
     chamfered = outer.makeChamfer(RIM_CHAMFER, top_edge)
     socket = cyl(SOCKET_R, SOCKET_DEPTH, 0, 0, RAISE)
     body = chamfered.cut(socket).fuse(fuse_all(cup_keys()))
 
     wire_cuts = sensor_wire_cuts() + uplight_cuts()
-    accent = ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, ACCENT_H, Z_CUP0 + ACCENT_Z)
-    marker = cup_marker_prism().common(ring(COLUMN_R_END, COLUMN_R_END - ACCENT_DEPTH, CUP_H, Z_CUP0))
+    accent = cup_skin(ACCENT_DEPTH, ACCENT_H, ACCENT_Z).common(outer)
+    marker = cup_marker_prism().common(cup_skin(ACCENT_DEPTH)).common(outer)
 
     magnet_angles = [i * 360.0 / DETENTS for i in range(DETENTS)] + [POS_MARKER_DEG]   # detents + position marker
     magnets = [cyl(MAGNET_D / 2.0 + MAGNET_FIT / 2.0, MAGNET_H + 0.1, *polar(MAGNET_POS_R, a), Z_CUP0)
@@ -1275,7 +1302,7 @@ def make_cup():
     head_relief = [screw_head_relief(INNER_HOLE_PCD, Z_CUP0)]
 
     logo, logo_span = cup_logo()
-    face = ring(COLUMN_R_END + 1.0, COLUMN_R_END - LOGO_FACE, CUP_H, Z_CUP0)
+    face = cup_skin(LOGO_FACE)
     inlay = fuse_all([accent, marker, logo.common(face)])
     glow = logo.cut(face)
     boxes = glow_boxes(logo_span)

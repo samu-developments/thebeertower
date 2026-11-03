@@ -19,6 +19,14 @@ bed.
   clearance and `SPOUT_HEIGHT` (15 mm, the lowest point of the spout tip, measured). Every millimetre that is off changes the clearance by the same
   amount.
 
+## Outside
+
+- **Taper:** the wall narrows from Ø146.5 at the bottom, flush with the halo and column top (`COLUMN_R_END`), to
+  Ø140.9 at the rim, flush with the green shell just above the collar (`CUP_R_TOP`, `cup_r()`), about 3° off vertical.
+  The fit test ring at Ø146.5 stood out 2.8 mm all round at the shoulder. The tower scan reads the shell a little
+  smaller there (Ø138.7), but its scale comes from the collar, so the measured value is used. The logos, their light
+  boxes, the accent band and the tap marker all follow the taper.
+
 ## Floor
 
 - **Uplight pocket:** the 24-LED ring (Ø72 × Ø54) lies in a Ø73 × 3.5 mm pocket in the middle of the floor, LEDs
@@ -84,7 +92,7 @@ to the tap, counter-clockwise seen from above, goes in `TAP_FROM_NOTCH_DEG`. It 
 points midway between two grooves, so it is 45 and the notch sits midway between two ribs; with the ring on, the tap
 should line up with the notch.
 
-Its outside is the cup's outside (`TEST_OUTER_R` = `COLUMN_R_END`, Ø146.5), so pushed up to the shoulder it also shows
-whether the cup sits flush with the green shell. The real cup rim stops 4 mm under the shoulder, so the ring sits a bit
-higher than the cup will. The shell measured 140-141 just above the collar, so expect the ring to stand out ~3 mm all
-round; if that looks wrong, change `COLUMN_R_END` (it also sets the column top and the halo, so check the switch lead hole).
+Its outside is the cup rim's outside (`TEST_OUTER_R` = `CUP_R_TOP`, Ø140.9), so pushed up to the shoulder it also
+shows whether the cup sits flush with the green shell. The real cup rim stops 4 mm under the shoulder, so the ring sits
+a bit higher than the cup will. The first version at Ø146.5 stood out 2.8 mm all round (2026-11-03), which is where
+the cup taper comes from (see [Outside](#outside)).
