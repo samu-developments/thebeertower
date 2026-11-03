@@ -19,10 +19,12 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 | GPIO15, GPIO16, GPIO17 | Microphone SCK, WS, SD. See [music mode](12-music.md). |
 | GPIO39, GPIO40 | HX711 DT and SCK, for the load cells. See [beer level](13-beer-level.md). |
 | GPIO1, GPIO2, GPIO8 | Glass position switches 1, 2, 3 (A3144, on 5 V, open collector). See [pour stats](14-pour-stats.md). |
+| GPIO12, GPIO11, GPIO13 | SCK, MOSI, MISO of the glass pad readers, shared by all three (and by the microSD slot). See [glass pads](17-glass-pads.md). |
+| GPIO9, GPIO10, GPIO14 | Chip select (SDA) of the glass pad readers under plates 1, 2, 3. |
 | GPIO0 | The BOOT button. Leave it free. |
 | GPIO38 | The board's own RGB LED. Leave it free. |
-| GPIO11, 12, 13, 46 | The microSD slot (MOSI, SCK, MISO, CS). Leave them free. |
-| GPIO9, 10, 21, 45, 47, 48, 14 | The I2C and display ports. Free if those ports stay empty, but keep them spare. |
+| GPIO46 | The microSD slot's CS. Leave it free; its bus (11, 12, 13) is shared with the pad readers. |
+| GPIO21, 45, 47, 48 | The I2C and display ports (9, 10 and 14 are now the pad readers' chip selects). Free if those ports stay empty, but keep them spare. |
 | GPIO35, 36, 37 | Used by the PSRAM inside the module. Not on the header. |
 
 ## 1. Build the firmware
@@ -32,8 +34,8 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
 
 1. Clone WLED: `git clone https://github.com/wled/WLED`. The usermod uses the `custom_usermods` build system in
    current WLED (`main`, 0.16).
-2. Copy `firmware/usermods/tap_pour` and `firmware/usermods/beer_level` from this repo into WLED's `usermods/`
-   folder.
+2. Copy `firmware/usermods/tap_pour`, `firmware/usermods/beer_level` and `firmware/usermods/glass_pads` from this
+   repo into WLED's `usermods/` folder.
 3. Add a `platformio_override.ini` next to WLED's `platformio.ini`:
 
    ```ini
@@ -42,7 +44,7 @@ Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. Th
 
    [env:beer_tower_s3]
    extends = env:esp32s3dev_16MB_opi
-   custom_usermods = tap_pour beer_level audioreactive
+   custom_usermods = tap_pour beer_level glass_pads audioreactive
    build_flags = ${env:esp32s3dev_16MB_opi.build_flags}
      -D UM_AUDIOREACTIVE_ENABLE -D SR_DMTYPE=1 -D SR_AGC=1
      -D I2S_SDPIN=17 -D I2S_WSPIN=16 -D I2S_CKPIN=15

@@ -3,7 +3,8 @@ Beer tower base ("Trefoil Pedestal") - parametric FreeCAD macro.
 
 Builds every printable part of a rotating, LED-lit base for a 3.5 L beer tower:
   - foot    : trefoil foot with goat-head inlays, ballast pockets, column seat and LED post
-  - plate   : glass plate in the lobe gap under the tap, bolted into a recess under the foot
+  - plate   : glass plate in the lobe gap under the tap, bolted into a recess under the foot; a personal pad
+              (beer_tower_pad.scad) lies under the glass, over an RFID reader in a pocket underneath
   - column  : twisted, fluted hourglass column (printed upside down)
   - halo    : translucent white ring hiding the bearing gap; lit by an LED strip inside it facing out through a thin skin,
               holds the fixed detent magnets and the three hall switches that tell the ESP32 which glass position the tap is at
@@ -204,6 +205,34 @@ GLASS_PLATE_TONGUE_W = 36.0     # leaves ~3 mm walls to the lobe ballast pockets
 GLASS_PLATE_BOLT_R = 63.0
 GLASS_PLATE_BOLT_SPREAD = 22.0  # distance between the two bolts, across the tongue
 GLASS_PLATE_CBORE_DEPTH = 3.5   # M5 button heads sit flush underneath
+
+# Personal glass pads: everyone has their own printed pad (beer_tower_pad.scad) with a 25 mm NTAG213/215 sticker in
+# its underside. It lies in a pocket that carries the glass recess footprint straight down GLASS_PAD_T, so the glass
+# stands on the pad at the old height (GLASS_Z and RAISE don't change). A reader board in a pocket under each plate
+# reads the sticker through the plastic, so the ESP32 knows whose glass is being filled.
+GLASS_PAD = True
+GLASS_PAD_T = 1.6               # pad thickness (8 layers at 0.2). Not PAD_T: that's the tap sensor pad.
+GLASS_PAD_NOTCH_D = 17.0        # finger notch in the recess wall on the outer side (away from the tower), down to the
+GLASS_PAD_NOTCH_OUT = 2.0       # pad pocket floor, its centre this far outside the recess edge, so a fingertip gets
+                                # under the pad edge to lift it out
+RFID_BOARD_L = 37.0             # "RC522 mini" SPI reader board, 37 x 25 (listing): MFRC522 and parts on top, antenna coil
+RFID_BOARD_W = 25.0             # on the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
+RFID_BOARD_T = 1.2              # down toward the cork, long side radial, header end toward the tower. VERIFY on the board.
+RFID_CLEARANCE = 0.5            # per side round the board
+RFID_POCKET_DEPTH = 3.0         # PCB 1.2 + parts. VERIFY on the real board. The cork sheet closes the pocket.
+RFID_SKIN_MIN = 1.2             # plastic left between the reader pocket and the pad pocket floor (1.4 with the values here)
+RFID_GROOVE_W = 7.0             # lead groove in the plate underside from the pocket in along the centreline: 6 thin wires,
+RFID_GROOVE_DEPTH = 2.5         # three by two
+RFID_HOLE_D = 6.0               # lead hole up through the tongue and the foot above it, opening on the seat floor inside
+RFID_HOLE_R = 59.0              # the column. 58 left 1 mm of plate round the tongue end (r 54); 59 leaves 2
+RFID_PAD_D = 61.7               # stand-ins only: the printed pad (pad_d in beer_tower_pad.scad) and its sticker
+RFID_TAG_D = 25.0
+RFID_PLUG_L = 12.0              # wiring only: each reader lead ends in a 2x3 plug (2.54 pitch) lying on the seat floor,
+RFID_PLUG_R = {0: 54.0, 1: 54.0, 2: 42.0}   # axis radial, its outer end this far out (by GLASS_PLATE_GAPS entry)
+RFID_LEAD_VIA = {2: (-4.5, 1.4)}  # wiring only: the lead from the plate at 300 deg turns this many degrees off the
+                                  # centreline to pass between two load cells at r 45 (by the fixed end of the cell at
+                                  # 255, clear of the free, weighed end of the one at 337.5), lifted this much over the
+                                  # 255 cell's own lead, and its plug lies inside the gap on that line
 
 # Column
 COLUMN_R_END = 146.5 / 2.0      # kept at the first shell guess: the switch lead hole needs this room (shell is 141-144.5)
@@ -439,6 +468,9 @@ SLIP_SOCKET_RO = SLIP_SOCKET_RI + SLIP_SOCKET_WALL
 SLIP_SOCKET_TOP = SLIP_TIP_Z + SLIP_ROTOR_L - 0.5
 assert SLIP_TIP_Z - 1.0 > Z_POST_TOP + LED_RING_H, "slip ring too long for the gap above the post cap"
 GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
+Z_PAD_FLOOR = GLASS_PLATE_T - GLASS_RECESS_DEPTH - GLASS_PAD_T if GLASS_PAD else None   # pad pocket floor
+if GLASS_PAD:
+    assert Z_PAD_FLOOR - RFID_POCKET_DEPTH >= RFID_SKIN_MIN, "too little plastic between the reader and the pad"
 assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 assert SENSOR_Z - max(MAGNET_D, ARM_H) / 2.0 > TAP_HOUSING_H + 1.0, "magnet or sensor arm down in the lever housing"
 
@@ -1151,13 +1183,16 @@ def make_foot():
     plate_recess = [rotated(glass_plate_tongue(GLASS_PLATE_GAP), GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS]
     plate_inserts = [rotated(cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, x, y, GLASS_PLATE_T), GAP_ANGLES[i])
                      for i in GLASS_PLATE_GAPS for x, y in glass_plate_bolts()]
+    # reader leads: on up from the plate's lead hole through the foot to the seat floor inside the column
+    rfid_holes = [rotated(rfid_lead_hole(0.0, FOOT_H + 1.0), GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS] if GLASS_PAD else []
 
     pedestals = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
                           FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES] if SCALE else []
     body = cut_all(rounded, seat + ballast_pockets() + bolts + cbores + foot_inlays()
                    + plate_recess + plate_inserts)
     body = body.fuse(make_post())
-    return cut_all(body.fuse(pedestals), cell_cuts) if pedestals else body
+    body = cut_all(body.fuse(pedestals), cell_cuts) if pedestals else body
+    return cut_all(body, rfid_holes)
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1174,12 +1209,106 @@ def glass_plate_bolts():
     return [(GLASS_PLATE_BOLT_R, s * GLASS_PLATE_BOLT_SPREAD / 2.0) for s in (-1, 1)]
 
 
+def recess_r():
+    return (GLASS_FOOT_D + GLASS_RECESS_CLEARANCE) / 2.0
+
+
+def rfid_pocket_x():
+    """
+    Inner (header) and outer end of the reader pocket, along the plate centreline.
+    """
+    half = RFID_BOARD_L / 2.0 + RFID_CLEARANCE
+    return spout_x() - half, spout_x() + half
+
+
+def rfid_lead_hole(z0, z1):
+    return cyl(RFID_HOLE_D / 2.0, z1 - z0, RFID_HOLE_R, 0, z0)
+
+
+def glass_pad_checks():
+    """
+    Number checks for the pad pocket, notch, reader pocket, lead groove and lead hole (plate frame: centreline
+    along +X). Returns the clearances, for the summary.
+    """
+    notch_x = spout_x() + recess_r() + GLASS_PAD_NOTCH_OUT
+    x_in, x_out = rfid_pocket_x()
+    half_w = RFID_BOARD_W / 2.0 + RFID_CLEARANCE
+    hole = RFID_HOLE_D / 2.0
+    c = {
+        "skin": Z_PAD_FLOOR - RFID_POCKET_DEPTH,
+        "notch to plate edge": GLASS_PLATE_R_OUT - notch_x - GLASS_PAD_NOTCH_D / 2.0,
+        "reader pocket inside pad pocket": recess_r() - math.hypot(x_out - spout_x(), half_w),
+        "groove to plate cbores": GLASS_PLATE_BOLT_SPREAD / 2.0 - BOLT_CBORE_D / 2.0 - RFID_GROOVE_W / 2.0,
+        "hole to tongue end": RFID_HOLE_R - hole - GLASS_PLATE_R_IN,
+        "hole to hub ballast": RFID_HOLE_R - hole - HUB_POCKET_RO,
+        "hole to plate inserts": math.hypot(GLASS_PLATE_BOLT_R - RFID_HOLE_R, GLASS_PLATE_BOLT_SPREAD / 2.0)
+                                 - INSERT_M5_D / 2.0 - hole,
+        "hole to plate cbores": math.hypot(GLASS_PLATE_BOLT_R - RFID_HOLE_R, GLASS_PLATE_BOLT_SPREAD / 2.0)
+                                - BOLT_CBORE_D / 2.0 - hole,
+        "hole to column bore": bore_radius(Z_COL_BOT) - RFID_HOLE_R - hole,
+    }
+    assert notch_x - GLASS_PAD_NOTCH_D / 2.0 < recess_r() + spout_x() - 1.0, "finger notch doesn't reach the pad"
+    assert c["notch to plate edge"] >= 5.0, "finger notch too close to the plate edge"
+    assert c["reader pocket inside pad pocket"] > 1.0, "reader pocket sticks out past the pad pocket"
+    assert c["groove to plate cbores"] >= 1.0, "lead groove runs into the plate bolt counterbores"
+    assert c["hole to tongue end"] >= 2.0, "lead hole too close to the tongue end"
+    assert c["hole to hub ballast"] >= 3.0, "lead hole runs into the hub ballast pocket"
+    assert c["hole to plate inserts"] >= 2.0 and c["hole to plate cbores"] >= 2.0, "lead hole runs into the plate bolts"
+    assert c["hole to column bore"] >= 2.0, "lead hole doesn't open inside the column"
+    assert x_in > RFID_HOLE_R, "reader pocket reaches the lead hole"
+    return c
+
+
+def rfid_hole_clearances():
+    """
+    Smallest gap from each lead hole (and 10 mm of lead standing up out of it) to the things in and on the foot
+    round it: ballast pockets, plate and column bolts, load cell screws, pedestals and cells, the column bosses and
+    the goat inlays. Asserts at least 1.5 mm and returns the smallest gap per item.
+    """
+    fixed = [cell_point(a, s) for a in LOAD_CELL_ANGLES for s in cell_hole_s()[0]] if SCALE else []
+    items = {
+        "ballast pockets": ballast_pockets(),
+        "plate inserts": [rotated(cyl(INSERT_M5_D / 2.0, INSERT_M5_DEPTH, x, y, GLASS_PLATE_T), GAP_ANGLES[i])
+                          for i in GLASS_PLATE_GAPS for x, y in glass_plate_bolts()],
+        "column bolts": [cyl(BOLT_CBORE_D / 2.0, FOOT_H, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES],
+        "column bosses": column_bosses(),
+        "goat inlays": foot_inlays(),
+    }
+    if SCALE:
+        items["load cell screws"] = [cyl(BOLT_CBORE_D / 2.0, Z_CELL0, x, y, 0) for x, y in fixed]
+        items["pedestals"] = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
+                                       FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES]
+        items["load cells"] = load_cells()
+    holes = [rotated(rfid_lead_hole(GLASS_PLATE_T, FOOT_H + 10.0), GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS]
+    gaps = {name: min(h.distToShape(x)[0] for h in holes for x in shapes) for name, shapes in items.items()}
+    for name, gap in gaps.items():
+        assert gap >= 1.5, "reader lead hole too close to the {} ({:.1f} mm)".format(name, gap)
+    return gaps
+
+
+def glass_pad_cuts():
+    """
+    Pad pocket under the glass recess and the finger notch from the top; the reader pocket, its lead groove and
+    the lead hole from below. Plate frame (centreline along +X).
+    """
+    glass_pad_checks()
+    pocket = cyl(recess_r(), GLASS_PAD_T + GLASS_RECESS_DEPTH / 2.0, spout_x(), 0, Z_PAD_FLOOR)
+    notch = cyl(GLASS_PAD_NOTCH_D / 2.0, GLASS_PLATE_T, spout_x() + recess_r() + GLASS_PAD_NOTCH_OUT, 0, Z_PAD_FLOOR)
+    x_in, x_out = rfid_pocket_x()
+    half_w = RFID_BOARD_W / 2.0 + RFID_CLEARANCE
+    reader = Part.makeBox(x_out - x_in, 2.0 * half_w, RFID_POCKET_DEPTH + 1.0, Vec(x_in, -half_w, -1.0))
+    groove = Part.makeBox(x_in + 1.0 - RFID_HOLE_R, RFID_GROOVE_W, RFID_GROOVE_DEPTH + 1.0,
+                          Vec(RFID_HOLE_R, -RFID_GROOVE_W / 2.0, -1.0))
+    return [pocket, notch, reader, groove, rfid_lead_hole(-1.0, GLASS_PLATE_T + 1.0)]
+
+
 def make_glass_plate():
     """
     Rounded slab in the first lobe gap that the glass stands on. Its sides
     sweep into the neighbouring lobes in concave curves, so foot and plates
     read as one outline. Cut back to clear the foot except for the tongue
     that goes into the recess under it.
+    With GLASS_PAD, a personal pad lies in a pocket under the glass, over an RFID reader in a pocket underneath.
     All plates are identical, so one is exported; print one per entry in GLASS_PLATE_GAPS.
     """
     c = GLASS_PLATE_CORNER
@@ -1195,12 +1324,12 @@ def make_glass_plate():
     pieces = outline.extrude(Vec(0, 0, GLASS_PLATE_T)).cut(keepout.cut(glass_plate_tongue(0.0))).Solids
     # the blend also fills the other lobe gaps; keep only the piece under this spout
     plate = [p for p in pieces if p.isInside(Vec(spout_x(), 0, GLASS_PLATE_T / 2.0), 0.01, True)][0]
-    recess_r = (GLASS_FOOT_D + GLASS_RECESS_CLEARANCE) / 2.0
-    recess = Part.makeCone(recess_r, recess_r + 1.0, GLASS_RECESS_DEPTH,
+    recess = Part.makeCone(recess_r(), recess_r() + 1.0, GLASS_RECESS_DEPTH,
                            Vec(spout_x(), 0, GLASS_PLATE_T - GLASS_RECESS_DEPTH))
     bolts = [cyl(BOLT_CLEAR_D / 2.0, GLASS_PLATE_T, x, y, 0) for x, y in glass_plate_bolts()]
     cbores = [cyl(BOLT_CBORE_D / 2.0, GLASS_PLATE_CBORE_DEPTH, x, y, 0) for x, y in glass_plate_bolts()]
-    return rotated(cut_all(plate, [recess] + bolts + cbores), GAP_ANGLES[0])
+    pad = glass_pad_cuts() if GLASS_PAD else []
+    return rotated(cut_all(plate, [recess] + bolts + cbores + pad), GAP_ANGLES[0])
 
 
 # ----------------------------------------------------------------------------------------------
@@ -1906,6 +2035,27 @@ def make_hardware():
         [rotated(plate, GAP_ANGLES[i] - GAP_ANGLES[0]).common(slab) for i in GLASS_PLATE_GAPS]))
         .translate(Vec(0, 0, -2.0)), (0.73, 0.54, 0.33))
 
+    # RFID readers in the pockets under the plates, antenna side up against the pocket ceiling, MFRC522, crystal and
+    # header pads (at the inner end) hanging down; the personal pads in their pockets, each with its NTAG sticker
+    # in the underside (part sizes and places on the board a guess)
+    if GLASS_PAD:
+        x_in, _ = rfid_pocket_x()
+        x0 = spout_x() - RFID_BOARD_L / 2.0
+        z_pcb = RFID_POCKET_DEPTH - RFID_BOARD_T
+        board = Part.makeBox(RFID_BOARD_L, RFID_BOARD_W, RFID_BOARD_T, Vec(x0, -RFID_BOARD_W / 2.0, z_pcb))
+        parts = fuse_all([Part.makeBox(5.0, 5.0, 0.9, Vec(spout_x() - 2.5, -2.5, z_pcb - 0.9)),           # MFRC522
+                          Part.makeBox(5.0, 3.2, 1.0, Vec(spout_x() + 6.0, -1.6, z_pcb - 1.0))]             # crystal
+                         + [Part.makeBox(1.6, 1.6, 0.1, Vec(x_in + RFID_CLEARANCE + 1.5 - 0.8, (k - 2.5) * 2.54 - 0.8,
+                                                            z_pcb - 0.1)) for k in range(6)])               # pads
+        pad = cyl(RFID_PAD_D / 2.0, GLASS_PAD_T, spout_x(), 0, Z_PAD_FLOOR).cut(
+            cyl(RFID_TAG_D / 2.0 + 0.5, 0.4, spout_x(), 0, Z_PAD_FLOOR))
+        tag = cyl(RFID_TAG_D / 2.0, 0.2, spout_x(), 0, Z_PAD_FLOOR + 0.2)
+        turns = [GAP_ANGLES[i] for i in GLASS_PLATE_GAPS]
+        add("rfid_boards", fuse_all([rotated(board, a) for a in turns]), (0.12, 0.24, 0.48))
+        add("rfid_parts", fuse_all([rotated(parts, a) for a in turns]), (0.72, 0.72, 0.72))
+        add("glass_pads", fuse_all([rotated(pad, a) for a in turns]), (0.13, 0.13, 0.14))
+        add("nfc_tags", fuse_all([rotated(tag, a) for a in turns]), (0.95, 0.95, 0.95))
+
     # tap sensor: SS49E in the arm tip, flat face toward the lever magnet, legs down into the wire channel
     face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
     pocket_r = face_r - HALL_SKIN - HALL_T
@@ -2054,6 +2204,49 @@ def arc_points(r, a0, a1, z0, z1, step=3.0):
         z = z0 + f * (z1 - z0)
         pts.append(pc(r(z) if callable(r) else r, a0 + f * (a1 - a0), z))
     return pts
+
+
+def rfid_lead(i):
+    """
+    The 6 wires of the reader lead from the plate in lobe gap i to its plug, and the plug. In the plate frame
+    (centreline along +X) three by two along the groove and up the hole, turned to the gap; then two by three across
+    the seat floor into a 2x3 plug lying on it, axis radial.
+    """
+    a = GAP_ANGLES[i]
+    d, pitch = WIRE_THIN_D, WIRE_THIN_D + 0.1
+    x_in, _ = rfid_pocket_x()
+    x_pad = x_in + RFID_CLEARANCE + 1.5
+    z_pad = RFID_POCKET_DEPTH - RFID_BOARD_T - d / 2.0
+    turn, lift = RFID_LEAD_VIA.get(i, (0.0, 0.0))
+    z_floor = FOOT_H - COLUMN_SEAT + 0.15 + lift
+    r_plug = RFID_PLUG_R.get(i, 54.0)
+    floor = [(RFID_HOLE_R - 4.0, a)] + ([(45.0, a + turn)] if turn else []) + [(r_plug + 2.5, a + turn)]
+    t = (-math.sin(math.radians(a + turn)), math.cos(math.radians(a + turn)))    # across the plug
+    x0, y0 = polar(r_plug, a + turn)
+    rx, ry = polar(1.0, a + turn)
+    plug = Part.makeBox(RFID_PLUG_L, 2 * 2.54, 3 * 2.54, Vec(-RFID_PLUG_L, -2.54, 0))
+    plug.rotate(Vec(0, 0, 0), Vec(0, 0, 1), a + turn)
+    plug.translate(Vec(x0, y0, z_floor))
+    lines = []
+    for k in range(6):
+        col, lay = k % 3 - 1, k // 3              # three side by side, two layers, in the groove and the hole
+        col2, lay3 = k % 2 - 0.5, k // 2          # two side by side, three layers, on the floor
+        z_g = d / 2.0 + lay * (RFID_GROOVE_DEPTH - d - 0.05)   # on the cork in the groove, under its ceiling
+        z_f = z_floor + d / 2.0 + lay3 * pitch
+        x_h = RFID_HOLE_R + (lay - 0.8) * pitch   # the upper layer ends up on the outside going up the hole
+        plate = [(x_pad, (k - 2.5) * 2.54, z_pad), (x_pad, (k - 2.5) * 2.54, d / 2.0),   # down off the pad, gathered
+                 (x_in + 0.7, col * pitch, d / 2.0), (x_in - 2.0, col * pitch, z_g),         # under the board, then
+                 (x_h, col * pitch, z_g), (x_h, col * pitch, z_f)]                           # stacked in the groove
+        line = [turned(p, a) for p in plate]
+        for j, (r, deg) in enumerate(floor):      # across the floor, beside the core line
+            nxt, prv = floor[min(j + 1, len(floor) - 1)], floor[max(j - 1, 0)]
+            (x1, y1), (x2, y2), (x, y) = polar(*prv), polar(*nxt), polar(r, deg)
+            ln = math.hypot(x2 - x1, y2 - y1)
+            line.append((x + col2 * pitch * (y2 - y1) / ln, y - col2 * pitch * (x2 - x1) / ln, z_f))
+        pin = (x0 + 0.65 * rx + col2 * 2.54 * t[0], y0 + 0.65 * ry + col2 * 2.54 * t[1], z_floor + 1.27 + lay3 * 2.54)
+        line.append(pin)
+        lines.append(line)
+    return lines, plug
 
 
 # Lolin S3 Pro pads used, as (edge, height above the board bottom): edge +1 is the one toward PORT_ANGLE (charger
@@ -2387,6 +2580,16 @@ def make_wiring():
             line += up_to_strip(a_to + strip_half, -1.0, f)
             run("logo_leds", [c], [line], WIRE_THIN_D)
 
+    # RFID readers: a 6-wire lead (3V3, GND, SCK, MOSI, MISO, SDA) from the header pads at each board's inner end, in
+    # along the plate's lead groove three by two, up the lead hole through the tongue and the foot, and in across the
+    # seat floor to a 6-pin plug, slack, clear of the floating column and of the load cells' free ends. The harness
+    # from the plugs to the ESP32 (one SPI bus, its own SDA line per reader) is not drawn.
+    if GLASS_PAD:
+        for n, i in enumerate(GLASS_PLATE_GAPS):
+            line_set, plug = rfid_lead(i)
+            extra.append(("plug_rfid_{}".format(n + 1), plug))
+            run("rfid", ["orange", "black", "blue", "blue", "blue", "yellow"], line_set, WIRE_THIN_D, 1.5)
+
     out = {}
     for name, colour, line, d, bend in runs:
         out.setdefault("wire_{}_{}".format(name, colour), []).append(wire_solid(line, d, bend))
@@ -2498,6 +2701,16 @@ def main():
         "Halo light: {} LEDs facing out, on edge in a slot r {:.1f}-{:.1f} mm, {:.1f} mm tall, {:.2f} mm outer skin, "
         "lead at {:.0f} deg.\n".format(HALO_LEDS, HALO_LED_SLOT_RI, HALO_LED_SLOT_RO, HALO_LED_SLOT_H,
                                      COLUMN_R_END - HALO_LED_SLOT_RO, HALO_LED_FEED_ANGLE))
+    if GLASS_PAD and GLASS_PLATE_GAPS:
+        c = glass_pad_checks()
+        gaps = rfid_hole_clearances()
+        App.Console.PrintMessage(
+            "Glass pads: {:.1f} mm pad in a {:.1f} mm pocket, {:.1f} mm skin over the reader, notch {:.1f} mm from the "
+            "plate edge. Reader lead hole at r {:.0f}: {:.1f} mm to the tongue end, {:.1f} to the hub ballast, {:.1f} to "
+            "the plate inserts, {:.1f} inside the column bore; in the foot {}.\n".format(
+                GLASS_PAD_T, 2.0 * recess_r(), c["skin"], c["notch to plate edge"], RFID_HOLE_R, c["hole to tongue end"],
+                c["hole to hub ballast"], c["hole to plate inserts"], c["hole to column bore"],
+                ", ".join("{} {:.1f}".format(n, g) for n, g in sorted(gaps.items(), key=lambda x: x[1]))))
     App.Console.PrintMessage(
         "Speaker seat {:.1f} mm from the axis, {:.1f} mm left behind the speaker to the post, {} grille holes.\n"
         .format(speaker_face_x() + SPEAKER_SEAT, speaker_face_x() - SPEAKER_DEPTH - POST_R, len(grille_holes(0.0))))

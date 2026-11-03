@@ -32,6 +32,10 @@
   button { cursor: pointer; }
   .hidden { display: none; }
   .err { color: #e66; }
+  .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+  input[type=color] { padding: 0; width: 40px; height: 34px; }
+  .pad { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .pad .who { min-width: 7em; }
 </style>
 </head>
 <body>
@@ -52,9 +56,18 @@
     <div class="grid" id="tonight"></div>
   </section>
 
+  <section id="peopleSection" class="hidden">
+    <h2>People tonight</h2>
+    <table><thead><tr><th>Who</th><th>Pours</th><th>Tonight</th><th>All time</th></tr></thead><tbody id="people"></tbody></table>
+    <h2>Pads</h2>
+    <p class="name" id="plates"></p>
+    <div id="padList"></div>
+    <p class="name">Put a new pad on a plate to name it. Colours show on the halo when the pad goes down.</p>
+  </section>
+
   <section>
     <h2>Last pours</h2>
-    <table><thead><tr><th>Time</th><th>Glass</th><th>ml</th><th>Seconds</th></tr></thead><tbody id="recent"></tbody></table>
+    <table><thead><tr><th>Time</th><th>Glass</th><th>Who</th><th>ml</th><th>Seconds</th></tr></thead><tbody id="recent"></tbody></table>
   </section>
 
   <section>
@@ -97,8 +110,8 @@ function showPours(d) {
 
   $('recent').innerHTML = d.recent.slice(0, 10).map(r => {
     const t = r.t ? new Date(r.t * 1000).toISOString().slice(11, 16) : '–';   // tower sends local time
-    return `<tr><td>${t}</td><td>${name(r.pos)}</td><td>${Math.round(r.ml)}${r.w ? ' ⚖' : ''}</td><td>${r.s}</td></tr>`;
-  }).join('') || '<tr><td colspan="4">No pours yet</td></tr>';
+    return `<tr><td>${t}</td><td>${name(r.pos)}</td><td>${esc(r.who || '')}</td><td>${Math.round(r.ml)}${r.w ? ' ⚖' : ''}</td><td>${r.s}</td></tr>`;
+  }).join('') || '<tr><td colspan="5">No pours yet</td></tr>';
 
   $('nightsHead').innerHTML = '<tr><th>Night</th>' + [1, 2, 3].map(p => `<th>${names[p]}</th>`).join('') + '<th>Total</th></tr>';
   const row = (label, pours, ml) => `<tr><td>${label}</td>` + [1, 2, 3].map(p => `<td>${pours[p]} · ${litres(ml[p])}</td>`).join('') +
@@ -106,6 +119,42 @@ function showPours(d) {
   $('nights').innerHTML = d.nights.map(x => row(x.night, x.pours, x.ml)).join('') + row('<b>All time</b>', d.total.pours, d.total.ml);
   $('flow').textContent = 'Flow when fully open: ' + d.flowRate + ' ml/s';
   $('status').textContent = d.pouring ? 'Pouring at ' + name(d.pos) : 'Tap at ' + name(d.pos);
+  tonight = d.tonight;
+}
+
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let tonight = '';
+let editing = false;   // don't redraw the pad list while someone is typing in it
+
+function showPads(d) {
+  $('peopleSection').classList.remove('hidden');
+  const night = p => p.night === tonight ? p : { nightPours: 0, nightMl: 0 };
+  const ranked = d.people.slice().sort((a, b) => night(b).nightMl - night(a).nightMl || b.ml - a.ml);
+  $('people').innerHTML = ranked.map(p =>
+    `<tr><td><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</td><td>${night(p).nightPours}</td>` +
+    `<td>${litres(night(p).nightMl)}</td><td>${p.pours} · ${litres(p.ml)}</td></tr>`).join('') ||
+    '<tr><td colspan="4">No pads have poured yet</td></tr>';
+
+  $('plates').textContent = 'On the plates: ' + [1, 2, 3].map(i =>
+    names[i] + ' ' + (!d.readers[i] ? '(no reader)' : d.plates[i] ? (d.plates[i].name || 'new pad') : '–')).join(', ');
+
+  if (editing) return;
+  const known = new Set(d.people.map(p => p.uid));
+  const fresh = [1, 2, 3].map(i => d.plates[i]).filter(p => p && !known.has(p.uid))
+    .map(p => ({ uid: p.uid, name: '', color: '#ffffff', fresh: true }));
+  $('padList').innerHTML = fresh.concat(d.people).map(p =>
+    `<form class="pad" data-uid="${p.uid}"><span class="who">${p.fresh ? 'New pad ' + p.uid.slice(-4) : esc(p.name)}</span>` +
+    `<input name="name" maxlength="16" placeholder="Name" value="${esc(p.name)}" style="width:9em">` +
+    `<input name="color" type="color" value="${p.color.toLowerCase()}"><button>Save</button>` +
+    (p.fresh ? '' : `<button type="button" data-forget>Forget</button>`) + `</form>`).join('');
+  for (const f of $('padList').querySelectorAll('form')) {
+    f.onfocusin = () => { editing = true; };
+    f.onsubmit = e => { e.preventDefault(); editing = false;
+      post({ action: 'save', uid: f.dataset.uid, name: f.name.value, color: f.color.value }, '/api/pads'); };
+    const forget = f.querySelector('[data-forget]');
+    if (forget) forget.onclick = () => { editing = false;
+      if (confirm('Forget this pad and its counts?')) post({ action: 'forget', uid: f.dataset.uid }, '/api/pads'); };
+  }
 }
 
 function showLevel(d) {
@@ -119,6 +168,7 @@ function showLevel(d) {
 const SECTIONS = [
   { url: '/api/pours', show: showPours },
   { url: '/api/level', show: showLevel, optional: true },
+  { url: '/api/pads', show: showPads, optional: true },
 ];
 
 async function refresh() {
@@ -135,8 +185,8 @@ async function refresh() {
   }
 }
 
-async function post(body) {
-  const r = await fetch('/api/pours', { method: 'POST', body: new URLSearchParams(body) });
+async function post(body, url = '/api/pours') {
+  const r = await fetch(url, { method: 'POST', body: new URLSearchParams(body) });
   const d = await r.json();
   if (!r.ok) { $('err').textContent = d.error === 'locked' ? 'Unlock the settings PIN in WLED first' : d.error; return; }
   setTimeout(refresh, 300);   // the tower applies it on its next loop

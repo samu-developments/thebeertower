@@ -17,6 +17,11 @@ Made by `beer_tower_base.FCMacro`. Only one STL is exported: **print it three ti
 - **Looks like part of the foot.** Its sides sweep into the neighbouring lobes in concave curves
   (`GLASS_PLATE_BLEND`), so foot and plates read as one outline.
 
+- **Takes a personal pad.** Under the glass recess the pocket goes 1.6 mm deeper (`GLASS_PAD_T`) for a
+  [glass pad](17-glass-pads.md) with an NFC tag, so the glass stands at the same height. A Ø17 finger notch on the
+  outer side lets you lift the pad out. Underneath, a 38 × 26 × 3 mm pocket holds the RFID reader 1.4 mm under the
+  pad, and a groove takes its lead to a Ø6 hole through the tongue at r 59. `GLASS_PAD = False` leaves all of this out.
+
 ## Mounting
 
 8 mm thick (`GLASS_PLATE_T`) so it doesn't flex when the base leans on it. A 36 mm wide tongue slides into a recess

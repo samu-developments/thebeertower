@@ -18,6 +18,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 |---|---|---|---|
 | `foot_body` + `foot_inlay` | green + white | 1 | Flat side down, thick bridges on. See [foot](01-foot.md). |
 | `glass_plate` | green | 3 | The same STL three times. |
+| Glass pads | any 2-3 colours | 1 per person | From `beer_tower_pad.scad`, one STL per colour. See [glass pads](17-glass-pads.md). |
 | `column_body` | green | 1 | Upside down, top plate on the bed. |
 | `halo_ring` | translucent white | 1 | 100% infill, so no infill pattern shows when lit. |
 | `cup_body` + `cup_inlay` + `cup_glow` | green + white + clear | 1 | Floor on the bed. |
@@ -68,6 +69,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Beer level: 3× TAL220B-type 5 kg bar load cells and an HX711 board. See [beer level](13-beer-level.md).
 - Pour stats: 3× A3144 hall switches (bare TO-92S, not KY-003 modules), thin 5-core wire and a 5-pin plug and
   socket. See [pour stats](14-pour-stats.md).
+- Glass pads: 3× RC522 mini RFID readers (37 × 25 mm, SPI), a 25 mm NTAG213 sticker per person, thin 6-core wire
+  and three 6-pin plugs and sockets. See [glass pads](17-glass-pads.md).
 - Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
   leads. See [sound](11-sound.md).
@@ -250,9 +253,13 @@ microphone, which sit in the column wall. In the picture the column is cut away 
 
 With the base still upside down:
 
+0. If you're fitting the [glass pads](17-glass-pads.md): solder a 6-core lead to each RFID reader (bridge RST to
+   3.3V), press the board into the pocket under the plate, antenna side in, lay the lead in the groove and feed it up
+   through the hole in the tongue. A dab of hot glue at the corners holds the board.
 1. Drop each glass plate's tongue into its recess, recess side of the plate (glass side) facing the table, i.e. down
    in this position.
-2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores.
+2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores. With the pads, the
+   reader lead goes on up through the hole in the foot into the column; plug it in at the post, leaving it slack.
 3. Fill the ballast pockets with lead shot, level with the rim. That's about 230 cm³, or 1.5 kg. A few drops of
    superglue or a thin coat of epoxy on top stops it rattling.
 4. Cut the cork sheet to the outline of foot and plates (trace round them) and stick it on. It closes the pockets and

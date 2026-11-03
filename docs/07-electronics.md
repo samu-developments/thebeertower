@@ -84,7 +84,9 @@ ESP32 GPIO4 → 330 Ω → halo strip DIN → halo DOUT → slip ring → ring D
 three circuits of the slip ring. Amp: 5 V and GND from the same rail, ESP32 GPIO5/6/7 → BCLK/LRC/DIN, speaker on its
 screw terminal. Microphone: 3V3 and GND (L/R to GND too), GPIO15/16/17 → SCK/WS/SD. Load cells: all three in
 parallel to the HX711, which takes 3V3 and GND, DT → GPIO39, SCK → GPIO40. Glass position switches: 5 V and GND to
-all three, outputs to GPIO1, GPIO2 and GPIO8 (the ESP32's own pull-ups, no resistors).
+all three, outputs to GPIO1, GPIO2 and GPIO8 (the ESP32's own pull-ups, no resistors). Glass pad readers (one RC522
+mini under each plate): 3V3 and GND, SCK/MOSI/MISO → GPIO12/11/13 shared, SDA → GPIO9, 10 and 14, RST bridged to
+3.3V on each board. They add about 0.1 A on 3V3. See [glass pads](17-glass-pads.md).
 
 Logo LEDs: the ring's DOUT, 5V and GND pads → the three logo strips in a chain, all inside the cup. See below.
 

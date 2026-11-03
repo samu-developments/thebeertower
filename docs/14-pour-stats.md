@@ -116,5 +116,8 @@ the tower to each glass and name them to match.
 
 Wiring is in [assembly](08-assembly.md#3-wiring) and parts in the [buy list](aliexpress-parts.md#pour-stats).
 
+To count pours per person as well, add the [glass pads](17-glass-pads.md): an RFID reader under each plate reads
+the pad under the glass, and the page gets a "People tonight" table and a list of pads to name.
+
 Not built or tried yet: the firmware hasn't been compiled (building WLED was blocked in the session that wrote it),
 and the switch distance and the Lolin S3 Pro's GPIO8 on its header should be checked on the real parts.

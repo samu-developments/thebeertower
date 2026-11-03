@@ -75,6 +75,18 @@ what to search for and what to check. All well under 50 NOK, so take the best-ra
 | Magnet | The marker in the cup that the switches see. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20; the base now uses 7, plus 1 on the tap lever). |
 | 5-core wire and plug | Switch lead down the column to the ESP32, with a plug so the column can come off. | ~1 m, 1 pair | Reuse thin wire and a 5-pin Dupont or JST pair, like the microphone's | |
 
+## Glass pads
+
+For the [glass pads](17-glass-pads.md) (pours per person). **Not live-checked:** AliExpress still can't be opened
+from the cloud sessions, so these are search terms, what to check and listings elsewhere that show the right part.
+All well under 50 NOK, so take the best-rated listing.
+
+| Part | Why you need it | Need | Search for | What to check | Leads |
+|---|---|---|---|---|---|
+| RFID reader | One under each glass plate reads the pad under the glass, so the pour is booked to that person. | 3 (buy 4, one spare) | "RC522 mini RFID module" or "MFRC522 mini 13.56MHz SPI" (HW-868) | The small one, about **37 × 25 mm**, not the 60 × 40 mm blue board (too long for the plate). **SPI** with 8 pads (SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3.3V), not the I2C-only mini version. 3.3 V. Antenna on one side, chip and parts on the other. Measure the board and the height of its parts when it comes and set `RFID_BOARD_*` and `RFID_POCKET_DEPTH`. Usually 10-25 NOK each. | [RC522 mini, 37 × 25 mm](https://scccltd.com/en-tw/products/rc522-mini-rfid-nfc-reader-writer-module), [MFRC522 mini SPI (HW-868)](https://makerselectronics.com/product/rfid-mini-module-13-56mhz-read-write-card-chip-mf-rc522-hw-868/) |
+| NFC stickers | The tag in each pad. Only its ID is read, so any NTAG works. | 1 per person (buy 20-50) | "NTAG213 sticker 25mm round" (NTAG215 is fine too) | **25 mm round**, thin paper or PET sticker (wet inlay) under 0.4 mm. Not the "anti-metal" ones, which are thick. Usually 15-40 NOK for 20-50. | [NTAG213 25 mm wet inlay](https://makerselectronics.com/product/nfc-round-wet-inlay-sticker-13-56-mhz-ntag213-25mm-5-pcs) |
+| 6-core wire and plugs | Reader leads from each plate into the column, with a plug so plates and column can come off. | ~1.5 m, 3 pairs | Reuse the thin wire from the wire kit and 6-pin Dupont or JST plugs, like the other leads | Flexible, 26-28 AWG. | |
+
 ## Sound
 
 For the [speaker](11-sound.md) and the [microphone](12-music.md). **Not live-checked yet:** AliExpress can't be opened from this session, so these are
@@ -169,6 +181,7 @@ Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-
 [tap sensor](#tap-sensor), [pour stats](#pour-stats) and [sound](#sound) parts aren't in this total yet, since their
 listings haven't been checked live; they add roughly 40-80 NOK, 5-15 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK, the [halo light](#halo-light) about 20-50 NOK,
 and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK. The
+[glass pads](#glass-pads) add about 60-140 NOK (4 readers and a pack of stickers). The
 [goat cam](#goat-cam) adds about 350-400 NOK.
 
 ## Integrated options

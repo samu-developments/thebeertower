@@ -38,10 +38,18 @@
  * to the same hour next day (needs WLED's time, NTP). Saved to /pours.json after each pour.
  * GET /api/pours returns it all as JSON; POST /api/pours with action=reset or
  * action=calibrate&ml=<measured> changes it. The page /stats.htm (firmware/web) shows it.
+ * With the glass_pads usermod built in, each pour is also booked to the person whose RFID pad
+ * is on that glass plate, and the recent pours carry their name ("who").
  */
 
 // Defined by the beer level usermod, if it is built in: beer left in ml, NAN while unknown.
 extern "C" float beerLevelMl() __attribute__((weak));
+// Defined by the glass pads usermod, if it is built in: books each pour to the person whose pad
+// (RFID) is on that glass plate. padPourCounted returns their name, or nullptr without a pad.
+extern "C" void padPourStarted(uint8_t pos) __attribute__((weak));
+extern "C" const char* padPourCounted(float ml, uint32_t t, uint32_t night) __attribute__((weak));
+extern "C" void padPourAdjust(float deltaMl) __attribute__((weak));
+extern "C" void padStatsReset() __attribute__((weak));
 
 namespace TapSound {
 
@@ -223,7 +231,7 @@ namespace PourStats {
   const char* FILE_NAME = "/pours.json";
 
   struct Night { uint32_t date; uint16_t pours[POSITIONS]; float ml[POSITIONS]; };
-  struct Pour { uint32_t t; uint8_t pos; float ml; float secs; bool weighed; };
+  struct Pour { uint32_t t; uint8_t pos; float ml; float secs; bool weighed; char who[17]; };   // who: pad owner, "" = none
 
   uint32_t totalPours[POSITIONS] = {};
   float totalMl[POSITIONS] = {};
@@ -297,6 +305,7 @@ namespace PourStats {
       o["ml"] = roundf(recent[n].ml);
       o["s"] = roundf(recent[n].secs * 10.0f) / 10.0f;
       o["w"] = recent[n].weighed;
+      if (recent[n].who[0]) o["who"] = recent[n].who;
     }
   }
 
@@ -317,8 +326,9 @@ namespace PourStats {
     }
     for (JsonObject o : root["recent"].as<JsonArray>()) {
       if (recentCount >= RECENT) break;
-      recent[recentCount++] = { uint32_t(o["t"] | 0UL), uint8_t(o["pos"] | 0), float(o["ml"] | 0.0f),
-                                float(o["s"] | 0.0f), bool(o["w"] | false) };
+      Pour& p = recent[recentCount++] = { uint32_t(o["t"] | 0UL), uint8_t(o["pos"] | 0), float(o["ml"] | 0.0f),
+                                          float(o["s"] | 0.0f), bool(o["w"] | false), "" };
+      strlcpy(p.who, o["who"] | "", sizeof(p.who));
     }
   }
 
@@ -437,8 +447,11 @@ class TapPourUsermod : public Usermod {
         }
       }
       if (!stats || ml < minPourMl) return;
-      PourStats::add({ PourStats::timeKnown() ? uint32_t(localTime) : 0, pourPos, ml,
-                       (pourEnd - pourStart) / 1000.0f, weighed }, nightStart);
+      PourStats::Pour p = { PourStats::timeKnown() ? uint32_t(localTime) : 0, pourPos, ml,
+                            (pourEnd - pourStart) / 1000.0f, weighed, "" };
+      const char* who = padPourCounted ? padPourCounted(ml, p.t, PourStats::nightOf(p.t, nightStart)) : nullptr;
+      if (who) strlcpy(p.who, who, sizeof(p.who));
+      PourStats::add(p, nightStart);
       PourStats::save();
     }
 
@@ -511,6 +524,7 @@ class TapPourUsermod : public Usermod {
       PourStats::totalMl[pos] += measured - p.ml;
       if (PourStats::nightCount && PourStats::nights[0].date == PourStats::nightOf(p.t, nightStart))
         PourStats::nights[0].ml[pos] += measured - p.ml;
+      if (p.who[0] && padPourAdjust) padPourAdjust(measured - p.ml);
       p.ml = measured;
       PourStats::save();
       configNeedsWrite = true;       // keep the new flowRate
@@ -523,6 +537,7 @@ class TapPourUsermod : public Usermod {
       pourMl = 0.0f;
       pourStart = millis();
       levelAtStart = levelNow();
+      if (padPourStarted) padPourStarted(pourPos);
       pouring = true;
       presetBefore = currentPreset;
       if (pourPreset) applyPreset(pourPreset, CALL_MODE_BUTTON_PRESET);
@@ -592,7 +607,7 @@ class TapPourUsermod : public Usermod {
       lastRead = millis();
       readPosition();
       if (pourPending && millis() - pourEnd - closeDelay >= (beerLevelMl ? weighDelay : 0UL)) finishPour();
-      if (postAction == 1) { PourStats::clear(); PourStats::save(); }
+      if (postAction == 1) { PourStats::clear(); PourStats::save(); if (padStatsReset) padStatsReset(); }
       if (postAction == 2) calibrate(postMl);
       postAction = 0;
       if (pin < 0) return;

@@ -6,7 +6,8 @@ Pulling the lever also plays a sound from a small speaker in the column. The thr
 glow: a few LEDs sit in a light box behind each one, on the same data line as the uplight. The clear halo ring round
 the bearing glows too, from a narrow strip inside it. Load cells under the
 column weigh the tower, so the halo shows how much beer is left after each pour and warns when it's nearly empty.
-Every pour is counted per glass and per night on a stats page served by the tower.
+Every pour is counted per glass and per night on a stats page served by the tower, and per person: everyone has
+their own printed pad with an NFC tag that goes under their glass, read by a reader under each glass plate.
 Everything is parametric FreeCAD macros, printed in PETG on a Bambu P2S.
 
 The base lifts the tower 156 mm so the spout clears a 155 mm glass by 10 mm. That is too low to tilt the glass 45°
@@ -22,6 +23,7 @@ From the table up:
 |---|---|---|---|
 | 1 | [Foot](docs/01-foot.md) | 240 mm trefoil with ballast pockets | `foot_body` + `foot_inlay` |
 | 2 | [Glass plates](docs/02-glass-plates.md) | One per tap position: glass recess, and the stability edge under the tap | `glass_plate` ×3 |
+| 2b | [Glass pads](docs/17-glass-pads.md) | Personal pad with an NFC tag, name and goat, under the glass; RFID reader in each plate | `beer_tower_pad.scad` (OpenSCAD, one STL per colour) |
 | 3 | [Column](docs/03-column.md) | Twisted, fluted hourglass that carries the bearing | `column_body` (upside down) |
 | 4 | [Halo ring and bearing](docs/04-halo-and-bearing.md) | Turntable bearing, glowing ring and magnetic detents | `halo_ring`, `bearing_test_column` + `bearing_test_cup` |
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with the uplight LED ring in its floor and glowing CAPRA logos | `cup_body` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
@@ -33,7 +35,8 @@ Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED us
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)
 (microphone so the light follows music), [beer level](docs/13-beer-level.md) (load cells, fuel gauge on the
 halo, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the halo know which glass is under the
-tap; pours, litres and nights at `http://<tower>/stats.htm`), [mood camera](docs/15-mood-camera.md) (plan, head and cover modelled: a
+tap; pours, litres and nights at `http://<tower>/stats.htm`), [glass pads](docs/17-glass-pads.md) (pours per person:
+RFID pads under the glasses, `glass_pads` usermod, `/api/pads`), [mood camera](docs/15-mood-camera.md) (plan, head and cover modelled: a
 fisheye camera in the top cover shows the room 360° on the stats page, with the noise level as a mood score), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 

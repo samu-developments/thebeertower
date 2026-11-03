@@ -1,0 +1,5 @@
+{
+  "name": "glass_pads",
+  "build": { "libArchive": false },
+  "dependencies": { "miguelbalboa/MFRC522": "^1.4.11" }
+}
