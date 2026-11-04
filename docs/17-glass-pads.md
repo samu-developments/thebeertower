@@ -107,7 +107,7 @@ Each reader has 8 pads. Wire 6 of them and bridge one:
 | RST | Bridge to 3.3V on the board itself |
 | IRQ | Not used |
 
-Use thin, flexible wire (6-core 28 AWG or a ribbon) and a 6-pin plug just inside the column next to each hole, so the
+Use thin, flexible wire (28 AWG silicone or a ribbon, not the 22 AWG kit wire) and a 6-pin JST SH plug pair just inside the column next to each hole, so the
 plates and column can come off. The lead from the 300° plate squeezes through a 5.7 mm gap between two load cells,
 so keep that one thin and flat. Leave the leads slack where they cross from the foot to the post, because the
 column floats on the load cells and nothing may pull on it. Each reader draws about 30 mA from 3V3.

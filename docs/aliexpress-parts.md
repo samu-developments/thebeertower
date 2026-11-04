@@ -85,7 +85,9 @@ All well under 50 NOK, so take the best-rated listing.
 |---|---|---|---|---|---|
 | RFID reader | One under each glass plate reads the pad under the glass, so the pour is booked to that person. | 3 (buy 4, one spare) | "RC522 mini RFID module" or "MFRC522 mini 13.56MHz SPI" (HW-868) | The small one, about **37 × 25 mm**, not the 60 × 40 mm blue board (too long for the plate). **SPI** with 8 pads (SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3.3V), not the I2C-only mini version. 3.3 V. Antenna on one side, chip and parts on the other. Measure the board and the height of its parts when it comes and set `RFID_BOARD_*` and `RFID_POCKET_DEPTH`. Usually 10-25 NOK each. | [RC522 mini, 37 × 25 mm](https://scccltd.com/en-tw/products/rc522-mini-rfid-nfc-reader-writer-module), [MFRC522 mini SPI (HW-868)](https://makerselectronics.com/product/rfid-mini-module-13-56mhz-read-write-card-chip-mf-rc522-hw-868/) |
 | NFC stickers | The tag in each pad. Only its ID is read, so any NTAG works. | 1 per person (buy 20-50) | "NTAG213 sticker 25mm round" (NTAG215 is fine too) | **25 mm round**, thin paper or PET sticker (wet inlay) under 0.4 mm. Not the "anti-metal" ones, which are thick. Usually 15-40 NOK for 20-50. | [NTAG213 25 mm wet inlay](https://makerselectronics.com/product/nfc-round-wet-inlay-sticker-13-56-mhz-ntag213-25mm-5-pcs) |
-| 6-core wire and plugs | Reader leads from each plate into the column, with a plug so plates and column can come off. | ~1.5 m, 3 pairs | Reuse the thin wire from the wire kit and 6-pin Dupont or JST plugs, like the other leads | Flexible, 26-28 AWG. | |
+| 6-pin plug pairs | Reader leads (3) and the slip ring (1) unplug inside the column, so plates, column and cup can come off. | 4 pairs (buy 10) | "JST SH 1.0 6 pin male female pair cable" | **Matched male + female pigtails**, JST SH 1.0 mm pitch, 28 AWG. Two female plugs can't mate, and SH pitch doesn't fit perfboard, so buy pairs. Already owned: 5 single **female** SH 6-pin pigtails (28 AWG, 10 cm); they mate with the male halves of a pair from the same SH series. Usually 20-45 NOK for 10 pairs. | |
+| Thin wire | Extends the reader leads from the plate pocket to the plug inside the column (~50 cm each). The 22 AWG kit wire is too thick: 6 of them don't fit the 2.5 mm groove under the plate or the 5.7 mm gap between two load cells. | ~10 m total | "28AWG silicone wire" (or 26 AWG), several colours | Soft silicone, 26-28 AWG, about 1.0-1.2 mm outside. A 6-colour or 10-colour kit keeps the 6 cores readable. A 6-wire flat ribbon works too. Usually 25-50 NOK. | |
+| 3-pin plugs | Already owned: JST SM 3-pin male/female pairs. Use them for the tap sensor plug at the cup rim and the uplight ring lead. Too big and too few pins for the readers. | | | | |
 
 ## Sound
 
@@ -181,7 +183,7 @@ Spares (a second charger and magnet pack, and another M5×12 pack) add about 50-
 [tap sensor](#tap-sensor), [pour stats](#pour-stats) and [sound](#sound) parts aren't in this total yet, since their
 listings haven't been checked live; they add roughly 40-80 NOK, 5-15 NOK and 30-60 NOK. The [glowing logos](#glowing-logos) add about 30-60 NOK, the [halo light](#halo-light) about 20-50 NOK,
 and the [beer level](#beer-level) parts (3-4 load cells, an HX711 and a second M5×12 pack) roughly 60-120 NOK. The
-[glass pads](#glass-pads) add about 60-140 NOK (4 readers and a pack of stickers). The
+[glass pads](#glass-pads) add about 100-230 NOK (4 readers, stickers, SH plug pairs and thin wire). The
 [goat cam](#goat-cam) adds about 350-400 NOK.
 
 ## Integrated options
