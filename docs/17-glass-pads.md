@@ -19,7 +19,7 @@ and in total, and the halo flashes your colour when your pad goes down.
   holds the glass.
 - **Lifting it out:** a Ø17 finger notch on the outer side of the recess goes down to the pocket floor. Push a
   fingertip into it, under the pad's chamfered edge, and tip the pad up. The pad is round, so it goes back in either way round.
-- **The reader** is an RC522 mini board (37 × 25 mm, 3.3 V, SPI) in a pocket in the plate's underside (38 × 26 × 3 mm), antenna side
+- **The reader** is an RC522 mini board (37.5 × 33 mm, 3.3 V, SPI) in a pocket in the plate's underside (38.5 × 34 × 3 mm), antenna side
   up, right under the pad. There is 1.4 mm of plastic between them, well inside the RC522's 2-3 cm range. The cork
   sheet closes the pocket.
 - **No slip ring:** the plates sit on the foot, which doesn't turn, so the readers' wires go straight to the ESP32.

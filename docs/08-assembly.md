@@ -69,7 +69,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Beer level: 3× TAL220B-type 5 kg bar load cells and an HX711 board. See [beer level](13-beer-level.md).
 - Pour stats: 3× A3144 hall switches (bare TO-92S, not KY-003 modules), thin 5-core wire and a 5-pin plug and
   socket. See [pour stats](14-pour-stats.md).
-- Glass pads: 3× RC522 mini RFID readers (37 × 25 mm, SPI), a 25 mm NTAG213 sticker per person, thin 6-core wire
+- Glass pads: 3× RC522 mini RFID readers (37.5 × 33 mm, SPI), a 25 mm NTAG213 sticker per person, thin 6-core wire
   and three 6-pin plugs and sockets. See [glass pads](17-glass-pads.md).
 - Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker

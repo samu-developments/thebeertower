@@ -215,8 +215,8 @@ GLASS_PAD_T = 1.6               # pad thickness (8 layers at 0.2). Not PAD_T: th
 GLASS_PAD_NOTCH_D = 17.0        # finger notch in the recess wall on the outer side (away from the tower), down to the
 GLASS_PAD_NOTCH_OUT = 2.0       # pad pocket floor, its centre this far outside the recess edge, so a fingertip gets
                                 # under the pad edge to lift it out
-RFID_BOARD_L = 37.0             # "RC522 mini" SPI reader board, 37 x 25 (listing): MFRC522 and parts on top, antenna coil
-RFID_BOARD_W = 25.0             # on the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
+RFID_BOARD_L = 37.5             # "RC522 mini" SPI reader board, 37.5 x 33 (listing bought 2026-11-04): MFRC522 and parts on top, antenna coil
+RFID_BOARD_W = 33.0             # on the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
 RFID_BOARD_T = 1.2              # down toward the cork, long side radial, header end toward the tower. VERIFY on the board.
 RFID_CLEARANCE = 0.5            # per side round the board
 RFID_POCKET_DEPTH = 3.0         # PCB 1.2 + parts. VERIFY on the real board. The cork sheet closes the pocket.
