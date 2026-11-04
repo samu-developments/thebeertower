@@ -11,20 +11,51 @@ cheapest. Price only counts above that. The first row of each part is the pick.
 order. The list price is in brackets, and the normal price falls somewhere between the two. "Stone's Store" is the
 name AliExpress gives some multi-seller listings, so the sold count is the total across sellers.
 
+## Bought
+
+Ordered on **2026-10-27**, all awaiting delivery. Paid is the order total (25 % VAT, and shipping where charged).
+Each part is also marked in its table below.
+
+| Part | Store | Variant | Qty | Paid | Note |
+|---|---|---|---|---|---|
+| Turntable bearing | AYX Garden Supplier | 4inch | 1 | 85,61 kr | Listed ≈Ø120 × Ø70, the macro assumes Ø100 × Ø50. Measure it and move the screw holes before printing. See [Bearing size](#bearing-size). |
+| M3×10 socket head | Hundred Years | M3×10, 50 pcs, black 12.9 steel | 1 | 32,31 kr | |
+| M5×12 button head | ScrewMax Supply | M5×12, 10 pcs | 2 | ≈40,70 kr | 16,29 kr each before VAT; no total in the order list. |
+| M3 and/or M5 inserts? | HUI JI Official | **not shown** | ? | 55,27 kr | The order list shows no item. HUI JI is the insert pick, so it's probably inserts: which sizes? |
+| Capacitor | CXE Store (ZLH Rubycon) | 16 V 1000 µF 10×16, 10 pcs | 1 | 46,59 kr | |
+| Wire | SKT Hardware | 22 AWG, 10 colours × 3 m | 1 | 80,15 kr | |
+| WS2812B strip | ANTVLED8 | 1 m, 60/m, black PCB, **IP67** | 1 | 50,36 kr | For the logos: take it out of the sleeve. **Doesn't fit the halo** (10 mm, slot is 5.5). |
+| Slip ring | Senring | SNM012, 6 wires, flange A | 1 | 123,95 kr | Measure flange, length and stub for `SLIP_*`. |
+| SS49E linear hall | TZT-Five-Star | 10 pcs | 1 | 20,25 kr | |
+| A3144 hall switch | GUXINWAY | 10 pcs | 1 | 22,64 kr | |
+| VHB tape | Happy Home Decor | 3M 4910, 15 mm × 3 m | 1 | 53,18 kr | |
+| Speaker | KY WIN ROBOT | Ø40, 4 Ω 3 W, 5 mm thick, 2 pcs | 1 | 36,25 kr | |
+| Microphone | VoltSteed Pro | INMP441, 1 pc | 1 | 26,52 kr | |
+| Load cells | Hi sensor | 5 kg, 2 pcs | 2 | 265,07 kr | Listed as **TAL220**, which is normally 80 mm long; the column is made for the 55 mm TAL220B. Measure on arrival. |
+| HX711 | MindSpark | 1 pc | 1 | 36,70 kr | |
+| JST SH 6-pin female | LCdatalink | 6 pin, 5 pcs, 28 AWG 10 cm | 1 | 22,19 kr | Female only; buy the male halves. |
+| JST SM 3-pin | Shop1104914607 | sm-3p-F-10PCS | 1 | 23,99 kr | Variant reads as female only; check whether males came too. |
+| **Total** | | | | **≈1 022 kr** | |
+
+**Still to buy:** M3 washers, detent magnets, cork, charge/boost module, 18650 cells and holder, 24-LED uplight ring,
+toggle switch, resistor kit, MAX98357A amplifier, 5 mm halo strip and its 4-pin plug pair, aluminium tape, the
+6-pin plug pair for the logos, the glass pad parts (RC522 readers, NFC stickers, male SH halves, 28 AWG wire), the goat
+cam parts, and the inserts if the HUI JI order isn't them.
+
 ## Mechanical
 
 | Part | Why you need it | Need | Listing | Variant | Price | Rating | Sold | Fit with the macro |
 |---|---|---|---|---|---|---|---|---|
-| Turntable bearing | Lets the cup and tower turn on the column between the three tap positions. | 1 | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005010572758428.html) | 4inch | 39,6 kr | 4.9 (74) | 900+ | Listed as **OD ≈120, ID ≈70, 8.5 mm tall**, with 3 countersunk holes per ring. The seller warns of 5-10 mm size error, and no hole PCD is given. See [Bearing size](#bearing-size). |
+| Turntable bearing | Lets the cup and tower turn on the column between the three tap positions. | 1 | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005010572758428.html) | 4inch | 39,6 kr | 4.9 (74) | 900+ | **Bought 2026-10-27** (85,61 kr). AYX Garden Supplier Store, 4inch. **Not yet in the macro:** listed as **OD ≈120, ID ≈70, 8.5 mm tall**, with 3 countersunk holes per ring. The seller warns of 5-10 mm size error, and no hole PCD is given. See [Bearing size](#bearing-size). |
 | | | | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005008132825370.html) | 4inch | 48,98 kr (166) | 4.7 (78) | 900+ | Same bearing, second store. |
-| M3 heat-set inserts | Brass threads melted into the print, so the bearing screws hold in PETG and can come out again. The top cover and goat head use them too. | 18 (8 base, 10 cover) | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (2471) | 50,000+ | OD 4.5 mm suits the Ø4.0 hole (`INSERT_M3_D`), and 4 mm is shorter than the 5.5 mm depth. |
+| M3 heat-set inserts | Brass threads melted into the print, so the bearing screws hold in PETG and can come out again. The top cover and goat head use them too. | 18 (8 base, 10 cover) | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (2471) | 50,000+ | Probably bought 2026-10-27: there's a HUI JI order (55,27 kr) with no item name, see [Bought](#bought). OD 4.5 mm suits the Ø4.0 hole (`INSERT_M3_D`), and 4 mm is shorter than the 5.5 mm depth. |
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (674) | 10,000+ | Same size. |
 | M5 heat-set inserts | Threads for bolting the column and the glass plates to the foot. | 9 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M5 (OD 7) × 8 mm, 30 pcs | 12,85 kr | 4.9 (2471) | 50,000+ | OD 7 mm suits the Ø6.4 hole (`INSERT_M5_D`), and 8 mm is shorter than the 10 mm depth. |
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
-| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup, plus the top cover floor and goat head halves. | 14 (8 base, 6 cover) | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | Bearing screws. |
+| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup, plus the top cover floor and goat head halves. | 14 (8 base, 6 cover) | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | **Bought 2026-10-27** (32,31 kr). Hundred Years Store, M3×10, 50 pcs, **black grade 12.9 steel** (not stainless; fine indoors). Bearing screws. |
 | | | | [HZYUEGOU black 304 DIN912](https://www.aliexpress.com/item/1005001785690381.html) | M3×10, 50 pcs, black | 10,58 kr (33) | 4.9 (616) | 10,000+ | Black, if you'd rather they didn't show. |
 | M5×12 button head | Column lift stops (3), glass plates under the foot (6), load cells to the foot (6) and the domes the column stands on (3). | 18 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column, glass plates and load cells. Get two packs (20). |
-| | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | Same. |
+| | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | **Bought 2026-10-27** (16,29 × 2 before VAT kr). Two packs (20), so the 18 are covered. |
 | M3 washers | Spacers under the bearing rings, so each ring only touches its own part and turns freely. | 8 | [HZYUEGOU DIN125 A2-70 304](https://www.aliexpress.com/item/32975752411.html) | M3×7×0.5, 50 pcs | 10,58 kr | 4.9 (117) | 1,000+ | **0.5 mm thick**, but `WASHER_T` is 1.0. Use two per screw, or set `WASHER_T` 0.5. |
 | | | | [ScrewMax DIN125 304](https://www.aliexpress.com/item/1005011840506400.html) | M3×7×0.5, 100 pcs | 10,58 kr | 4.9 (199) | 1,000+ | Same. |
 | Detent magnets | Pairs in the halo and cup that click the tower into each of the three tap positions, plus the glass position marker. | 7 | [YDJK N52 disc magnets](https://www.aliexpress.com/item/1005010805205054.html) | D6×3, 10 pcs | 18,84 kr | 5.0 (9) | 228 | Fits the Ø6.2 × 3 mm pockets (`MAGNET_*`). No 6×3 N52 listing has 1000+ sold. Buy 2 packs. |
@@ -45,11 +76,11 @@ name AliExpress gives some multi-seller listings, so the sold count is the total
 | Uplight ring | Lies in the cup floor and shines up into the beer. | 1 | [YX WS2812 5050 ring](https://www.aliexpress.com/item/1005007580679026.html) | **24 bit** | not re-checked | 4.9 (163) | 4,000+ | **24-LED, Ø72 × Ø54, 9 mm board** (sizes from the listing picked 2026-10-29; check this store's 24-bit option matches, or buy from that listing). The cup pocket is made for it (`UPLIGHT_D`, `UPLIGHT_ID`). The 35-LED Ø96 ring doesn't fit: its pocket would cut into the bearing inserts. |
 | Toggle switch | Turns the lights on and off, so the battery doesn't drain in storage. | 1 | [DQLZV MTS-102 toggle switch](https://www.aliexpress.com/item/1005008322436920.html) | MTS-102, 3 pcs (MTS-101 also listed) | 10,58 kr | 4.8 (158) | 1,000+ | 6 mm thread fits the Ø6.2 hole (`SWITCH_D`). MTS-101 is ON-OFF, which is all you need. |
 | | | | [MTS-102 toggle switch 5 pcs](https://www.aliexpress.com/item/1005002461701337.html) | MTS-102, 5 pcs | 10,58 kr (28) | 4.8 (102) | 1,000+ | Same. |
-| Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 1 | [ZLH (Rubycon) electrolytic, 10 pcs](https://www.aliexpress.com/item/1005010683427820.html) | 16 V 1000 µF, 10×16 mm | 12,26 kr | 5.0 (75) | 600+ | Across 5 V and GND at the LED input. |
+| Capacitor | Smooths the 5 V supply at the LEDs. Without it the first LED can be damaged at switch-on. | 1 | [ZLH (Rubycon) electrolytic, 10 pcs](https://www.aliexpress.com/item/1005010683427820.html) | 16 V 1000 µF, 10×16 mm | 12,26 kr | 5.0 (75) | 600+ | **Bought 2026-10-27** (46,59 kr). Across 5 V and GND at the LED input. |
 | | | | [16 V 1000 µF low ESR, 20 pcs](https://www.aliexpress.com/item/1005003012636265.html) | 8×16 mm | 10,58 kr | 4.9 (64) | 442 | Smaller. |
 | Resistor | 330 Ω in the data line from the ESP32, which protects the first LED and stops flicker. | 1 | [600 pcs 1/4 W 1% metal film kit](https://www.aliexpress.com/item/1005006186890215.html) | 600 pcs, 30 values | 10,58 kr (59) | 4.9 (2459) | 10,000+ | Includes 330 Ω, for the data line. |
 | | | | [300/600 pcs 1% resistor set](https://www.aliexpress.com/item/1005007714306585.html) | 300 pcs with box | 10,58 kr | 4.8 (2615) | 10,000+ | Same. |
-| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | **Bought (2026-11-04).** Three wires fit the Ø5 wire hole (`LED_WIRE_D`), and they share the Ø10.6 cap hole with the slip ring leads. |
+| Wire | Connects the battery, charger, switch, ESP32 and LEDs. Silicone stays flexible inside the column, and 22 AWG easily carries the ~0.7 A LED current. One colour each for 5 V, GND and data keeps it readable. | ~2 m | [10-colour silicone wire](https://www.aliexpress.com/item/1005009278379044.html) | 22 AWG, 3 m each | 35,23 kr | 4.9 (2261) | 10,000+ | **Bought 2026-10-27** (80,15 kr). SKT Hardware store, 10 colours × 3 m. Three wires fit the Ø5 wire hole (`LED_WIRE_D`), and they share the Ø10.6 cap hole with the slip ring leads. |
 | | | | [22 AWG silicone wire, 5 colours](https://www.aliexpress.com/item/1005007206094421.html) | 5 m each | 55,05 kr | 4.8 (1683) | 10,000+ | More wire. |
 
 ## Tap sensor
@@ -59,9 +90,9 @@ these are what to search for and what to check, with the links a web search foun
 
 | Part | Why you need it | Need | Search for | What to check | Leads |
 |---|---|---|---|---|---|
-| Linear hall sensor | Measures how close the lever magnet is, so the light can follow how far the tap is open. | 1 (buy a 10-pack) | "SS49E" or "49E linear hall" | **TO-92S through-hole** (4 × 3 × 1.5 mm body, three legs), not the SOT-23 SMD version. Linear (analog), not a hall *switch* like the A3144 or KY-003. | [eBay 10-pack, for the look of the part](https://www.ebay.com/itm/263552492471) |
-| Capsule slip ring | Carries the sensor's 3 wires from the turning cup to the ESP32, so the tower can still turn all the way round. | 1 | "capsule slip ring 12.5mm 6 wires" (also sold as SNM012) | 12.5 mm body, 6 circuits, flange on the housing and a short rotor stub. Note the flange diameter, length and stub size and set `SLIP_*`. Prefer the longest lead option (≥200 mm). | [12.5 mm 6-wire capsule ring](https://www.aliexpress.us/item/2255800988142187.html), [SNM012 capsule ring](https://www.aliexpress.us/item/2251832789418552.html), [2-18 channel capsule rings](https://www.aliexpress.us/item/3256802536205352.html) |
-| VHB tape | Holds the sensor arm on the tower body without drilling it. | ~10 cm | "3M VHB 4910" | Clear, about 1 mm thick, 10 mm or wider. Genuine 3M sells well; cheap no-name foam tape lets go. | |
+| Linear hall sensor | Measures how close the lever magnet is, so the light can follow how far the tap is open. | 1 (buy a 10-pack) | "SS49E" or "49E linear hall" | **Bought 2026-10-27** (20,25 kr). TZT-Five-Star, 10 pcs. Check they're **TO-92S through-hole** (4 × 3 × 1.5 mm body, three legs), not the SOT-23 SMD version. Linear (analog), not a hall *switch* like the A3144 or KY-003. | [eBay 10-pack, for the look of the part](https://www.ebay.com/itm/263552492471) |
+| Capsule slip ring | Carries the sensor's 3 wires from the turning cup to the ESP32, so the tower can still turn all the way round. | 1 | "capsule slip ring 12.5mm 6 wires" (also sold as SNM012) | **Bought 2026-10-27** (123,95 with shipping kr). Senring SNM012, 6 wires, flange A. 12.5 mm body, 6 circuits, flange on the housing and a short rotor stub. Note the flange diameter, length and stub size and set `SLIP_*`. Prefer the longest lead option (≥200 mm). | [12.5 mm 6-wire capsule ring](https://www.aliexpress.us/item/2255800988142187.html), [SNM012 capsule ring](https://www.aliexpress.us/item/2251832789418552.html), [2-18 channel capsule rings](https://www.aliexpress.us/item/3256802536205352.html) |
+| VHB tape | Holds the sensor arm on the tower body without drilling it. | ~10 cm | "3M VHB 4910" | **Bought 2026-10-27** (53,18 kr). 15 mm × 3 m, 4910. Clear, about 1 mm thick, 10 mm or wider. Genuine 3M sells well; cheap no-name foam tape lets go. | |
 | Magnet | Glued to the lever; the sensor reads its distance. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20, the base needs 7). | |
 
 ## Pour stats
@@ -71,7 +102,7 @@ what to search for and what to check. All well under 50 NOK, so take the best-ra
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
-| Hall switch | Three in the halo tell the ESP32 which glass the tap is over, so each pour is counted for the right glass. | 3 (buy a 10-pack) | "A3144 hall sensor TO-92" (also sold as 3144E or OH3144E) | Bare **TO-92S** parts with three legs (4 × 3 × 1.5 mm body), not KY-003 modules: those have a pull-up to 5 V on the board, which would put 5 V on the ESP32 pin. Unipolar switch, 4.5-24 V. Usually 5-15 NOK for 10. |
+| Hall switch | Three in the halo tell the ESP32 which glass the tap is over, so each pour is counted for the right glass. | 3 (buy a 10-pack) | "A3144 hall sensor TO-92" (also sold as 3144E or OH3144E) | **Bought 2026-10-27** (22,64 kr). GUXINWAY, 10 pcs A3144. Bare **TO-92S** parts with three legs (4 × 3 × 1.5 mm body), not KY-003 modules: those have a pull-up to 5 V on the board, which would put 5 V on the ESP32 pin. Unipolar switch, 4.5-24 V. Usually 5-15 NOK for 10. |
 | Magnet | The marker in the cup that the switches see. | 1 | None | Use a spare 6×3 mm N52 from the detent magnet packs (2 packs give 20; the base now uses 7, plus 1 on the tap lever). |
 | 5-core wire and plug | Switch lead down the column to the ESP32, with a plug so the column can come off. | ~1 m, 1 pair | Reuse thin wire and a 5-pin Dupont or JST pair, like the microphone's | |
 
@@ -85,9 +116,9 @@ All well under 50 NOK, so take the best-rated listing.
 |---|---|---|---|---|---|
 | RFID reader | One under each glass plate reads the pad under the glass, so the pour is booked to that person. | 3 (buy 4, one spare) | "RC522 mini RFID module" or "MFRC522 mini 13.56MHz SPI" (HW-868) | The small one, about **37 × 25 mm**, not the 60 × 40 mm blue board (too long for the plate). **SPI** with 8 pads (SDA, SCK, MOSI, MISO, IRQ, GND, RST, 3.3V), not the I2C-only mini version. 3.3 V. Antenna on one side, chip and parts on the other. Measure the board and the height of its parts when it comes and set `RFID_BOARD_*` and `RFID_POCKET_DEPTH`. Usually 10-25 NOK each. | [RC522 mini, 37 × 25 mm](https://scccltd.com/en-tw/products/rc522-mini-rfid-nfc-reader-writer-module), [MFRC522 mini SPI (HW-868)](https://makerselectronics.com/product/rfid-mini-module-13-56mhz-read-write-card-chip-mf-rc522-hw-868/) |
 | NFC stickers | The tag in each pad. Only its ID is read, so any NTAG works. | 1 per person (buy 20-50) | "NTAG213 sticker 25mm round" (NTAG215 is fine too) | **25 mm round**, thin paper or PET sticker (wet inlay) under 0.4 mm. Not the "anti-metal" ones, which are thick. Usually 15-40 NOK for 20-50. | [NTAG213 25 mm wet inlay](https://makerselectronics.com/product/nfc-round-wet-inlay-sticker-13-56-mhz-ntag213-25mm-5-pcs) |
-| 6-pin plug pairs | Reader leads (3) and the slip ring (1) unplug inside the column, so plates, column and cup can come off. | 4 pairs (buy 10) | "JST SH 1.0 6 pin male female pair cable" | **Matched male + female pigtails**, JST SH 1.0 mm pitch, 28 AWG. Two female plugs can't mate, and SH pitch doesn't fit perfboard, so buy pairs. Already owned: 5 single **female** SH 6-pin pigtails (28 AWG, 10 cm); they mate with the male halves of a pair from the same SH series. Usually 20-45 NOK for 10 pairs. | |
+| 6-pin plug pairs | Reader leads (3) and the slip ring (1) unplug inside the column, so plates, column and cup can come off. | 4 pairs (buy 10) | "JST SH 1.0 6 pin male female pair cable" | **Matched male + female pigtails**, JST SH 1.0 mm pitch, 28 AWG. Two female plugs can't mate, and SH pitch doesn't fit perfboard, so buy pairs. Already bought (2026-10-27, LCdatalink, 22,19 kr): 5 single **female** SH 6-pin pigtails (28 AWG, 10 cm), so the **male** halves are still to buy; they mate with the male halves of a pair from the same SH series. Usually 20-45 NOK for 10 pairs. | |
 | Thin wire | Extends the reader leads from the plate pocket to the plug inside the column (~50 cm each). The 22 AWG kit wire is too thick: 6 of them don't fit the 2.5 mm groove under the plate or the 5.7 mm gap between two load cells. | ~10 m total | "28AWG silicone wire" (or 26 AWG), several colours | Soft silicone, 26-28 AWG, about 1.0-1.2 mm outside. A 6-colour or 10-colour kit keeps the 6 cores readable. A 6-wire flat ribbon works too. Usually 25-50 NOK. | |
-| 3-pin plugs | Already owned: JST SM 3-pin male/female pairs. Use them for the tap sensor plug at the cup rim and the uplight ring lead. Too big and too few pins for the readers. | | | | |
+| 3-pin plugs | Bought 2026-10-27 (Shop1104914607, 23,99 kr, variant **sm-3p-F-10PCS**). The doc assumed male/female pairs, but the variant name reads as **10 female** only: check what came, and buy the male halves if so. Use them for the tap sensor plug at the cup rim and the uplight ring lead. Too big and too few pins for the readers. | | | | |
 
 ## Sound
 
@@ -98,9 +129,9 @@ best-rated listing.
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
 | I2S amplifier | Turns the ESP32's digital audio into power for the speaker. Amplifier and DAC on one small board, so nothing else is needed. | 1 (buy 2) | "MAX98357A I2S amplifier" | MAX98357**A** (the B has a different input format), 5 V, pins BCLK, LRC, DIN, GAIN, SD, GND, Vin, and a 2-pin screw terminal or pads for the speaker. About 18 × 19 mm. |
-| Speaker | Plays the sounds through the grille in the column. | 1 | "40mm speaker 4 ohm 3W" | **Ø40 mm**, 4 Ω (8 Ω also works, quieter), 3 W, with leads. Note the depth from the front rim to the back of the magnet: the seat allows up to 20 mm (`SPEAKER_DEPTH`). A flat front rim seats best. |
+| Speaker | Plays the sounds through the grille in the column. | 1 | "40mm speaker 4 ohm 3W" | **Bought 2026-10-27** (36,25 kr). KY WIN ROBOT, 2 pcs, Ø40 mm, 4 Ω 3 W, **5 mm thick**, PH2.0 plug: well inside the 20 mm seat. **Ø40 mm**, 4 Ω (8 Ω also works, quieter), 3 W, with leads. Note the depth from the front rim to the back of the magnet: the seat allows up to 20 mm (`SPEAKER_DEPTH`). A flat front rim seats best. |
 | Speaker plug | Lets the column come off without cutting the speaker wires. | 1 pair | Use a spare 2-pin Dupont or JST pair | |
-| Microphone | Lets the light follow music in the room ([music mode](12-music.md)). Digital I2S, so no amplifier or noise from the LEDs. | 1 (buy 2) | "INMP441 I2S microphone module" | INMP441 (not the analog MAX4466/MAX9814), pins SCK, WS, SD, L/R, VDD, GND, 3.3 V. About 14 mm across; the wall's flat spot is 16 × 18 mm. Usually 15-30 NOK. |
+| Microphone | Lets the light follow music in the room ([music mode](12-music.md)). Digital I2S, so no amplifier or noise from the LEDs. | 1 (buy 2) | "INMP441 I2S microphone module" | **Bought 2026-10-27** (26,52 kr). VoltSteed Pro, **1 pc** (the list suggests 2; one is enough unless you want a spare). INMP441 (not the analog MAX4466/MAX9814), pins SCK, WS, SD, L/R, VDD, GND, 3.3 V. About 14 mm across; the wall's flat spot is 16 × 18 mm. Usually 15-30 NOK. |
 
 ## Glowing logos
 
@@ -109,7 +140,7 @@ sections above. Both are under 50 NOK, so take the best-rated listing.
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
-| LED strip | 5 LEDs behind each of the three logos, so they light up. On the same data line as the uplight ring. | 25 cm (buy 1 m) | "WS2812B LED strip 60 LEDs/m 5V IP30" | **WS2812B, 5 V, 60 LEDs/m, 10 mm wide, IP30** (bare, no silicone: thinner and it sticks better). Black or white PCB both work. Not WS2811 (12 V, 3 LEDs per chip) or SK6812 RGBW (WLED needs a different LED type for it). |
+| LED strip | 5 LEDs behind each of the three logos, so they light up. On the same data line as the uplight ring. | 25 cm (buy 1 m) | "WS2812B LED strip 60 LEDs/m 5V IP30" | **Bought 2026-10-27** (50,36 kr). ANTVLED8, 1 m, 60/m, black PCB, but **IP67**, not IP30. IP67 is the strip inside a silicone sleeve, about 12-13 mm wide. Slide the strip out of the sleeve and it's the bare 10 mm strip the boxes are made for (VHB doesn't hold on silicone). **WS2812B, 5 V, 60 LEDs/m, 10 mm wide, IP30** (bare, no silicone: thinner and it sticks better). Black or white PCB both work. Not WS2811 (12 V, 3 LEDs per chip) or SK6812 RGBW (WLED needs a different LED type for it). |
 | 6-pin plug and socket | Joins the slip ring's six rotor leads to the post: three for the sensor, three for the logos. Replaces the 3-pin pair at the post. | 1 pair | "JST SH 1.0 6 pin" or a 6-pin Dupont housing | Small enough to push down through the post cap hole (Ø10.6 with the other wires). |
 | Aluminium tape | Closes the open bottom of each light box, so the light stays in and doesn't shine onto the column. | ~30 cm | "aluminium foil tape 20mm" | Any self-adhesive foil tape 15-25 mm wide. Often already in a toolbox. |
 
@@ -122,7 +153,7 @@ above. It's under 50 NOK, so take the best-rated listing.
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
-| Narrow LED strip | Stands on its edge in a slot inside the clear halo ring, so the ring round the bearing glows. 5 mm is the widest that fits the 5.5 mm slot. | 26 LEDs, about 45 cm (buy 1 m) | "WS2812B 5mm LED strip 60 LEDs/m 5V" (often sold as 2020 or "ECO" narrow strip) | **WS2812B, 5 V, 60 LEDs/m, 5 mm wide PCB, IP30** (bare). The LED with PCB must be under 2.2 mm thick (2020 LEDs are). Not the usual 10 mm strip: that won't fit. Not 144/m: more LEDs than the current budget wants. Usually 15-40 NOK per metre. |
+| Narrow LED strip | Stands on its edge in a slot inside the clear halo ring, so the ring round the bearing glows. 5 mm is the widest that fits the 5.5 mm slot. | 26 LEDs, about 45 cm (buy 1 m) | "WS2812B 5mm LED strip 60 LEDs/m 5V" (often sold as 2020 or "ECO" narrow strip) | **Still to buy.** The 1 m strip bought 2026-10-27 is 10 mm wide (12-13 mm in its IP67 sleeve), so it can't go in the 5.5 mm halo slot; it's for the logos. **WS2812B, 5 V, 60 LEDs/m, 5 mm wide PCB, IP30** (bare). The LED with PCB must be under 2.2 mm thick (2020 LEDs are). Not the usual 10 mm strip: that won't fit. Not 144/m: more LEDs than the current budget wants. Usually 15-40 NOK per metre. |
 | 4-pin plug and socket | Joins the halo lead to the ESP32's lead, so the column can come off. | 1 pair | "JST SM 4 pin" or a 4-pin Dupont housing | Any small 4-pin pair. The plug stays inside the column; only the bare wires go up through the Ø5 hole, so solder the strip after threading them. |
 
 ## Beer level
@@ -132,8 +163,8 @@ so these are what to search for and what to check. Both are well under 50 NOK, s
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
-| Bar load cells | The column stands on them, so the base can weigh how much beer is left in the tower. | 3 (buy 4) | "TAL220B load cell 5kg" or "load cell 5kg 55mm" | **55 × 12.7 × 12.7 mm**, 5 kg, 2 M5 threads in each end, 4-wire full bridge (red, black, green, white). Not the 80 mm bars (they don't fit the column bore) and not the flat 50 kg half-bridge body-scale cells (too coarse). Check the thread positions against `LOAD_CELL_HOLES`. Buy all from one listing so they match. |
-| HX711 board | Amplifies the cells' tiny signal and turns it into a number the ESP32 reads. One board for all three cells. | 1 (buy 2) | "HX711 load cell amplifier module" | 24-bit HX711, pins E+, E−, A−, A+ and VCC, GND, DT, SCK. The red board with a metal shield and separate VCC and VDD pins is the better one; the plain green one also works at 3.3 V. Often sold in a kit with cells, but check the kit's cells are the 55 mm ones. |
+| Bar load cells | The column stands on them, so the base can weigh how much beer is left in the tower. | 3 (buy 4) | "TAL220B load cell 5kg" or "load cell 5kg 55mm" | **Bought 2026-10-27** (265,07 kr). Hi sensor, 5 kg, 2 pcs × 2 = 4 cells. **Check the length:** the listing says TAL220, not TAL220B, and a real TAL220 is **80 mm** long, which doesn't fit. If they're 80 mm, tell me and the column bore gets reworked or they get swapped. **55 × 12.7 × 12.7 mm**, 5 kg, 2 M5 threads in each end, 4-wire full bridge (red, black, green, white). Not the 80 mm bars (they don't fit the column bore) and not the flat 50 kg half-bridge body-scale cells (too coarse). Check the thread positions against `LOAD_CELL_HOLES`. Buy all from one listing so they match. |
+| HX711 board | Amplifies the cells' tiny signal and turns it into a number the ESP32 reads. One board for all three cells. | 1 (buy 2) | "HX711 load cell amplifier module" | **Bought 2026-10-27** (36,70 kr). MindSpark, 1 pc (the list suggests 2 for a spare). 24-bit HX711, pins E+, E−, A−, A+ and VCC, GND, DT, SCK. The red board with a metal shield and separate VCC and VDD pins is the better one; the plain green one also works at 3.3 V. Often sold in a kit with cells, but check the kit's cells are the 55 mm ones. |
 
 ## Goat cam
 
