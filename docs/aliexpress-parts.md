@@ -21,7 +21,8 @@ Each part is also marked in its table below.
 | Turntable bearing | AYX Garden Supplier | 4inch | 1 | 85,61 kr | Listed ≈Ø120 × Ø70, the macro assumes Ø100 × Ø50. Measure it and move the screw holes before printing. See [Bearing size](#bearing-size). |
 | M3×10 socket head | Hundred Years | M3×10, 50 pcs, black 12.9 steel | 1 | 32,31 kr | |
 | M5×12 button head | ScrewMax Supply | M5×12, 10 pcs | 2 | ≈40,70 kr | 16,29 kr each before VAT; no total in the order list. |
-| M3 and/or M5 inserts? | HUI JI Official | **not shown** | ? | 55,27 kr | The order list shows no item. HUI JI is the insert pick, so it's probably inserts: which sizes? |
+| Heat-set inserts | HUI JI Official | not shown in the order list | | 55,27 kr | Confirmed inserts. Check M3 (OD 4.5 × 4) and M5 (OD 7 × 8) both came. |
+| I2S amplifier | (not in the order list) | MAX98357A (Adafruit 3006 clone), headers unsoldered | 2 | 8,17 kr each before VAT | |
 | Capacitor | CXE Store (ZLH Rubycon) | 16 V 1000 µF 10×16, 10 pcs | 1 | 46,59 kr | |
 | Wire | SKT Hardware | 22 AWG, 10 colours × 3 m | 1 | 80,15 kr | |
 | WS2812B strip | ANTVLED8 | 1 m, 60/m, black PCB, **IP67** | 1 | 50,36 kr | For the logos: take it out of the sleeve. **Doesn't fit the halo** (10 mm, slot is 5.5). |
@@ -35,12 +36,12 @@ Each part is also marked in its table below.
 | HX711 | MindSpark | 1 pc | 1 | 36,70 kr | |
 | JST SH 6-pin female | LCdatalink | 6 pin, 5 pcs, 28 AWG 10 cm | 1 | 22,19 kr | Female only; buy the male halves. |
 | JST SM 3-pin | Shop1104914607 | sm-3p-F-10PCS | 1 | 23,99 kr | Variant reads as female only; check whether males came too. |
-| **Total** | | | | **≈1 022 kr** | |
+| **Total** | | | | **≈1 042 kr** | |
 
 **Still to buy:** M3 washers, detent magnets, cork, charge/boost module, 18650 cells and holder, 24-LED uplight ring,
-toggle switch, resistor kit, MAX98357A amplifier, 5 mm halo strip and its 4-pin plug pair, aluminium tape, the
+toggle switch (the 330 Ω resistor is borrowed), 5 mm halo strip and its 4-pin plug pair, aluminium tape, the
 6-pin plug pair for the logos, the glass pad parts (RC522 readers, NFC stickers, male SH halves, 28 AWG wire), the goat
-cam parts, and the inserts if the HUI JI order isn't them.
+cam parts.
 
 ## Mechanical
 
@@ -48,7 +49,7 @@ cam parts, and the inserts if the HUI JI order isn't them.
 |---|---|---|---|---|---|---|---|---|
 | Turntable bearing | Lets the cup and tower turn on the column between the three tap positions. | 1 | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005010572758428.html) | 4inch | 39,6 kr | 4.9 (74) | 900+ | **Bought 2026-10-27** (85,61 kr). AYX Garden Supplier Store, 4inch. **Not yet in the macro:** listed as **OD ≈120, ID ≈70, 8.5 mm tall**, with 3 countersunk holes per ring. The seller warns of 5-10 mm size error, and no hole PCD is given. See [Bearing size](#bearing-size). |
 | | | | [Aluminum Ball Bearing Turntable 4-16"](https://www.aliexpress.com/item/1005008132825370.html) | 4inch | 48,98 kr (166) | 4.7 (78) | 900+ | Same bearing, second store. |
-| M3 heat-set inserts | Brass threads melted into the print, so the bearing screws hold in PETG and can come out again. The top cover and goat head use them too. | 18 (8 base, 10 cover) | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (2471) | 50,000+ | Probably bought 2026-10-27: there's a HUI JI order (55,27 kr) with no item name, see [Bought](#bought). OD 4.5 mm suits the Ø4.0 hole (`INSERT_M3_D`), and 4 mm is shorter than the 5.5 mm depth. |
+| M3 heat-set inserts | Brass threads melted into the print, so the bearing screws hold in PETG and can come out again. The top cover and goat head use them too. | 18 (8 base, 10 cover) | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (2471) | 50,000+ | **Bought 2026-10-27** (HUI JI order, 55,27 kr with the M5s). OD 4.5 mm suits the Ø4.0 hole (`INSERT_M3_D`), and 4 mm is shorter than the 5.5 mm depth. |
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (674) | 10,000+ | Same size. |
 | M5 heat-set inserts | Threads for bolting the column and the glass plates to the foot. | 9 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M5 (OD 7) × 8 mm, 30 pcs | 12,85 kr | 4.9 (2471) | 50,000+ | OD 7 mm suits the Ø6.4 hole (`INSERT_M5_D`), and 8 mm is shorter than the 10 mm depth. |
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
@@ -128,7 +129,7 @@ best-rated listing.
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
-| I2S amplifier | Turns the ESP32's digital audio into power for the speaker. Amplifier and DAC on one small board, so nothing else is needed. | 1 (buy 2) | "MAX98357A I2S amplifier" | MAX98357**A** (the B has a different input format), 5 V, pins BCLK, LRC, DIN, GAIN, SD, GND, Vin, and a 2-pin screw terminal or pads for the speaker. About 18 × 19 mm. |
+| I2S amplifier | Turns the ESP32's digital audio into power for the speaker. Amplifier and DAC on one small board, so nothing else is needed. | 1 (buy 2) | "MAX98357A I2S amplifier" | **Bought 2026-10-27** (2 × 8,17 kr before VAT, headers unsoldered). MAX98357**A** (the B has a different input format), 5 V, pins BCLK, LRC, DIN, GAIN, SD, GND, Vin, and a 2-pin screw terminal or pads for the speaker. About 18 × 19 mm. |
 | Speaker | Plays the sounds through the grille in the column. | 1 | "40mm speaker 4 ohm 3W" | **Bought 2026-10-27** (36,25 kr). KY WIN ROBOT, 2 pcs, Ø40 mm, 4 Ω 3 W, **5 mm thick**, PH2.0 plug: well inside the 20 mm seat. **Ø40 mm**, 4 Ω (8 Ω also works, quieter), 3 W, with leads. Note the depth from the front rim to the back of the magnet: the seat allows up to 20 mm (`SPEAKER_DEPTH`). A flat front rim seats best. |
 | Speaker plug | Lets the column come off without cutting the speaker wires. | 1 pair | Use a spare 2-pin Dupont or JST pair | |
 | Microphone | Lets the light follow music in the room ([music mode](12-music.md)). Digital I2S, so no amplifier or noise from the LEDs. | 1 (buy 2) | "INMP441 I2S microphone module" | **Bought 2026-10-27** (26,52 kr). VoltSteed Pro, **1 pc** (the list suggests 2; one is enough unless you want a spare). INMP441 (not the analog MAX4466/MAX9814), pins SCK, WS, SD, L/R, VDD, GND, 3.3 V. About 14 mm across; the wall's flat spot is 16 × 18 mm. Usually 15-30 NOK. |
