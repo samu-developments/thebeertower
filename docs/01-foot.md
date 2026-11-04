@@ -30,9 +30,6 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
   zip-tie slots for the electronics. A slotted socket on its cap holds the tap sensor's slip ring rotor still. See
   [electronics](07-electronics.md) and [tap sensor](09-tap-sensor.md).
 
-- **Drive pockets** (with `DRIVE_ENABLED`): wheel pods, caster mount and wire channels open underneath only. Without
-  wheels the pod plugs close them. See [RC drive](18-rc-drive.md).
-
 ## Stability
 
 Tipping is the main design driver. With only the trefoil, the weak direction is out over a lobe gap, where the tipping

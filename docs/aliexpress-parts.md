@@ -150,20 +150,6 @@ battery, so none of this connects to the base.
 
 The cover's 10 M3 inserts are counted in the [mechanical](#mechanical) table.
 
-## RC drive
-
-For the optional [RC drive](18-rc-drive.md). **Not live-checked:** these are search terms and what to check, not picked listings.
-
-| Part | Why you need it | Need | Search for | What to check |
-|---|---|---|---|---|
-| N20 gear motor | Drives a wheel each. | 2 | "N20 gear motor 6V 3mm D shaft" | 12 × 10 body, ~34 mm with gearbox, 3 mm D shaft 10 mm long (`MOTOR_*`). Slow: 30-60 rpm (6 V) gives ~70-135 mm/s on the 43.2 mm wheel. |
-| LEGO Technic wheel | Tyre 43.2 × 22 ZR on rim 30.4 × 20 (56145), cross axle hole. | 2 | "LEGO 56145 44309" or "Technic wheel 43.2x22" | Other sizes: set `WHEEL_D` / `WHEEL_W`. |
-| Ball transfer unit | Caster under the third lobe. | 1 | "CY-15A ball transfer unit" | Flange with 2 holes for M3; measure flange, cup and ball height and set `CASTER_*` (the model's are guesses). |
-| Motor driver | Runs both motors from the ESP32. | 1 | "DRV8833 module" | Sits on the post. |
-| TCRT5000 module | Cliff sensors. | 3 | "TCRT5000 IR reflective module" | The head (10.2 × 5.8 × 7) is moved to the seats with 4 wires each; the boards go on the post. |
-| Felt pads | Skids under the plate tips. | 3 | "self-adhesive felt pad 18mm" | Ø18 × 2 (`SKID_PAD_*`); PTFE glides also work. |
-| M3 screws and inserts | Pods, caster mount, caster, skid risers. | 11 × M3×10, 11 inserts | Same as the mechanical table | 4 pods + 2 caster mount + 3 plates = 9 inserts; plus 2 caster flange inserts = 11. |
-
 ## Total price
 
 The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr

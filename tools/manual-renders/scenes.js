@@ -63,18 +63,6 @@ const HALOSEC_LBL = [
   { t: "column top", p: pol(60, HSEC, 140), dx: -60, dy: 150 },
 ];
 
-// drive (RC car) parts, only exported with DRIVE_ENABLED: the drive frame has the caster lobe on +X, turned by
-// DRIVE_ROT; the table is at -GROUND_CLEARANCE
-const DR = INFO.DRIVE_ROT ?? 240, GC = INFO.GROUND_CLEARANCE ?? 0;
-const dp = (x, y, z) => [x * Math.cos(rad(DR)) - y * Math.sin(rad(DR)), x * Math.sin(rad(DR)) + y * Math.cos(rad(DR)), z];
-const TABLE = 0xd9cdb8, TYRE = 0x2a2a2a, MOT = 0xcbb26a, PR = 0xee7f1f;
-const driveHw = () => [P("drive_tyres", TYRE), P("drive_rims", 0xbfbfbf), P("drive_motors", MOT, { metal: 1 }),
-  P("drive_m3", ST, { metal: 1 }), P("drive_caster", 0xb9bdc2, { metal: 1 }), P("drive_caster_ball", ST, { metal: 1 }),
-  P("drive_cliff_heads", 0x1b1b22), P("drive_skid_pads", 0xe8e2cf), P("drive_skid_risers", 0x2f6b4a),
-  P("drive_skid_screws", ST, { metal: 1 })];
-const drivePrinted = () => [P("drive_pod_a", 0x4f8f6c), P("drive_pod_b", 0x4f8f6c), P("drive_caster_mount", 0x4f8f6c),
-  P("drive_wheel_adapter", PR), P("drive_wheel_adapter_b", PR), P("drive_wheel_stub", PR), P("drive_wheel_stub_b", PR)];
-
 export const SCENES = {
   // 0. Everything, exploded
   overview: {
@@ -430,62 +418,6 @@ export const SCENES = {
       ...cam([20, 20, 200], 1300, -55, 14), fov: 24,
       parts: [...foot(), ...plates(), ...column(), ...halo(), ...cup(), P("ghost_tower", 0x2f6b4a), P("ghost_tube", 0xbfbfbf, { op: 0.25 }), P("ghost_tap", 0x333333), P("ghost_badges", 0xf2f2f2),
               P("tap_sensor_arm", HL), P("ghost_glass", 0xe9c46a, { op: 0.5 })],
-    }],
-  },
-
-  // Not in the manual: the RC drive (OUT=<folder> node shoot.js drive_under drive_section drive_whole skids_closeup)
-  drive_under: {
-    w: 1300, h: 1150, panels: [{
-      ...cam([0, 0, -10], 820, DR + 200, -62), fov: 30,
-      parts: [...foot(), ...plates(), P("cork", 0xb98a55, { op: 0.35 }), ...drivePrinted(), ...driveHw()],
-      labels: [
-        { t: "wheel pod a (N20 + LEGO 43.2 x 22)", p: dp(-44.5, 75, -15), dx: 150, dy: -40 },
-        { t: "wheel pod b (mirror)", p: dp(-44.5, -75, -15), dx: -150, dy: 40 },
-        { t: "ball caster on its spacer", p: dp(84, 0, -24), dx: 130, dy: 60 },
-        { t: "cliff sensor heads", p: dp(108, 0, -22), dx: 120, dy: -60 },
-        { t: "", p: dp(-55, 95, -22), dx: 60, dy: -100 },
-        { t: "skid riser + felt pad\nunder each plate tip", p: pol(INFO.SKID_X ?? 167, 60, -24), dx: -120, dy: -60 },
-        { t: "wire channels to the post", p: dp(-4, 60, 0), dx: -140, dy: 80 },
-      ],
-    }],
-  },
-  drive_section: {
-    w: 1300, h: 900, panels: [{
-      ...cam(dp(-44.5, 55, -2), 430, DR + 12, 12), fov: 30,
-      parts: [P("foot_body_dsec", G), P("drive_pod_a_dsec", 0x4f8f6c), P("drive_wheel_adapter_dsec", PR),
-        P("drive_wheel_stub_dsec", PR), P("drive_tyres_dsec", TYRE), P("drive_rims_dsec", 0xbfbfbf),
-        P("drive_motors_dsec", MOT, { metal: 1 }), P("drive_m3_dsec", ST, { metal: 1 }), P("ballast_dsec", 0x707378),
-        P("drive_cliff_heads_dsec", 0x1b1b22), P("drive_table", TABLE)],
-      labels: [
-        { t: "N20 gear motor (zip tie round the bay)", p: dp(-44.5, 35, -4), dx: -60, dy: 170 },
-        { t: "printed adapter: D hole -> cross axle", p: dp(-44.5, 60, -4), dx: -120, dy: -170 },
-        { t: "outer stub in the cheek bushing", p: dp(-44.5, 90, -4), dx: 90, dy: -160 },
-        { t: "wheel well, 3 mm under the seat floor", p: dp(-44.5, 75, 19.5), dx: 60, dy: -120 },
-        { t: `foot bottom: ${GC.toFixed(1)} mm above the table`, p: dp(-44.5, 20, 0), dx: 60, dy: -150 },
-        { t: "cliff head, 3 mm above the table", p: dp(-55, 95, -22), dx: 120, dy: 40 },
-      ],
-    }],
-  },
-  drive_whole: {
-    w: 1000, h: 1200, panels: [{
-      ...cam([0, 0, 215], 1900, -55, 6), fov: 24,
-      parts: [...foot(), ...plates(), ...column(), ...halo(), ...cup(), P("ghost_tower", 0x2f6b4a),
-        P("ghost_tube", 0xbfbfbf, { op: 0.25 }), P("ghost_tap", 0x333333), P("ghost_badges", 0xf2f2f2),
-        P("tap_sensor_arm", HL), P("ghost_glass", 0xe9c46a, { op: 0.5 }), ...drivePrinted(), ...driveHw(),
-        P("drive_table", TABLE)],
-    }],
-  },
-  skids_closeup: {
-    w: 1200, h: 900, panels: [{
-      // camera eye 0.75 mm above the table, so the pad gap shows against the sky
-      ...cam(pol(INFO.SKID_X ?? 167, 60, -GC + 12), 140, 60 + 80, -Math.asin(11.25 / 140) * 180 / Math.PI), fov: 16,
-      parts: [...foot(), ...plates(), ...drivePrinted(), ...driveHw(), P("drive_table", TABLE)],
-      labels: [
-        { t: "glass plate tip (flat underneath)", p: pol(176, 60, -1), dx: 80, dy: 90 },
-        { t: "skid riser: M3x10 into an insert in the plate", p: pol((INFO.SKID_X ?? 167) - 8, 60, -12), dx: -120, dy: -120 },
-        { t: "felt pad: 1.5 mm gap to the table on wheels", p: pol(INFO.SKID_X ?? 167, 60, -GC + 1.5), dx: -150, dy: 150 },
-        { t: "table", p: pol(140, 75, -GC), dx: 150, dy: 160 },
-      ],
     }],
   },
 };
