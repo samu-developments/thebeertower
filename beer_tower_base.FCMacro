@@ -263,6 +263,8 @@ INSERT_M3_D = 4.0
 INSERT_M3_DEPTH = 5.5
 SCREW_HEAD_D = 6.0              # M3 countersunk (DIN 7991 / ISO 10642) head
 SCREW_HEAD_H = 1.7
+BEARING_SCREW_L = 14.0          # M3x14 countersunk, length incl. head: the rings are ~9 mm at the holes (2 mm countersink
+                                # + 7, user 2026-11-13), + 1 mm washers, leaves ~4 mm in the 5.5 mm insert hole
 SCREW_HEAD_PROUD = 0.0          # how far the heads stand out of the ring toward the other part. 0 with countersunk
                                 # screws in the countersinks; 3.0 for socket heads, which brings back the relief grooves
                                 # (and then the switch and LED lead holes in the column top no longer fit)
@@ -1901,12 +1903,12 @@ def make_hardware():
                                                          OUTER_HOLE_ANGLE + cup_rot, zb)), (0.76, 0.79, 0.81))
     ia = [i * 360.0 / INNER_HOLE_N for i in range(INNER_HOLE_N)]
     oa = [OUTER_HOLE_ANGLE + cup_rot + i * 360.0 / OUTER_HOLE_N for i in range(OUTER_HOLE_N)]
-    add("m3_inner", fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2.0, a), zb + BEARING_H + SCREW_HEAD_PROUD, 10.0, 3.0,
+    add("m3_inner", fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2.0, a), zb + BEARING_H + SCREW_HEAD_PROUD, BEARING_SCREW_L - SCREW_HEAD_H, 3.0,
                                          SCREW_HEAD_D, SCREW_HEAD_H) for a in ia]), STEEL)
     add("washer_inner", fuse_all([washer(*polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP) for a in ia]), STEEL)
     add("ins_m3_column", fuse_all([insert(4.5, 4.0, 3.0, *polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP - 4.0)
                                    for a in ia]), BRASS)
-    add("m3_outer", fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2.0, a), zb - SCREW_HEAD_PROUD, 10.0, 3.0, SCREW_HEAD_D,
+    add("m3_outer", fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2.0, a), zb - SCREW_HEAD_PROUD, BEARING_SCREW_L - SCREW_HEAD_H, 3.0, SCREW_HEAD_D,
                                        SCREW_HEAD_H) for a in oa]), STEEL)
     add("washer_outer", fuse_all([washer(*polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0 - WASHER_T) for a in oa]), STEEL)
     add("ins_m3_cup", fuse_all([insert(4.5, 4.0, 3.0, *polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0) for a in oa]), BRASS)

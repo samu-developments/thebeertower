@@ -8,7 +8,9 @@ when it's lit. Print the `bearing_test_column` + `bearing_test_cup` [test pair](
 **Bearing:** the bought 4" round aluminium turntable bearing, measured 2026-11-13: Ø119.5 outside, Ø70 bore, 8 mm
 tall, 4 holes per ring with their centres about 6 mm in from the ring's edge (`BEARING_*`, `INNER_HOLE_PCD` 82,
 `OUTER_HOLE_PCD` 107.5). It clears the halo (Ø126) by about 3.25 mm all round.
-**Buy:** 8× M3×10 countersunk (flat head, DIN 7991) screws for it.
+**Buy:** 8× M3×14 countersunk (flat head, DIN 7991) screws for it. The rings are about 9 mm thick at the holes (2 mm countersink + 7 mm, measured 2026-11-13), so with 1 mm of
+washers an M3×14 reaches about 4 mm into the insert hole (5.5 deep). If the M3 head sinks deeper into the countersink
+and the screw bottoms out before the ring is tight, add a washer.
 
 ## Bearing
 
@@ -40,7 +42,7 @@ made for the measured bearing above.
 - Each plate is 3 mm thick (`BEARING_TEST_WEB`), with a boss round each insert at the full insert depth, and a rib
   over the logo wire groove. Print both with the flat bearing face on the bed, as exported. No supports. Same
   filament and settings as the real parts.
-- **Check:** inserts go in straight, all four holes of each ring line up with the inserts, the countersunk M3×10s
+- **Check:** inserts go in straight, all four holes of each ring line up with the inserts, the countersunk M3×14s
   with the washers under the rings don't bottom out in the 5.5 mm insert holes, the heads sit flush or below the
   ring faces, the inner-ring screws can be driven through the access hole in the same order as in the
   [assembly](08-assembly.md), and the cup plate turns freely without rocking.

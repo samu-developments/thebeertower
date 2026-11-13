@@ -234,7 +234,7 @@ No LED ring or strip comes with a connector, resistor and capacitor on board. A 
 ## Couldn't verify
 
 - **Bulk lead shot:** not sold on AliExpress. Buy it locally.
-- **M3×10 countersunk** (flat head, DIN 7991 / ISO 10642), 8 for the bearing: the bearing's holes are countersunk,
+- **M3×14 countersunk** (flat head, DIN 7991 / ISO 10642), 8 for the bearing: the bearing's holes are countersunk,
   so flat heads end flush and the column and cup need no grooves for the heads. Not bought yet. The socket heads
   already bought still do the cover.
 - The **24-LED ring's** real size: measure it on arrival.

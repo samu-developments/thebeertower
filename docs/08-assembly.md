@@ -38,8 +38,8 @@ Only two screw sizes go into the base.
 | **M5×12 button head** | 6 | Load cell fixed ends to the foot, 2 per cell, from below | The cells' own M5 threads |
 | **M5×12 button head** | 3 | Domes the column rests on, one in each cell's free end, from above | The cells' own M5 threads |
 | **M5×12 button head** | 6 | Glass plates to foot, 2 per plate, from below | M5 heat-set inserts in the plate recesses |
-| **M3×10 countersunk** | 4 | Bearing outer ring to cup, from below | M3 heat-set inserts in the cup underside |
-| **M3×10 countersunk** | 4 | Bearing inner ring to column, from above | M3 heat-set inserts in the column top |
+| **M3×14 countersunk** | 4 | Bearing outer ring to cup, from below | M3 heat-set inserts in the cup underside |
+| **M3×14 countersunk** | 4 | Bearing inner ring to column, from above | M3 heat-set inserts in the column top |
 
 - 9× M5 heat-set inserts (OD 7 × 8 mm, for the Ø6.4 holes) and 8× M3 heat-set inserts (OD 4.5 × 4 mm, for the
   Ø4.0 holes).
@@ -304,7 +304,7 @@ With the base still upside down:
    about 6 cm and crimp or solder all six into the 6-pin plug, matching the socket: sensor 3V3, GND, out, then LED
    data, 5 V, GND. Note which colours they are.
 6. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
-   ring with **4× M3×10 countersunk** from below, into the ring's countersinks, a washer between the ring and the cup
+   ring with **4× M3×14 countersunk** from below, into the ring's countersinks, a washer between the ring and the cup
    on each screw, so the ring stands off the cup. The heads end flush with the ring.
 
 ## 8. Cup onto the column
@@ -316,7 +316,7 @@ With the base still upside down:
 2. Set the cup on the column. The key tabs drop into the slots of the small socket on the post cap. The bearing's
    inner ring lands on the washers you glued on.
 3. The access hole is in the cup floor just outside the LED ring. Look down through it, turn the bearing's inner
-   ring until a hole lines up with an insert under it, then drive an **M3×10 countersunk** through the access hole
+   ring until a hole lines up with an insert under it, then drive an **M3×14 countersunk** through the access hole
    into the ring's countersink. Turn the cup a quarter turn and do the next one, four in all. The heads end flush
    with the ring.
 4. The cup should now turn freely all the way round and click into the three detents. If it rubs, a screw head
