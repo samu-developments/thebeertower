@@ -38,21 +38,20 @@ Only two screw sizes go into the base.
 | **M5×12 button head** | 6 | Load cell fixed ends to the foot, 2 per cell, from below | The cells' own M5 threads |
 | **M5×12 button head** | 3 | Domes the column rests on, one in each cell's free end, from above | The cells' own M5 threads |
 | **M5×12 button head** | 6 | Glass plates to foot, 2 per plate, from below | M5 heat-set inserts in the plate recesses |
-| **M3×10 socket head** | 4 | Bearing outer ring to cup | M3 heat-set inserts in the cup underside |
-| **M3×10 socket head** | 4 | Bearing inner ring to column | M3 heat-set inserts in the column top |
+| **M3×10 countersunk** | 4 | Bearing outer ring to cup, from below | M3 heat-set inserts in the cup underside |
+| **M3×10 countersunk** | 4 | Bearing inner ring to column, from above | M3 heat-set inserts in the column top |
 
 - 9× M5 heat-set inserts (OD 7 × 8 mm, for the Ø6.4 holes) and 8× M3 heat-set inserts (OD 4.5 × 4 mm, for the
   Ø4.0 holes).
 - 8× M3 washers. The macro leaves 1 mm for a washer (`WASHER_T`), but standard DIN125 M3 washers are 0.5 mm, so use
   two per screw (16 in all), or set `WASHER_T` to 0.5 before printing.
-- The M5 button heads take a 3 mm hex key and the M3 socket heads a 2.5 mm one.
+- The M5 button heads take a 3 mm hex key and the M3 countersunk heads a 2 mm one.
 
 ### Bought parts
 
 Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 
-- Round aluminium turntable bearing, about Ø100-120 mm. The `BEARING_*` parameters and the screw-hole circles are
-  placeholders until the real bearing is measured, so measure it before printing the column and cup.
+- Round aluminium turntable bearing, Ø119.5 × Ø70 × 8 (the 4" one on the buy list, measured 2026-11-13).
 - 7× 6×3 mm neodymium magnets (6 detents and the glass position marker), plus one spare for the tap lever
 - Lolin S3 Pro (ESP32-S3), which you already have
 - USB-C 5 V charge/boost module (the Type-C 5V 2A module on the buy list)
@@ -290,7 +289,7 @@ With the base still upside down:
    **LED ring:** turn the cup over. Solder the three LED leads to the ring's input pads (DIN, 5V, GND) and three
    wires about 10 cm long to its output pads (DOUT, 5V, GND). Push the output wires down through the slot where the
    deep groove breaks through the pocket floor, under where the ring's board will lie, and lay the ring in the
-   pocket, LEDs up. Don't glue it yet: it covers the screw access hole you need in step 8.
+   pocket, LEDs up, and hold it with a few dots of hot glue at its edge.
 4. **Logo LEDs:** turn the cup upside down again. Cut three pieces of 5 LEDs from the strip. Run the three wires
    from the ring's output along the deep groove to the light box it leads into. Solder them to the input end (DIN, 5V, GND) of the first piece and stick it
    on the back wall of that box, LEDs facing out, with the strip's arrows pointing away from the groove. Link the
@@ -305,8 +304,8 @@ With the base still upside down:
    about 6 cm and crimp or solder all six into the 6-pin plug, matching the socket: sensor 3V3, GND, out, then LED
    data, 5 V, GND. Note which colours they are.
 6. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
-   ring with **4× M3×10**, a washer under the ring on each screw, so the ring stands off the cup. The screw heads end
-   up on the bearing side, facing the column. They run in a groove in the column top.
+   ring with **4× M3×10 countersunk** from below, into the ring's countersinks, a washer between the ring and the cup
+   on each screw, so the ring stands off the cup. The heads end flush with the ring.
 
 ## 8. Cup onto the column
 
@@ -316,13 +315,12 @@ With the base still upside down:
    down through the cap hole into the post.
 2. Set the cup on the column. The key tabs drop into the slots of the small socket on the post cap. The bearing's
    inner ring lands on the washers you glued on.
-3. Lift the LED ring out of its pocket and let it hang on its wires; the access hole in the cup floor is under it.
-   Look down through the hole, turn the bearing's inner ring until a hole lines up with an insert under it, then
-   drive an **M3×10** through the access hole. Turn the cup a quarter turn and do the next one, four in all. The
-   heads run in a groove in the cup floor. Lay the ring back in, LEDs up, and hold it with a few dots of hot glue at
-   its edge.
+3. The access hole is in the cup floor just outside the LED ring. Look down through it, turn the bearing's inner
+   ring until a hole lines up with an insert under it, then drive an **M3×10 countersunk** through the access hole
+   into the ring's countersink. Turn the cup a quarter turn and do the next one, four in all. The heads end flush
+   with the ring.
 4. The cup should now turn freely all the way round and click into the three detents. If it rubs, a screw head
-   is catching: loosen it and check its washers.
+   is standing proud: tighten it into its countersink and check its washers.
 
 The right picture is a section through the joint: the inner ring is fixed to the column, the outer ring to the cup,
 and the slip ring hangs from the cup floor with its keyed rotor held still by the post. The LED ring lies in the
@@ -380,11 +378,12 @@ straight up for cleaning:
 
 These come from the parts list and the macro and haven't been tried on real parts yet.
 
-- **Bearing screws:** with a thin bearing ring and two 0.5 mm washers under the head, an M3×10 reaches about 7.5 mm
+- **Bearing screws:** with a thin bearing ring and two 0.5 mm washers under it, an M3×10 reaches about 7.5 mm
   past the washers, but the insert holes are 5.5 mm deep (`INSERT_M3_DEPTH`). If a screw bottoms out before the ring
   is tight, add a washer or deepen the column holes. The cup floor is too thin to deepen.
-- **Bearing holes:** the macro assumes 4 holes per ring on fixed circles. The listed bearing has 3 per ring. Set
-  `INNER_HOLE_*` and `OUTER_HOLE_*` from the real bearing.
+- **Bearing holes:** the hole circles (Ø82 and Ø107.5) come from a ruler reading of "6 mm from the edge", and
+  each hole is machined a little differently. The [bearing test plates](04-halo-and-bearing.md#bearing-test-print)
+  check them before the big prints.
 - **Switch:** if the 6 mm thread is too short for the column wall, glue it in from inside. The bore narrows above
   the hole, so the switch body bears on the wall at its top edge; the wall along the hole is about 8 mm thick and
   its outside slopes, so a nut won't sit square.

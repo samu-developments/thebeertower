@@ -246,20 +246,26 @@ COLUMN_SECTIONS = 25
 FLUTE_POINTS = 180
 PLATE_T = 9.0                   # top plate of the column (bearing mount)
 
-# Bearing (round aluminium turntable bearing). VERIFY all values on the real part.
-BEARING_OD = 100.0
-BEARING_ID = 50.0
+# Bearing: the bought 4" round aluminium turntable bearing (AYX Garden Supplier), measured by the user 2026-11-13.
+# 4 holes per ring, their centres about 6 mm in from the ring's edge. Each ring is countersunk on the face that
+# points away from its own part (inner ring on top, outer ring underneath), so flat heads end flush and nothing
+# turns past the other part: no head grooves needed.
+BEARING_OD = 119.5
+BEARING_ID = 70.0
 BEARING_H = 8.0
 WASHER_T = 1.0                  # one M3 washer per screw lifts each ring off the opposite part
-INNER_HOLE_PCD = 62.0           # inner ring -> column
+INNER_HOLE_PCD = BEARING_ID + 2 * 6.0   # inner ring -> column (82.0)
 INNER_HOLE_N = 4
-OUTER_HOLE_PCD = 88.0           # outer ring -> cup
+OUTER_HOLE_PCD = BEARING_OD - 2 * 6.0   # outer ring -> cup (107.5)
 OUTER_HOLE_N = 4
 OUTER_HOLE_ANGLE = 45.0
 INSERT_M3_D = 4.0
 INSERT_M3_DEPTH = 5.5
-SCREW_HEAD_D = 5.5              # M3 socket head. Heads face the opposite part, which gets a relief groove.
-SCREW_HEAD_H = 3.0
+SCREW_HEAD_D = 6.0              # M3 countersunk (DIN 7991 / ISO 10642) head
+SCREW_HEAD_H = 1.7
+SCREW_HEAD_PROUD = 0.0          # how far the heads stand out of the ring toward the other part. 0 with countersunk
+                                # screws in the countersinks; 3.0 for socket heads, which brings back the relief grooves
+                                # (and then the switch and LED lead holes in the column top no longer fit)
 ACCESS_ANGLE = 180.0            # cup-floor hole for driving the inner-ring screws from above (hidden under the collar)
 
 # Halo ring + magnetic detents
@@ -392,7 +398,7 @@ GLOW_STRIP_W = 10.0
 GLOW_WIRE_W = 3.5               # groove in the cup underside that links the boxes and runs in to the uplight ring
 GLOW_WIRE_DEPTH = 3.0
 GLOW_FEED_ANGLE = 90.0          # cup angle (tap marker at 0) of the groove in from the uplight ring
-GLOW_FEED_DEPTH = SCREW_HEAD_H + 2.0   # deeper, so the wire stays clear of the inner-ring screw heads turning below
+GLOW_FEED_DEPTH = max(SCREW_HEAD_PROUD, 3.0) + 2.0   # deeper than the logo ring groove, clear of any screw heads
 RIM_CHAMFER = 1.5
 CUP_R_TOP = 140.9 / 2.0         # the cup wall tapers from COLUMN_R_END (flush with the halo) at its bottom to this at the
                                 # rim, flush with the green shell over the collar: the 146.5 fit test ring stood out
@@ -441,6 +447,7 @@ TEST_CHAMFER = 0.6              # 45 deg lead-in on the bore and rib edges at th
 BEARING_TEST_FLOOR = 1.2        # plastic left under the screw head relief grooves; the rest is cut away to save filament
 BEARING_TEST_BOSS = 2.5         # wall round each heat-set insert, kept at full insert depth
 BEARING_TEST_RIM = 2.0          # plate left outside the outer head groove / the inner one
+BEARING_TEST_WEB = 3.0          # plate thickness away from the inserts when there are no head grooves
 
 # ----------------------------------------------------------------------------------------------
 # Derived heights
@@ -803,8 +810,17 @@ def screw_head_relief(pcd, z):
     Groove for the bearing screw heads that face this part. The heads turn
     with the other ring, so the groove runs all the way round.
     """
+    if SCREW_HEAD_PROUD <= 0:
+        return []
     half_w = SCREW_HEAD_D / 2.0 + 0.75
-    return ring(pcd / 2.0 + half_w, pcd / 2.0 - half_w, SCREW_HEAD_H, z)
+    return [ring(pcd / 2.0 + half_w, pcd / 2.0 - half_w, SCREW_HEAD_PROUD, z)]
+
+
+def head_sweep_ro():
+    """
+    Outer edge of what turns past the column top: the outer-ring screw heads, if they stand proud.
+    """
+    return OUTER_HOLE_PCD / 2.0 + SCREW_HEAD_D / 2.0 + 0.75 if SCREW_HEAD_PROUD > 0 else 0.0
 
 
 def bore_radius(z):
@@ -959,7 +975,7 @@ def make_column():
     bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, INNER_HOLE_PCD, INNER_HOLE_N, 0.0,
                                       Z_COL_TOP - INSERT_M3_DEPTH)
     halo_groove = [ring(COLUMN_R_END + 1.0, HALO_RI - 0.2, HALO_SEAT, Z_COL_TOP - HALO_SEAT)]
-    head_relief = [screw_head_relief(OUTER_HOLE_PCD, Z_COL_TOP - SCREW_HEAD_H)]
+    head_relief = screw_head_relief(OUTER_HOLE_PCD, Z_COL_TOP - SCREW_HEAD_PROUD)
     led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, HALO_LED_FEED_ANGLE), Z_PLATE),
                 halo_led_groove()]
 
@@ -1002,7 +1018,7 @@ def position_lead_cuts():
     pocket in toward the axis, then a hole down through the top plate into the bore.
     """
     assert POS_HOLE_R + POS_HOLE_D / 2.0 < bore_radius(Z_PLATE) - 0.5, "switch lead hole runs into the column wall"
-    assert POS_HOLE_R - POS_HOLE_D / 2.0 > OUTER_HOLE_PCD / 2.0 + SCREW_HEAD_D, "switch lead hole hits the screw groove"
+    assert POS_HOLE_R - POS_HOLE_D / 2.0 > head_sweep_ro() + 0.5, "switch lead hole hits the screw groove"
     for a in position_angles():
         gap = math.radians(abs((a - HALO_LED_FEED_ANGLE + 180.0) % 360.0 - 180.0)) * LED_WIRE_POS_R
         assert gap > (POS_HOLE_D + LED_WIRE_D) / 2.0 + 2.0, "switch lead hole runs into the LED wire hole"
@@ -1037,8 +1053,7 @@ def halo_led_checks():
     for a in GAP_ANGLES:
         gap = math.radians(angle_gap(a, HALO_LED_FEED_ANGLE)) * MAGNET_POS_R
         assert gap > half_w + (MAGNET_D + MAGNET_FIT) / 2.0 + 1.0, "halo LED wire notch runs under a magnet"
-    relief_ro = OUTER_HOLE_PCD / 2.0 + SCREW_HEAD_D / 2.0 + 0.75
-    assert LED_WIRE_POS_R - LED_WIRE_D / 2.0 > relief_ro + 1.0, "LED wire hole/groove hits the screw head relief"
+    assert LED_WIRE_POS_R - LED_WIRE_D / 2.0 > head_sweep_ro() + 1.0 or head_sweep_ro() == 0, "LED wire hole/groove hits the screw head relief"
     assert LED_WIRE_POS_R + LED_WIRE_D / 2.0 < bore_radius(Z_PLATE) - 0.5, "LED wire hole runs into the column wall"
     assert LED_WIRE_D > 2.42 * 1.6, "LED wire hole too small for 4 x 22 AWG"
     assert HALO_LED_WIRE_W * (HALO_LED_WIRE_DEPTH + HALO_LED_NOTCH_H - HALO_SEAT) > 4 * 1.6 ** 2, \
@@ -1402,7 +1417,7 @@ def uplight_cuts():
     assert UPLIGHT_FEED_R > UPLIGHT_ID / 2.0 + 1.5, "LED wire opening shows in the middle of the ring"
     assert UPLIGHT_FEED_R + 3.0 < UPLIGHT_D / 2.0, "LED wire opening not hidden under the ring"
     assert UPLIGHT_POCKET_DEPTH + SLIP_FLANGE_T < CUP_FLOOR - 2.0, "LED pocket too deep over the slip ring flange"
-    assert UPLIGHT_POCKET_DEPTH + SCREW_HEAD_H <= CUP_FLOOR - 1.5, "LED pocket too thin over the screw head groove"
+    assert UPLIGHT_POCKET_DEPTH + SCREW_HEAD_PROUD <= CUP_FLOOR - 1.5, "LED pocket too thin over the screw head groove"
     assert UPLIGHT_D / 2.0 + 0.5 < SOCKET_R - 10.0, "LED ring pocket reaches the socket wall"
     assert (UPLIGHT_D / 2.0 + 0.5 < OUTER_HOLE_PCD / 2.0 - INSERT_M3_D / 2.0 - 1.0
             or UPLIGHT_POCKET_DEPTH + INSERT_M3_DEPTH < CUP_FLOOR), "LED ring pocket runs into the bearing inserts"
@@ -1428,7 +1443,7 @@ def make_cup():
                                       OUTER_HOLE_ANGLE, Z_CUP0)
 
     access = [cyl(SCREW_HEAD_D / 2.0 + 0.75, CUP_FLOOR, *polar(INNER_HOLE_PCD / 2.0, ACCESS_ANGLE), Z_CUP0)]
-    head_relief = [screw_head_relief(INNER_HOLE_PCD, Z_CUP0)]
+    head_relief = screw_head_relief(INNER_HOLE_PCD, Z_CUP0)
 
     logo, logo_span = cup_logo()
     face = cup_skin(LOGO_FACE)
@@ -1493,12 +1508,12 @@ def make_bearing_test(column, cup_body):
     hole and the uplight pocket floor. Each is a web just thick enough for its head groove, with
     bosses round its inserts. Both print with the bearing face on the bed.
     """
-    relief_half = SCREW_HEAD_D / 2.0 + 0.75
-    web = SCREW_HEAD_H + BEARING_TEST_FLOOR
+    relief_half = SCREW_HEAD_D / 2.0 + 0.75 if SCREW_HEAD_PROUD > 0 else 0.0
+    web = max(SCREW_HEAD_PROUD, BEARING_TEST_WEB - BEARING_TEST_FLOOR) + BEARING_TEST_FLOOR
     boss_h = INSERT_M3_DEPTH + BEARING_TEST_FLOOR
     boss_r = INSERT_M3_D / 2.0 + BEARING_TEST_BOSS
     r_out = max(OUTER_HOLE_PCD / 2.0 + relief_half, OUTER_HOLE_PCD / 2.0 + boss_r) + BEARING_TEST_RIM
-    r_in = INNER_HOLE_PCD / 2.0 - relief_half - BEARING_TEST_RIM
+    r_in = INNER_HOLE_PCD / 2.0 - max(relief_half, boss_r) - BEARING_TEST_RIM
     assert r_in > 0, "bearing test: inner hole circle too small for its head groove"
     assert web <= PLATE_T and web <= CUP_FLOOR - UPLIGHT_POCKET_DEPTH + 0.01, "bearing test web thicker than the real part"
 
@@ -1886,12 +1901,12 @@ def make_hardware():
                                                          OUTER_HOLE_ANGLE + cup_rot, zb)), (0.76, 0.79, 0.81))
     ia = [i * 360.0 / INNER_HOLE_N for i in range(INNER_HOLE_N)]
     oa = [OUTER_HOLE_ANGLE + cup_rot + i * 360.0 / OUTER_HOLE_N for i in range(OUTER_HOLE_N)]
-    add("m3_inner", fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2.0, a), zb + BEARING_H + SCREW_HEAD_H, 10.0, 3.0,
+    add("m3_inner", fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2.0, a), zb + BEARING_H + SCREW_HEAD_PROUD, 10.0, 3.0,
                                          SCREW_HEAD_D, SCREW_HEAD_H) for a in ia]), STEEL)
     add("washer_inner", fuse_all([washer(*polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP) for a in ia]), STEEL)
     add("ins_m3_column", fuse_all([insert(4.5, 4.0, 3.0, *polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP - 4.0)
                                    for a in ia]), BRASS)
-    add("m3_outer", fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2.0, a), zb - SCREW_HEAD_H, 10.0, 3.0, SCREW_HEAD_D,
+    add("m3_outer", fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2.0, a), zb - SCREW_HEAD_PROUD, 10.0, 3.0, SCREW_HEAD_D,
                                        SCREW_HEAD_H) for a in oa]), STEEL)
     add("washer_outer", fuse_all([washer(*polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0 - WASHER_T) for a in oa]), STEEL)
     add("ins_m3_cup", fuse_all([insert(4.5, 4.0, 3.0, *polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0) for a in oa]), BRASS)

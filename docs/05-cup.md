@@ -34,11 +34,11 @@ bed.
   LEDs sit on about Ø63, well inside the collar's Ø96 opening. The slip ring leads come up a Ø6 hole in the middle,
   across the ring's open centre to its input pads. The logo feed groove in the underside breaks through the pocket
   floor only under the ring's board (from r 29), and the ring's output wires drop down there to the logos.
-- The pocket's size is limited by the bearing's outer-ring inserts (Ø88 circle, 5.5 deep), not by the collar: it
-  has to stay inside about Ø82. Over the screw head groove the floor is 1.5 mm thick. The ring covers the screw
-  access hole, so it goes in for good only after the inner-ring screws (see [assembly](08-assembly.md#8-cup-onto-the-column)).
-  The macro stops with an error if the pocket meets the inserts, the head groove or the slip ring flange.
-- 4× M3 inserts for the bearing outer ring, 3 detent magnets, a screw access hole and a groove for the screw heads.
+- The pocket's size is limited by the bearing's outer-ring inserts (Ø107.5 circle, 5.5 deep), not by the collar.
+  The screw access hole for the inner ring (Ø82 circle) lies just outside the ring, so the ring can go in for good
+  before the cup goes on. The macro stops with an error if the pocket meets the inserts or the slip ring flange.
+- 4× M3 inserts for the bearing outer ring, 3 detent magnets and a screw access hole. The bearing screws are
+  countersunk and end flush, so there's no groove for screw heads.
   See [halo ring and bearing](04-halo-and-bearing.md).
 - A fourth magnet pocket, 12° from one detent magnet (the logo light boxes fill the rest), for the marker that tells the halo switches which
   glass the tap is over (`POS_MARKER_DEG`). See [pour stats](14-pour-stats.md).

@@ -62,7 +62,6 @@ Print the fit test rings first, and the bearing test plates once the bearing is 
 
 ## Still to measure
 
-- The bearing (`BEARING_*` and the screw-hole circles).
 - The slip ring (`SLIP_*`).
 - The load cells (`LOAD_CELL_*`): length and thread positions.
 

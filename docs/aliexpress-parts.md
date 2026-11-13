@@ -18,7 +18,7 @@ Each part is also marked in its table below.
 
 | Part | Store | Variant | Qty | Paid | Note |
 |---|---|---|---|---|---|
-| Turntable bearing | AYX Garden Supplier | 4inch | 1 | 85,61 kr | Listed ≈Ø120 × Ø70, the macro assumes Ø100 × Ø50. Measure it and move the screw holes before printing. See [Bearing size](#bearing-size). |
+| Turntable bearing | AYX Garden Supplier | 4inch | 1 | 85,61 kr | Measured 2026-11-13: Ø119.5 × Ø70 × 8, 4 countersunk holes per ring. In the macro. Needs M3×10 **countersunk** screws (below). |
 | M3×10 socket head | Hundred Years | M3×10, 50 pcs, black 12.9 steel | 1 | 32,31 kr | |
 | M5×12 button head | ScrewMax Supply | M5×12, 10 pcs | 2 | ≈40,70 kr | 16,29 kr each before VAT; no total in the order list. |
 | Heat-set inserts | HUI JI Official | not shown in the order list | | 55,27 kr | Confirmed inserts. Check M3 (OD 4.5 × 4) and M5 (OD 7 × 8) both came. |
@@ -53,7 +53,7 @@ cam parts.
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M3 (OD 4.5) × 4 mm, 50 pcs | 10,58 kr | 4.9 (674) | 10,000+ | Same size. |
 | M5 heat-set inserts | Threads for bolting the column and the glass plates to the foot. | 9 | [HUI JI brass hot melt insert](https://www.aliexpress.com/item/1005003582355741.html) | M5 (OD 7) × 8 mm, 30 pcs | 12,85 kr | 4.9 (2471) | 50,000+ | OD 7 mm suits the Ø6.4 hole (`INSERT_M5_D`), and 8 mm is shorter than the 10 mm depth. |
 | | | | [CHANSEAL knurled brass insert](https://www.aliexpress.com/item/1005008318533389.html) | M5 (OD 7) × 8 mm, 20 pcs | 10,58 kr | 4.9 | 10,000+ | Same size. One order covers both M3 and M5. |
-| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup, plus the top cover floor and goat head halves. | 14 (8 base, 6 cover) | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | **Bought 2026-10-27** (32,31 kr). Hundred Years Store, M3×10, 50 pcs, **black grade 12.9 steel** (not stainless; fine indoors). Bearing screws. |
+| M3×10 socket head | Screw the bearing's inner ring to the column and its outer ring to the cup, plus the top cover floor and goat head halves. | 14 (8 base, 6 cover) | [DIN912 304 A2-70 stainless](https://www.aliexpress.com/item/1005007169667706.html) | M3×10, 50 pcs, 304 | 10,58 kr (57,75) | 4.9 (4977) | 50,000+ | **Bought 2026-10-27** (32,31 kr). Hundred Years Store, M3×10, 50 pcs, **black grade 12.9 steel** (not stainless; fine indoors). The bearing turned out to need countersunk screws instead (see Still to buy); these do the cover. |
 | | | | [HZYUEGOU black 304 DIN912](https://www.aliexpress.com/item/1005001785690381.html) | M3×10, 50 pcs, black | 10,58 kr (33) | 4.9 (616) | 10,000+ | Black, if you'd rather they didn't show. |
 | M5×12 button head | Column lift stops (3), glass plates under the foot (6), load cells to the foot (6) and the domes the column stands on (3). | 18 | [LIYA ISO7380 304 A2](https://www.aliexpress.com/item/32810852732.html) | M5×12, 10 pcs | 10,58 kr (22) | 4.9 (2156) | 10,000+ | Column, glass plates and load cells. Get two packs (20). |
 | | | | [ScrewMax ISO7380 304 A2-70](https://www.aliexpress.com/item/1005011894181640.html) | M5×12, 10 pcs | 10,58 kr (17,6) | 4.9 (595) | 5,000+ | **Bought 2026-10-27** (16,29 × 2 before VAT kr). Two packs (20), so the 18 are covered. |
@@ -234,14 +234,16 @@ No LED ring or strip comes with a connector, resistor and capacitor on board. A 
 ## Couldn't verify
 
 - **Bulk lead shot:** not sold on AliExpress. Buy it locally.
-- **Bearing hole PCD** and the **24-LED ring's** real size: measure both on arrival.
+- **M3×10 countersunk** (flat head, DIN 7991 / ISO 10642), 8 for the bearing: the bearing's holes are countersunk,
+  so flat heads end flush and the column and cup need no grooves for the heads. Not bought yet. The socket heads
+  already bought still do the cover.
+- The **24-LED ring's** real size: measure it on arrival.
 
 ## Bearing size
 
-The only well-rated 4" round bearing on AliExpress is listed at about Ø120 × Ø70 × 8.5 mm, not the Ø100 × Ø50 × 8
-the macro assumes (`BEARING_*`). It still clears the halo (Ø126), only just. The halo LEDs now sit in a slot inside
-the halo itself, outside the magnets, so nothing else competes for that space (the older 45-LED Ø120 ring would
-have). Order the bearing first, and leave the macro until it's measured.
+The bought 4" bearing measures Ø119.5 × Ø70 × 8 mm (2026-11-13), with 4 countersunk holes per ring about 6 mm in
+from each ring's edge. It is in the macro (`BEARING_*`). It clears the halo (Ø126) by about 3.25 mm all round. The halo
+LEDs sit in a slot inside the halo itself, outside the magnets, so nothing else competes for that space.
 
 ## Leads to check
 

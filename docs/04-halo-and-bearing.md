@@ -5,42 +5,48 @@ The rotating joint between the column and the cup. Made by `beer_tower_base.FCMa
 **Prints:** `halo_ring` in translucent white (natural) PETG, as is. 100% infill keeps the infill pattern from showing
 when it's lit. Print the `bearing_test_column` + `bearing_test_cup` [test pair](#bearing-test-print) first.
 **Buy:** 0.5 m of 5 mm wide WS2812B strip for the halo light (see [Halo light](#halo-light)).
-**Buy:** a round aluminium turntable bearing, about Ø100 mm OD, Ø50 mm bore and 8 mm thick.
-The `BEARING_*` and `*_HOLE_PCD` values are placeholders until the real bearing is measured.
+**Bearing:** the bought 4" round aluminium turntable bearing, measured 2026-11-13: Ø119.5 outside, Ø70 bore, 8 mm
+tall, 4 holes per ring with their centres about 6 mm in from the ring's edge (`BEARING_*`, `INNER_HOLE_PCD` 82,
+`OUTER_HOLE_PCD` 107.5). It clears the halo (Ø126) by about 3.25 mm all round.
+**Buy:** 8× M3×10 countersunk (flat head, DIN 7991) screws for it.
 
 ## Bearing
 
 - The inner ring is screwed to the column top and the outer ring to the cup underside, with 4× M3 each into heat-set
   inserts. A washer on each screw sits between the ring and the part, so each ring only touches its own part.
-- The heads of the screws face the other part and turn past it, so the cup floor and the column top each have a
-  relief groove for them.
+- Each ring is countersunk on the face that points away from its own part: the inner ring on top, the outer ring
+  underneath. With countersunk M3 screws the heads end flush, so nothing turns past the other part and neither part
+  needs a groove for the heads (`SCREW_HEAD_PROUD` 0). Socket heads would stand out about 3 mm. Setting
+  `SCREW_HEAD_PROUD` to 3 brings the grooves back, but then the groove in the column top runs over the switch and
+  LED lead holes, and the macro stops with an error.
+- The hole positions are a ruler reading off a machined part (the user notes each hole is a little different), so
+  print the [test plates](#bearing-test-print) first. If a screw won't line up, change `INNER_HOLE_PCD` or
+  `OUTER_HOLE_PCD`.
 - **Order:** screw the outer ring to the cup first, with the cup upside down on the bench. Then set them on the
   column and drive the inner-ring screws from above through the access hole in the cup floor, turning the cup a
-  quarter turn for each screw. The LED ring lies over the hole afterwards, and the tower collar over that.
+  quarter turn for each screw. The hole is just outside the LED ring, under the tower collar.
 
 ## Bearing test print
 
 ![Bearing test plates](img/bearing_test.png)
 
-Two thin plates, ~21 cm³ each (Ø101 mm), cut straight out of the real column top and cup floor around the bearing, so
-you can screw the bearing in and turn it before printing the column and the cup (`make_bearing_test()`).
+Two thin plates, ~23 cm³ each (Ø120 mm), cut straight out of the real column top and cup floor around the bearing, so
+you can screw the bearing in and turn it before printing the column and the cup (`make_bearing_test()`). They are
+made for the measured bearing above.
 
-- `bearing_test_column`: the column top. Inner-ring inserts, the relief groove for the outer-ring screw heads and the
-  light hole.
-- `bearing_test_cup`: the cup floor. Outer-ring inserts, the relief groove for the inner-ring screw heads, the screw
-  access hole and the floor of the uplight pocket (the LED ring can lie on it, though the pocket wall is cut away).
-- Each plate is only as thick as its head groove needs (`SCREW_HEAD_H` + 1.2 mm, `BEARING_TEST_FLOOR`), with a boss
-  round each insert at the full insert depth, and a rib over the logo wire groove. Print both with the flat bearing
-  face on the bed, as exported. No supports. Same filament and settings as the real parts.
-- **Check:** inserts go in straight, the bearing's holes line up with them, M3×10 with one washer each don't bottom
-  out in the 5.5 mm insert holes, the screw heads turn past the other plate without rubbing, the inner-ring screws can
-  be driven through the access hole in the same order as in the [assembly](08-assembly.md), and the cup plate turns
-  freely without rocking.
-- **Bearing size:** the plates follow `BEARING_OD`, `BEARING_ID`, `BEARING_H`, `INNER_HOLE_PCD`/`_N`,
-  `OUTER_HOLE_PCD`/`_N`/`OUTER_HOLE_ANGLE` and `INSERT_M3_*`. The files are made for the current placeholder values
-  (Ø100 × Ø50 × 8, 4 holes per ring on Ø62 and Ø88). Measure the bearing you buy, set those values, re-run the macro
-  and print the test again: the ~Ø120 mm listing on the buy list has 3 holes per ring, which won't line up with these
-  plates.
+- `bearing_test_column`: the column top. Inner-ring inserts and the light hole.
+- `bearing_test_cup`: the cup floor. Outer-ring inserts, the screw access hole and the floor of the uplight pocket
+  (the LED ring can lie on it, though the pocket wall is cut away).
+- Each plate is 3 mm thick (`BEARING_TEST_WEB`), with a boss round each insert at the full insert depth, and a rib
+  over the logo wire groove. Print both with the flat bearing face on the bed, as exported. No supports. Same
+  filament and settings as the real parts.
+- **Check:** inserts go in straight, all four holes of each ring line up with the inserts, the countersunk M3×10s
+  with the washers under the rings don't bottom out in the 5.5 mm insert holes, the heads sit flush or below the
+  ring faces, the inner-ring screws can be driven through the access hole in the same order as in the
+  [assembly](08-assembly.md), and the cup plate turns freely without rocking.
+- **If a hole is off:** the plates follow `BEARING_OD`, `BEARING_ID`, `BEARING_H`, `INNER_HOLE_PCD`/`_N`,
+  `OUTER_HOLE_PCD`/`_N`/`OUTER_HOLE_ANGLE` and `INSERT_M3_*`. Measure the hole circle across two opposite holes
+  (centre to centre), set it, re-run the macro and print again.
 
 ## Halo ring
 
