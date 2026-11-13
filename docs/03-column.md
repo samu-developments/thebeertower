@@ -11,7 +11,7 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
 - 12 flutes (`FLUTES`, `FLUTE_AMP`) twisted 150° from bottom to top (`TWIST_DEG`). They fade out at both ends, so
   the column meets the foot and the halo in clean circles. The worst overhang when printed upside down is about 42°.
   Going past 150° of twist pushes it over 45°.
-- Height comes out of the raise: 115 mm with the current settings.
+- Height comes out of the raise: 114.5 mm with the current settings (the 8.5 mm bearing).
 
 ## Inside and on top
 

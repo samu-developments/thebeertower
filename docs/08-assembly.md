@@ -51,7 +51,7 @@ Only two screw sizes go into the base.
 
 Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 
-- Round aluminium turntable bearing, Ø119.5 × Ø70 × 8 (the 4" one on the buy list, measured 2026-11-13).
+- Round aluminium turntable bearing, Ø119.5 × Ø70 × 8.5 (the 4" one on the buy list, measured 2026-11-13).
 - 7× 6×3 mm neodymium magnets (6 detents and the glass position marker), plus one spare for the tap lever
 - Lolin S3 Pro (ESP32-S3), which you already have
 - USB-C 5 V charge/boost module (the Type-C 5V 2A module on the buy list)

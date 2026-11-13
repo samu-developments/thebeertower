@@ -18,7 +18,7 @@ Each part is also marked in its table below.
 
 | Part | Store | Variant | Qty | Paid | Note |
 |---|---|---|---|---|---|
-| Turntable bearing | AYX Garden Supplier | 4inch | 1 | 85,61 kr | Measured 2026-11-13: Ø119.5 × Ø70 × 8, 4 countersunk holes per ring. In the macro. Needs M3×10 **countersunk** screws (below). |
+| Turntable bearing | AYX Garden Supplier | 4inch | 1 | 85,61 kr | Measured 2026-11-13: Ø119.5 × Ø70 × 8.5, 4 countersunk holes per ring. In the macro. Needs M3×14 **countersunk** screws (below). |
 | M3×10 socket head | Hundred Years | M3×10, 50 pcs, black 12.9 steel | 1 | 32,31 kr | |
 | M5×12 button head | ScrewMax Supply | M5×12, 10 pcs | 2 | ≈40,70 kr | 16,29 kr each before VAT; no total in the order list. |
 | Heat-set inserts | HUI JI Official | not shown in the order list | | 55,27 kr | Confirmed inserts. Check M3 (OD 4.5 × 4) and M5 (OD 7 × 8) both came. |
@@ -241,7 +241,7 @@ No LED ring or strip comes with a connector, resistor and capacitor on board. A 
 
 ## Bearing size
 
-The bought 4" bearing measures Ø119.5 × Ø70 × 8 mm (2026-11-13), with 4 countersunk holes per ring about 6 mm in
+The bought 4" bearing measures Ø119.5 × Ø70 × 8.5 mm (2026-11-13), with 4 countersunk holes per ring about 6 mm in
 from each ring's edge. It is in the macro (`BEARING_*`). It clears the halo (Ø126) by about 3.25 mm all round. The halo
 LEDs sit in a slot inside the halo itself, outside the magnets, so nothing else competes for that space.
 

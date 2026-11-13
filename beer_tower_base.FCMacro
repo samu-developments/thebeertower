@@ -252,7 +252,7 @@ PLATE_T = 9.0                   # top plate of the column (bearing mount)
 # turns past the other part: no head grooves needed.
 BEARING_OD = 119.5
 BEARING_ID = 70.0
-BEARING_H = 8.0
+BEARING_H = 8.5
 WASHER_T = 1.0                  # one M3 washer per screw lifts each ring off the opposite part
 INNER_HOLE_PCD = BEARING_ID + 2 * 6.0   # inner ring -> column (82.0)
 INNER_HOLE_N = 4
@@ -264,7 +264,7 @@ INSERT_M3_DEPTH = 5.5
 SCREW_HEAD_D = 6.0              # M3 countersunk (DIN 7991 / ISO 10642) head
 SCREW_HEAD_H = 1.7
 BEARING_SCREW_L = 14.0          # M3x14 countersunk, length incl. head: the rings are ~9 mm at the holes (2 mm countersink
-                                # + 7, user 2026-11-13), + 1 mm washers, leaves ~4 mm in the 5.5 mm insert hole
+                                # + 7, user 2026-11-13; 8.5 overall), + 1 mm washers, leaves ~4-4.5 mm in the 5.5 mm insert hole
 SCREW_HEAD_PROUD = 0.0          # how far the heads stand out of the ring toward the other part. 0 with countersunk
                                 # screws in the countersinks; 3.0 for socket heads, which brings back the relief grooves
                                 # (and then the switch and LED lead holes in the column top no longer fit)

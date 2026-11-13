@@ -5,11 +5,11 @@ The rotating joint between the column and the cup. Made by `beer_tower_base.FCMa
 **Prints:** `halo_ring` in translucent white (natural) PETG, as is. 100% infill keeps the infill pattern from showing
 when it's lit. Print the `bearing_test_column` + `bearing_test_cup` [test pair](#bearing-test-print) first.
 **Buy:** 0.5 m of 5 mm wide WS2812B strip for the halo light (see [Halo light](#halo-light)).
-**Bearing:** the bought 4" round aluminium turntable bearing, measured 2026-11-13: Ø119.5 outside, Ø70 bore, 8 mm
+**Bearing:** the bought 4" round aluminium turntable bearing, measured 2026-11-13: Ø119.5 outside, Ø70 bore, 8.5 mm
 tall, 4 holes per ring with their centres about 6 mm in from the ring's edge (`BEARING_*`, `INNER_HOLE_PCD` 82,
 `OUTER_HOLE_PCD` 107.5). It clears the halo (Ø126) by about 3.25 mm all round.
-**Buy:** 8× M3×14 countersunk (flat head, DIN 7991) screws for it. The rings are about 9 mm thick at the holes (2 mm countersink + 7 mm, measured 2026-11-13), so with 1 mm of
-washers an M3×14 reaches about 4 mm into the insert hole (5.5 deep). If the M3 head sinks deeper into the countersink
+**Buy:** 8× M3×14 countersunk (flat head, DIN 7991) screws for it. The rings are about 8.5-9 mm thick at the holes (2 mm countersink + about 7 mm, measured 2026-11-13), so with 1 mm of
+washers an M3×14 reaches about 4-4.5 mm into the insert hole (5.5 deep). If the M3 head sinks deeper into the countersink
 and the screw bottoms out before the ring is tight, add a washer.
 
 ## Bearing
