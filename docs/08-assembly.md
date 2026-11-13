@@ -41,8 +41,8 @@ Only two screw sizes go into the base.
 | **M3×14 countersunk** | 4 | Bearing outer ring to cup, from below | M3 heat-set inserts in the cup underside |
 | **M3×14 countersunk** | 4 | Bearing inner ring to column, from above | M3 heat-set inserts in the column top |
 
-- 9× M5 heat-set inserts (OD 7 × 8 mm, for the Ø6.4 holes) and 8× M3 heat-set inserts (OD 4.5 × 4 mm, for the
-  Ø4.2 holes).
+- 9× M5 heat-set inserts (OD 7 × 8 mm, for the Ø6.4 holes) and 8× M3 heat-set inserts (M3 × 4 mm, OD 4.0, for the
+  Ø3.7 holes; use Ø4.2 (`INSERT_M3_D`) for OD 4.5 inserts).
 - 8× M3 washers. The macro leaves 1 mm for a washer (`WASHER_T`), but standard DIN125 M3 washers are 0.5 mm, so use
   two per screw (16 in all), or set `WASHER_T` to 0.5 before printing.
 - The M5 button heads take a 3 mm hex key and the M3 countersunk heads a 2 mm one.

@@ -108,7 +108,7 @@ laid in before closing it. The only bridges are the cable channel (4 mm) and the
 
 #### Screws and inserts
 
-| What | Screws | Inserts (M3, Ø4.2 holes 5.5 deep) |
+| What | Screws | Inserts (M3, Ø3.7 holes 5.5 deep) |
 |---|---|---|
 | Floor plate to the cover | 4 × M3×10 button head, from below | 4, in bosses under the top plate |
 | Head halves to each other | 2 × M3×10 socket head, from the left side (neck and muzzle) | 2, in the right half |
