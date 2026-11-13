@@ -1,0 +1,184 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html, body { margin: 0; background: #07080c; font-family: "DejaVu Sans", sans-serif; overflow: hidden; }
+  #wrap { position: relative; width: 1920px; height: 1080px; }
+  #shade { position: absolute; left: 0; right: 0; bottom: 0; height: 260px; opacity: 0;
+    background: linear-gradient(transparent, rgba(0,0,0,0.75)); }
+  #title { position: absolute; left: 0; right: 0; bottom: 70px; text-align: center; color: #fff; opacity: 0;
+    font-weight: bold; font-size: 92px; letter-spacing: 18px; text-shadow: 0 0 28px #ffb347, 0 0 60px #ff6a00; }
+  #sub { position: absolute; left: 0; right: 0; bottom: 36px; text-align: center; color: #ffd9a0; opacity: 0;
+    font-size: 30px; letter-spacing: 10px; }
+</style>
+<script type="importmap">{"imports": {"three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/"}}</script>
+</head><body><div id="wrap"><div id="shade"></div><div id="title">THE BEER TOWER</div><div id="sub">SPIN · POUR · GLOW</div></div>
+<script type="module">
+// 3-second promo: the cup and tower swing into the first detent, the tap pours into the glass, and the halo,
+// uplight and logo LEDs run colour effects. node promo.js renders the frames (see README.md).
+import * as THREE from "three";
+import { STLLoader } from "three/addons/loaders/STLLoader.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+const W = 1920, H = 1080, DUR = 3.0;
+const wrap = document.getElementById("wrap");
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(W, H);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+wrap.prepend(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07080c);
+scene.fog = new THREE.Fog(0x07080c, 1600, 4200);
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x201810, 0.9));
+const key = new THREE.DirectionalLight(0xfff1dd, 2.2); key.position.set(500, -900, 900); scene.add(key);
+const rim = new THREE.DirectionalLight(0x8fb8ff, 1.1); rim.position.set(-700, 600, 500); scene.add(rim);
+const haloLight = new THREE.PointLight(0xffffff, 0, 420, 1.2); haloLight.position.set(0, 0, 150); scene.add(haloLight);
+const glassLight = new THREE.PointLight(0xffb347, 0, 300, 1.2); scene.add(glassLight);
+
+// dark glossy floor
+const floor = new THREE.Mesh(new THREE.CircleGeometry(8000, 96),
+  new THREE.MeshStandardMaterial({ color: 0x15171c, roughness: 0.8, metalness: 0.0 }));
+floor.position.z = -0.5; scene.add(floor);
+
+const loader = new STLLoader();
+const geom = n => new Promise(res => loader.load(`meshes/${n}.stl`, g => { g.computeVertexNormals(); res(g); }));
+const G = 0x2f7a55;
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.5, metalness: o.m ?? 0.05,
+  transparent: (o.op ?? 1) < 1, opacity: o.op ?? 1, depthWrite: (o.op ?? 1) >= 1, side: THREE.DoubleSide });
+const lit = (op = 1) => new THREE.MeshBasicMaterial({ vertexColors: true, transparent: op < 1, opacity: op,
+  depthWrite: op >= 1, side: THREE.DoubleSide, toneMapped: false });
+
+const turn = new THREE.Group(); scene.add(turn);   // everything on the bearing: cup, tower, tap
+async function add(n, mat, parent = scene) {
+  const g = await geom(n);
+  const m = new THREE.Mesh(g, mat); parent.add(m); return m;
+}
+// meshes whose vertices are recoloured every frame by their angle round the tower axis
+const leds = [];
+async function addLit(n, op, parent, fn) {
+  const m = await add(n, lit(op), parent);
+  const p = m.geometry.attributes.position;
+  const ang = new Float32Array(p.count), z = new Float32Array(p.count);
+  for (let i = 0; i < p.count; i++) { ang[i] = (Math.atan2(p.getY(i), p.getX(i)) * 180 / Math.PI + 360) % 360; z[i] = p.getZ(i); }
+  m.geometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(p.count * 3), 3));
+  leds.push({ m, ang, z, fn }); return m;
+}
+
+const info = await (await fetch("meshes/info.json")).json();
+const TAP = info.GAP_ANGLES[0];
+await Promise.all([
+  add("foot_body", std(G, { r: 0.45 })), add("foot_inlay", std(0xf2f2f2)), add("column_body", std(G, { r: 0.45 })),
+  ...[0, 1, 2].map(i => add(`glass_plate_${i}`, std(G, { r: 0.45 }))), add("glass_pads", std(0x1d1d1d, { r: 0.6 })),
+  add("cup_body", std(G, { r: 0.4 }), turn), add("inlay_rest", std(0xf2f2f2), turn),
+  add("ghost_tower", std(0x2a6a48, { r: 0.3 }), turn), add("ghost_tube", std(0xd8eef7, { op: 0.18, r: 0.1 }), turn),
+  add("ghost_tap", std(0x1c1c1c, { r: 0.25, m: 0.3 }), turn), add("ghost_badges", std(0xf2f2f2), turn),
+  add("tap_sensor_arm", std(0xe0662a), turn),
+]);
+
+// --- light effects (t in seconds) ---
+const col = new THREE.Color();
+const hsl = (h, s, l) => col.setHSL(((h % 1) + 1) % 1, s, l);
+// halo: rainbow chase spinning round, flashing white on the beats while the tower turns
+const beat = t => Math.max(0, 1 - ((t * 4) % 1) * 3);           // 4 flashes per second
+await addLit("halo_ring", 0.92, scene, (a, z, t) => {
+  if (t > 2.35) return hsl(0.09, 1, 0.55 + 0.25 * Math.max(0, Math.sin((a - t * 500) * Math.PI / 30)));  // amber chase at the end
+  hsl(a / 120 - t * 1.6, 1, 0.5);
+  return t < 1.1 ? col.lerp(new THREE.Color(1, 1, 1), 0.65 * beat(t)) : col;
+});
+// uplight ring + its diffuser band: colour wheel pulsing
+const up = (a, z, t) => hsl(a / 90 + t * 1.2, 1, 0.45 + 0.2 * Math.sin(t * 18));
+await addLit("cup_glow", 0.85, turn, up);
+await addLit("led_chips", 1, turn, up);
+// logos: strobe through colours on every beat
+const LOGO = [0xff2d55, 0x00e0ff, 0xffd400, 0x7cff3a, 0xff7a00, 0xb84dff].map(c => new THREE.Color(c));
+await addLit("logo_face", 1, turn, (a, z, t) => {
+  const k = Math.floor(t * 4 + a / 120);
+  return col.copy(LOGO[k % LOGO.length]).multiplyScalar(0.55 + 0.9 * beat(t));
+});
+
+// glass, beer, foam and the stream, placed from the exported meshes
+const box = new THREE.Box3().setFromBufferAttribute((await geom("ghost_glass")).attributes.position);
+const gc = box.getCenter(new THREE.Vector3());
+const GZ0 = box.min.z + 3, GH = box.max.z - box.min.z - 3, RB = (box.max.x - box.min.x) / 2;
+const glassR = h => 61 / 2 - 3 + (80 - 61) / 2 * (h / 155);       // inner radius at height h over the inside floor
+await add("ghost_glass", std(0xdff4ff, { op: 0.22, r: 0.05, m: 0.1 }));
+const beerMat = new THREE.MeshStandardMaterial({ color: 0xd98a00, emissive: 0xc06800, emissiveIntensity: 0.7, roughness: 0.15,
+  transparent: true, opacity: 0.97 });
+const beer = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 64), beerMat);
+beer.rotation.x = Math.PI / 2; scene.add(beer);
+const foam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 64), new THREE.MeshStandardMaterial({ color: 0xfff6e2, roughness: 0.9 }));
+foam.rotation.x = Math.PI / 2; scene.add(foam);
+const tapG = await geom("ghost_tap");
+const tp = tapG.attributes.position; let tip = new THREE.Vector3(0, 0, 1e9);
+for (let i = 0; i < tp.count; i++) if (tp.getZ(i) < tip.z) tip.set(tp.getX(i), tp.getY(i), tp.getZ(i));
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 1, 24), beerMat);
+stream.rotation.x = Math.PI / 2; scene.add(stream);
+glassLight.position.set(gc.x, gc.y, GZ0 + 40);
+void RB;
+
+function cyl(m, rTop, rBot, z0, z1) {
+  m.visible = z1 - z0 > 0.2;
+  m.geometry.dispose();
+  m.geometry = new THREE.CylinderGeometry(rTop, rBot, Math.max(z1 - z0, 0.01), 64);
+  m.position.set(gc.x, gc.y, (z0 + z1) / 2);
+}
+
+// --- camera ---
+const cam = new THREE.PerspectiveCamera(22, W / H, 5, 6000);
+cam.up.set(0, 0, 1);
+const ease = x => x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const smooth = x => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.9, 0.55, 0.62));
+composer.addPass(new OutputPass());
+const title = document.getElementById("title"), sub = document.getElementById("sub");
+
+window.renderAt = t => {
+  // tower swings 120 deg into the tap position (overshoot + settle), then holds
+  const sw = ease(t / 1.05);
+  const settle = t > 1.05 ? Math.sin((t - 1.05) * 22) * Math.exp(-(t - 1.05) * 9) * 2.5 : 0;
+  turn.rotation.z = THREE.MathUtils.degToRad(-120 * (1 - sw) + settle);
+  // pour: stream from the spout tip down to the beer, level rising
+  const pour = smooth((t - 1.15) / 1.45);
+  const level = GH * 0.78 * pour, foamH = 4 + 10 * pour;
+  const r = glassR(level);
+  cyl(beer, r, glassR(0), GZ0, GZ0 + level);
+  cyl(foam, glassR(level + foamH), r, GZ0 + level, GZ0 + level + (pour > 0 ? foamH : 0));
+  const on = t > 1.15 && t < 2.62;
+  stream.visible = on;
+  if (on) {
+    const zTop = tip.z, zBot = GZ0 + level + foamH;
+    stream.geometry.dispose(); stream.geometry = new THREE.CylinderGeometry(3.0, 3.8, zTop - zBot, 24);
+    stream.position.set(tip.x, tip.y, (zTop + zBot) / 2);
+  }
+  glassLight.intensity = 250 * pour;
+  // LEDs
+  for (const L of leds) {
+    const c = L.m.geometry.attributes.color;
+    for (let i = 0; i < L.ang.length; i++) { const v = L.fn(L.ang[i], L.z[i], t); c.setXYZ(i, v.r, v.g, v.b); }
+    c.needsUpdate = true;
+  }
+  hsl(-t * 1.4, 1, 0.5); haloLight.color.copy(col); haloLight.intensity = 500 * (0.6 + 0.4 * beat(t));
+  // camera: slow push in and orbit
+  const az = THREE.MathUtils.degToRad(-78 + 26 * smooth(t / DUR)), el = THREE.MathUtils.degToRad(13 - 3 * smooth(t / DUR));
+  const d = 1950 - 400 * smooth(t / DUR);
+  const at = new THREE.Vector3(30 + gc.x * 0.25, 30 + gc.y * 0.25, 270 - 25 * smooth(t / DUR));
+  cam.position.set(at.x + d * Math.cos(el) * Math.cos(az), at.y + d * Math.cos(el) * Math.sin(az), at.z + d * Math.sin(el));
+  cam.lookAt(at);
+  // title for the last 0.6 s
+  const tt = smooth((t - 2.4) / 0.4);
+  title.style.opacity = tt; document.getElementById("shade").style.opacity = tt; sub.style.opacity = tt;
+  title.style.transform = `scale(${1.15 - 0.15 * tt})`;
+  composer.render();
+};
+window.renderAt(Number(new URLSearchParams(location.search).get("t") || 2.0));
+document.title = "ready";
+void TAP;
+</script></body></html>
