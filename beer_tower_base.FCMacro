@@ -450,6 +450,7 @@ BEARING_TEST_FLOOR = 1.2        # plastic left under the screw head relief groov
 BEARING_TEST_BOSS = 2.5         # wall round each heat-set insert, kept at full insert depth
 BEARING_TEST_RIM = 2.0          # plate left outside the outer head groove / the inner one
 BEARING_TEST_WEB = 3.0          # plate thickness away from the inserts when there are no head grooves
+BEARING_CSK_D = 10.0            # outside of the countersinks in the bearing rings (they reach 1-2 mm from the ring edge)
 
 # ----------------------------------------------------------------------------------------------
 # Derived heights
@@ -1520,7 +1521,11 @@ def make_bearing_test(column, cup_body):
     assert web <= PLATE_T and web <= CUP_FLOOR - UPLIGHT_POCKET_DEPTH + 0.01, "bearing test web thicker than the real part"
 
     # column top, bearing face down: web plus bosses below the column top (the light hole is cut by the column)
-    col_mask = cyl(r_out, web, 0, 0, Z_COL_TOP - web).fuse(fuse_all(
+    # the column plate stops inside the outer ring's countersinks, so those screws can be driven from below whichever
+    # ring goes on first (in the base the cup gets its ring on the bench first, see the assembly manual)
+    r_col = OUTER_HOLE_PCD / 2.0 - BEARING_CSK_D / 2.0 - 0.5
+    assert r_col > INNER_HOLE_PCD / 2.0 + boss_r + 1.0, "bearing test column plate too narrow for its insert bosses"
+    col_mask = cyl(r_col, web, 0, 0, Z_COL_TOP - web).fuse(fuse_all(
         holes_on_circle(boss_r, boss_h, INNER_HOLE_PCD, INNER_HOLE_N, 0.0, Z_COL_TOP - boss_h)))
     col = column.common(col_mask)
     col.rotate(Vec(0, 0, Z_COL_TOP), Vec(1, 0, 0), 180.0)
@@ -1537,7 +1542,7 @@ def make_bearing_test(column, cup_body):
     cup.translate(Vec(0, 0, -Z_CUP0))
 
     App.Console.PrintMessage(
-        "Bearing test for a D{:.0f} x D{:.0f} x {:.1f} bearing: plates D{:.0f} mm, {:.1f} mm web, {:.1f} mm at the "
+        "Bearing test for a D{:.0f} x D{:.0f} x {:.1f} bearing: cup plate D{:.0f} mm, {:.1f} mm web, {:.1f} mm at the "
         "inserts, {:.1f} + {:.1f} cm3.\n".format(BEARING_OD, BEARING_ID, BEARING_H, 2 * r_out, web, boss_h,
                                                  col.Volume / 1000.0, cup.Volume / 1000.0))
     return col.removeSplitter(), cup.removeSplitter()

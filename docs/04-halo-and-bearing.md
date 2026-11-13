@@ -32,11 +32,13 @@ and the screw bottoms out before the ring is tight, add a washer.
 
 ![Bearing test plates](img/bearing_test.png)
 
-Two thin plates, ~23 cm³ each (Ø120 mm), cut straight out of the real column top and cup floor around the bearing, so
+Two thin plates (Ø97 and Ø121 mm, ~12 and ~22 cm³), cut straight out of the real column top and cup floor around the bearing, so
 you can screw the bearing in and turn it before printing the column and the cup (`make_bearing_test()`). They are
 made for the measured bearing above.
 
-- `bearing_test_column`: the column top. Inner-ring inserts and the light hole.
+- `bearing_test_column`: the column top. Inner-ring inserts and the light hole. It stops just inside the outer
+  ring's countersinks (`BEARING_CSK_D`), so the outer-ring screws can still be driven from below with the inner ring
+  already screwed down. The real column top is wider, which is why the cup gets its ring first in the assembly.
 - `bearing_test_cup`: the cup floor. Outer-ring inserts, the screw access hole and the floor of the uplight pocket
   (the LED ring can lie on it, though the pocket wall is cut away).
 - Each plate is 3 mm thick (`BEARING_TEST_WEB`), with a boss round each insert at the full insert depth, and a rib
