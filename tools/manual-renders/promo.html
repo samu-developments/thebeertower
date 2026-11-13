@@ -11,7 +11,7 @@
     font-size: 30px; letter-spacing: 10px; }
 </style>
 <script type="importmap">{"imports": {"three": "./node_modules/three/build/three.module.js", "three/addons/": "./node_modules/three/examples/jsm/"}}</script>
-</head><body><div id="wrap"><div id="shade"></div><div id="title">THE BEER TOWER</div><div id="sub">SPIN · POUR · GLOW</div></div>
+</head><body><div id="wrap"><div id="shade"></div><div id="title">The GOAT</div><div id="sub">SPIN · POUR · GLOW</div></div>
 <script type="module">
 // 3-second promo: the cup and tower swing into the first detent, the tap pours into the glass, and the halo,
 // uplight and logo LEDs run colour effects. node promo.js renders the frames (see README.md).
@@ -119,6 +119,40 @@ for (let i = 0; i < tp.count; i++) if (tp.getZ(i) < tip.z) tip.set(tp.getX(i), t
 const stream = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.6, 1, 24), beerMat);
 stream.rotation.x = Math.PI / 2; scene.add(stream);
 glassLight.position.set(gc.x, gc.y, GZ0 + 40);
+
+// beer in the tower's tube, lit from below by flashing light (strongest at the floor, fading upwards), with bubbles
+const tb = new THREE.Box3().setFromBufferAttribute((await geom("ghost_tube")).attributes.position);
+const TZ0 = tb.min.z + 6, TZ1 = tb.max.z - 45, TR = (tb.max.x - tb.min.x) / 2 - 4.5;
+const tg = new THREE.CylinderGeometry(TR, TR, TZ1 - TZ0, 72, 48).rotateX(Math.PI / 2).translate(0, 0, (TZ0 + TZ1) / 2);
+tg.setAttribute("color", new THREE.BufferAttribute(new Float32Array(tg.attributes.position.count * 3), 3));
+const towerBeer = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }));
+turn.add(towerBeer);
+const towerFoam = new THREE.Mesh(new THREE.CylinderGeometry(TR, TR, 14, 72).rotateX(Math.PI / 2).translate(0, 0, TZ1 + 7),
+  new THREE.MeshStandardMaterial({ color: 0xfff6e2, roughness: 0.9 }));
+turn.add(towerFoam);
+const NB = 70, bubbles = new THREE.InstancedMesh(new THREE.SphereGeometry(1.6, 8, 6),
+  new THREE.MeshBasicMaterial({ color: 0xfff0c0, transparent: true, opacity: 0.8, toneMapped: false }), NB);
+turn.add(bubbles);
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const BEER = new THREE.Color(0xe08a00), FL = [0xff2d55, 0x00e0ff, 0xffd400, 0x7cff3a, 0xff7a00, 0xb84dff].map(c => new THREE.Color(c));
+const bm = new THREE.Matrix4(), fc = new THREE.Color(), bc = new THREE.Color();
+function towerLight(t) {
+  const k = Math.floor(t * 4), f = 0.5 + 2.0 * beat(t);           // a new colour on every beat, flash then decay
+  fc.copy(FL[k % FL.length]).lerp(BEER, 0.25);
+  const p = tg.attributes.position, c = tg.attributes.color;
+  for (let i = 0; i < p.count; i++) {
+    const h = p.getZ(i) - TZ0, g = Math.exp(-h / 110) * f;
+    bc.copy(BEER).multiplyScalar(0.28 + 0.12 * Math.exp(-h / 260)).add(fc.clone().multiplyScalar(g));
+    c.setXYZ(i, bc.r, bc.g, bc.b);
+  }
+  c.needsUpdate = true;
+  for (let i = 0; i < NB; i++) {
+    const r = Math.sqrt(rnd(i)) * (TR - 3), a = rnd(i + 99) * Math.PI * 2, sp = 60 + 80 * rnd(i + 7);
+    const z = TZ0 + ((rnd(i + 33) * (TZ1 - TZ0) + t * sp) % (TZ1 - TZ0));
+    bm.makeTranslation(r * Math.cos(a), r * Math.sin(a), z); bubbles.setMatrixAt(i, bm);
+  }
+  bubbles.instanceMatrix.needsUpdate = true;
+}
 void RB;
 
 function cyl(m, rTop, rBot, z0, z1) {
@@ -141,10 +175,10 @@ composer.addPass(new OutputPass());
 const title = document.getElementById("title"), sub = document.getElementById("sub");
 
 window.renderAt = t => {
-  // tower swings 120 deg into the tap position (overshoot + settle), then holds
+  // tower swings 60 deg into the tap position (overshoot + settle), then holds
   const sw = ease(t / 1.05);
   const settle = t > 1.05 ? Math.sin((t - 1.05) * 22) * Math.exp(-(t - 1.05) * 9) * 2.5 : 0;
-  turn.rotation.z = THREE.MathUtils.degToRad(-120 * (1 - sw) + settle);
+  turn.rotation.z = THREE.MathUtils.degToRad(-60 * (1 - sw) + settle);
   // pour: stream from the spout tip down to the beer, level rising
   const pour = smooth((t - 1.15) / 1.45);
   const level = GH * 0.78 * pour, foamH = 4 + 10 * pour;
@@ -160,6 +194,7 @@ window.renderAt = t => {
   }
   glassLight.intensity = 250 * pour;
   // LEDs
+  towerLight(t);
   for (const L of leds) {
     const c = L.m.geometry.attributes.color;
     for (let i = 0; i < L.ang.length; i++) { const v = L.fn(L.ang[i], L.z[i], t); c.setXYZ(i, v.r, v.g, v.b); }
@@ -167,7 +202,7 @@ window.renderAt = t => {
   }
   hsl(-t * 1.4, 1, 0.5); haloLight.color.copy(col); haloLight.intensity = 500 * (0.6 + 0.4 * beat(t));
   // camera: slow push in and orbit
-  const az = THREE.MathUtils.degToRad(-78 + 26 * smooth(t / DUR)), el = THREE.MathUtils.degToRad(13 - 3 * smooth(t / DUR));
+  const az = THREE.MathUtils.degToRad(-140 + 95 * smooth(t / DUR)), el = THREE.MathUtils.degToRad(13 - 3 * smooth(t / DUR));
   const d = 1950 - 400 * smooth(t / DUR);
   const at = new THREE.Vector3(30 + gc.x * 0.25, 30 + gc.y * 0.25, 270 - 25 * smooth(t / DUR));
   cam.position.set(at.x + d * Math.cos(el) * Math.cos(az), at.y + d * Math.cos(el) * Math.sin(az), at.z + d * Math.sin(el));

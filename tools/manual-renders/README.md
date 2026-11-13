@@ -20,6 +20,6 @@ changing parameters that move parts.
 Two more views, not in the manual, show everything inside the base: `OUT=<folder> node shoot.js internals xray`
 (`OUT` sets where the pictures go).
 
-A 3-second silent promo video (1920x1080, 30 fps): the tower swings into the first tap position, pours a glass, and the
+A 3-second silent promo video (1920x1080, 30 fps): the tower swings into the first tap position, pours a glass, the beer in the tube flashes from below, and the
 halo, uplight and logo LEDs run colour effects. After `export.py`, run `node promo.js [out.mp4]` (needs ffmpeg), or
 `node promo.js --still 1.5 frame.png` for one frame. The scene and timing are in `promo.html`.
