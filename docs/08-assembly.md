@@ -109,6 +109,8 @@ Press each insert in with the iron until it sits flush. Keep it square, and let 
 | Cup, underside | 4× M3 | On the outer circle, for the bearing's outer ring |
 
 The other holes in the cup underside are the four magnet pockets and the screw access hole. Leave those empty.
+Each M3 hole has a narrower Ø3.2 hole under it for the screw tip and the plastic the insert pushes down. Stop each
+M3 insert flush with the surface, don't push it into the narrow part.
 
 ## 2. Detent magnets
 

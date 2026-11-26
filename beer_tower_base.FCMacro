@@ -262,6 +262,7 @@ OUTER_HOLE_ANGLE = 45.0
 INSERT_M3_D = 3.7                # for the bought M3 x 4 inserts, OD 4.0 (2026-11-13). OD 4.5 inserts in 4.0 were hard to
                                 # press in, so this keeps the same feel with a little less squeeze; use 4.2 for OD 4.5
 INSERT_M3_DEPTH = 5.5
+INSERT_M3_OD = 4.0                # bought M3 x 4 inserts (stand-ins only)
 INSERT_TIP_D = 3.2              # clearance hole below each bearing insert for the screw tip and the plastic the insert
                                 # pushes down when it is melted in (user 2026-11-26: M3x14 tips hit the hole bottom and
                                 # bulged the plastic). Column: through the rest of the top plate into the hollow column.
@@ -1817,21 +1818,25 @@ MIC_BOARD = 14.0                                    # INMP441 module, square
 TIE_W, TIE_T = 2.5, 0.8                             # small zip ties
 
 
-def screw_down(x, y, z_head_top, length, d, head_d, head_h, button=False):
+def screw_down(x, y, z_head_top, length, d, head_d, head_h, button=False, csk=False):
     """
     Screw with its head on top at z_head_top and the shank pointing down.
     """
     head = cyl(head_d / 2.0, head_h, x, y, z_head_top - head_h)
+    if csk:
+        head = Part.makeCone(d / 2.0, head_d / 2.0, head_h, Vec(x, y, z_head_top - head_h))
     if button:
         head = Part.makeSphere(head_d / 2.0 * 1.05, Vec(x, y, z_head_top - head_d / 2.0 * 1.05)).common(head)
     return head.fuse(cyl(d / 2.0, length, x, y, z_head_top - head_h - length))
 
 
-def screw_up(x, y, z_head_bot, length, d, head_d, head_h, button=False):
+def screw_up(x, y, z_head_bot, length, d, head_d, head_h, button=False, csk=False):
     """
     Screw with its head at the bottom, at z_head_bot, and the shank pointing up.
     """
     head = cyl(head_d / 2.0, head_h, x, y, z_head_bot)
+    if csk:
+        head = Part.makeCone(head_d / 2.0, d / 2.0, head_h, Vec(x, y, z_head_bot))
     if button:
         head = Part.makeSphere(head_d / 2.0 * 1.05, Vec(x, y, z_head_bot + head_d / 2.0 * 1.05)).common(head)
     return head.fuse(cyl(d / 2.0, length, x, y, z_head_bot + head_h))
@@ -1922,14 +1927,14 @@ def make_hardware():
     ia = [i * 360.0 / INNER_HOLE_N for i in range(INNER_HOLE_N)]
     oa = [OUTER_HOLE_ANGLE + cup_rot + i * 360.0 / OUTER_HOLE_N for i in range(OUTER_HOLE_N)]
     add("m3_inner", fuse_all([screw_down(*polar(INNER_HOLE_PCD / 2.0, a), zb + BEARING_H + SCREW_HEAD_PROUD, BEARING_SCREW_L - SCREW_HEAD_H, 3.0,
-                                         SCREW_HEAD_D, SCREW_HEAD_H) for a in ia]), STEEL)
+                                         SCREW_HEAD_D, SCREW_HEAD_H, csk=SCREW_HEAD_PROUD <= 0) for a in ia]), STEEL)
     add("washer_inner", fuse_all([washer(*polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP) for a in ia]), STEEL)
-    add("ins_m3_column", fuse_all([insert(4.5, 4.0, 3.0, *polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP - 4.0)
+    add("ins_m3_column", fuse_all([insert(INSERT_M3_OD, 4.0, 3.0, *polar(INNER_HOLE_PCD / 2.0, a), Z_COL_TOP - 4.0)
                                    for a in ia]), BRASS)
     add("m3_outer", fuse_all([screw_up(*polar(OUTER_HOLE_PCD / 2.0, a), zb - SCREW_HEAD_PROUD, BEARING_SCREW_L - SCREW_HEAD_H, 3.0, SCREW_HEAD_D,
-                                       SCREW_HEAD_H) for a in oa]), STEEL)
+                                       SCREW_HEAD_H, csk=SCREW_HEAD_PROUD <= 0) for a in oa]), STEEL)
     add("washer_outer", fuse_all([washer(*polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0 - WASHER_T) for a in oa]), STEEL)
-    add("ins_m3_cup", fuse_all([insert(4.5, 4.0, 3.0, *polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0) for a in oa]), BRASS)
+    add("ins_m3_cup", fuse_all([insert(INSERT_M3_OD, 4.0, 3.0, *polar(OUTER_HOLE_PCD / 2.0, a), Z_CUP0) for a in oa]), BRASS)
 
     # detent magnets in the halo top and the cup underside, and the glass position marker next to the first one
     z_halo0 = Z_COL_TOP - HALO_SEAT
