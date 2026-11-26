@@ -378,9 +378,9 @@ straight up for cleaning:
 
 These come from the parts list and the macro and haven't been tried on real parts yet.
 
-- **Bearing screws:** with a thin bearing ring and two 0.5 mm washers under it, an M3×10 reaches about 7.5 mm
-  past the washers, but the insert holes are 5.5 mm deep (`INSERT_M3_DEPTH`). If a screw bottoms out before the ring
-  is tight, add a washer or deepen the column holes. The cup floor is too thin to deepen.
+- **Bearing screws:** the M3×14s reach about 4-4.5 mm past the washers into the 5.5 mm insert holes. Each hole has a
+  Ø3.2 tip hole under it (through into the column, blind with 1 mm left in the cup floor), so the tip has room even when
+  the insert pushes melted plastic down. Press each insert flush, not below the surface.
 - **Bearing holes:** the hole circles (Ø82 and Ø107.5) come from a ruler reading of "6 mm from the edge", and
   each hole is machined a little differently. The [bearing test plates](04-halo-and-bearing.md#bearing-test-print)
   check them before the big prints.

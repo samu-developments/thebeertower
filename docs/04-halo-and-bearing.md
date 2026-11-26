@@ -9,8 +9,11 @@ when it's lit. Print the `bearing_test_column` + `bearing_test_cup` [test pair](
 tall, 4 holes per ring with their centres about 6 mm in from the ring's edge (`BEARING_*`, `INNER_HOLE_PCD` 82,
 `OUTER_HOLE_PCD` 107.5). It clears the halo (Ø126) by about 3.25 mm all round.
 **Buy:** 8× M3×14 countersunk (flat head, DIN 7991) screws for it. The rings are about 8.5-9 mm thick at the holes (2 mm countersink + about 7 mm, measured 2026-11-13), so with 1 mm of
-washers an M3×14 reaches about 4-4.5 mm into the insert hole (5.5 deep). If the M3 head sinks deeper into the countersink
-and the screw bottoms out before the ring is tight, add a washer.
+washers an M3×14 reaches about 4-4.5 mm into the insert hole (5.5 deep). Below each insert hole there is a Ø3.2
+tip hole (`INSERT_TIP_D`, 2026-11-26): on the test plates the tips hit the plastic the insert pushes down when it is melted in
+and bulged the bottom out. In the column the tip hole runs through the rest of the 9 mm top plate into the hollow column; in
+the cup it stops 1 mm under the tower collar (`INSERT_TIP_SKIN`), so the screws get 6.5 mm of room past the washer. The test
+plates in `print/` were not re-exported with it: drill them out with a 3 mm bit if needed.
 
 ## Bearing
 

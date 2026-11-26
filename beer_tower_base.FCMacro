@@ -262,6 +262,11 @@ OUTER_HOLE_ANGLE = 45.0
 INSERT_M3_D = 3.7                # for the bought M3 x 4 inserts, OD 4.0 (2026-11-13). OD 4.5 inserts in 4.0 were hard to
                                 # press in, so this keeps the same feel with a little less squeeze; use 4.2 for OD 4.5
 INSERT_M3_DEPTH = 5.5
+INSERT_TIP_D = 3.2              # clearance hole below each bearing insert for the screw tip and the plastic the insert
+                                # pushes down when it is melted in (user 2026-11-26: M3x14 tips hit the hole bottom and
+                                # bulged the plastic). Column: through the rest of the top plate into the hollow column.
+                                # Cup: blind, leaving INSERT_TIP_SKIN under the tower collar so spills can't drip through.
+INSERT_TIP_SKIN = 1.0
 SCREW_HEAD_D = 6.0              # M3 countersunk (DIN 7991 / ISO 10642) head
 SCREW_HEAD_H = 1.7
 BEARING_SCREW_L = 14.0          # M3x14 countersunk, length incl. head: the rings are ~9 mm at the holes (2 mm countersink
@@ -978,6 +983,8 @@ def make_column():
     light_hole = [cyl(BEARING_ID / 2.0 - 1.0, PLATE_T, 0, 0, Z_PLATE)]
     bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, INNER_HOLE_PCD, INNER_HOLE_N, 0.0,
                                       Z_COL_TOP - INSERT_M3_DEPTH)
+    bearing_inserts += holes_on_circle(INSERT_TIP_D / 2.0, PLATE_T + 1.0, INNER_HOLE_PCD, INNER_HOLE_N, 0.0,
+                                       Z_COL_TOP - PLATE_T - 1.0)   # screw tip room, open into the column
     halo_groove = [ring(COLUMN_R_END + 1.0, HALO_RI - 0.2, HALO_SEAT, Z_COL_TOP - HALO_SEAT)]
     head_relief = screw_head_relief(OUTER_HOLE_PCD, Z_COL_TOP - SCREW_HEAD_PROUD)
     led_wire = [cyl(LED_WIRE_D / 2.0, PLATE_T, *polar(LED_WIRE_POS_R, HALO_LED_FEED_ANGLE), Z_PLATE),
@@ -1445,6 +1452,11 @@ def make_cup():
                for a in magnet_angles]
     bearing_inserts = holes_on_circle(INSERT_M3_D / 2.0, INSERT_M3_DEPTH, OUTER_HOLE_PCD, OUTER_HOLE_N,
                                       OUTER_HOLE_ANGLE, Z_CUP0)
+    tip_depth = CUP_FLOOR - INSERT_TIP_SKIN
+    assert tip_depth >= INSERT_M3_DEPTH + 1.0, "no room under the cup inserts for the screw tips"
+    assert BEARING_SCREW_L - (BEARING_H - 0.0) - WASHER_T < tip_depth - 1.0, "bearing screws poke through the cup floor"
+    bearing_inserts += holes_on_circle(INSERT_TIP_D / 2.0, tip_depth, OUTER_HOLE_PCD, OUTER_HOLE_N,
+                                       OUTER_HOLE_ANGLE, Z_CUP0)   # screw tip room, blind under the collar
 
     access = [cyl(SCREW_HEAD_D / 2.0 + 0.75, CUP_FLOOR, *polar(INNER_HOLE_PCD / 2.0, ACCESS_ANGLE), Z_CUP0)]
     head_relief = screw_head_relief(INNER_HOLE_PCD, Z_CUP0)
