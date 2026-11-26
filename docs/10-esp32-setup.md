@@ -5,14 +5,14 @@ The Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM) runs [WLED](https://kno.wle
 and a web page for colours and effects. The usermod reads the tap sensor, makes the light follow the pour and plays
 a sound through the speaker when the lever is pulled. WLED's AudioReactive usermod, built in as well, reads the
 microphone so the light can follow music ([music mode](12-music.md)).
-See [tap sensor](09-tap-sensor.md) for how the sensor works and [assembly](08-assembly.md#3-wiring) for the wiring.
+See [tap sensor](09-tap-sensor.md) for how the sensor works and [assembly](08-assembly.md#3-wiring) for the fitting, and the [wiring guide](18-wiring-guide.md) for every wire and pin.
 
 Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that, updates go over Wi-Fi.
 
 | Pin | Use |
 |---|---|
 | 5V, GND | Power from the switch and the charger module. Leave the board's battery socket empty. |
-| GPIO4 | LED ring data, through a 330 Ω resistor |
+| GPIO4 | LED data, through a 330 Ω resistor: halo strip first, then the uplight ring and logos via the slip ring |
 | 3V3 | Hall sensor supply (never 5 V) |
 | GPIO3 | Hall sensor output (ADC1). It's also a boot-setup pin on the S3, which does nothing on a stock board. |
 | GPIO5, GPIO6, GPIO7 | Amplifier BCLK, LRC, DIN. See [sound](11-sound.md). |
@@ -180,5 +180,5 @@ presets stay. Back them up first under **Config → Security & Updates → Backu
 | "Glass position" says "no sensors" | `posPins` are −1 or taken by something else. |
 | "Glass position" stays "between" | Marker magnet the wrong way up (the A3144 only sees south), a switch upside down (marked face to the cup), or a lead off. |
 | "Tap open" stuck at 0 % | Magnet too far from the sensor, sensor in the wrong way round (flat face to the magnet), or a slip ring wire swapped. |
-| Logos dark, ring fine | Ring DOUT not on the slip ring's data circuit, a strip piece in backwards (the arrows must point away from the feed groove), or Length still 12. |
+| Logos dark, ring fine | Ring DOUT not on the slip ring's data circuit, a strip piece in backwards (the arrows must point away from the feed groove), or Length still less than 65. |
 | Tap reading jumps when the logos change | The logo GND shares the sensor's slip ring circuit. Give it its own. |

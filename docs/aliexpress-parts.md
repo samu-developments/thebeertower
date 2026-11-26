@@ -40,7 +40,8 @@ Each part is also marked in its table below.
 
 **Still to buy:** M3 washers, detent magnets, cork, charge/boost module, 18650 cells and holder, 24-LED uplight ring,
 toggle switch (the 330 Ω resistor is borrowed), 5 mm halo strip and its 4-pin plug pair, aluminium tape, the
-6-pin plug pair for the logos, the glass pad parts (RC522 readers, NFC stickers, male SH halves, 28 AWG wire), the goat
+plug halves for the wiring (JST SM 3-pin males, SM 4-pin and 5-pin pairs, SH 6-pin males: see the
+[wiring guide](18-wiring-guide.md#what-to-buy-for-the-wiring)), the glass pad parts (RC522 readers, NFC stickers, 28 AWG wire), the goat
 cam parts.
 
 ## Mechanical

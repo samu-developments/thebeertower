@@ -2,228 +2,297 @@
 <html><head><meta charset="utf-8">
 <style>
   body { margin: 0; background: #fff; font-family: "DejaVu Sans", sans-serif; }
-  #wrap { width: 1400px; height: 1070px; }
+  #wrap { width: 1500px; height: 1200px; }
   text { font-size: 15px; fill: #1b1b1b; }
   .t { font-size: 17px; font-weight: bold; }
+  .z { font-size: 15px; font-weight: bold; fill: #4a6070; }
   .s { font-size: 13px; fill: #555; }
   .pin { font-size: 13px; fill: #1b1b1b; }
+  .j { font-size: 13px; font-weight: bold; fill: #1b1b1b; }
+  .f { font-size: 13px; font-weight: bold; }
+  .fr { fill: #d23b2f; } .fk { fill: #262626; } .fo { fill: #e0662a; }
   rect.box { fill: #f6f7f8; stroke: #444; stroke-width: 1.5; rx: 8; }
   rect.zone { fill: none; stroke: #9ab; stroke-width: 1.5; stroke-dasharray: 7 5; rx: 14; }
+  rect.jc { fill: #cfd8dc; stroke: #333; stroke-width: 1.2; rx: 3; }
   .w { fill: none; stroke-width: 3.2; stroke-linejoin: round; }
   .r { stroke: #d23b2f; } .k { stroke: #262626; } .y { stroke: #d6a800; } .b { stroke: #2f6fd0; } .g { stroke: #2e9d57; } .o { stroke: #e0662a; } .p { stroke: #7a2f8f; } .c { stroke: #13918f; } .e { stroke: #9a9a9a; }
 </style></head><body><div id="wrap">
-<svg width="1400" height="1070" viewBox="0 0 1400 1070">
+<svg width="1500" height="1200" viewBox="0 0 1500 1200">
   <!-- zones -->
-  <rect class="zone" x="20" y="40" width="880" height="1000"/>
-  <text x="36" y="66" class="s">Fixed: inside the column (on the post and in the column wall)</text>
-  <rect class="zone" x="930" y="40" width="450" height="1000"/>
-  <text x="946" y="66" class="s">Turning: cup and tower</text>
+  <rect class="zone" x="20" y="40" width="990" height="1110"/>
+  <text x="36" y="64" class="z">FIXED: foot, column, post and halo ring (does not turn)</text>
+  <rect class="zone" x="1050" y="40" width="430" height="700"/>
+  <text x="1066" y="64" class="z">TURNS: cup</text>
+  <rect class="zone" x="1050" y="780" width="430" height="370"/>
+  <text x="1066" y="804" class="z">LIFTS OFF: tower</text>
 
-  <!-- battery -->
-  <rect class="box" x="50" y="110" width="200" height="120"/>
-  <text x="66" y="140" class="t">Battery holder</text>
-  <text x="66" y="164" class="s">2× 18650, in parallel</text>
-  <text x="66" y="184" class="s">3.7 V nominal</text>
-  <text x="200" y="208" class="pin">+</text><text x="230" y="208" class="pin">−</text>
+  <!-- ===== power ===== -->
+  <rect class="box" x="40" y="90" width="190" height="120"/>
+  <text x="56" y="120" class="t">Battery holder</text>
+  <text x="56" y="142" class="s">2× 18650, in parallel</text>
+  <text x="56" y="160" class="s">3.0-4.2 V</text>
+  <text x="212" y="151" class="pin" text-anchor="end">+</text>
+  <text x="212" y="191" class="pin" text-anchor="end">−</text>
 
-  <!-- charger -->
-  <rect class="box" x="330" y="90" width="240" height="160"/>
-  <text x="346" y="120" class="t">USB-C charge /</text>
-  <text x="346" y="140" class="t">boost module</text>
-  <text x="346" y="162" class="s">in the column slot</text>
-  <text x="340" y="196" class="pin">B+</text><text x="340" y="232" class="pin">B−</text>
-  <text x="530" y="196" class="pin">5V+</text><text x="530" y="232" class="pin">5V−</text>
-  <rect x="440" y="230" width="34" height="14" rx="5" fill="#bbb"/><text x="420" y="268" class="s">USB-C (charging)</text>
+  <rect class="box" x="290" y="80" width="230" height="140"/>
+  <text x="306" y="108" class="t">USB-C charge /</text>
+  <text x="306" y="128" class="t">boost module</text>
+  <text x="300" y="151" class="pin">B+</text><text x="300" y="191" class="pin">B−</text>
+  <text x="510" y="151" class="pin" text-anchor="end">OUT+</text><text x="510" y="191" class="pin" text-anchor="end">OUT−</text>
+  <rect x="388" y="198" width="34" height="14" rx="5" fill="#bbb"/><text x="370" y="238" class="s">USB-C: charging only</text>
 
-  <!-- switch -->
-  <rect class="box" x="640" y="110" width="160" height="80"/>
-  <text x="656" y="140" class="t">Toggle switch</text>
-  <text x="656" y="164" class="s">on/off, column wall</text>
+  <rect class="box" x="590" y="100" width="170" height="80"/>
+  <text x="606" y="128" class="t">Toggle switch</text>
+  <text x="606" y="150" class="s">middle pin ← OUT+</text>
+  <text x="606" y="168" class="s">outer pin → 5 V bus</text>
 
-  <!-- ESP32 -->
-  <rect class="box" x="330" y="420" width="250" height="340"/>
-  <text x="346" y="450" class="t">Lolin S3 Pro (ESP32-S3)</text>
-  <text x="346" y="472" class="s">zip-tied to the post</text>
-  <text x="530" y="512" class="pin">5V</text>
-  <text x="530" y="552" class="pin">GND</text>
-  <text x="530" y="592" class="pin">3V3</text>
-  <text x="530" y="632" class="pin">GPIO4</text>
-  <text x="530" y="672" class="pin">GPIO3</text>
-  <text x="340" y="604" class="pin">GPIO5</text>
-  <text x="340" y="644" class="pin">GPIO6</text>
-  <text x="340" y="684" class="pin">GPIO7</text>
-  <text x="346" y="712" class="s">I2S to the amp</text>
-  <text x="462" y="748" class="pin">GPIO39</text><text x="522" y="748" class="pin">40</text>
+  <path class="w r" d="M 230 146 L 290 146"/>
+  <path class="w k" d="M 230 186 L 290 186"/>
+  <path class="w r" d="M 520 146 L 590 146"/>
+  <path class="w r" d="M 760 140 L 800 140"/><text x="806" y="145" class="f fr">5V bus</text>
+  <path class="w k" d="M 520 186 L 560 186 L 560 200 L 600 200"/><text x="606" y="205" class="f fk">GND bus</text>
+  <text x="40" y="266" class="s">Each coloured label below is a wire to that splice: 5V bus and GND bus (after the switch), 3V3 (the ESP32's 3V3 pin),</text>
+  <text x="40" y="283" class="s">and GND (a second ESP32 GND pin, for the 3.3 V parts). Plugs J1-J9: female half on the ESP32 side.</text>
 
-  <!-- microphone -->
-  <rect class="box" x="40" y="300" width="260" height="92"/>
-  <text x="56" y="326" class="t">INMP441 mic</text>
-  <text x="56" y="346" class="s">column wall, over the Ø2 hole</text>
-  <text x="56" y="364" class="s">VDD → 3V3</text>
-  <text x="56" y="382" class="s">GND and L/R → GND</text>
-  <text x="252" y="324" class="pin">SCK</text>
-  <text x="258" y="349" class="pin">WS</text>
-  <text x="260" y="374" class="pin">SD</text>
-  <text x="340" y="494" class="pin">GPIO15</text>
-  <text x="340" y="524" class="pin">GPIO16</text>
-  <text x="340" y="554" class="pin">GPIO17</text>
-  <path class="w g" d="M 330 490 L 322 490 L 322 320 L 300 320"/>
-  <path class="w g" d="M 330 520 L 314 520 L 314 345 L 300 345"/>
-  <path class="w g" d="M 330 550 L 306 550 L 306 370 L 300 370"/>
+  <!-- ===== ESP32 ===== -->
+  <rect class="box" x="400" y="320" width="280" height="480"/>
+  <text x="425" y="372" class="t">Lolin S3 Pro (ESP32-S3)</text>
+  <text x="480" y="392" class="s">on the post, USB-C down</text>
+  <!-- power flags on top -->
+  <path class="w r" d="M 450 320 L 450 300"/><text x="450" y="296" class="f fr" text-anchor="middle">5V bus</text>
+  <path class="w k" d="M 530 320 L 530 300"/><text x="530" y="296" class="f fk" text-anchor="middle">GND bus</text>
+  <path class="w o" d="M 610 320 L 610 300"/><text x="610" y="296" class="f fo" text-anchor="middle">→ 3V3</text>
+  <text x="450" y="338" class="pin" text-anchor="middle">5V</text>
+  <text x="530" y="338" class="pin" text-anchor="middle">GND</text>
+  <text x="610" y="338" class="pin" text-anchor="middle">3V3</text>
+  <!-- left pins -->
+  <text x="410" y="409" class="pin">GPIO15</text>
+  <text x="410" y="434" class="pin">GPIO16</text>
+  <text x="410" y="459" class="pin">GPIO17</text>
+  <text x="410" y="564" class="pin">GPIO5</text>
+  <text x="410" y="589" class="pin">GPIO6</text>
+  <text x="410" y="614" class="pin">GPIO7</text>
+  <!-- right pins -->
+  <text x="672" y="504" class="pin" text-anchor="end">GPIO4</text>
+  <text x="672" y="689" class="pin" text-anchor="end">GPIO3</text>
+  <text x="672" y="712" class="pin" text-anchor="end">GPIO1</text>
+  <text x="672" y="730" class="pin" text-anchor="end">GPIO2</text>
+  <text x="672" y="748" class="pin" text-anchor="end">GPIO8</text>
+  <!-- bottom pins -->
+  <text x="447" y="772" class="s" text-anchor="middle">HX711</text>
+  <text x="430" y="790" class="pin" text-anchor="middle">39</text><text x="465" y="790" class="pin" text-anchor="middle">40</text>
+  <text x="550" y="772" class="s" text-anchor="middle">SCK MOSI MISO</text>
+  <text x="640" y="772" class="s" text-anchor="middle">CS 1 2 3</text>
+  <text x="520" y="790" class="pin" text-anchor="middle">12</text><text x="550" y="790" class="pin" text-anchor="middle">11</text><text x="580" y="790" class="pin" text-anchor="middle">13</text>
+  <text x="615" y="790" class="pin" text-anchor="middle">9</text><text x="640" y="790" class="pin" text-anchor="middle">10</text><text x="665" y="790" class="pin" text-anchor="middle">14</text>
 
+  <!-- ===== microphone ===== -->
+  <rect class="box" x="60" y="340" width="190" height="125"/>
+  <text x="76" y="366" class="t">INMP441 mic</text>
+  <text x="76" y="386" class="s">column wall, waist</text>
+  <text x="76" y="430" class="s">VDD → 3V3</text>
+  <text x="76" y="448" class="s">GND, L/R → GND</text>
+  <text x="244" y="409" class="pin" text-anchor="end">SCK</text>
+  <text x="244" y="434" class="pin" text-anchor="end">WS</text>
+  <text x="244" y="459" class="pin" text-anchor="end">SD</text>
+  <rect class="jc" x="300" y="390" width="18" height="80"/>
+  <text x="309" y="384" class="j" text-anchor="middle">J5</text>
+  <path class="w g" d="M 250 405 L 300 405 M 318 405 L 400 405"/>
+  <path class="w g" d="M 250 430 L 300 430 M 318 430 L 400 430"/>
+  <path class="w g" d="M 250 455 L 300 455 M 318 455 L 400 455"/>
 
-  <!-- glass position switches -->
-  <text x="530" y="696" class="pin">GPIO1</text>
-  <text x="530" y="716" class="pin">GPIO2</text>
-  <text x="530" y="736" class="pin">GPIO8</text>
-  <rect class="box" x="560" y="930" width="330" height="100"/>
-  <text x="576" y="984" class="t">3× A3144 hall switch</text>
-  <text x="576" y="1002" class="s">halo underside, one per glass position;</text>
-  <text x="576" y="1019" class="s">5 V, outputs pull down to the ESP32 pull-ups</text>
-  <text x="626" y="950" class="pin">1</text><text x="656" y="950" class="pin">2</text><text x="686" y="950" class="pin">3</text>
-  <text x="740" y="950" class="pin">Vcc ← 5 V</text><text x="740" y="966" class="pin">GND ← GND</text>
-  <path class="w b" d="M 580 692 L 630 692 L 630 930"/>
-  <path class="w b" d="M 580 712 L 660 712 L 660 930"/>
-  <path class="w b" d="M 580 732 L 690 732 L 690 930"/>
+  <!-- ===== amp + speaker ===== -->
+  <rect class="box" x="60" y="500" width="190" height="180"/>
+  <text x="76" y="528" class="t">MAX98357A</text>
+  <text x="76" y="548" class="s">I2S amp, on the post</text>
+  <text x="76" y="630" class="s">Vin → 5V bus</text>
+  <text x="76" y="648" class="s">GND → GND bus</text>
+  <text x="244" y="564" class="pin" text-anchor="end">BCLK</text>
+  <text x="244" y="589" class="pin" text-anchor="end">LRC</text>
+  <text x="244" y="614" class="pin" text-anchor="end">DIN</text>
+  <text x="110" y="672" class="pin" text-anchor="middle">+</text><text x="150" y="672" class="pin" text-anchor="middle">−</text>
+  <path class="w p" d="M 250 560 L 400 560"/>
+  <path class="w p" d="M 250 585 L 400 585"/>
+  <path class="w p" d="M 250 610 L 400 610"/>
+  <path class="w r" d="M 110 680 L 110 700" style="stroke-width:2.5"/>
+  <path class="w k" d="M 150 680 L 150 700" style="stroke-width:2.5"/>
+  <rect class="jc" x="95" y="700" width="70" height="14"/>
+  <text x="175" y="712" class="j">J4</text>
+  <path class="w r" d="M 115 714 L 115 749" style="stroke-width:2.5"/>
+  <path class="w k" d="M 145 714 L 145 749" style="stroke-width:2.5"/>
+  <circle cx="130" cy="765" r="22" fill="#f6f7f8" stroke="#444" stroke-width="1.5"/>
+  <circle cx="130" cy="765" r="10" fill="#cfd3d6" stroke="#444" stroke-width="1"/>
+  <text x="165" y="762" class="t">Speaker</text>
+  <text x="165" y="782" class="s">40 mm 4 Ω, column wall</text>
 
-  <!-- load cells + HX711 -->
-  <rect class="box" x="40" y="800" width="250" height="90"/>
-  <text x="56" y="828" class="t">3 bar load cells</text>
-  <text x="56" y="850" class="s">5 kg each, under the column,</text>
-  <text x="56" y="868" class="s">all wired in parallel</text>
-  <rect class="box" x="400" y="790" width="230" height="110"/>
-  <text x="416" y="840" class="t">HX711</text>
-  <text x="416" y="862" class="s">on the post, opposite the ESP32</text>
-  <text x="416" y="880" class="s">VCC → 3V3, GND → GND</text>
-  <text x="476" y="812" class="pin">DT</text><text x="530" y="812" class="pin">SCK</text>
-  <text x="408" y="828" class="pin">E+ E− A− A+</text>
-  <path class="w e" d="M 290 820 L 400 820" style="stroke-width:6"/>
-  <text x="300" y="808" class="s">red, black,</text>
-  <text x="300" y="842" class="s">white, green</text>
-  <path class="w c" d="M 486 760 L 486 790"/>
-  <path class="w c" d="M 540 760 L 540 790"/>
+  <!-- ===== halo strip + J1 (fixed) ===== -->
+  <rect class="box" x="760" y="300" width="230" height="85"/>
+  <text x="776" y="324" class="t">Halo strip</text>
+  <text x="776" y="342" class="s">26 × WS2812B, 5 mm strip,</text>
+  <text x="776" y="358" class="s">in the halo ring: fixed side</text>
+  <text x="785" y="377" class="pin" text-anchor="middle">5V</text>
+  <text x="825" y="377" class="pin" text-anchor="middle">GND</text>
+  <text x="865" y="377" class="pin" text-anchor="middle">DIN</text>
+  <text x="910" y="377" class="pin" text-anchor="middle">DOUT</text>
+  <path class="w r" d="M 785 385 L 785 410"/>
+  <path class="w k" d="M 825 385 L 825 410"/>
+  <path class="w y" d="M 865 385 L 865 410"/>
+  <path class="w y" d="M 910 385 L 910 410"/>
+  <rect class="jc" x="770" y="410" width="155" height="18"/>
+  <text x="932" y="424" class="j">J1</text>
+  <!-- base side of J1 -->
+  <path class="w r" d="M 785 428 L 785 462"/><text x="785" y="477" class="f fr" text-anchor="middle">5V</text>
+  <path class="w k" d="M 825 428 L 825 462"/><text x="825" y="477" class="f fk" text-anchor="middle">GND</text>
+  <!-- capacitor across 5V and GND at J1 -->
+  <path d="M 785 445 L 801 445 M 809 445 L 825 445" stroke="#333" stroke-width="2" fill="none"/>
+  <line x1="801" y1="436" x2="801" y2="454" stroke="#333" stroke-width="3"/>
+  <path d="M 811 436 Q 806 445 811 454" stroke="#333" stroke-width="3" fill="none"/>
+  <text x="794" y="435" class="s" text-anchor="middle">+</text>
+  <text x="776" y="449" class="s" text-anchor="end">1000 µF</text>
+  <!-- GPIO4 -> 330R -> J1 DIN -->
+  <path class="w y" d="M 680 500 L 690 500"/>
+  <rect x="690" y="491" width="50" height="18" rx="3" fill="#e8d9b5" stroke="#333"/>
+  <text x="715" y="486" class="s" text-anchor="middle">330 Ω</text>
+  <path class="w y" d="M 740 500 L 865 500 L 865 428"/>
+  <!-- halo DOUT back through J1 to J2 pin 1 -->
+  <path class="w y" d="M 910 428 L 910 545 L 930 545"/>
+  <text x="916" y="470" class="s">halo DOUT</text>
+  <text x="916" y="486" class="s">→ cup LEDs</text>
 
-  <!-- amp + speaker -->
-  <rect class="box" x="60" y="470" width="200" height="230"/>
-  <text x="128" y="494" class="pin">Vin</text><text x="178" y="494" class="pin">GND</text>
-  <text x="76" y="534" class="t">MAX98357A</text>
-  <text x="76" y="556" class="s">I2S amp, on the post</text>
-  <text x="208" y="604" class="pin">BCLK</text>
-  <text x="208" y="644" class="pin">LRC</text>
-  <text x="208" y="684" class="pin">DIN</text>
-  <text x="80" y="692" class="pin">+</text><text x="116" y="692" class="pin">−</text>
-  <circle cx="100" cy="748" r="24" fill="#f6f7f8" stroke="#444" stroke-width="1.5"/>
-  <circle cx="100" cy="748" r="11" fill="#cfd3d6" stroke="#444" stroke-width="1"/>
-  <text x="134" y="744" class="t">Speaker</text>
-  <text x="134" y="764" class="s">40 mm 4 Ω 3 W, column wall</text>
+  <!-- ===== J2 + slip ring ===== -->
+  <rect class="jc" x="930" y="530" width="18" height="170"/>
+  <text x="939" y="524" class="j" text-anchor="middle">J2</text>
+  <path class="w r" d="M 900 570 L 930 570"/><text x="896" y="575" class="f fr" text-anchor="end">5V</text>
+  <path class="w k" d="M 900 595 L 930 595"/><text x="896" y="600" class="f fk" text-anchor="end">GND</text>
+  <path class="w o" d="M 900 635 L 930 635"/><text x="896" y="640" class="f fo" text-anchor="end">3V3</text>
+  <path class="w k" d="M 900 660 L 930 660" style="stroke-width:2.5"/><text x="896" y="665" class="f fk" text-anchor="end">GND</text>
+  <path class="w b" d="M 680 685 L 930 685"/>
+  <text x="700" y="679" class="s">tap sensor out</text>
+  <!-- J2 -> slip ring rotor leads -->
+  <path class="w y" d="M 948 545 L 980 545"/>
+  <path class="w r" d="M 948 570 L 980 570"/>
+  <path class="w k" d="M 948 595 L 980 595"/>
+  <path class="w o" d="M 948 635 L 980 635"/>
+  <path class="w k" d="M 948 660 L 980 660" style="stroke-width:2.5"/>
+  <path class="w b" d="M 948 685 L 980 685"/>
+  <rect class="box" x="980" y="500" width="140" height="240" style="fill:#fbf3df"/>
+  <text x="1050" y="522" class="t" text-anchor="middle">Slip ring</text>
+  <text x="1050" y="550" class="pin" text-anchor="middle">1 LED data</text>
+  <text x="1050" y="575" class="pin" text-anchor="middle">2 LED 5V</text>
+  <text x="1050" y="600" class="pin" text-anchor="middle">3 LED GND</text>
+  <text x="1050" y="640" class="pin" text-anchor="middle">4 sensor 3V3</text>
+  <text x="1050" y="665" class="pin" text-anchor="middle">5 sensor GND</text>
+  <text x="1050" y="690" class="pin" text-anchor="middle">6 sensor out</text>
+  <text x="988" y="716" class="s">◀ rotor: still</text>
+  <text x="1112" y="733" class="s" text-anchor="end">housing: turns ▶</text>
 
-  <!-- LED ring, in the cup floor -->
-  <rect class="box" x="1110" y="100" width="230" height="150"/>
-  <text x="1170" y="130" class="t">Uplight ring</text>
-  <text x="1170" y="150" class="s">12 × WS2812, in the cup floor</text>
-  <text x="1116" y="174" class="pin">5V</text><text x="1116" y="194" class="pin">GND</text><text x="1116" y="214" class="pin">DIN</text>
-  <text x="1188" y="242" class="pin">5V</text><text x="1234" y="242" class="pin">GND</text><text x="1284" y="242" class="pin">DOUT</text>
-  <!-- halo strip, in the slot inside the translucent white halo ring, LEDs facing out: first in the LED data chain -->
-  <rect class="box" x="680" y="290" width="210" height="100"/>
-  <text x="688" y="320" class="pin">5V</text><text x="688" y="360" class="pin">GND</text>
-  <text x="732" y="314" class="t">Halo strip</text>
-  <text x="732" y="334" class="s">26 × WS2812B 2020,</text>
-  <text x="732" y="350" class="s">in the halo, facing out</text>
-  <text x="760" y="382" class="pin">DIN</text><text x="836" y="382" class="pin">DOUT</text>
-  <!-- capacitor, across the LED 5V and GND at the halo lead's plug -->
-  <line x1="631" y1="330" x2="659" y2="330" stroke="#333" stroke-width="3"/>
-  <path d="M 631 340 Q 645 335 659 340" stroke="#333" stroke-width="3" fill="none"/>
-  <text x="482" y="330" class="s">1000 µF 16 V</text>
-  <text x="482" y="346" class="s">at the halo plug</text>
-  <!-- resistor -->
-  <rect x="700" y="436" width="60" height="18" rx="3" fill="#e8d9b5" stroke="#333"/>
-  <text x="704" y="430" class="s">330 Ω</text>
+  <!-- ===== turning side: uplight + logos ===== -->
+  <path class="w y" d="M 1120 545 L 1140 545 L 1140 140 L 1190 140"/>
+  <path class="w r" d="M 1120 570 L 1155 570 L 1155 165 L 1190 165"/>
+  <path class="w k" d="M 1120 595 L 1170 595 L 1170 190 L 1190 190"/>
+  <rect class="box" x="1190" y="90" width="270" height="140"/>
+  <text x="1198" y="145" class="pin">DIN</text><text x="1198" y="170" class="pin">5V</text><text x="1198" y="195" class="pin">GND</text>
+  <text x="1250" y="116" class="t">Uplight ring</text>
+  <text x="1250" y="138" class="s">24 × WS2812, in the cup floor</text>
+  <text x="1250" y="156" class="s">soldered, no plug</text>
+  <text x="1260" y="222" class="pin" text-anchor="middle">DOUT</text><text x="1330" y="222" class="pin" text-anchor="middle">5V</text><text x="1400" y="222" class="pin" text-anchor="middle">GND</text>
+  <path class="w y" d="M 1260 230 L 1260 280"/>
+  <path class="w r" d="M 1330 230 L 1330 280"/>
+  <path class="w k" d="M 1400 230 L 1400 280"/>
+  <rect class="box" x="1190" y="280" width="270" height="125"/>
+  <text x="1260" y="298" class="pin" text-anchor="middle">DIN</text><text x="1330" y="298" class="pin" text-anchor="middle">5V</text><text x="1400" y="298" class="pin" text-anchor="middle">GND</text>
+  <text x="1206" y="328" class="t">Logo LEDs</text>
+  <text x="1206" y="348" class="s">3 × 5 WS2812B, one piece per</text>
+  <text x="1206" y="366" class="s">light box, chained after the ring,</text>
+  <text x="1206" y="384" class="s">soldered in the cup grooves</text>
+  <text x="1190" y="440" class="s">Housing leads come up through</text>
+  <text x="1190" y="456" class="s">the Ø6 hole in the cup floor.</text>
+  <text x="1190" y="480" class="s">LED GND and sensor GND use</text>
+  <text x="1190" y="496" class="s">separate circuits, so the LED</text>
+  <text x="1190" y="512" class="s">current can't shift the reading.</text>
 
-  <!-- slip ring -->
-  <rect class="box" x="860" y="560" width="140" height="190" style="fill:#fbf3df"/>
-  <text x="876" y="590" class="t">Slip ring</text>
-  <text x="876" y="612" class="s">rotor leads ←</text>
-  <text x="876" y="630" class="s">→ housing leads</text>
-  <text x="876" y="652" class="s">all 6 used:</text>
-  <text x="876" y="670" class="s">3 sensor, 3 LED</text>
+  <!-- ===== sensor through J3 at the cup rim ===== -->
+  <path class="w o" d="M 1120 635 L 1300 635 L 1300 750"/>
+  <path class="w k" d="M 1120 660 L 1260 660 L 1260 750" style="stroke-width:2.5"/>
+  <path class="w b" d="M 1120 685 L 1220 685 L 1220 750"/>
+  <text x="1310" y="700" class="s">thin lead down</text>
+  <text x="1310" y="716" class="s">the cup channel</text>
+  <rect class="jc" x="1200" y="750" width="120" height="16"/>
+  <text x="1330" y="763" class="j">J3</text><text x="1356" y="763" class="s">at the cup rim</text>
+  <path class="w o" d="M 1300 766 L 1300 850"/>
+  <path class="w k" d="M 1260 766 L 1260 850" style="stroke-width:2.5"/>
+  <path class="w b" d="M 1220 766 L 1220 850"/>
+  <text x="1310" y="820" class="s">3-core down</text>
+  <text x="1310" y="836" class="s">the tower body</text>
+  <rect class="box" x="1180" y="850" width="270" height="140"/>
+  <text x="1220" y="870" class="pin" text-anchor="middle">Out</text><text x="1260" y="870" class="pin" text-anchor="middle">GND</text><text x="1300" y="870" class="pin" text-anchor="middle">Vcc</text>
+  <text x="1196" y="900" class="t">SS49E hall sensor</text>
+  <text x="1196" y="920" class="s">in the arm tip, flat face to the magnet</text>
+  <text x="1196" y="940" class="s">flat face toward you, legs down:</text>
+  <text x="1196" y="958" class="s">1 Vcc (3V3, never 5 V), 2 GND, 3 Out</text>
 
-  <!-- logo LEDs -->
-  <rect class="box" x="1110" y="300" width="230" height="170"/>
-  <text x="1188" y="318" class="pin">5V</text><text x="1234" y="318" class="pin">GND</text><text x="1290" y="318" class="pin">DIN</text>
-  <text x="1126" y="360" class="t">Logo LEDs</text>
-  <text x="1126" y="382" class="s">3 × 5 WS2812B (60/m strip),</text>
-  <text x="1126" y="400" class="s">one piece per light box,</text>
-  <text x="1126" y="418" class="s">chained after the ring</text>
+  <!-- ===== bottom: load cells, HX711, readers, glass switches ===== -->
+  <rect class="box" x="40" y="900" width="180" height="100"/>
+  <text x="56" y="928" class="t">3 bar load cells</text>
+  <text x="56" y="950" class="s">under the column,</text>
+  <text x="56" y="968" class="s">twisted by colour</text>
+  <path class="w e" d="M 220 950 L 370 950" style="stroke-width:6"/>
+  <text x="226" y="938" class="s">red E+, black E−</text>
+  <text x="226" y="972" class="s">white A−, green A+</text>
+  <rect class="box" x="370" y="900" width="120" height="110"/>
+  <text x="430" y="922" class="pin" text-anchor="middle">DT  SCK</text>
+  <text x="380" y="950" class="t">HX711</text>
+  <text x="380" y="970" class="s">on the post</text>
+  <text x="380" y="990" class="s">VCC → 3V3</text>
+  <path class="w c" d="M 430 800 L 430 900"/>
+  <path class="w c" d="M 465 800 L 465 900"/>
 
-  <!-- sensor -->
-  <rect class="box" x="1110" y="560" width="230" height="190"/>
-  <text x="1126" y="590" class="t">SS49E hall sensor</text>
-  <text x="1126" y="612" class="s">in the arm tip,</text>
-  <text x="1126" y="630" class="s">flat face to the magnet</text>
-  <text x="1126" y="672" class="pin">1 Vcc</text><text x="1126" y="702" class="pin">2 GND</text><text x="1126" y="732" class="pin">3 Out</text>
+  <rect class="jc" x="505" y="860" width="175" height="14"/>
+  <text x="498" y="872" class="j" text-anchor="end">J7-J9</text>
+  <path class="w e" d="M 520 800 L 520 860 M 520 874 L 520 920"/>
+  <path class="w e" d="M 550 800 L 550 860 M 550 874 L 550 920"/>
+  <path class="w e" d="M 580 800 L 580 860 M 580 874 L 580 920"/>
+  <path class="w b" d="M 615 800 L 615 860 M 615 874 L 615 920"/>
+  <path class="w b" d="M 640 800 L 640 860 M 640 874 L 640 920"/>
+  <path class="w b" d="M 665 800 L 665 860 M 665 874 L 665 920"/>
+  <rect class="box" x="500" y="920" width="230" height="100"/>
+  <text x="516" y="946" class="t">3× RC522 reader</text>
+  <text x="516" y="966" class="s">one under each glass plate</text>
+  <text x="516" y="984" class="s">3.3V → 3V3, RST bridged to 3.3V</text>
+  <text x="516" y="1002" class="s">SPI shared, own CS each</text>
 
-  <!-- wires: battery -> charger -->
-  <path class="w r" d="M 205 230 L 205 270 L 300 270 L 300 192 L 330 192"/>
-  <path class="w k" d="M 235 230 L 235 290 L 315 290 L 315 228 L 330 228"/>
-  <!-- charger 5V+ -> switch -> rail -->
-  <path class="w r" d="M 570 192 L 610 192 L 610 150 L 640 150"/>
-  <path class="w r" d="M 800 150 L 880 150 L 880 270 L 610 270 L 610 508 L 580 508"/>
-  <path class="w r" d="M 610 460 L 905 460 L 905 560"/>
-  <!-- ground -->
-  <path class="w k" d="M 570 228 L 595 228 L 595 548 L 580 548"/>
-  <path class="w k" d="M 595 530 L 920 530 L 920 560" style="stroke-width:2.5"/>
-  <!-- halo strip power from the rail, with the cap across it at the plug -->
-  <path class="w r" d="M 610 315 L 680 315"/>
-  <path class="w k" d="M 595 355 L 680 355" style="stroke-width:2.5"/>
-  <path class="w r" d="M 645 315 L 645 330" style="stroke-width:2"/>
-  <path class="w k" d="M 645 340 L 645 355" style="stroke-width:2"/>
-  <!-- data: GPIO4 -> 330 ohm -> halo DIN, halo DOUT -> slip ring data circuit -> ring -> logos -->
-  <path class="w y" d="M 580 628 L 625 628 L 625 445 L 700 445"/>
-  <path class="w y" d="M 760 445 L 775 445 L 775 390"/>
-  <path class="w y" d="M 855 390 L 855 420 L 935 420 L 935 560"/>
-  <!-- all LEDs through 3 slip ring circuits: ring in the cup floor, logos chained after it -->
-  <path class="w r" d="M 955 560 L 955 170 L 1110 170"/>
-  <path class="w k" d="M 970 560 L 970 190 L 1110 190" style="stroke-width:2.5"/>
-  <path class="w y" d="M 985 560 L 985 210 L 1110 210"/>
-  <path class="w r" d="M 1198 250 L 1198 300"/>
-  <path class="w k" d="M 1248 250 L 1248 300" style="stroke-width:2.5"/>
-  <path class="w y" d="M 1300 250 L 1300 300"/>
-  <text x="1000" y="500" class="s">its own GND circuit, so the</text>
-  <text x="1000" y="516" class="s">LED current can't shift the sensor</text>
-  <!-- sensor via slip ring -->
-  <path class="w o" d="M 580 588 L 860 588"/>
-  <path class="w k" d="M 580 548 L 600 548 L 600 603 L 860 603" style="stroke-width:2.5"/>
-  <path class="w b" d="M 580 668 L 860 668"/>
-  <path class="w o" d="M 1000 588 L 1060 588 L 1060 668 L 1110 668"/>
-  <path class="w k" d="M 1000 603 L 1045 603 L 1045 698 L 1110 698" style="stroke-width:2.5"/>
-  <path class="w b" d="M 1000 668 L 1030 668 L 1030 728 L 1110 728"/>
-  <text x="620" y="582" class="s">3V3 → Vcc (never 5 V)</text>
-  <text x="620" y="662" class="s">sensor out → GPIO3 (ADC)</text>
-  <text x="690" y="760" class="s">tower wire: down the tower body, through the cup channel,</text>
-  <text x="690" y="778" class="s">into the slip ring's housing leads (plug at the cup rim)</text>
+  <path class="w b" d="M 680 708 L 800 708 L 800 860"/>
+  <path class="w b" d="M 680 726 L 830 726 L 830 860"/>
+  <path class="w b" d="M 680 744 L 860 744 L 860 860"/>
+  <rect class="jc" x="780" y="860" width="150" height="14"/>
+  <text x="938" y="872" class="j">J6</text>
+  <path class="w r" d="M 890 835 L 890 860 M 890 874 L 890 920" style="stroke-width:2.5"/><text x="884" y="840" class="f fr" text-anchor="end">5V</text>
+  <path class="w k" d="M 915 835 L 915 860 M 915 874 L 915 920" style="stroke-width:2.5"/><text x="921" y="840" class="f fk">GND</text>
+  <path class="w b" d="M 800 874 L 800 920 M 830 874 L 830 920 M 860 874 L 860 920"/>
+  <rect class="box" x="760" y="920" width="230" height="100"/>
+  <text x="776" y="946" class="t">3× A3144 switch</text>
+  <text x="776" y="966" class="s">halo underside, one per glass</text>
+  <text x="776" y="984" class="s">Vcc → 5V bus, out pulled up</text>
+  <text x="776" y="1002" class="s">by the ESP32, no resistors</text>
 
-  <!-- amp power from the switched rail, I2S from the ESP32, speaker -->
-  <path class="w r" d="M 610 400 L 140 400 L 140 470"/>
-  <path class="w k" d="M 595 412 L 190 412 L 190 470"/>
-  <path class="w p" d="M 330 600 L 260 600"/>
-  <path class="w p" d="M 330 640 L 260 640"/>
-  <path class="w p" d="M 330 680 L 260 680"/>
-  <path class="w r" d="M 84 700 L 84 728" style="stroke-width:2.5"/>
-  <path class="w k" d="M 116 700 L 116 728" style="stroke-width:2.5"/>
-  <text x="400" y="392" class="s">5 V and GND to the amp</text>
+  <!-- plug list -->
+  <text x="40" y="1060" class="s">J1 JST SM 4-pin · J2 JST SH 6-pin (post cap) · J3 JST SM 3-pin (cup rim) · J4 JST SM 3-pin (speaker) · J5 JST SH 6-pin (mic)</text>
+  <text x="40" y="1078" class="s">J6 JST SM 5-pin (glass switches) · J7-J9 JST SH 6-pin (readers). Pin by pin: docs/18-wiring-guide.md</text>
+  <text x="40" y="1110" class="s">LED data: GPIO4 → 330 Ω → halo strip (LEDs 0-25) → back through J1 → slip ring 1 → uplight ring (26-49) → logos (50-64) = 65 LEDs</text>
 
   <!-- legend -->
-  <g transform="translate(50,1056)">
+  <g transform="translate(50,1180)">
     <line x1="0" y1="0" x2="30" y2="0" class="w r"/><text x="38" y="5" class="s">5 V</text>
     <line x1="90" y1="0" x2="120" y2="0" class="w k"/><text x="128" y="5" class="s">GND</text>
     <line x1="190" y1="0" x2="220" y2="0" class="w y"/><text x="228" y="5" class="s">LED data</text>
     <line x1="310" y1="0" x2="340" y2="0" class="w o"/><text x="348" y="5" class="s">3V3</text>
-    <line x1="400" y1="0" x2="430" y2="0" class="w b"/><text x="438" y="5" class="s">sensor signal</text>
-    <line x1="560" y1="0" x2="590" y2="0" class="w p"/><text x="598" y="5" class="s">I2S audio</text>
-    <line x1="690" y1="0" x2="720" y2="0" class="w g"/><text x="728" y="5" class="s">I2S mic</text>
-    <line x1="810" y1="0" x2="840" y2="0" class="w c"/><text x="848" y="5" class="s">scale data</text>
+    <line x1="400" y1="0" x2="430" y2="0" class="w b"/><text x="438" y="5" class="s">signals</text>
+    <line x1="520" y1="0" x2="550" y2="0" class="w p"/><text x="558" y="5" class="s">I2S amp</text>
+    <line x1="640" y1="0" x2="670" y2="0" class="w g"/><text x="678" y="5" class="s">I2S mic</text>
+    <line x1="760" y1="0" x2="790" y2="0" class="w c"/><text x="798" y="5" class="s">scale</text>
+    <line x1="860" y1="0" x2="890" y2="0" class="w e"/><text x="898" y="5" class="s">SPI / cell leads</text>
+    <rect class="jc" x="1040" y="-7" width="30" height="14"/><text x="1078" y="5" class="s">plug pair</text>
   </g>
-  <text x="1010" y="1061" class="s">LED chain on GPIO4: 26 halo + 12 ring + 15 logos = 53</text>
 </svg></div>
 <script>document.title = "done";</script>
 </body></html>

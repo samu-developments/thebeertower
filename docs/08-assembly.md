@@ -73,8 +73,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - Music mode: INMP441 I2S microphone module and some double-sided foam tape. See [music mode](12-music.md).
 - Sound: MAX98357A I2S amplifier board and a 40 mm 4 Ω 3 W speaker, plus a 2-pin plug and socket for the speaker
   leads. See [sound](11-sound.md).
-- A 6-pin plug and socket pair (Dupont or JST-SH) for the slip ring at the post (sensor and logo LEDs), and a
-  3-pin pair at the cup rim so the tower lifts off for cleaning
+- Plug pairs J1-J9 (JST SM 3, 4 and 5-pin, JST SH 6-pin) so the column, cup, tower and plates come off. Which is
+  which, and what's still to buy: [wiring guide](18-wiring-guide.md#the-plugs)
 - About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
   than a 305 mm roll: cut the plate tip that sticks out as a separate patch, or use the 40 cm roll.
 
@@ -140,41 +140,17 @@ WLED Info page.
 
 ![Wiring](img/assembly/wiring.png)
 
-Solder the harness on the bench first and test it, then mount it in the base. The ESP32 is a Lolin S3 Pro: find
-5V, GND, 3V3, GPIO3, GPIO4 and the amplifier's GPIO5, GPIO6 and GPIO7 by the labels on its pin header. Leave its
-battery socket empty; power comes from the charger module.
+Solder the harness on the bench first and test it, then mount it in the base. Every wire, plug and pin is in the
+[wiring guide](18-wiring-guide.md), in twelve stages from the easy ones (power, ESP32, halo strip) to the ones that
+cross the slip ring, each with a check before you go on. Do stages 1 to 9 now; stages 10 and 11 happen at steps 7 to
+9 below, and stage 12 at step 10.
 
-| From | To | Wire |
-|---|---|---|
-| Battery holder + / − | Charger B+ / B− | Red / black, about 15 cm |
-| Charger 5V+ | Switch, middle pin | Red, about 10 cm |
-| Switch, outer pin | ESP32 5V | Red |
-| Charger 5V− | ESP32 GND | Black |
-| ESP32 3V3, GND, GPIO3 | Slip ring socket (6-pin, female), pins 1-3, about 25 cm | 3-core |
-| ESP32 GPIO4, 5V, GND | 330 Ω resistor, then the halo socket (4-pin, female) DIN, 5 V, GND, about 20 cm | Resistor close to the ESP32, for all the LEDs |
-| Halo socket DOUT, 5V, GND | Slip ring socket pins 4-6 (data, 5 V, GND), about 25 cm | 3-core. The cup LEDs get their data from the halo strip's DOUT |
-| 1000 µF capacitor | Across the halo socket's 5V and GND | Long leg (+) to 5V, heat-shrink over it |
-| 4-pin plug | Halo lead: DIN, 5V, GND, DOUT, about 30 cm, up through the column top | Thin 4-core, 22 AWG for 5V and GND |
-| Switched 5 V and GND | Amp Vin and GND | Red / black, from the ESP32's 5V and GND pins |
-| ESP32 GPIO5, GPIO6, GPIO7 | Amp BCLK, LRC, DIN | Thin, about 10 cm |
-| Amp + / − (screw terminal) | 2-pin socket for the speaker, about 20 cm | Red / black |
-| ESP32 3V3, GND, GPIO15, GPIO16, GPIO17 | Mic VDD, GND (and L/R), SCK, WS, SD, through a 5-pin plug, about 15 cm | Thin |
-| ESP32 3V3, GND, GPIO39, GPIO40 | HX711 VCC, GND, DT, SCK, about 15 cm | Thin 4-core |
-| Load cells, all three in parallel | HX711 E+ (red), E− (black), A− (white), A+ (green) | The cells' own leads |
-| ESP32 5V, GND, GPIO1, GPIO2, GPIO8 | 5-pin socket for the glass position switches, about 15 cm | Thin 5-core |
-| 5-pin plug | Switch 1, 2, 3 out (right leg, marked face toward you) and the three Vcc (left) and GND (middle) legs joined, about 25 cm to the first switch and 15 cm between switches | Thin 5-core |
-
-Leave the wires to the charger, the switch, the speaker and the microphone about 15-20 cm long. They sit in the column wall, and the
-column has to come down over the post after they're connected.
-
-The sensor socket is the end of a short lead that runs **up** the inside of the post and out of the hole in the post
-cap. The slip ring plugs into it at step 8, which is the only way to connect it once the column is on.
-
-**Test before mounting:** solder the LED ring to three wires with a 6-pin plug on the bench (DIN, 5V, GND to pins
-4-6), plug it into the socket, insert the cells (check the polarity) and switch on. The ring should light up in
-WLED's default orange. Unsolder it again afterwards: in the cup it gets its wires from the slip ring. Set it up as in [ESP32 setup](10-esp32-setup.md) now if you haven't yet, including the
-[sounds](10-esp32-setup.md#7-sounds). With the speaker plugged in, wave the spare magnet past the sensor: a pull
-sound should play. Switch off again.
+In short: battery → charger → switch → 5 V bus to the ESP32, the LEDs, the amp and the glass switches. The halo
+strip sits on the fixed side, in the halo ring on top of the column. LED data runs ESP32 GPIO4 → 330 Ω → halo strip
+(J1) → back down the halo lead → slip ring (J2, at the post cap) → uplight ring → logo LEDs. The tap sensor gets
+3V3, GND and GPIO3 through the other three slip ring circuits and unplugs at the cup rim (J3). Leave the wires to the
+charger, the switch, the speaker, the microphone and the glass switches 15-20 cm long: they sit in the column wall,
+and the column has to come down over the post after they're plugged in.
 
 **Don't** plug a USB cable into the ESP32 while the switch is on. The S3 Pro's 5V pin is joined to its USB
 socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
@@ -198,7 +174,7 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    screw it down with **2× M5×12** from underneath. Then screw an **M5×12** button head into the free end from
    above, dome up, until it's tight. The domes are what the column stands on.
 2. **HX711** flat against the post at 270° (opposite the ESP32), low down, with foam tape. Twist the three cells'
-   leads together by colour and solder them to it (wiring table above). Keep the leads off the seat floor where the
+   leads together by colour and solder them to it ([wiring guide](18-wiring-guide.md) stage 5). Keep the leads off the seat floor where the
    column rim lands.
 3. **Slip ring socket lead:** push the 6-wire socket lead (sensor and LEDs) up through the post from the bottom slot
    and out of the cap hole. Leave the socket lying on the cap for now. The LED ring goes in the cup later (step 7).
@@ -303,8 +279,9 @@ With the base still upside down:
    ![Glowing logos](img/assembly/glow.png)
 
 5. **Key:** push `slip_ring_key` onto the rotor stub, tabs out, and glue it with superglue. Cut the rotor leads to
-   about 6 cm and crimp or solder all six into the 6-pin plug, matching the socket: sensor 3V3, GND, out, then LED
-   data, 5 V, GND. Note which colours they are.
+   about 6 cm and splice them to the J2 male plug: pin 1 LED data, 2 LED 5V, 3 LED GND, 4 sensor 3V3, 5 sensor GND,
+   6 sensor out ([wiring guide stage 10](18-wiring-guide.md#stage-10-slip-ring-uplight-ring-and-logos-in-the-cup)).
+   Note which colours they are.
 6. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
    ring with **4× M3×14 countersunk** from below, into the ring's countersinks, a washer between the ring and the cup
    on each screw, so the ring stands off the cup. The heads end flush with the ring.
@@ -344,7 +321,7 @@ cup floor above it.
    tower body under clear tape and ends in the plug just above the rim. The cup half runs from the rim down the
    channel in the socket wall (next to the tap, the collar covers it) and across the floor to the hole in the middle,
    with about 3 cm sticking up out of the channel at the rim. Join it to the slip ring's housing leads at the hole:
-   same colours as the rotor plug, so 3V3 goes to sensor pin 1, GND to pin 2 and GPIO3 to pin 3.
+   the housing leads that match J2 pins 4, 5 and 6 (3V3, GND, sensor out) go to J3 pins 1, 2 and 3 (sensor Vcc, GND, Out). See [wiring guide stage 11](18-wiring-guide.md#stage-11-tap-sensor-through-the-cup-j3).
 5. Seal the hole in the middle and the slot under the ring with hot glue, so spills stay out of the base. A thin
    coat of clear nail varnish or conformal coating on the ring's back keeps a drip off its pads.
 6. Plug the rim connector together and tuck it against the tower body, behind the tap.

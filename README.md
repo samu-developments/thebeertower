@@ -44,6 +44,8 @@ fisheye camera in the top cover shows the room 360° on the stats page, with the
 
 - [Assembly manual](docs/08-assembly.md): parts and screw list, then step by step with pictures: inserts, magnets,
   wiring, electronics on the post, column, plates and ballast, bearing, cup and tap sensor.
+- [Wiring guide](docs/18-wiring-guide.md): every wire, plug (J1-J9) and pin, in twelve stages from easy to hard, with
+  a check after each, and the plugs still to buy.
 - [ESP32 setup](docs/10-esp32-setup.md): building WLED with the `tap_pour` usermod, flashing, Wi-Fi, LED settings,
   presets and tap sensor calibration.
 

@@ -1,7 +1,7 @@
 # 7. Electronics and lighting
 
 Battery-powered LEDs inside the base. Most of it rides on the LED post of the [foot](01-foot.md), inside the column.
-Step-by-step fitting and the full wiring table are in the [assembly manual](08-assembly.md#3-wiring), and the
+Every wire, plug and pin, in stages with a test after each, is in the [wiring guide](18-wiring-guide.md); fitting is in the [assembly manual](08-assembly.md#3-wiring), and the
 firmware in [ESP32 setup](10-esp32-setup.md).
 
 ## Parts
@@ -58,7 +58,7 @@ screws, inserts, washers, bearing, magnets, hall switches and sensor, LED strips
 ESP32, charger, switch, amp, speaker, microphone, load cells, HX711, zip ties, plugs, the resistor and capacitor,
 lead shot and cork. The wires are tubes coloured by what they carry (red 5 V, black GND, orange 3V3, yellow LED data,
 blue signals, green the tap sensor) and run along the grooves, holes and channels in the printed parts, as in the
-[wiring table](08-assembly.md#3-wiring). In `out/beer_tower_base.FCStd` they're in the **Hardware** and **Wiring**
+[wiring guide](18-wiring-guide.md). In `out/beer_tower_base.FCStd` they're in the **Hardware** and **Wiring**
 groups: select a group in the tree and press Space to hide or show it. None of it is exported, so the STL files don't
 change. Sizes are from the listings; where there's none, such as the ESP32 pad positions or where the plugs hang, the
 macro says it's a guess.
