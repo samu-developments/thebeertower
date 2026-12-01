@@ -20,6 +20,9 @@ logo LEDs.
 Soldering iron, solder, flux, wire stripper, heat-shrink (1.5, 2.5 and 4 mm), a multimeter with a continuity beep,
 helping hands, Kapton or masking tape, a pen for labels. A 2.54 mm pin header strip is handy for bench tests.
 
+**"Beep"** in the checks means the meter's continuity mode (speaker symbol), red probe in the VΩ socket, power
+**off**. Never use the A (amps) setting across power and GND: in that mode the meter is a short circuit.
+
 ### Rules that apply everywhere
 
 - **Never put 5 V on a 3.3 V part.** The tap sensor, microphone, HX711 and RFID readers all run from the ESP32's
