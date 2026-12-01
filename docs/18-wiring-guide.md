@@ -24,7 +24,7 @@ helping hands, Kapton or masking tape, a pen for labels. A 2.54 mm pin header st
 
 - **Never put 5 V on a 3.3 V part.** The tap sensor, microphone, HX711 and RFID readers all run from the ESP32's
   **3V3** pin. Only the LEDs, the amplifier and the glass position switches get 5 V.
-- **Never plug USB into the ESP32 while the toggle switch is on.** Its 5V pin is joined to its USB socket. Flash it
+- **Never plug USB into the ESP32 while the toggle switch is on.** Its VIN pin is joined to its USB 5 V. Flash it
   with the switch off, or with nothing else connected. Charge through the charger module's USB-C socket.
 - **Plug halves:** in this guide **female** is the half with holes (sockets) inside and **male** the half with metal
   pins showing. Sellers sometimes name them the other way round, so go by what you see. The half on the ESP32 side,
@@ -60,7 +60,7 @@ with no header pins: the board lies flat on the post, and push-on jumper wires w
 
 | Pin | To |
 |---|---|
-| 5V (some Lolin boards print VBUS) | The 5 V bus, after the switch. **Not** the BAT pin or the battery socket. |
+| VIN (the S3 Pro v1.0.0 has no pin printed 5V; other Lolin boards print 5V or VBUS) | The 5 V bus, after the switch. **Never** a 3V3 pin, the BAT pin or the battery socket. |
 | GND (any of them) | GND |
 | 3V3 | The 3V3 splice: tap sensor, mic, HX711, readers |
 | GPIO4 | LED data, through the 330 Ω resistor |
@@ -78,7 +78,7 @@ Four splices hold the power together. They are plain soldered joints under heat-
 
 | Splice | Fed by | Feeds |
 |---|---|---|
-| **5V bus** | Toggle switch outer pin | ESP32 5V, amp Vin, J1 pin 1 (halo and cup LEDs), J6 pin 1 (glass switches) |
+| **5V bus** | Toggle switch outer pin | ESP32 VIN, amp Vin, J1 pin 1 (halo and cup LEDs), J6 pin 1 (glass switches) |
 | **GND bus** | Charger OUT− | ESP32 GND, amp GND, J1 pin 2 (halo and cup LEDs), J6 pin 2 |
 | **3V3** | ESP32 3V3 pin | J2 pin 4 (tap sensor), J5 pin 1 (mic), HX711 VCC, J7/J8/J9 pin 1 (readers) |
 | **Signal GND** | A second ESP32 GND pin | J2 pin 5 (tap sensor), J5 pin 2, HX711 GND, J7/J8/J9 pin 2 |
@@ -159,14 +159,14 @@ the USB cable and leave it unplugged.
 
 | From | To | Wire | Joint |
 |---|---|---|---|
-| 5V bus (switch wire) | ESP32 5V | Red 22 AWG | Make the 5V bus splice: switch wire, a short red to the ESP32 5V hole, and spare tails for later (amp, J1, J6). Or add the tails as you go. |
+| 5V bus (switch wire) | ESP32 VIN | Red 22 AWG | Make the 5V bus splice: switch wire, a short red to the ESP32 VIN hole, and spare tails for later (amp, J1, J6). Or add the tails as you go. |
 | GND bus (charger wire) | ESP32 GND | Black 22 AWG | Same, for the GND bus |
 | ESP32 3V3 | 3V3 splice | Orange | A short tail for now |
 | ESP32 GND (another one) | Signal GND splice | Black, thin | A short tail for now |
 
 **Check:**
 
-1. Switch off. Beep 5V to GND on the ESP32's holes: no beep (a short beep that fades is the board's capacitors
+1. Switch off. Beep VIN to GND on the ESP32's holes: no beep (a short beep that fades is the board's capacitors
    charging, that's fine).
 2. Switch on. The board's LED comes on, and the **WLED-AP** network shows up, or the board joins your Wi-Fi if
    you've set it up.

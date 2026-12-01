@@ -152,7 +152,7 @@ strip sits on the fixed side, in the halo ring on top of the column. LED data ru
 charger, the switch, the speaker, the microphone and the glass switches 15-20 cm long: they sit in the column wall,
 and the column has to come down over the post after they're plugged in.
 
-**Don't** plug a USB cable into the ESP32 while the switch is on. The S3 Pro's 5V pin is joined to its USB
+**Don't** plug a USB cable into the ESP32 while the switch is on. The S3 Pro's VIN pin is joined to its USB
 socket, so the two supplies would push against each other. Charging goes through the charger's USB-C socket,
 which is fine with the switch on or off.
 

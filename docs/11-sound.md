@@ -49,7 +49,7 @@ sound would mean taking the base apart. It's also known for hiss through a small
 
 | From | To | Wire |
 |---|---|---|
-| Switched 5 V (same as the ESP32 5V pin) | Amp Vin | Red |
+| Switched 5 V (same as the ESP32 VIN pin) | Amp Vin | Red |
 | GND | Amp GND | Black |
 | ESP32 GPIO5 | Amp BCLK | Thin, about 10 cm |
 | ESP32 GPIO6 | Amp LRC | Thin |
