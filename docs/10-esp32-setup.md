@@ -1,7 +1,7 @@
 # 10. ESP32 setup
 
-The Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM) runs [WLED](https://kno.wled.ge) with the `tap_pour` usermod from
-[`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour). WLED drives the halo strip, the uplight ring and the logo LEDs and gives you an app
+The Lolin S3 Pro (ESP32-S3, 16 MB flash, 8 MB PSRAM) runs [WLED](https://kno.wled.ge) with the beer tower usermods from
+[`firmware/usermods`](../firmware/usermods). WLED drives the halo strip, the uplight ring and the logo LEDs and gives you an app
 and a web page for colours and effects. The usermod reads the tap sensor, makes the light follow the pour and plays
 a sound through the speaker when the lever is pulled. WLED's AudioReactive usermod, built in as well, reads the
 microphone so the light can follow music ([music mode](12-music.md)).
@@ -27,45 +27,42 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 | GPIO21, 45, 47, 48 | The I2C and display ports (9, 10 and 14 are now the pad readers' chip selects). Free if those ports stay empty, but keep them spare. |
 | GPIO35, 36, 37 | Used by the PSRAM inside the module. Not on the header. |
 
-## 1. Build the firmware
+## 1. Get the firmware
 
-Stock WLED doesn't include the usermod, so build it yourself with PlatformIO. That's the VS Code extension or the
-`pio` command line tool.
+A ready-made build is in the project files under `firmware/`: `beer_tower_s3_full.bin` for the first flash over
+USB and `beer_tower_s3_update.bin` for updates over Wi-Fi. It was built on 2026-12-01 from WLED `main`
+(commit a8e6cdf, 17.0.0-dev) with `tap_pour`, `beer_level`, `glass_pads` and AudioReactive. Skip to step 2 unless
+you changed a usermod.
 
-1. Clone WLED: `git clone https://github.com/wled/WLED`. The usermod uses the `custom_usermods` build system in
-   current WLED (`main`, 0.16).
+To build it yourself, use PlatformIO (the VS Code extension or the `pio` command line tool):
+
+1. Clone WLED: `git clone https://github.com/wled/WLED`. The usermods use the `custom_usermods` build system in
+   current WLED `main`.
 2. Copy `firmware/usermods/tap_pour`, `firmware/usermods/beer_level` and `firmware/usermods/glass_pads` from this
    repo into WLED's `usermods/` folder.
-3. Add a `platformio_override.ini` next to WLED's `platformio.ini`:
-
-   ```ini
-   [platformio]
-   default_envs = beer_tower_s3
-
-   [env:beer_tower_s3]
-   extends = env:esp32s3dev_16MB_opi
-   custom_usermods = tap_pour beer_level glass_pads audioreactive
-   build_flags = ${env:esp32s3dev_16MB_opi.build_flags}
-     -D UM_AUDIOREACTIVE_ENABLE -D SR_DMTYPE=1 -D SR_AGC=1
-     -D I2S_SDPIN=17 -D I2S_WSPIN=16 -D I2S_CKPIN=15
-   ```
-
-   `esp32s3dev_16MB_opi` matches the S3 Pro's module (16 MB flash, 8 MB octal PSRAM) and already has USB serial on
-   the native USB port. It uses WLED's 16 MB layout, which leaves about 10 MB for files (sounds). The
-   `build_flags` lines turn AudioReactive on and point it at the I2S microphone pins, so it needs no setup in the
-   web page. The amp and the mic each get one of the S3's two I2S ports.
-4. Build: `pio run -e beer_tower_s3`. The first build downloads the toolchain and takes a few minutes.
+3. Copy [`firmware/platformio_override.ini`](../firmware/platformio_override.ini) next to WLED's `platformio.ini`.
+   It adds the `beer_tower_s3` environment: it extends `esp32s3dev_16MB_opi`, which matches the S3 Pro's module
+   (16 MB flash, 8 MB octal PSRAM), has USB serial on the native USB port and leaves about 10 MB for files
+   (sounds). Its `build_flags` turn AudioReactive on and point it at the I2S microphone pins, so it needs no setup
+   in the web page. The amp and the mic each get one of the S3's two I2S ports. WLED's AudioReactive usermod is
+   now called `audioreactive_v1`.
+4. Build: `pio run -e beer_tower_s3`. The first build downloads the toolchain and takes a few minutes. The update
+   file is `.pio/build/beer_tower_s3/firmware.bin`.
 
 ## 2. Flash it
 
-1. Plug the S3 Pro into the computer with a USB-C **data** cable. Nothing else connected, battery switch off.
-2. `pio run -e beer_tower_s3 -t upload`.
-3. If the upload can't find the board: hold **BOOT**, tap **RESET**, let go of BOOT, and try again. That forces the
-   S3 into download mode. Some boards need this the first time only.
+1. Battery switch **off**. Plug the S3 Pro into the computer with a USB-C **data** cable, nothing else connected.
+2. Put it in download mode: hold **BOOT**, tap **RST**, let go of BOOT.
+3. Flash `beer_tower_s3_full.bin` at address **0x0**, erasing the flash first the first time:
+   - in Chrome or Edge with the web flasher at https://espressif.github.io/esptool-js/ (Connect, Erase Flash, then
+     Program with Flash Address 0x0), or
+   - with esptool: `esptool --chip esp32s3 --port <port> erase-flash`, then
+     `esptool --chip esp32s3 --port <port> --baud 460800 write-flash 0x0 beer_tower_s3_full.bin`, or
+   - from your own build: `pio run -e beer_tower_s3 -t upload`.
+4. Press **RST**. The board starts WLED, and its USB port reconnects as a new device.
 
-For a quick LED test before the build works, the [WLED web installer](https://install.wled.me) can flash stock WLED
-for ESP32-S3 straight from Chrome (pick the 16 MB build). It has no `tap_pour`, so flash your own build over it afterwards: through
-**Config → Security & Updates → Manual OTA update**, upload `.pio/build/beer_tower_s3/firmware.bin`.
+The [WLED web installer](https://install.wled.me) can flash stock WLED for a quick LED test, but it has none of
+the usermods, so flash the full file over it afterwards.
 
 ## 3. Wi-Fi
 
@@ -165,8 +162,8 @@ Details and every setting: [pour stats](14-pour-stats.md).
 
 ## 9. Updates later
 
-The ESP32 is inside the column, so update it over Wi-Fi: build again, then upload
-`.pio/build/beer_tower_s3/firmware.bin` under **Config → Security & Updates → Manual OTA update**. Settings and
+The ESP32 is inside the column, so update it over Wi-Fi: upload `beer_tower_s3_update.bin`
+(or your own `.pio/build/beer_tower_s3/firmware.bin`) under **Config → Security & Updates → Manual OTA update**. Settings and
 presets stay. Back them up first under **Config → Security & Updates → Backup**.
 
 ## Troubleshooting

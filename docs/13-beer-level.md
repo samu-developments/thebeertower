@@ -79,7 +79,7 @@ ESP32's 3.3 V.
 ## Firmware
 
 The `beer_level` WLED usermod in [`firmware/usermods/beer_level`](../firmware/usermods/beer_level). Build it in
-next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-build-the-firmware)).
+next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-get-the-firmware)).
 
 - It reads the HX711 ten times a second and only uses a settled reading: the spread over the last second has to be
   under `stableGrams`. Pulling the lever, turning the tower or a hand on it shows up as movement and is skipped.

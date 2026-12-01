@@ -3,7 +3,7 @@
 A small microphone in the column lets the uplight ring move to music in the room. It uses WLED's own
 [AudioReactive](https://kno.wled.ge/advanced/audio-reactive/) usermod, which ships with WLED and is built in next to
 `tap_pour`. Made by `beer_tower_base.FCMacro` (the mic hole and flat spot in the column) and the build settings in
-[ESP32 setup](10-esp32-setup.md#1-build-the-firmware).
+[ESP32 setup](10-esp32-setup.md#1-get-the-firmware).
 
 **Prints:** nothing extra. The hole is part of `column_body`.
 **Buy:** an INMP441 I2S microphone module. See [AliExpress parts](aliexpress-parts.md#sound).

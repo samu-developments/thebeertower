@@ -71,8 +71,8 @@ removes a pad and its counts. **Clear all stats** at the bottom clears everyone'
 The `glass_pads` usermod in [`firmware/usermods/glass_pads`](../firmware/usermods/glass_pads) reads the three
 readers, keeps the people in `/pads.json`, flashes the halo, and serves `GET/POST /api/pads`. `tap_pour` tells it
 when a pour starts and when it's counted, and stores the name with each recent pour. Each builds without the other.
-Add it to the build in [ESP32 setup](10-esp32-setup.md#1-build-the-firmware) (`custom_usermods = tap_pour beer_level
-glass_pads audioreactive`). It pulls in the MFRC522 library by itself.
+Add it to the build in [ESP32 setup](10-esp32-setup.md#1-get-the-firmware) (`custom_usermods = tap_pour beer_level
+glass_pads audioreactive_v1`). It pulls in the MFRC522 library by itself.
 
 | Call | What it does |
 |---|---|
