@@ -29,7 +29,7 @@ Do steps 1 to 4 on the bench, before the ESP32 goes into the column. After that,
 
 ## 1. Get the firmware
 
-A ready-made build is in the project files under `firmware/`: `beer_tower_s3_full.bin` for the first flash over
+A ready-made build is in [`firmware/bin`](../firmware/bin): `beer_tower_s3_full.bin` for the first flash over
 USB and `beer_tower_s3_update.bin` for updates over Wi-Fi. It was built on 2026-12-01 from WLED `main`
 (commit a8e6cdf, 17.0.0-dev) with `tap_pour`, `beer_level`, `glass_pads` and AudioReactive. Skip to step 2 unless
 you changed a usermod.
