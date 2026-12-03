@@ -203,6 +203,9 @@ soldered on: put the four bare wires through the hole from above, then splice th
 
 The input end is the one the arrows on the strip point **away** from. Cut 26 LEDs, across the middle of a set of
 copper pads. Tin the pads first, then the wire, then join them; 2020 strip pads are small, so keep the iron quick.
+If the strip came with factory leads and JST plugs on its ends, cut them off and desolder the stubs: they are too
+bulky for the 2.2 mm slot. Leave the output end's 5V and GND pads empty (tape over them). If 22 AWG is too fat at
+the pads, DIN and DO can be thin 28 AWG; keep 5V and GND at 22 AWG (24 AWG at the thinnest).
 
 **Check:**
 
