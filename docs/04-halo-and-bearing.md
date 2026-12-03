@@ -77,6 +77,9 @@ made for the measured bearing above.
   the glass position switch pockets (out to 68.2 mm) and below the detent magnets, which only take the top 3 mm.
   The strip springs outward, so the LEDs rest against the outer wall, with 1.25 mm of plastic between them and the
   outside. The strip goes in from below before the halo is glued down.
+- **Wire notch:** where the strip's ends meet (90°), a notch in the halo underside, 4.6 mm wide and 4.2 mm tall
+  (`HALO_LED_NOTCH_*`), runs from the slot in to the inner wall. It holds all 4 wires two by two on top of the
+  column-top groove (3.6 wide) and the Ø5 hole. It was 1.5 mm tall, which only fit 2 wires (changed 2026-12-03).
 - **Light spots:** that thin skin shows each LED as a soft bright spot rather than a perfectly even ring.
   Translucent white spreads them more than clear. Moving the strip further in for more diffusion would mean
   reworking the switch pockets, so it stays here.

@@ -314,7 +314,9 @@ HALO_LED_CHIP_H = 0.9           # 2020 LED height over the PCB, facing out, tips
 HALO_LED_PITCH = 1000.0 / 60
 HALO_LED_JOINT = 10.0           # strip left out at the feed for the solder joints, where the ends meet
 HALO_LED_FEED_ANGLE = 90.0      # over the LED wire hole
-HALO_LED_NOTCH_H = 1.5          # notch in the halo underside at the feed, from the slot in, so the wires bend down
+HALO_LED_NOTCH_H = 4.2          # notch in the halo underside at the feed, from the slot in, so the wires bend down.
+                                # Holds all 4 wires 2 x 2 on its own (real 22 AWG silicone ~2 mm; 1.5 held only 2, user 2026-12-03)
+HALO_LED_NOTCH_W = 4.6          # notch width; the column groove below stays HALO_LED_WIRE_W
 HALO_LED_WIRE_W = 3.6           # groove in the column top from under the slot in to the wire hole: 4 wires two by two
 HALO_LED_WIRE_DEPTH = 3.5       # below the column top (2.5 below the halo seat, plus the notch over it)
 
@@ -1071,6 +1073,11 @@ def halo_led_checks():
     assert HALO_LED_WIRE_W * (HALO_LED_WIRE_DEPTH + HALO_LED_NOTCH_H - HALO_SEAT) > 4 * 1.6 ** 2, \
         "halo LED wire channel too small for 4 x 22 AWG"
     assert HALO_LED_WIRE_DEPTH < PLATE_T - 3.0, "halo LED wire groove too deep for the top plate"
+    assert HALO_LED_NOTCH_W >= 2 * 2.0 + 0.4 and HALO_LED_NOTCH_H >= 2 * 2.0, "halo LED notch too small for 4 wires 2 x 2"
+    assert HALO_LED_NOTCH_H < HALO_H - 3.0, "halo LED notch leaves too little roof"
+    for a in GAP_ANGLES:
+        gap = math.radians(angle_gap(a, HALO_LED_FEED_ANGLE)) * MAGNET_POS_R
+        assert gap > HALO_LED_NOTCH_W / 2.0 + (MAGNET_D + MAGNET_FIT) / 2.0 + 1.0, "halo LED notch runs into a magnet pocket"
 
 
 def halo_led_groove():
@@ -1092,8 +1099,8 @@ def halo_led_cuts():
     """
     z0 = Z_COL_TOP - HALO_SEAT
     slot = ring(HALO_LED_SLOT_RO, HALO_LED_SLOT_RI, HALO_LED_SLOT_H + 0.1, z0 - 0.1)
-    notch = Part.makeBox(HALO_LED_SLOT_RI - HALO_RI + 2.0, HALO_LED_WIRE_W, HALO_LED_NOTCH_H + 0.1,
-                         Vec(HALO_RI - 1.0, -HALO_LED_WIRE_W / 2.0, z0 - 0.1))
+    notch = Part.makeBox(HALO_LED_SLOT_RI - HALO_RI + 2.0, HALO_LED_NOTCH_W, HALO_LED_NOTCH_H + 0.1,
+                         Vec(HALO_RI - 1.0, -HALO_LED_NOTCH_W / 2.0, z0 - 0.1))
     return [slot, rotated(notch, HALO_LED_FEED_ANGLE)]
 
 
