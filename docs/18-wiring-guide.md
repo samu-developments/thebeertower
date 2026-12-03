@@ -179,7 +179,7 @@ the USB cable and leave it unplugged.
 
 The first LEDs in the chain, in the halo ring on top of the column. They don't turn.
 
-The halo lead goes down through the Ø5 hole in the column top, so thread it **before** the J1 male pigtail is
+The halo lead goes down through the Ø6 hole in the column top, so thread it **before** the J1 male pigtail is
 soldered on: put the four bare wires through the hole from above, then splice the pigtail on below.
 
 **ESP32 side (female J1):**
@@ -198,7 +198,7 @@ soldered on: put the four bare wires through the hole from above, then splice th
 
 | From | To | Wire | Joint |
 |---|---|---|---|
-| Strip input end: 5V, DIN, GND pads | J1 male pins 1, 3, 2 | Red, yellow, black, about 30 cm | Soldered to the pads, then threaded through the Ø5 hole, then spliced to the pigtail |
+| Strip input end: 5V, DIN, GND pads | J1 male pins 1, 3, 2 | Red, yellow, black, about 30 cm | Soldered to the pads, then threaded through the Ø6 hole, then spliced to the pigtail |
 | Strip output end: DO pad | J1 male pin 4 | Yellow or white, about 30 cm | Soldered to the pad, same route |
 
 The input end is the one the arrows on the strip point **away** from. Cut 26 LEDs, across the middle of a set of

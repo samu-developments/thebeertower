@@ -295,7 +295,9 @@ POS_POCKET_RI = 64.0            # the switch lies flat, face up, legs toward the
 POS_GROOVE_DEPTH = 2.0          # lead groove in the column top, from under the pocket in to the lead hole
 POS_HOLE_R = 57.5               # lead hole down through the top plate; under the plate the bore is only ~60 mm out
 POS_HOLE_D = 5.0                # the A3144 passes through it edgeways
-LED_WIRE_D = 5.0                # halo strip lead (4 x 22 AWG silicone, ~1.6 each, bundle ~3.9) down into the column
+HALO_WIRE_OD = 2.0              # real 22 AWG silicone wire (nominal 1.6; the user's only fit 2 in a 3.6 x 1.5 notch, 2026-12-03)
+HALO_WIRE_CLEAR = 0.6           # print clearance on top of a 2 x 2 bundle (holes print small, bridged roofs sag)
+LED_WIRE_D = 6.0                # halo strip lead (4 wires) down into the column: bundle 2.42 x HALO_WIRE_OD = 4.8
 LED_WIRE_POS_R = 57.0
 # Halo light: 5 mm wide WS2812B strip (60/m, 2020 LEDs) standing on its edge like a band in a slot inside the halo,
 # LEDs facing OUT through a ~1.25 mm outer skin. A strip bent into a circle springs outward, so the LED tips press
@@ -314,11 +316,11 @@ HALO_LED_CHIP_H = 0.9           # 2020 LED height over the PCB, facing out, tips
 HALO_LED_PITCH = 1000.0 / 60
 HALO_LED_JOINT = 10.0           # strip left out at the feed for the solder joints, where the ends meet
 HALO_LED_FEED_ANGLE = 90.0      # over the LED wire hole
-HALO_LED_NOTCH_H = 4.2          # notch in the halo underside at the feed, from the slot in, so the wires bend down.
+HALO_LED_NOTCH_H = 5.0          # notch in the halo underside at the feed, from the slot in, so the wires bend down.
                                 # Holds all 4 wires 2 x 2 on its own (real 22 AWG silicone ~2 mm; 1.5 held only 2, user 2026-12-03)
-HALO_LED_NOTCH_W = 4.6          # notch width; the column groove below stays HALO_LED_WIRE_W
-HALO_LED_WIRE_W = 3.6           # groove in the column top from under the slot in to the wire hole: 4 wires two by two
-HALO_LED_WIRE_DEPTH = 3.5       # below the column top (2.5 below the halo seat, plus the notch over it)
+HALO_LED_NOTCH_W = 5.2          # notch width
+HALO_LED_WIRE_W = 4.8           # groove in the column top from under the slot in to the wire hole: 4 wires two by two
+HALO_LED_WIRE_DEPTH = 4.6       # below the column top: the 2 x 2 bundle fits on its own under the bearing's outer ring
 
 # LED post (carries the slip ring socket; the uplight ring is in the cup floor now)
 POST_R = 16.0
@@ -1069,11 +1071,12 @@ def halo_led_checks():
         assert gap > half_w + (MAGNET_D + MAGNET_FIT) / 2.0 + 1.0, "halo LED wire notch runs under a magnet"
     assert LED_WIRE_POS_R - LED_WIRE_D / 2.0 > head_sweep_ro() + 1.0 or head_sweep_ro() == 0, "LED wire hole/groove hits the screw head relief"
     assert LED_WIRE_POS_R + LED_WIRE_D / 2.0 < bore_radius(Z_PLATE) - 0.5, "LED wire hole runs into the column wall"
-    assert LED_WIRE_D > 2.42 * 1.6, "LED wire hole too small for 4 x 22 AWG"
+    assert LED_WIRE_D >= 2.42 * HALO_WIRE_OD + HALO_WIRE_CLEAR, "LED wire hole too small for 4 x 22 AWG"
     assert HALO_LED_WIRE_W * (HALO_LED_WIRE_DEPTH + HALO_LED_NOTCH_H - HALO_SEAT) > 4 * 1.6 ** 2, \
         "halo LED wire channel too small for 4 x 22 AWG"
     assert HALO_LED_WIRE_DEPTH < PLATE_T - 3.0, "halo LED wire groove too deep for the top plate"
-    assert HALO_LED_NOTCH_W >= 2 * 2.0 + 0.4 and HALO_LED_NOTCH_H >= 2 * 2.0, "halo LED notch too small for 4 wires 2 x 2"
+    assert min(HALO_LED_NOTCH_W, HALO_LED_NOTCH_H, HALO_LED_WIRE_W, HALO_LED_WIRE_DEPTH) >= 2 * HALO_WIRE_OD + HALO_WIRE_CLEAR, \
+        "halo LED notch / column groove too small for 4 wires 2 x 2"
     assert HALO_LED_NOTCH_H < HALO_H - 3.0, "halo LED notch leaves too little roof"
     for a in GAP_ANGLES:
         gap = math.radians(angle_gap(a, HALO_LED_FEED_ANGLE)) * MAGNET_POS_R

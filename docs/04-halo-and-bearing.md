@@ -77,16 +77,19 @@ made for the measured bearing above.
   the glass position switch pockets (out to 68.2 mm) and below the detent magnets, which only take the top 3 mm.
   The strip springs outward, so the LEDs rest against the outer wall, with 1.25 mm of plastic between them and the
   outside. The strip goes in from below before the halo is glued down.
-- **Wire notch:** where the strip's ends meet (90°), a notch in the halo underside, 4.6 mm wide and 4.2 mm tall
-  (`HALO_LED_NOTCH_*`), runs from the slot in to the inner wall. It holds all 4 wires two by two on top of the
-  column-top groove (3.6 wide) and the Ø5 hole. It was 1.5 mm tall, which only fit 2 wires (changed 2026-12-03).
+- **Wire notch:** where the strip's ends meet (90°), a notch in the halo underside, 5.2 mm wide and 5.0 mm tall
+  (`HALO_LED_NOTCH_*`), runs from the slot in to the inner wall. The whole wire path is sized for 4 real 22 AWG
+  silicone wires (about 2 mm each, `HALO_WIRE_OD`) two by two with 0.6 mm print clearance: the notch, the column-top
+  groove (4.8 wide, 4.6 deep) and the Ø6 hole down. It was 3.6 × 1.5 with a 3.6 × 3.5 groove and a Ø5 hole, which
+  only fit 2 wires (changed 2026-12-03). A column printed before this has the old groove and Ø5 hole: 4 wires of
+  1.6 mm squeeze through them, thicker ones need the groove filed or the hole drilled to 6 mm.
 - **Light spots:** that thin skin shows each LED as a soft bright spot rather than a perfectly even ring.
   Translucent white spreads them more than clear. Moving the strip further in for more diffusion would mean
   reworking the switch pockets, so it stays here.
 - **Why not the 45-LED ring:** the older plan had a flat Ø120 × Ø102 ring lying on the column top inside the halo.
   That only fits beside a Ø100 bearing. The ~Ø120 bearing on the buy list fills that space, while the slot in the
   halo works with either.
-- **Wires:** the strip's ends meet at 90°, where a groove in the column top runs in to the Ø5 wire hole
+- **Wires:** the strip's ends meet at 90°, where a groove in the column top runs in to the Ø6 wire hole
   (`LED_WIRE_*`). Four wires go down: 5 V, GND, data in, and data out, which goes back up through the slip ring to
   the cup LEDs. The halo doesn't turn, so it needs no slip ring circuit of its own.
 - **Data:** first in the chain on GPIO4 (LEDs 0-25), ahead of the uplight ring and the logos. See

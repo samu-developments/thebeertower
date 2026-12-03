@@ -208,7 +208,7 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    Stick the module onto the flat spot inside the wall at the waist, opposite the speaker, with the module's tiny
    sound hole over the Ø2 mm hole in the wall. Plug its 5-pin lead into the ESP32's lead. See
    [music mode](12-music.md).
-5. **Halo lead:** from inside, push the 4-wire halo lead up through the Ø5 wire hole at 90° in the column top and
+5. **Halo lead:** from inside, push the 4-wire halo lead up through the Ø6 wire hole at 90° in the column top and
    lay it in the groove running out from it, with a strip of tape. Plug it into the ESP32's halo socket, leaving it
    slack.
    **Glass position switches:** from inside, push each switch edgeways up through one of the three Ø5 holes in the
