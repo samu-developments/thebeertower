@@ -19,8 +19,10 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
   closes them.
 - **Column seat**: a 1.5 mm recess on top, 1 mm wider all round than the column. The column floats 0.5 mm above
   its floor on the load cells and only lands on it if the tower is pushed hard.
-- **Load cell pedestals**: three 2 mm pads on the seat floor, each carrying the fixed end of a load cell, with two
-  M5 holes from below (counterbored, through solid pillars in the hub ballast pocket). See [beer level](13-beer-level.md).
+- **Load cell trenches**: three trenches over the lobe gaps, open at the top, that hold the 80 mm load cells just
+  under the seat floor. Each has a 2 mm pedestal under the cell's fixed (M5) end, with two M5 holes from below
+  (counterbored, through solid pillars), and a slot past that end for the cell's lead to come up. The walled
+  trenches take about 35 cm³ out of the ballast pockets. See [beer level](13-beer-level.md).
 - **Column bolts**: 3× M5×12 button heads from below, in 18 mm deep counterbores, into heat-set inserts in the
   column (`BOLT_*`). They're the same screws as the glass plates. They no longer clamp the column: backed out a
   turn, they are lift stops.

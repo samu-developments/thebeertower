@@ -169,10 +169,12 @@ microphone, which sit in the column wall. In the picture the column is cut away 
 
 ![Load cells on the foot](img/assembly/scale.png)
 
-1. **Load cells** (see [beer level](13-beer-level.md)): lay each cell on its pedestal on the seat floor, wires
-   at the pedestal end and the arrow on the cell pointing down. Tape it in place, tip the foot onto its edge and
-   screw it down with **2× M5×12** from underneath. Then screw an **M5×12** button head into the free end from
-   above, dome up, until it's tight. The domes are what the column stands on.
+1. **Load cells** (see [beer level](13-beer-level.md)): lay each 80 mm cell in its trench in the foot, **M5 end**
+   on the pedestal (wires up the slot past that end) and the arrow on the cell pointing down. Tape it in place,
+   tip the foot onto its edge and screw it down with **2× M5×12** from underneath. The M4 end stays free. Screw an
+   **M5×12** button head into each of the 3 bosses on the printed **load ring**, dome up, until the head sits
+   flat. The ring goes in last, after the electronics and just before the column: drop it in with its pegs in the
+   cells' M4 threads. The column stands on its 3 domes.
 2. **HX711** flat against the post at 270° (opposite the ESP32), low down, with foam tape. Twist the three cells'
    leads together by colour and solder them to it ([wiring guide](18-wiring-guide.md) stage 5). Keep the leads off the seat floor where the
    column rim lands.
@@ -373,8 +375,8 @@ These come from the parts list and the macro and haven't been tried on real part
   `LOGO_DEPTH` to 2.5. If one end of a logo is darker, the strip piece is off-centre in its box.
 - **Battery holder:** the 78 × 42 × 20 mm holder clears the column waist by about 3 mm with its back on the post.
   A bigger holder won't fit.
-- **Load cells:** the macro assumes 55 mm TAL220B cells with threads 5 and 15 mm from each end
-  (`LOAD_CELL_*`). Measure yours before printing the foot. With the base upright and empty, press lightly on the cup:
+- **Load cells:** the 80 mm cells lie in trenches in the foot, M5 end screwed down and M4 end free under the load
+  ring (`LOAD_CELL_*`, `RING_*`). With the base upright and empty, press lightly on the cup:
   the Info page's scale reading should change smoothly and come back. If it doesn't, something touches the column.
 - **Speaker depth:** the seat leaves room for a speaker up to 20 mm deep (rim to the back of the magnet) in front of
   the post. Measure yours and set `SPEAKER_DEPTH`; the macro stops if it doesn't fit.

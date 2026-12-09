@@ -32,7 +32,7 @@ Each part is also marked in its table below.
 | VHB tape | Happy Home Decor | 3M 4910, 15 mm × 3 m | 1 | 53,18 kr | |
 | Speaker | KY WIN ROBOT | Ø40, 4 Ω 3 W, 5 mm thick, 2 pcs | 1 | 36,25 kr | |
 | Microphone | VoltSteed Pro | INMP441, 1 pc | 1 | 26,52 kr | |
-| Load cells | Hi sensor | 5 kg, 2 pcs | 2 | 265,07 kr | Listed as **TAL220**, which is normally 80 mm long; the column is made for the 55 mm TAL220B. Measure on arrival. |
+| Load cells | Hi sensor | 5 kg, 2 pcs | 2 | 265,07 kr | Measured 2026-12-09: **80 × 12.7 × 12.7**, M5 threads one end, M4 the other, 5 and 20 mm from the ends. The base was redesigned for them (cells in the foot, printed load ring), so no 55 mm cells are needed. |
 | HX711 | MindSpark | 1 pc | 1 | 36,70 kr | |
 | JST SH 6-pin female | LCdatalink | 6 pin, 5 pcs, 28 AWG 10 cm | 1 | 22,19 kr | Female only; buy the male halves. |
 | JST SM 3-pin | Shop1104914607 | sm-3p-F-10PCS | 1 | 23,99 kr | Variant reads as female only; check whether males came too. |
@@ -165,7 +165,7 @@ so these are what to search for and what to check. Both are well under 50 NOK, s
 
 | Part | Why you need it | Need | Search for | What to check |
 |---|---|---|---|---|
-| Bar load cells | The column stands on them, so the base can weigh how much beer is left in the tower. | 3 (buy 4) | "TAL220B load cell 5kg" or "load cell 5kg 55mm" | **Bought 2026-10-27** (265,07 kr). Hi sensor, 5 kg, 2 pcs × 2 = 4 cells. **Check the length:** the listing says TAL220, not TAL220B, and a real TAL220 is **80 mm** long, which doesn't fit. If they're 80 mm, tell me and the column bore gets reworked or they get swapped. **55 × 12.7 × 12.7 mm**, 5 kg, 2 M5 threads in each end, 4-wire full bridge (red, black, green, white). Not the 80 mm bars (they don't fit the column bore) and not the flat 50 kg half-bridge body-scale cells (too coarse). Check the thread positions against `LOAD_CELL_HOLES`. Buy all from one listing so they match. |
+| Bar load cells | The column stands on them, so the base can weigh how much beer is left in the tower. | 3 (buy 4) | "TAL220B load cell 5kg" or "load cell 5kg 55mm" | **Bought 2026-10-27** (265,07 kr). Hi sensor, 5 kg, 2 pcs × 2 = 4 cells. They turned out to be **80 × 12.7 × 12.7 mm** TAL220s (M5 threads one end, M4 the other, 5 and 20 mm from the ends), and the base now takes 80 mm cells: they lie in trenches in the foot under a printed load ring. 4-wire full bridge (red, black, green, white). Not the flat 50 kg half-bridge body-scale cells (too coarse). |
 | HX711 board | Amplifies the cells' tiny signal and turns it into a number the ESP32 reads. One board for all three cells. | 1 (buy 2) | "HX711 load cell amplifier module" | **Bought 2026-10-27** (36,70 kr). MindSpark, 1 pc (the list suggests 2 for a spare). 24-bit HX711, pins E+, E−, A−, A+ and VCC, GND, DT, SCK. The red board with a metal shield and separate VCC and VDD pins is the better one; the plain green one also works at 3.3 V. Often sold in a kit with cells, but check the kit's cells are the 55 mm ones. |
 
 ## Goat cam

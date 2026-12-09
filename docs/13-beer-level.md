@@ -6,10 +6,10 @@ level and measure each pour as the weight that left the tower.
 
 ## How it works
 
-![Load cells on the foot, and a section along one](img/assembly/scale.png)
+![Load cells on the foot, and a section along one (old 55 mm layout, not redrawn yet)](img/assembly/scale.png)
 
-The column doesn't sit on the foot any more. It stands on three small bar load cells inside it, 0.5 mm clear of the
-foot (`SCALE_GAP`). Everything above the cells is weighed: column, halo, bearing, cup, tower and beer. Tare it once
+The column doesn't sit on the foot any more. It stands on a printed load ring, which rests on three bar load cells
+sunk into the foot, and it floats 0.5 mm clear of the foot (`SCALE_GAP`). Everything above the cells is weighed: column, halo, bearing, cup, tower and beer. Tare it once
 with the tower empty, and whatever weight comes on top after that is beer.
 
 Why there, and not in the cup or under the whole base:
@@ -21,13 +21,31 @@ Why there, and not in the cup or under the whole base:
   the cup turns.
 - **No wires cross the bearing.** The cells and the HX711 sit on the foot next to the ESP32. In the cup they would
   need two more slip ring circuits, and the cup would have to grow taller.
-- **Nothing changes on the outside.** The cells fit under the column's waist, and the column looks the same.
+- **Nothing changes on the outside.** The cells lie in the foot under the column, and the column looks the same.
 
-The cells are TAL220B-type straight bars (55 × 12.7 × 12.7 mm, 5 kg each), laid as chords of the column bore, 42 mm
-from the axis (`LOAD_CELL_*`). Each one is screwed down to a small pedestal on the foot at one end. An M5×12
-button screw is screwed into its other end, dome up, and the column rests on the three domes in 120° cone seats in
-pads on its wall, so it centres itself. Three points can't rock. The cells sit at 105°, 255° and 337.5°, clear of
-the battery holder, the switch and the charger, and spread round the axis so the column can't tip off them.
+![80 mm cells in the foot and the load ring](img/scale_80mm_cells.png)
+
+The cells are TAL220-type straight bars, 80 × 12.7 × 12.7 mm and 5 kg each, measured on the bought ones on 2026-12-09.
+Each has 2 M5 threads in one end and 2 M4 threads in the other, 5 and 20 mm from the end (`LOAD_CELL_*`). They're
+too long to stand inside the column, as the first 55 mm design did. Instead they lie in trenches in the foot, with
+their tops at 22.2 mm, just under the seat floor (22.5) and the column rim (23.0). They're laid as chords 42 mm from
+the axis, centred over the three lobe gaps (60°, 180° and 300°), clear of the column bolts and the reader lead holes.
+
+- **Fixed end (M5):** it sits on a 2 mm pedestal on the trench floor and is screwed down with 2× M5×12 from under
+  the foot.
+- **Free end (M4):** it points counter-clockwise. The load ring sits on it, located by 2 printed pegs in the M4
+  threads. Nothing is screwed there, because the ring only pushes down.
+- **Load ring** (`load_ring`, printed): a flat ring inside the column, r 47 to 53 mm and 29.5 to 37.2 mm high, so it
+  passes over the plugs and wires on the seat floor. It has a block down onto each free end, and a boss under each
+  of the column's pads. An M5×12 button head screwed into each boss is the dome, and it self-taps into the 4.2 mm
+  hole. The domes sit exactly where the printed column's cone seats already are (47.65 mm out, at 76.8°, 226.8° and
+  309.3°, tops at 39.95 mm), so the **column is unchanged**.
+
+The ring and the column are both weighed, so they may touch each other. Nothing else may: the ring clears the
+battery holder by 1.5 mm, the switch by 1 mm and the trench walls by 0.6 mm.
+
+The trenches take about 35 cm³ out of the ballast pockets, which now hold about 180 cm³ instead of 214 cm³, roughly
+0.2 kg less lead.
 
 The three cells are wired in parallel to one HX711 amplifier on the LED post, which the ESP32 reads.
 
@@ -53,10 +71,12 @@ Anything that links the column, cup or tower to the foot takes some of the weigh
 
 ## Parts
 
-- 3× TAL220B-type 5 kg straight bar load cell, 55 × 12.7 × 12.7 mm, 2 M5 threads in each end
+- 3× TAL220-type 5 kg straight bar load cell, 80 × 12.7 × 12.7 mm, 2 M5 threads in one end and 2 M4 in the other
+  (bought; a fourth is spare)
+- The printed load ring (`load_ring.3mf`)
 - HX711 load cell amplifier board
-- 6× M5×12 button head for the fixed ends, 3× M5×12 button head for the domes (the same screws as the rest of the
-  base)
+- 6× M5×12 button head for the fixed ends, and 3× M5×12 button head screwed into the load ring as the domes (the same
+  screws as the rest of the base)
 - 4-core thin wire, about 30 cm, from the HX711 to the ESP32
 
 See [AliExpress parts](aliexpress-parts.md#beer-level).
@@ -130,6 +150,5 @@ beer. Tare now and then if the empty tower doesn't read 0.
 
 ## Still to check
 
-- The TAL220B's thread positions (`LOAD_CELL_HOLES`, 5 and 15 mm from each end assumed) and length. Measure the real
-  cells before printing the foot and column.
+- The ring's pegs (Ø3.4) should drop loosely into the M4 threads. If they bind, sand them; they only locate the ring.
 - The real mass of the empty tower: if the whole weighed part ever goes above about 12 kg, use 10 kg cells.

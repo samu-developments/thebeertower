@@ -167,28 +167,50 @@ INSERT_M5_DEPTH = 10.0
 BOSS_R = 6.0
 BOSS_H = 14.0
 
-# Scale (beer level): the column no longer sits on the foot but on 3 straight-bar load cells (TAL220B type) inside
-# it. Each cell is screwed down to the foot at one end; the domed head of an M5 button screw in its other end
-# carries the column in a cone seat. Everything above them is weighed (column, bearing, cup, tower, beer), but not
+GAP_ANGLES_DEF = [60.0, 180.0, 300.0]   # = GAP_ANGLES (lobe gaps), needed this early for the load cells
+# Scale (beer level): the column no longer sits on the foot but on 3 straight-bar load cells (TAL220 type, 80 mm)
+# sunk into trenches in the foot, under the seat floor. Each cell is screwed down to the foot at its M5 end; a printed
+# load ring rests on the other (M4) ends, pinned into their threads, and carries the column on 3 printed domes in
+# the column's cone seats. The 80 mm bars don't fit inside the column bore, so they lie under it; the ring keeps the
+# domes where the printed column's pads already are (they were made for 55 mm cells on the seat floor). Everything above them is weighed (column, bearing, cup, tower, beer), but not
 # the glasses, which stand on the foot, nor the detent magnets, which pull between two weighed parts.
 # The M5 column bolts above are kept as lift stops: backed off a turn, they only catch the column if it tips.
 SCALE = True
-LOAD_CELL_L = 55.0              # TAL220B 5 kg: 55 x 12.7 x 12.7 with 2 M5 threads in each end. VERIFY on the real part.
-LOAD_CELL_W = 12.7
+LOAD_CELL_L = 80.0              # the user's cells (measured 2026-12-09): 80 x 12.7 x 12.7, 2 M5 threads in one end,
+LOAD_CELL_W = 12.7              # 2 M4 threads in the other
 LOAD_CELL_H = 12.7
-LOAD_CELL_HOLES = (5.0, 15.0)   # thread centres from each end
-LOAD_CELL_D = 42.0              # axis to the cell centre line; the cells are chords of the column bore
-LOAD_CELL_ANGLES = [105.0, 255.0, 337.5]   # chord centres: clear of the battery (180), switch (25) and charger (0),
-                                           # and round the axis (no gap over 180 deg) so the column can't rock
+LOAD_CELL_HOLES = (5.0, 20.0)   # thread centres from each end (measured)
+LOAD_CELL_D = 42.0              # axis to the cell centre line; the cells are chords, under the foot's seat floor
+LOAD_CELL_ANGLES = list(GAP_ANGLES_DEF)   # chord centres over the lobe gaps, clear of the column bolts (lobes) and
+                                           # the reader lead holes and plate tongues (gaps, further out)
+LOAD_CELL_FREE_SIGN = 1.0       # the free (M4) end points +s, counter-clockwise; the fixed (M5) end is screwed down
+LOAD_CELL_TOP = 22.2            # cell top, just under the seat floor (22.5) and under the column rim (23.0)
 LOAD_CELL_PEDESTAL = 2.0        # the fixed end sits on this, so the free end can bend down
-LOAD_CELL_PEDESTAL_L = 20.0     # pedestal length from the fixed end; stops short of the strain gauges in the middle
-DOME_D = 9.5                    # M5 button head (ISO 7380), screwed into the free end, dome up
+LOAD_CELL_PEDESTAL_L = 25.0     # pedestal length from the fixed end; stops short of the strain gauges in the middle
+TRENCH_CLEARANCE = 0.6          # round the cell in its trench
+TRENCH_WALL = 1.6               # wall left between a trench and the ballast pocket
+CELL_WIRE_SLOT = 4.0            # trench runs on this far past the fixed end, for the lead to rise to the seat floor
+# Load ring: printed, sits on the 3 free ends (2 pegs into each end's M4 threads) and carries 3 domes up into the
+# column's existing cone seats. It and the column are both weighed, so they may touch; nothing else may.
+RING_RI = 47.0                  # clear of the battery holder corners (r 43.4) and the post electronics
+RING_RO = 53.0                  # clear of the column's M5 bosses (inner edge r 54)
+RING_Z0 = 29.5                  # ring underside: over the plugs and wires on the seat floor
+RING_BLOCK_R = 55.5             # the blocks stay inside this radius, clear of the column wall above the seat
+RING_PEG_D = 3.4                # into the M4 threads, loose; the ring only pushes down
+RING_PEG_L = 3.0
+RING_FOOT_W = 11.0              # the block from the ring down onto each free end reaches this far past each peg
+RING_SCREW_HOLE_D = 4.2         # the M5x12 dome screws cut their own thread in the ring
+DOME_D = 9.5                    # M5 button head (ISO 7380), screwed into the ring, dome up
 DOME_H = 2.75
+# The printed column's pads were placed for the 55 mm layout: domes 47.65 mm out at these angles, tops at 39.95 mm.
+PAD_DOME_R = math.hypot(42.0, 22.5)
+PAD_ANGLES = [a - math.degrees(math.atan2(22.5, 42.0)) for a in (105.0, 255.0, 337.5)]
+Z_DOME_TOP = 39.95
 SEAT_D = 9.0                    # 120 deg cone seat in the column pad, so the column centres itself on the domes
 SCALE_GAP = 0.5                 # column rim above the seat floor. Also the overload stop when the tower is pushed.
 SCALE_SEAT_CLEARANCE = 1.0      # radial gap between column and seat wall, so the column never rubs
 LOAD_PAD_W = 14.0               # pad on the column wall above each dome
-CELL_PILLAR_R = 7.0             # solid round the fixed-end screws through the hub ballast pocket
+CELL_PILLAR_R = 7.0             # solid round the fixed-end screws under the trench floor
 CELL_SCREW_ENGAGE = 7.0         # thread of the M5x12 in the cell; the rest of the screw is foot and pedestal
 
 # Glass plate: the glass stands on it, and it moves the tipping edge under the tap from 72 to ~160 mm.
@@ -532,13 +554,17 @@ def tube_r(z):
     """
     return shell_r(z) - (TOWER_D_TOP - TUBE_D) / 2.0
 assert Z_COL_BOT < SPEAKER_Z - SPEAKER_D / 2.0 - SPEAKER_PAD_WALL, "speaker too low for the column"
-Z_CELL0 = FOOT_H - COLUMN_SEAT + LOAD_CELL_PEDESTAL    # on the seat floor, inside the column
-Z_DOME_TOP = Z_CELL0 + LOAD_CELL_H + DOME_H
+assert GAP_ANGLES == GAP_ANGLES_DEF, "update GAP_ANGLES_DEF"
+Z_CELL0 = LOAD_CELL_TOP - LOAD_CELL_H                  # cell bottom, in its trench under the seat floor
+Z_TRENCH = Z_CELL0 - LOAD_CELL_PEDESTAL                # trench floor
+Z_HX0 = FOOT_H - COLUMN_SEAT + 2.0                     # HX711 board bottom on the post
+Z_RING_TOP = Z_DOME_TOP - DOME_H
+assert LOAD_CELL_TOP < FOOT_H - COLUMN_SEAT and LOAD_CELL_TOP + SCALE_GAP < Z_COL_BOT, "cells must stay under the column rim"
 DOME_SPHERE_R = ((DOME_D / 2.0) ** 2 + DOME_H ** 2) / (2.0 * DOME_H)
 # The dome touches the 120 deg cone where its surface slopes 30 deg; the pad face is where the cone is SEAT_D wide
 Z_LOAD_PAD = (Z_DOME_TOP - DOME_SPHERE_R * (1.0 - math.cos(math.radians(30.0)))
               - (SEAT_D / 2.0 - DOME_SPHERE_R * 0.5) * math.tan(math.radians(30.0)))
-assert Z_LOAD_PAD - (Z_CELL0 + LOAD_CELL_H) > 0.5, "column pad too close to the load cell"
+assert Z_LOAD_PAD - Z_RING_TOP > 0.5, "column pad too close to the load ring"
 
 # ----------------------------------------------------------------------------------------------
 # Helpers
@@ -852,10 +878,10 @@ def cell_point(deg, s, n=0.0):
 
 def cell_hole_s():
     """
-    Positions of the cell threads along it: fixed end (+s) then free end (-s).
+    Positions of the cell threads along it: fixed end then free end (+s when LOAD_CELL_FREE_SIGN is +1).
     """
-    half = LOAD_CELL_L / 2.0
-    return [half - h for h in LOAD_CELL_HOLES], [h - half for h in LOAD_CELL_HOLES]
+    half, f = LOAD_CELL_L / 2.0, LOAD_CELL_FREE_SIGN
+    return [-f * (half - h) for h in LOAD_CELL_HOLES], [f * (half - h) for h in LOAD_CELL_HOLES]
 
 
 def cell_box(deg, s0, s1, w, z0, h):
@@ -870,6 +896,53 @@ def load_cells():
     return [cell_box(a, -LOAD_CELL_L / 2.0, LOAD_CELL_L / 2.0, LOAD_CELL_W, Z_CELL0, LOAD_CELL_H) for a in LOAD_CELL_ANGLES]
 
 
+def load_ring():
+    """
+    Printed ring that rests on the cells' free ends and carries the column: a flat ring between the electronics and
+    the column wall, a block down onto each free end with 2 pegs into its M4 threads, and a boss under each of the
+    column's cone seats for an M5 button head (the dome). Prints top face down, no supports.
+    """
+    body = ring(RING_RO, RING_RI, Z_RING_TOP - RING_Z0, RING_Z0)
+    _, free_s = cell_hole_s()
+    for a in LOAD_CELL_ANGLES:
+        s0, s1 = sorted(free_s)
+        half = LOAD_CELL_L / 2.0
+        foot = cell_box(a, max(s0 - RING_FOOT_W / 2.0, -half), min(s1 + RING_FOOT_W / 2.0, half), LOAD_CELL_W,
+                        LOAD_CELL_TOP, Z_RING_TOP - LOAD_CELL_TOP)
+        foot = foot.common(cyl(RING_BLOCK_R, Z_RING_TOP, 0, 0, 0))   # inside the column bore, which starts at z 23
+        pegs = [cyl(RING_PEG_D / 2.0, RING_PEG_L, *cell_point(a, s), LOAD_CELL_TOP - RING_PEG_L) for s in free_s]
+        body = body.fuse(foot).fuse(fuse_all(pegs))
+    # an M5x12 button head screwed into each boss is the dome, as before (self-tapping into the 4.2 mm hole)
+    boss_z0 = Z_RING_TOP - 12.0 - 0.5
+    for a in PAD_ANGLES:
+        x, y = polar(PAD_DOME_R, a)
+        body = body.fuse(cyl(DOME_D / 2.0 + 1.0, Z_RING_TOP - boss_z0, x, y, boss_z0))
+    holes = [cyl(RING_SCREW_HOLE_D / 2.0, 12.5, *polar(PAD_DOME_R, a), Z_RING_TOP - 12.5 + 0.01) for a in PAD_ANGLES]
+    sw_r = switch_face_x()
+    switch_notch = rotated(Part.makeBox(12.0, 15.0, 12.0, Vec(sw_r - 11.0, -7.5, SWITCH_Z - 6.0)), PORT_ANGLE + SWITCH_ANGLE)
+    bx0 = -(POST_R + 1.0)
+    holder = Part.makeBox(HOLDER_W + 3.0, HOLDER_L + 3.0, HOLDER_H, Vec(bx0 - HOLDER_W - 1.5, -HOLDER_L / 2.0 - 1.5,
+                                                                         HOLDER_Z - 1.5))
+    return cut_all(body, holes + [switch_notch, holder]).removeSplitter()
+
+
+def wire_slot(a):
+    """
+    Slot beyond the fixed end of the cell at a, from the cell's lead up to the seat floor.
+    """
+    half, f = LOAD_CELL_L / 2.0, -LOAD_CELL_FREE_SIGN
+    s0, s1 = sorted((f * half, f * (half + CELL_WIRE_SLOT + TRENCH_CLEARANCE)))
+    return cell_box(a, s0, s1, 6.0, Z_CELL0 + 2.0, FOOT_H + 1.0 - Z_CELL0 - 2.0)
+
+
+def trench(a, grow, z0, z1):
+    """
+    Box round the cell at chord angle a, grown by grow on every side, from z0 to z1.
+    """
+    half = LOAD_CELL_L / 2.0 + grow
+    return cell_box(a, -half, half, LOAD_CELL_W + 2.0 * grow, z0, z1 - z0)
+
+
 def load_pads(outer):
     """
     Pads on the column wall that rest on the domes, each with a cone seat. Their tops slope at 45 deg up into the
@@ -877,8 +950,7 @@ def load_pads(outer):
     """
     if not SCALE:
         return None, []
-    s_dome = cell_hole_s()[1][0]
-    r_dome = math.hypot(LOAD_CELL_D, s_dome)
+    r_dome = PAD_DOME_R
     x0, x1 = r_dome - LOAD_PAD_W / 2.0, COLUMN_R_END + 2.0
     rise = 4.0
     pts = [Vec(x0, -LOAD_PAD_W / 2.0, Z_LOAD_PAD), Vec(x1, -LOAD_PAD_W / 2.0, Z_LOAD_PAD),
@@ -887,8 +959,7 @@ def load_pads(outer):
     cone_h = (SEAT_D / 2.0) * math.tan(math.radians(30.0))
     seat = Part.makeCone(SEAT_D / 2.0, 0.0, cone_h, Vec(r_dome, 0, Z_LOAD_PAD))
     pads, seats = [], []
-    for a in LOAD_CELL_ANGLES:
-        turn = a + math.degrees(math.atan2(s_dome, LOAD_CELL_D))
+    for turn in PAD_ANGLES:
         pads.append(rotated(pad, turn))
         seats.append(rotated(seat, turn))
     return fuse_all(pads).common(outer), seats
@@ -1197,8 +1268,23 @@ def ballast_pockets():
     hub_pocket = ring(HUB_POCKET_RO, HUB_POCKET_RI, HUB_POCKET_DEPTH, 0)
     if SCALE:
         fixed = [cell_point(a, s) for a in LOAD_CELL_ANGLES for s in cell_hole_s()[0]]
-        hub_pocket = cut_all(hub_pocket, [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed])
+        grow = TRENCH_CLEARANCE + TRENCH_WALL
+        hub_pocket = cut_all(hub_pocket, [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed]
+                             + [cell_box(a, -LOAD_CELL_L / 2.0 - CELL_WIRE_SLOT - grow, LOAD_CELL_L / 2.0 + CELL_WIRE_SLOT
+                                         + grow, LOAD_CELL_W + 2.0 * grow, 0, FOOT_H) for a in LOAD_CELL_ANGLES])
+        walls = fuse_all([cell_box(a, -LOAD_CELL_L / 2.0 - CELL_WIRE_SLOT - grow, LOAD_CELL_L / 2.0 + CELL_WIRE_SLOT
+                                   + grow, LOAD_CELL_W + 2.0 * grow, 0, FOOT_H) for a in LOAD_CELL_ANGLES])
+        lobe_pockets = [p.cut(walls) for p in lobe_pockets]
     return lobe_pockets + [hub_pocket]
+
+
+def pedestal(a):
+    """
+    Block on the trench floor under the fixed end of the cell at a.
+    """
+    half = LOAD_CELL_L / 2.0
+    s0, s1 = (-half, -half + LOAD_CELL_PEDESTAL_L) if LOAD_CELL_FREE_SIGN > 0 else (half - LOAD_CELL_PEDESTAL_L, half)
+    return cell_box(a, s0, s1, LOAD_CELL_W, Z_TRENCH - 0.5, LOAD_CELL_PEDESTAL + 0.5)
 
 
 def make_foot():
@@ -1214,6 +1300,8 @@ def make_foot():
         cbore = Z_CELL0 - (12.0 - CELL_SCREW_ENGAGE)
         cell_cuts = ([cyl(BOLT_CLEAR_D / 2.0, Z_CELL0, x, y, 0) for x, y in fixed]
                      + [cyl(BOLT_CBORE_D / 2.0, cbore, x, y, 0) for x, y in fixed])
+        trenches = [trench(a, TRENCH_CLEARANCE, Z_TRENCH, FOOT_H + 1.0) for a in LOAD_CELL_ANGLES]
+        trenches += [wire_slot(a) for a in LOAD_CELL_ANGLES]
     bolts = [cyl(BOLT_CLEAR_D / 2.0, FOOT_H, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
     cbores = [cyl(BOLT_CBORE_D / 2.0, BOLT_CBORE_DEPTH, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
 
@@ -1223,12 +1311,12 @@ def make_foot():
     # reader leads: on up from the plate's lead hole through the foot to the seat floor inside the column
     rfid_holes = [rotated(rfid_lead_hole(0.0, FOOT_H + 1.0), GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS] if GLASS_PAD else []
 
-    pedestals = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
-                          FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES] if SCALE else []
+    pedestals = [pedestal(a) for a in LOAD_CELL_ANGLES] if SCALE else []
     body = cut_all(rounded, seat + ballast_pockets() + bolts + cbores + foot_inlays()
                    + plate_recess + plate_inserts)
     body = body.fuse(make_post())
-    body = cut_all(body.fuse(pedestals), cell_cuts) if pedestals else body
+    if SCALE:
+        body = cut_all(cut_all(body, trenches).fuse(pedestals), cell_cuts)
     return cut_all(body, rfid_holes)
 
 
@@ -1313,9 +1401,8 @@ def rfid_hole_clearances():
     }
     if SCALE:
         items["load cell screws"] = [cyl(BOLT_CBORE_D / 2.0, Z_CELL0, x, y, 0) for x, y in fixed]
-        items["pedestals"] = [cell_box(a, LOAD_CELL_L / 2.0 - LOAD_CELL_PEDESTAL_L, LOAD_CELL_L / 2.0, LOAD_CELL_W,
-                                       FOOT_H - COLUMN_SEAT - 0.5, LOAD_CELL_PEDESTAL + 0.5) for a in LOAD_CELL_ANGLES]
-        items["load cells"] = load_cells()
+        items["pedestals"] = [pedestal(a) for a in LOAD_CELL_ANGLES]
+        items["load cells"] = [trench(a, TRENCH_CLEARANCE, Z_TRENCH, FOOT_H) for a in LOAD_CELL_ANGLES]
     holes = [rotated(rfid_lead_hole(GLASS_PLATE_T, FOOT_H + 10.0), GAP_ANGLES[i]) for i in GLASS_PLATE_GAPS]
     gaps = {name: min(h.distToShape(x)[0] for h in holes for x in shapes) for name, shapes in items.items()}
     for name, gap in gaps.items():
@@ -2060,10 +2147,10 @@ def make_hardware():
     cbore = Z_CELL0 - (12.0 - CELL_SCREW_ENGAGE)
     add("m5_cells", fuse_all([screw_up(*cell_point(a, s), cbore - 2.75, 12.0, 5.0, 9.5, 2.75, True)
                               for a in LOAD_CELL_ANGLES for s in fixed_s]), STEEL)
-    add("cell_domes", fuse_all([screw_down(*cell_point(a, free_s[0]), Z_DOME_TOP, 12.0, 5.0, DOME_D, DOME_H, True)
-                                for a in LOAD_CELL_ANGLES]), STEEL)
-    hx = Part.makeBox(1.6, HX711_W, HX711_L, Vec(POST_R + 1.0, -HX711_W / 2.0, Z_CELL0 + 2.0)).fuse(
-        Part.makeBox(3.0, 12.0, 12.0, Vec(POST_R + 2.6, -6.0, Z_CELL0 + 13.0)))
+    add("ring_domes", fuse_all([screw_down(*polar(PAD_DOME_R, a), Z_DOME_TOP, 12.0, 5.0, DOME_D, DOME_H, True)
+                                for a in PAD_ANGLES]), STEEL)
+    hx = Part.makeBox(1.6, HX711_W, HX711_L, Vec(POST_R + 1.0, -HX711_W / 2.0, Z_HX0)).fuse(
+        Part.makeBox(3.0, 12.0, 12.0, Vec(POST_R + 2.6, -6.0, Z_HX0 + 11.0)))
     add("hx711", rotated(hx, 270.0), (0.72, 0.20, 0.16))
 
     # zip ties: two round the battery holder at the post's tie slots (drawn in the 1 mm gap to the post; the real
@@ -2274,7 +2361,7 @@ def rfid_lead(i):
     t = (-math.sin(math.radians(a + turn)), math.cos(math.radians(a + turn)))    # across the plug
     x0, y0 = polar(r_plug, a + turn)
     rx, ry = polar(1.0, a + turn)
-    plug = Part.makeBox(RFID_PLUG_L, 2 * 2.54, 3 * 2.54, Vec(-RFID_PLUG_L, -2.54, 0))
+    plug = Part.makeBox(RFID_PLUG_L, 3 * 2.54, 2 * 2.54, Vec(-RFID_PLUG_L, -3.81, 0))   # flat, under the load ring
     plug.rotate(Vec(0, 0, 0), Vec(0, 0, 1), a + turn)
     plug.translate(Vec(x0, y0, z_floor))
     lines = []
@@ -2396,7 +2483,7 @@ def make_wiring():
 
     # ESP32 -> HX711 (VCC, GND, DT, SCK at its top end), round the charger side of the post under the amp
     hx_x = POST_R + 1.0 + 1.6 + WIRE_THIN_D / 2.0 + 0.05
-    hx_top = [turned((hx_x, y, Z_CELL0 + 2.0 + HX711_L - 2.0), 270.0) for y in (-3.81, -1.27, 1.27, 3.81)]
+    hx_top = [turned((hx_x, y, Z_HX0 + HX711_L - 2.0), 270.0) for y in (-3.81, -1.27, 1.27, 3.81)]
     core = [pc(23.0, 45.0, ez + 18.0), pc(23.0, 0.0, 57.5), pc(23.0, 315.0, 58.0), pc(23.5, 285.0, 59.0)]
     pins = ("3V3", "GND", "IO39", "IO40")
     lines = bundle(core, 4, WIRE_THIN_D + 0.1, starts=[esp_off(p) for p in pins], ends=hx_top)
@@ -2404,17 +2491,19 @@ def make_wiring():
 
     # load cells -> HX711 E+, E-, A-, A+ at its bottom end: each cell's 4-wire lead from its fixed end along the
     # seat floor to the post, all three joined at the pads
-    hx_bot = [turned((hx_x, y, Z_CELL0 + 4.0), 270.0) for y in (-3.81, -1.27, 1.27, 3.81)]
+    hx_bot = [turned((hx_x, y, Z_HX0 + 2.0), 270.0) for y in (-3.81, -1.27, 1.27, 3.81)]
     z_floor = FOOT_H - COLUMN_SEAT + WIRE_THIN_D / 2.0 + 0.15
     z_mid = Z_CELL0 + LOAD_CELL_H / 2.0
     half = LOAD_CELL_L / 2.0
-    ways = {105.0: [pc(30.0, 165.0, z_floor), pc(27.0, 200.0, z_floor), pc(25.0, 245.0, z_floor)],
-            255.0: [pc(30.0, 285.0, z_floor)],
-            337.5: [pc(30.0, 10.0, z_floor), pc(28.0, 330.0, z_floor), pc(25.0, 290.0, z_floor)]}
-    s_lead = half + 4.0                                   # clear of the pedestal under the fixed end
+    # the leads leave the fixed ends in the trench, rise in the wire slot beyond the end and run inward on the floor
+    ways = {60.0: [pc(30.0, 10.0, z_floor), pc(28.0, 330.0, z_floor), pc(25.0, 290.0, z_floor)],
+            180.0: [pc(30.0, 150.0, z_floor), pc(27.0, 200.0, z_floor), pc(25.0, 245.0, z_floor)],
+            300.0: [pc(30.0, 262.0, z_floor)]}
+    f = -LOAD_CELL_FREE_SIGN                              # towards the fixed end
+    s_lead = half + CELL_WIRE_SLOT / 2.0
     for a in LOAD_CELL_ANGLES:
-        core = ([cell_point(a, half + 0.8) + (z_mid,), cell_point(a, half + 3.0) + (z_mid,),
-                 cell_point(a, s_lead) + (z_floor,), cell_point(a, s_lead, -12.0) + (z_floor,)]
+        core = ([cell_point(a, f * (half + 0.8)) + (z_mid,), cell_point(a, f * s_lead) + (z_mid,),
+                 cell_point(a, f * s_lead) + (z_floor,), cell_point(a, f * (half - 6.0), -12.0) + (z_floor,)]
                 + ways[a] + [pc(23.0, 268.0, z_floor)])
         run("load_cells", ["red", "black", "white", "green"],
             bundle(core, 4, WIRE_THIN_D + 0.1, ends=hx_bot, flat=True), WIRE_THIN_D)
@@ -2680,6 +2769,7 @@ def main():
     parts = [
         ("foot_body", foot, (0.10, 0.22, 0.15), True),
         ("foot_inlay", fuse_all(foot_inlays()), (0.95, 0.95, 0.95), True),
+        ("load_ring", load_ring() if SCALE else None, (0.95, 0.60, 0.10), SCALE),
         ("column_body", column, (0.10, 0.22, 0.15), True),
         ("halo_ring", make_halo(), (0.85, 0.95, 1.00), True),
         ("cup_body", cup_body, (0.10, 0.22, 0.15), True),

@@ -37,6 +37,7 @@ FACE_YMINUS = ("x", 90)    # the face pointing -y goes on the bed
 JOBS = {
     "foot": [("foot", AS_IS, ["foot_body", "foot_inlay"])],
     "column": [("column", FLIP, ["column_body"])],
+    "load_ring": [("load_ring", FLIP, ["load_ring"])],
     "cup": [("cup", AS_IS, ["cup_body", "cup_inlay", "cup_glow"])],
     "glass_plate": [("glass_plate", AS_IS, ["glass_plate"])],
     "cover": [("cover", FLIP, ["cover_body", "cover_inlay"])],
