@@ -35,8 +35,8 @@ Only two screw sizes go into the base.
 | Screw | Count | Where | Into |
 |---|---|---|---|
 | **M5×12 button head** | 3 | Foot to column, from below, as lift stops (backed out a turn) | M5 heat-set inserts in the column bosses |
-| **M5×12 button head** | 6 | Load cell fixed ends to the foot, 2 per cell, from below | The cells' own M5 threads |
-| **M5×12 button head** | 3 | Domes the column rests on, one in each cell's free end, from above | The cells' own M5 threads |
+| **M5×12 button head** | 6 | Load cell fixed (M5) ends to the foot, 2 per cell, from below | The cells' own M5 threads |
+| **M5×12 button head** | 3 | Domes the column rests on, one in each boss of the printed load ring, from above | The ring's Ø4.2 holes (they cut their own thread) |
 | **M5×12 button head** | 6 | Glass plates to foot, 2 per plate, from below | M5 heat-set inserts in the plate recesses |
 | **M3×14 countersunk** | 4 | Bearing outer ring to cup, from below | M3 heat-set inserts in the cup underside |
 | **M3×14 countersunk** | 4 | Bearing inner ring to column, from above | M3 heat-set inserts in the column top |
@@ -65,7 +65,8 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
 - Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
   See [tap sensor](09-tap-sensor.md).
-- Beer level: 3× TAL220B-type 5 kg bar load cells and an HX711 board. See [beer level](13-beer-level.md).
+- Beer level: 3× TAL220-type 5 kg bar load cells (80 mm, M5 threads one end, M4 the other), the printed load ring
+  and an HX711 board. See [beer level](13-beer-level.md).
 - Pour stats: 3× A3144 hall switches (bare TO-92S, not KY-003 modules), thin 5-core wire and a 5-pin plug and
   socket. See [pour stats](14-pour-stats.md).
 - Glass pads: 3× RC522 mini RFID readers (37.5 × 33 mm, SPI), a 25 mm NTAG213 sticker per person, thin 6-core wire
@@ -75,7 +76,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
   leads. See [sound](11-sound.md).
 - Plug pairs J1-J9 (JST SM 3, 4 and 5-pin, JST SH 6-pin) so the column, cup, tower and plates come off. Which is
   which, and what's still to buy: [wiring guide](18-wiring-guide.md#the-plugs)
-- About 1.5 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
+- About 1.2 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
   than a 305 mm roll: cut the plate tip that sticks out as a separate patch, or use the 40 cm roll.
 
 ### Tools and glue
@@ -167,14 +168,12 @@ Which switch goes in which pocket doesn't matter; the Info page tells you, and t
 The post in the middle of the foot carries everything except the charger, the switch, the speaker and the
 microphone, which sit in the column wall. In the picture the column is cut away to show where things go.
 
-![Load cells on the foot](img/assembly/scale.png)
+![Load cells in the foot](img/assembly/scale.png)
 
 1. **Load cells** (see [beer level](13-beer-level.md)): lay each 80 mm cell in its trench in the foot, **M5 end**
-   on the pedestal (wires up the slot past that end) and the arrow on the cell pointing down. Tape it in place,
-   tip the foot onto its edge and screw it down with **2× M5×12** from underneath. The M4 end stays free. Screw an
-   **M5×12** button head into each of the 3 bosses on the printed **load ring**, dome up, until the head sits
-   flat. The ring goes in last, after the electronics and just before the column: drop it in with its pegs in the
-   cells' M4 threads. The column stands on its 3 domes.
+   on the pedestal, its wires up the slot past that end, and the arrow on the cell pointing down. Tape it in place,
+   tip the foot onto its edge and screw it down with **2× M5×12** from underneath. The M4 end stays free and must
+   not touch the trench. The load ring goes on later, just before the column (step 6 of the next section).
 2. **HX711** flat against the post at 270° (opposite the ESP32), low down, with foam tape. Twist the three cells'
    leads together by colour and solder them to it ([wiring guide](18-wiring-guide.md) stage 5). Keep the leads off the seat floor where the
    column rim lands.
@@ -217,8 +216,12 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    column top (beside the halo groove) and lay it flat in the short groove next to the hole, where it sits below the
    surface, so the base can stand on the column top in the next steps. A strip of tape holds it. Plug the 5-pin lead
    into the ESP32's lead, leaving it slack like the others.
-6. Lower the column over the post, with the USB slot over the lobe opposite the battery. Its three pads land on
-   the domes and the cone seats centre it; the rim hangs 0.5 mm above the seat floor with 1 mm all round. Check that
+6. **Load ring:** screw an **M5×12** button head into each of its 3 bosses from the top, dome up, until the head
+   sits flat (it cuts its own thread). Lower the ring over the post electronics with the blocks down, so each
+   block's 2 pegs drop into the M4 threads of a cell's free end. It only fits one way round. Check it rocks on
+   nothing else: it must not touch the battery holder, the switch or the trench walls.
+   Lower the column over the post, with the USB slot over the lobe opposite the battery. Its three pads land on
+   the ring's domes and the cone seats centre it; the rim hangs 0.5 mm above the seat floor with 1 mm all round. Check that
    no wire is pulled tight between the column and the post: a tight wire carries weight and spoils the beer level. The speaker ends up facing the lobe gap between the USB slot and the battery, and the
    microphone over the lobe on the ESP32 side.
 7. Turn the whole base over onto the column top. It stands flat and steady on it, foot up.
@@ -239,7 +242,7 @@ With the base still upside down:
    in this position.
 2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores. With the pads, the
    reader lead goes on up through the hole in the foot into the column; plug it in at the post, leaving it slack.
-3. Fill the ballast pockets with lead shot, level with the rim. That's about 230 cm³, or 1.5 kg. A few drops of
+3. Fill the ballast pockets with lead shot, level with the rim. That's about 180 cm³, or 1.2 kg. A few drops of
    superglue or a thin coat of epoxy on top stops it rattling.
 4. Cut the cork sheet to the outline of foot and plates (trace round them) and stick it on. It closes the pockets and
    stops the base sliding on the table.

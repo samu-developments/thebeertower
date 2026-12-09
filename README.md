@@ -65,7 +65,6 @@ Print the fit test rings first, and the bearing test plates once the bearing is 
 ## Still to measure
 
 - The slip ring (`SLIP_*`).
-- The load cells (`LOAD_CELL_*`): length and thread positions.
 
 The tower and tap were measured on 2026-10-26: collar Ø106 × 50 (a 105 fit test was 1 mm too tight) with four 11 mm wide grooves, 380 mm tall
 without the cover, green shell tapering from Ø140 at the bottom to Ø144.5 at the top over a Ø139 clear tube (3.5 mm

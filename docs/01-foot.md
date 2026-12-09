@@ -14,8 +14,8 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
 
 ## Inside
 
-- **Ballast pockets**, open underneath: a crescent in each lobe plus a ring around the centre, about 230 cm³ in all.
-  Filled with lead shot that is about 1.5 kg. Steel shot only gives about 1 kg. The cork sheet glued underneath
+- **Ballast pockets**, open underneath: a crescent in each lobe plus a ring around the centre, about 180 cm³ in all (the load cell trenches take the rest).
+  Filled with lead shot that is about 1.2 kg. Steel shot only gives about 0.8 kg. The cork sheet glued underneath
   closes them.
 - **Column seat**: a 1.5 mm recess on top, 1 mm wider all round than the column. The column floats 0.5 mm above
   its floor on the load cells and only lands on it if the tower is pushed hard.

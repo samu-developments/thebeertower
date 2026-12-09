@@ -19,7 +19,7 @@ firmware in [ESP32 setup](10-esp32-setup.md).
 - SS49E linear hall sensor behind the tap lever, wired through a slip ring. See [tap sensor](09-tap-sensor.md).
 - MAX98357A I2S amplifier and a 40 mm 4 Ω 3 W speaker, for the sounds when the tap opens. See [sound](11-sound.md).
 - INMP441 I2S microphone, so the light can follow music. See [music mode](12-music.md).
-- 3 bar load cells under the column and an HX711, to weigh how much beer is left. See [beer level](13-beer-level.md).
+- 3 bar load cells in the foot under the column, a printed load ring, and an HX711, to weigh how much beer is left. See [beer level](13-beer-level.md).
 - 3× A3144 hall switches in the halo ring, which tell the ESP32 which glass the tap is over, for
   [pour stats](14-pour-stats.md).
 
@@ -40,7 +40,8 @@ firmware in [ESP32 setup](10-esp32-setup.md).
   into the amp before the column goes on.
 - **Microphone:** on the flat spot inside the column wall at the waist, over the lobe opposite the speaker, its
   sound hole over the Ø2 mm hole in the wall. Its lead plugs into the ESP32 before the column goes on.
-- **Load cells:** three bars on the seat floor of the foot, under the column's waist, at 105°, 255° and 337.5°.
+- **Load cells:** three 80 mm bars in trenches in the foot, just under the seat floor, centred over the lobe gaps
+  (60°, 180° and 300°). A printed load ring on their free ends carries the column.
 - **HX711:** flat on the post at 270°, opposite the ESP32, from just above the foot to about 60 mm up.
 - **Halo strip:** in the slot in the halo underside, LEDs facing out. Its 4-wire lead goes down through the Ø5 wire
   hole at 90° in the column top and plugs into the ESP32's lead before the column goes on.

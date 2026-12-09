@@ -24,7 +24,9 @@ const logoStrips = () => [P("logo_strips", 0xf2f2f2), P("logo_chips", 0xfff6d0, 
 const haloStrip = () => [P("halo_strip", 0xf2f2f2), P("halo_chips", 0xfff6d0, { glow: 1 })];
 const halo = () => [P("halo_ring", HW, { op: 0.55 }), P("magnets_halo", MAG, { metal: 1 }), ...haloStrip()];
 const bearing = () => [P("bearing_inner", ST, { metal: 1 }), P("bearing_outer", 0xc3c9cf, { metal: 1 })];
-const scale = () => [P("load_cells", 0xc9ced3, { metal: 1 }), P("cell_domes", ST, { metal: 1 }), P("hx711", 0xb8322a)];
+const scale = () => [P("load_cells", 0xc9ced3, { metal: 1 }), P("hx711", 0xb8322a)];
+const RING = 0xd9893a;
+const loadRing = (extra = {}) => [P("load_ring", RING, extra), P("ring_domes", ST, { metal: 1, ...extra })];
 const postElectronics = () => [
   P("battery_holder", BLK), P("cells", BLU), P("esp32_board", 0x1f3d7a), P("esp32_parts", 0xb8b8b8, { metal: 1 }),
   P("amp_board", 0x7a2f8f), P("amp_parts", 0x2f9d57), P("zip_ties", 0xf2f2ee), ...scale(),
@@ -187,25 +189,27 @@ export const SCENES = {
     ],
   },
 
-  // 4a. Load cells the column stands on
+  // 4a. Load cells in the foot, and the load ring the column stands on
   scale: {
     w: 1400, h: 850, panels: [
-      { rect: [0, 0, 700, 850], caption: "Three load cells on the foot (column off)", ...cam([0, 0, 28], 520, -35, 62),
-        parts: [...foot(), ...scale(), P("m5_cells", HL), P("m5_column", ST, { metal: 1 })],
+      { rect: [0, 0, 700, 850], caption: "Load cells in the foot, load ring lifted off", ...cam([0, 0, 40], 560, -35, 50),
+        parts: [...foot(), ...scale(), P("m5_cells", HL), P("m5_column", ST, { metal: 1 }), ...off(loadRing(), [0, 0, 45])],
+        guides: [{ pts: [pol(50, 330, 72), pol(50, 330, 42)], arrow: 1 }],
         labels: [
-          { t: "load cell: fixed end on its pedestal,\n2× M5×12 from under the foot", p: pol(45, 0, 37), dx: 60, dy: -200 },
-          { t: "M5×12 button head in the free end,\ndome up: the column stands on these", p: pol(47.6, 309.3, 40), dx: 40, dy: 170 },
-          { t: "HX711 on the post", p: [0, -19, 45], dx: -150, dy: -120 },
-          { t: "lift-stop bolts (from below)", p: pol(60, 240, 30), dx: 40, dy: 170 },
+          { t: "80 mm load cell in its trench:\nM5 end on the pedestal,\n2× M5×12 from under the foot", p: pol(54.7, 20.2, 22), dx: 70, dy: -300 },
+          { t: "M4 end free: the ring's\n2 pegs drop into its threads", p: pol(50, 330, 22.5), dx: 90, dy: 150 },
+          { t: "printed load ring, M5×12 domes\nwhere the column's pads are", p: pol(47.65, 226.8, 85), dx: 60, dy: -150 },
+          { t: "HX711 on the post", p: [0, -19, 45], dx: -130, dy: 140 },
         ] },
-      { rect: [700, 0, 700, 850], caption: "Section along a cell: the column rests on the dome", ...cam([...pol(44, 330, 30)], 260, 337.5, 12),
-        clip: { n: [-Math.cos(rad(337.5)), -Math.sin(rad(337.5)), 0], d: 42 },
-        parts: [P("foot_body", G, { clip: 1 }), P("column_body", G, { clip: 1 }), P("load_cells", 0xc9ced3, { metal: 1, clip: 1 }),
-                P("cell_domes", ST, { metal: 1, clip: 1 })],
+      { rect: [700, 0, 700, 850], caption: "Section along a cell: column on the ring, ring on the cell", ...cam([...pol(46, 300, 26)], 340, 300, 10),
+        clip: { n: [-Math.cos(rad(300)), -Math.sin(rad(300)), 0], d: 42 },
+        parts: [P("foot_body", G, { clip: 1 }), P("column_body", G, { clip: 1, op: 0.3 }), P("load_cells", 0xc9ced3, { metal: 1, clip: 1 }),
+                P("load_ring", RING, { clip: 1 }), P("ring_domes", ST, { metal: 1 }), P("m5_cells", ST, { metal: 1, clip: 1 })],
         labels: [
-          { t: "dome in the cone seat\nof the column pad", p: pol(47.6, 309.3, 39.5), dx: -150, dy: -130 },
-          { t: "load cell", p: pol(42, 337.5, 30), dx: 120, dy: 110 },
-          { t: "fixed end on the pedestal,\nscrewed from below", p: pol(47.6, 5.7, 23), dx: -40, dy: -200 },
+          { t: "dome in the cone seat\nof the column pad", p: pol(47.65, 309.3, 39.5), dx: -120, dy: -150 },
+          { t: "load ring on the\nfree (M4) end", p: pol(46.5, 325.5, 30), dx: 60, dy: -200 },
+          { t: "load cell, under the seat floor", p: pol(42, 300, 16), dx: 40, dy: 170 },
+          { t: "fixed (M5) end on the pedestal,\nscrewed from below", p: pol(54.7, 260.2, 9), dx: -60, dy: 150 },
         ] },
     ],
   },
@@ -231,7 +235,7 @@ export const SCENES = {
   column: {
     w: 1400, h: 950, panels: [
       { rect: [0, 0, 700, 950], caption: "Lower the column over the post", ...cam([0, 0, 120], 900, -50, 14),
-        parts: [...foot(), ...postElectronics(), ...off([...column(), ...wallElectronics()], [0, 0, 110])],
+        parts: [...foot(), ...postElectronics(), ...loadRing(), ...off([...column(), ...wallElectronics()], [0, 0, 110])],
         guides: [{ pts: [pol(100, 200, 260), pol(100, 200, 160)], arrow: 1 }],
         labels: [
           { t: "USB slot and switch over a lobe", p: pol(64, 0, 270), dx: 90, dy: -60 },
@@ -383,11 +387,12 @@ export const SCENES = {
         parts: [...foot(), ...plates(), ...column(), ...halo(), ...bearing(), ...cup()].map(p => ({ ...p, clip: 1 }))
           .concat([...postElectronics(), ...wallElectronics(), ...harness(), P("slip_ring", 0xc9a227, { metal: 1 }),
                    P("pos_switches", HL), P("ballast", 0x707378, { clip: 1 }), P("m5_column", ST, { metal: 1 }),
-                   P("m5_cells", ST, { metal: 1 }), ...wires([...POST_RUNS, "slip_ring_rotor", "uplight_in", "logo_leds"])]),
+                   P("m5_cells", ST, { metal: 1 }), ...loadRing(), ...wires([...POST_RUNS, "slip_ring_rotor", "uplight_in", "logo_leds"])]),
         labels: i ? [
           { t: "2× 18650", p: [-28.5, 10, 70], dx: -110, dy: -40 },
           { t: "HX711", p: [0, -20, 45], dx: 120, dy: 60 },
-          { t: "load cell", p: pol(42, 255, 32), dx: -90, dy: 90 },
+          { t: "load cell, in the foot", p: pol(42, 200, 16), dx: -90, dy: 90 },
+          { t: "load ring", p: pol(50, 215, 34), dx: -110, dy: -30 },
           { t: "speaker", p: pol(30, 300, 81), dx: 130, dy: -60 },
           { t: "lead shot", p: pol(36, 305, 10), dx: 90, dy: 50 },
         ] : [
@@ -407,7 +412,7 @@ export const SCENES = {
         .map(p => ({ ...p, op: 0.13 }))
         .concat([...postElectronics(), ...wallElectronics(), ...harness(), ...bearing(), P("slip_ring", 0xc9a227, { metal: 1 }),
                  P("pos_switches", HL), P("magnets_halo", MAG, { metal: 1 }), P("magnets_cup", MAG, { metal: 1 }), ...haloStrip(),
-                 P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }), ...logoStrips(),
+                 P("led_ring", 0x1a1a1a), P("led_chips", 0xfff6d0, { glow: 1 }), ...logoStrips(), ...loadRing(),
                  ...wires([...POST_RUNS, "slip_ring_rotor", "uplight_in", "logo_leds"])]),
     }],
   },

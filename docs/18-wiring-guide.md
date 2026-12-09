@@ -235,7 +235,8 @@ the pads, DIN and DO can be thin 28 AWG; keep 5V and GND at 22 AWG (24 AWG at th
 
 ## Stage 5: load cells and HX711
 
-All on the foot and the post, so no plug.
+All on the foot and the post, so no plug. The cells' leads come up the slot past each cell's fixed (M5) end and run
+along the seat floor to the HX711. Keep them under the load ring, not touching it.
 
 | From | To | Wire | Joint |
 |---|---|---|---|

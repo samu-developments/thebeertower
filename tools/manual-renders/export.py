@@ -31,7 +31,7 @@ cup_body, cup_inlay, cup_glow = make_cup()
 parts = {
     "foot_body": make_foot(), "foot_inlay": fuse_all(foot_inlays()), "column_body": make_column(),
     "halo_ring": make_halo(), "cup_body": cup_body, "cup_inlay": cup_inlay, "cup_glow": cup_glow,
-    "tap_sensor_arm": make_sensor_arm(), "slip_ring_key": make_slip_key(),
+    "tap_sensor_arm": make_sensor_arm(), "slip_ring_key": make_slip_key(), "load_ring": load_ring(),
 }
 plate = make_glass_plate()
 for n, i in enumerate(GLASS_PLATE_GAPS):
