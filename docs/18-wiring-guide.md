@@ -120,14 +120,14 @@ Easy, quick to test parts first; the ones that cross the slip ring and need the 
 |---|---|---|---|
 | 1 | Power: battery, charger, switch | Easy | Multimeter: 5 V |
 | 2 | ESP32 | Easy | WLED starts, 3.3 V |
-| 3 | Halo strip (J1) | Easy | 26 LEDs light |
+| 3 | Halo strip (J1) | Easy | All halo LEDs light (88 on the built tower) |
 | 4 | Microphone (J5) | Easy | Light follows a clap |
 | 5 | Load cells and HX711 | Easy | Reading changes when pressed |
 | 6 | Glass position switches (J6) | Medium | Number changes over a magnet |
 | 7 | Post lead (J2), uplight ring and tap sensor, on the bench | Medium | Ring lights, "Tap raw" moves |
 | 8 | Amplifier and speaker (J4) | Medium | Sound when the magnet passes the sensor |
 | 9 | Glass pad readers (J7-J9) | Medium, many wires | Sticker read on each reader |
-| 10 | Slip ring, uplight ring and logos, in the cup | Hard | All 65 LEDs light while the cup turns |
+| 10 | Slip ring, uplight ring and logos, in the cup | Hard | All 127 LEDs light while the cup turns |
 | 11 | Tap sensor through the cup (J3) | Hard | "Tap raw" moves through the slip ring |
 | 12 | Everything together | | Full white for a minute |
 
@@ -201,7 +201,7 @@ soldered on: put the four bare wires through the hole from above, then splice th
 | Strip input end: 5V, DIN, GND pads | J1 male pins 1, 3, 2 | Red, yellow, black, about 30 cm | Soldered to the pads, then threaded through the Ø6 hole, then spliced to the pigtail |
 | Strip output end: DO pad | J1 male pin 4 | Yellow or white, about 30 cm | Soldered to the pad, same route |
 
-The input end is the one the arrows on the strip point **away** from. Cut 26 LEDs, across the middle of a set of
+The input end is the one the arrows on the strip point **away** from. Cut the strip to go once round the slot (on the built tower: 88 LEDs of a dense 5 mm strip; 26 on a 60/m strip), across the middle of a set of
 copper pads. Tin the pads first, then the wire, then join them; 2020 strip pads are small, so keep the iron quick.
 If the strip came with factory leads and JST plugs on its ends, cut them off and desolder the stubs: they are too
 bulky for the 2.2 mm slot. Leave the output end's 5V and GND pads empty (tape over them). If 22 AWG is too fat at
@@ -211,8 +211,8 @@ the pads, DIN and DO can be thin 28 AWG; keep 5V and GND at 22 AWG (24 AWG at th
 
 1. With J1 apart, beep J1 female pin 1 to pin 2: no lasting beep (the capacitor charging gives a short one).
 2. J1 male: beep pin 3 to the strip's DIN pad and pin 4 to its DO pad: both beep. Pin 1 to pin 2: no beep.
-3. Plug J1 together. In WLED, **Config → LED Preferences**: length 26, GPIO 4, WS281x, GRB, current limit 700 mA. Save.
-4. Switch on. All 26 halo LEDs light. Pick red on the colour wheel: all red. If red and green are swapped, the colour
+3. Plug J1 together. In WLED, **Config → LED Preferences**: length = the number of LEDs on your halo strip (88 on the built tower), GPIO 4, WS281x, GRB, current limit 700 mA. Save. Segment 0 must stop at the same number: if only part of the ring lights, the length is too short.
+4. Switch on. All halo LEDs light. Pick red on the colour wheel: all red. If red and green are swapped, the colour
    order is wrong. If the first LED flickers, check the resistor and the capacitor.
 
 ## Stage 4: microphone (J5)
@@ -316,7 +316,7 @@ free.
 
 1. Before plugging in, switch on and measure on the J2 female socket: pin 2 to pin 3 is 5 V; pin 4 to pin 5 is 3.3 V;
    pin 2 to pin 4 is about 1.7 V, not 0 (so 5 V and 3V3 aren't swapped).
-2. Switch off, plug J2 together, WLED length 50 (26 halo + 24 ring). Switch on: the halo and the ring light. The ring
+2. Switch off, plug J2 together, WLED length 112 (88 halo + 24 ring). Switch on: the halo and the ring light. The ring
    lighting proves the halo's DOUT reaches J2.
 
 **Tap sensor, bench test:** the sensor's own wiring (the tower half of J3) is final, so do it now:
@@ -441,9 +441,9 @@ its ends. Each piece's arrows point away from the groove it is fed from.
 **Check:**
 
 1. Housing LED 5V to LED GND, at the ring: no beep.
-2. Plug the rotor plug into J2. WLED length 65 (26 + 24 + 15). Switch on: halo, ring and all 15 logo LEDs light.
+2. Plug the rotor plug into J2. WLED length 127 (88 + 24 + 15). Switch on: halo, ring and all 15 logo LEDs light.
 3. Hold the slip ring's key still and turn the cup slowly through a full turn: nothing flickers.
-4. Make the three segments (halo 0-26, uplight 26-50, logos 50-65) as in
+4. Make the three segments (halo 0-88, uplight 88-112, logos 112-127) as in
    [ESP32 setup](10-esp32-setup.md#4-led-settings) and give each its own colour, to see each part lights where it
    should.
 
@@ -475,7 +475,7 @@ above the rim. If there's a lot of spare wire, shorten it at the plug end and so
 
 ## Stage 12: everything together
 
-1. All plugs in. **Config → LED Preferences**: length 65, current limit 700 mA, then the segments and presets from
+1. All plugs in. **Config → LED Preferences**: length 127, current limit 700 mA, then the segments and presets from
    [ESP32 setup](10-esp32-setup.md#4-led-settings).
 2. Set all three segments to full white for a minute: nothing turns off or resets. If the ESP32 restarts, a 5 V or
    GND joint is weak; feel the splices for one that gets warm.

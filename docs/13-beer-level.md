@@ -104,7 +104,7 @@ next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-get-the-firmware)).
 - It reads the HX711 ten times a second and only uses a settled reading: the spread over the last second has to be
   under `stableGrams`. Pulling the lever, turning the tower or a hand on it shows up as movement and is skipped.
 - **Fuel gauge:** when the level has dropped by more than `gaugeMinMl` and settled, the halo shows how full the tower
-  is for `gaugeMs`: it lights round from LED 0, one LED per 1/26, green when full, turning red as it empties. It
+  is for `gaugeMs`: it lights round from LED 0, one LED per step of the halo's length, green when full, turning red as it empties. It
   draws on WLED segment 0, which is the halo; the uplight and logos keep their effect.
 - **Low beer:** under `lowPercent`, the first halo LED gives a short red blink every 3 seconds.
 - **Info page:** "Beer left" in ml and %, and the raw scale reading.

@@ -80,17 +80,17 @@ the usermods, so flash the full file over it afterwards.
 |---|---|---|
 | LED type | WS281x | The ring is WS2812B. |
 | Colour order | GRB | WS2812 standard. If red and green are swapped, this is wrong. |
-| Length | 65 | The halo strip (26), then the uplight ring (24), then the logo strips in the cup (3 × 5). |
+| Length | 127 | The halo strip (88 on the built tower; count yours), then the uplight ring (24), then the logo strips in the cup (3 × 5). |
 | GPIO | 4 | The data pin. |
 | Automatic brightness limiter | On | |
-| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 65 LEDs at full white could draw about 3.9 A. |
+| Maximum current | 700 mA | Keeps the 2 A boost module, the cells and the slip ring comfortable. 127 LEDs at full white could draw about 7.6 A. |
 | Apply preset at boot | 1 | The "Idle" preset from step 6. Set it once the preset exists. |
 
 Save. The halo, the ring and the logos should light up, and the colour wheel on the main page should change them.
 
-Then split the strip into three segments on the main page, under **Segments**: segment 0 from LED 0 to 26 (the
-halo; WLED's stop number is one past the last LED), segment 1 from 26 to 50 (the uplight) and segment 2 from 50 to
-65 (the logos). Name them "Halo", "Uplight" and "Logos". Each can now have its own colour, effect and brightness,
+Then split the strip into three segments on the main page, under **Segments**: segment 0 from LED 0 to 88 (the
+halo; WLED's stop number is one past the last LED), segment 1 from 88 to 112 (the uplight) and segment 2 from 112 to
+127 (the logos). Name them "Halo", "Uplight" and "Logos". Each can now have its own colour, effect and brightness,
 and the presets below store all three. Keep the halo as segment 0: the beer level gauge draws on it. A steady warm
 white or amber on the logos at about half brightness looks best and leaves the current budget to the uplight.
 
@@ -177,5 +177,5 @@ presets stay. Back them up first under **Config → Security & Updates → Backu
 | "Glass position" says "no sensors" | `posPins` are −1 or taken by something else. |
 | "Glass position" stays "between" | Marker magnet the wrong way up (the A3144 only sees south), a switch upside down (marked face to the cup), or a lead off. |
 | "Tap open" stuck at 0 % | Magnet too far from the sensor, sensor in the wrong way round (flat face to the magnet), or a slip ring wire swapped. |
-| Logos dark, ring fine | Ring DOUT not on the slip ring's data circuit, a strip piece in backwards (the arrows must point away from the feed groove), or Length still less than 65. |
+| Logos dark, ring fine | Ring DOUT not on the slip ring's data circuit, a strip piece in backwards (the arrows must point away from the feed groove), or Length still less than 127. |
 | Tap reading jumps when the logos change | The logo GND shares the sensor's slip ring circuit. Give it its own. |

@@ -46,7 +46,7 @@ commands `erase_flash` and `write_flash`. Press **RST** when it finishes.
 ## After flashing
 
 1. Join the Wi-Fi network **WLED-AP** (password `wled1234`) and set up your home Wi-Fi at `http://4.3.2.1`.
-2. Then follow docs/10-esp32-setup.md from step 4 (LED settings: 65 LEDs on GPIO4, 700 mA) onwards.
+2. Then follow docs/10-esp32-setup.md from step 4 (LED settings: 127 LEDs on GPIO4 (88 halo + 24 uplight + 15 logos), 700 mA) onwards.
 3. Check the usermods are there: Config → Usermods should list TapPour, BeerLevel, GlassPads and AudioReactive.
 
 ## If it doesn't work

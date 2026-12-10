@@ -94,9 +94,9 @@ Logo LEDs: the ring's DOUT, 5V and GND pads → the three logo strips in a chain
 Current: LEDs capped at 0.7 A, ESP32 up to about 0.35 A, amp up to about 0.75 A at full volume. That's about 1.8 A
 at worst, inside the charger's 2.1 A. The logo LEDs don't change this: the 0.7 A cap covers all 39 cup LEDs together,
 so WLED dims them all a little if everything is at full white at once. The halo strip doesn't change it either: the
-cap now covers all 65 LEDs.
+cap now covers all 127 LEDs.
 
-In WLED, set 65 LEDs on GPIO4 (26 halo + 24 ring + 15 logos) and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
+In WLED, set 127 LEDs on GPIO4 (88 halo + 24 ring + 15 logos) and cap the current at 0.7 A. The tap sensor needs WLED built with the `tap_pour`
 usermod; see [ESP32 setup](10-esp32-setup.md).
 
 ## Glowing logos
@@ -111,7 +111,7 @@ each logo has a light box with 5 LEDs behind it. The cup side is in [cup](05-cup
   thin ring contacts would otherwise shift the sensor's ground and make the tap reading jump with the light.
 - **Current through the slip ring:** the 39 cup LEDs could draw over 2 A at full white, but the 0.7 A cap holds the
   whole chain below that. 12.5 mm capsule rings are usually rated 1-2 A per circuit; check the listing.
-- **In WLED** make three segments, LEDs 0-25 (halo), 26-49 (uplight) and 50-64 (logos), so each can run its own
+- **In WLED** make three segments, LEDs 0-87 (halo), 88-111 (uplight) and 112-126 (logos), so each can run its own
   colour or effect. Details in [ESP32 setup](10-esp32-setup.md#4-led-settings).
 
 ## Halo light
