@@ -364,8 +364,12 @@ lead instead of J4.)
 **Check:**
 
 1. Beep amp Vin to GND: no lasting beep.
-2. Switch on. WLED **Info** page doesn't say "no amplifier". Wave the magnet past the tap sensor: a pull sound plays.
-   No sounds uploaded yet? See [ESP32 setup](10-esp32-setup.md#7-sounds).
+2. Switch on. Amp Vin to GND: about 5 V.
+3. WLED **Info** page, line "Tap sounds (pull / close)": two numbers (the sound files found, `0 / 0` before any are
+   uploaded). The firmware can't tell whether an amp is connected (the I2S data only goes one way), so "no
+   amplifier, check the pins" only shows if GPIO5-7 couldn't be set up, never because the amp is missing.
+4. The real test needs the tap sensor: after stage 7, upload a sound ([ESP32 setup](10-esp32-setup.md#7-sounds)) and
+   wave the magnet past the sensor: a pull sound plays.
 
 ## Stage 9: glass pad readers (J7, J8, J9)
 
