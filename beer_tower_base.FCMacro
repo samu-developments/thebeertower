@@ -153,7 +153,7 @@ HUB_POCKET_RI = 22.0
 HUB_POCKET_RO = 50.0
 HUB_POCKET_DEPTH = FOOT_H - COLUMN_SEAT - BALLAST_SKIN
 INLAY_DEPTH = 0.6
-INLAY_POS_R = 100.0             # goat heads on the lobes, horns pointing outward
+INLAY_POS_R = 100.0             # goat heads on the lobes, muzzles pointing outward
 FOOT_GOAT_H = 30.0
 
 # Foot <-> column bolts (M5 from below into heat-set inserts). Same M5x12 button heads as the glass plates:
@@ -1204,11 +1204,11 @@ def trefoil_face():
 
 def foot_inlays():
     """
-    Goat heads on top of each lobe, horns pointing toward the lobe tip.
+    Goat heads on top of each lobe, muzzle pointing out toward the lobe tip, horns toward the column (user, 2026-12-11).
     """
     def placed(deg):
         goat = goat_solid(FOOT_GOAT_H, INLAY_DEPTH)
-        goat.rotate(Vec(0, 0, 0), Vec(0, 0, 1), -90.0)
+        goat.rotate(Vec(0, 0, 0), Vec(0, 0, 1), 90.0)
         goat.translate(Vec(INLAY_POS_R, 0, FOOT_H - INLAY_DEPTH))
         return rotated(goat, deg)
 

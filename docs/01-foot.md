@@ -10,7 +10,7 @@ Enable thick bridges: the ballast pockets bridge about 35 mm.
 - Trefoil: three round lobes (R50 at 70 mm from the centre), 240 mm across, which just fits the P2S bed.
   The concave corners between the lobes and the hub are rounded (`LOBE_BLEND`).
 - 24 mm tall (`FOOT_H`). The top edge is rounded.
-- A white goat head is inlaid flush on each lobe, horns pointing outward (`INLAY_POS_R`, `FOOT_GOAT_H`).
+- A white goat head is inlaid flush on each lobe, muzzle pointing outward (`INLAY_POS_R`, `FOOT_GOAT_H`).
 
 ## Inside
 
