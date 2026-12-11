@@ -31,9 +31,9 @@ too long to stand inside the column, as the first 55 mm design did. Instead they
 their tops at 22.2 mm, just under the seat floor (22.5) and the column rim (23.0). They're laid as chords 42 mm from
 the axis, centred over the three lobe gaps (60°, 180° and 300°), clear of the column bolts and the reader lead holes.
 
-- **Glue and lead:** the trenches leave 1 mm for the glue on the cells' sides, and a 3.5 mm channel along the
-  inner side (toward the post) for the lead, from the middle of the cell to the M5 end, where a slot lets it up
-  to the seat floor (`CELL_GLUE`, `CELL_CABLE_W`).
+- **Glue and lead:** each trench has 1 mm extra on the sides and ends (`CELL_GLUE`) for the glue on the cells' sides
+  and their thin lead, which runs along the inner side (toward the post) to the M5 end and up a slot there to the
+  seat floor.
 - **Fixed end (M5):** it sits on a 2 mm pedestal on the trench floor and is screwed down with 2× M5×12 from under
   the foot.
 - **Free end (M4):** it points counter-clockwise. The load ring sits on it, located by 2 printed pegs in the M4
@@ -47,7 +47,7 @@ the axis, centred over the three lobe gaps (60°, 180° and 300°), clear of the
 The ring and the column are both weighed, so they may touch each other. Nothing else may: the ring clears the
 battery holder by 1.5 mm, the switch by 1 mm and the trench walls by 0.6 mm.
 
-The trenches take about 48 cm³ out of the ballast pockets, which now hold about 165 cm³ instead of 214 cm³, roughly
+The trenches take about 39 cm³ out of the ballast pockets, which now hold about 175 cm³ instead of 214 cm³, roughly
 0.3 kg less lead.
 
 The three cells are wired in parallel to one HX711 amplifier on the LED post, which the ESP32 reads.
