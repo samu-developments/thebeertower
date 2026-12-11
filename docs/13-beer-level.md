@@ -47,9 +47,9 @@ the axis, centred over the three lobe gaps (60°, 180° and 300°), clear of the
   309.3°, tops at 39.95 mm), so the **column is unchanged**.
 
 The ring and the column are both weighed, so they may touch each other. Nothing else may: the ring clears the
-battery holder by 1.5 mm, the switch by 1 mm and the trench walls by 0.6 mm.
+battery holder by 1.5 mm, the switch by 1 mm and the trench walls by 2.2 mm.
 
-The trenches take about 39 cm³ out of the ballast pockets, which now hold about 175 cm³ instead of 214 cm³, roughly
+The trenches take about 43 cm³ out of the ballast pockets, which now hold about 170 cm³ instead of 214 cm³, roughly
 0.3 kg less lead.
 
 The three cells are wired in parallel to one HX711 amplifier on the LED post, which the ESP32 reads.

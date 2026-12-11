@@ -242,7 +242,7 @@ With the base still upside down:
    in this position.
 2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores. With the pads, the
    reader lead goes on up through the hole in the foot into the column; plug it in at the post, leaving it slack.
-3. Fill the ballast pockets with lead shot, level with the rim. That's about 175 cm³, or 1.1 kg. A few drops of
+3. Fill the ballast pockets with lead shot, level with the rim. That's about 170 cm³, or 1.1 kg. A few drops of
    superglue or a thin coat of epoxy on top stops it rattling.
 4. Cut the cork sheet to the outline of foot and plates (trace round them) and stick it on. It closes the pockets and
    stops the base sliding on the table.
