@@ -31,6 +31,8 @@ too long to stand inside the column, as the first 55 mm design did. Instead they
 their tops at 22.2 mm, just under the seat floor (22.5) and the column rim (23.0). They're laid as chords 42 mm from
 the axis, centred over the three lobe gaps (60°, 180° and 300°), clear of the column bolts and the reader lead holes.
 
+- **Clearance:** 1.6 mm all round each cell (`TRENCH_CLEARANCE`, was 0.6, which printed tight enough that the cells
+  touched the walls). The free half must not touch the trench anywhere.
 - **Glue and lead:** each trench has 1 mm extra on the sides and ends (`CELL_GLUE`) for the glue on the cells' sides
   and their thin lead, which runs along the inner side (toward the post) to the M5 end and up a slot there to the
   seat floor.

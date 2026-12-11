@@ -187,7 +187,7 @@ LOAD_CELL_FREE_SIGN = 1.0       # the free (M4) end points +s, counter-clockwise
 LOAD_CELL_TOP = 22.2            # cell top, just under the seat floor (22.5) and under the column rim (23.0)
 LOAD_CELL_PEDESTAL = 2.0        # the fixed end sits on this, so the free end can bend down
 LOAD_CELL_PEDESTAL_L = 25.0     # pedestal length from the fixed end; stops short of the strain gauges in the middle
-TRENCH_CLEARANCE = 0.6          # round the cell in its trench
+TRENCH_CLEARANCE = 1.6          # round the cell in its trench (0.6 printed tight: cells touched the walls, user 2026-12-11)
 CELL_GLUE = 1.0                 # extra room on the sides and ends of each trench: the real cells have ~1 mm of glue on
                                 # the sides, and their thin (<1 mm) lead runs from there to the M5 end (user, 2026-12-11)
 TRENCH_WALL = 1.6               # wall left between a trench and the ballast pocket
