@@ -76,7 +76,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
   leads. See [sound](11-sound.md).
 - Plug pairs J1-J9 (JST SM 3, 4 and 5-pin, JST SH 6-pin) so the column, cup, tower and plates come off. Which is
   which, and what's still to buy: [wiring guide](18-wiring-guide.md#the-plugs)
-- About 1.2 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
+- About 1.1 kg of lead shot, and a 2 mm cork sheet for the foot and plates. The outline is 309 × 350 mm, a little wider
   than a 305 mm roll: cut the plate tip that sticks out as a separate patch, or use the 40 cm roll.
 
 ### Tools and glue
@@ -171,7 +171,7 @@ microphone, which sit in the column wall. In the picture the column is cut away 
 ![Load cells in the foot](img/assembly/scale.png)
 
 1. **Load cells** (see [beer level](13-beer-level.md)): lay each 80 mm cell in its trench in the foot, **M5 end**
-   on the pedestal, its wires up the slot past that end, and the arrow on the cell pointing down. Tape it in place,
+   on the pedestal, its lead in the channel on the inner side (toward the post) and up the slot past that end, and the arrow on the cell pointing down. Tape it in place,
    tip the foot onto its edge and screw it down with **2× M5×12** from underneath. The M4 end stays free and must
    not touch the trench. The load ring goes on later, just before the column (step 6 of the next section).
 2. **HX711** flat against the post at 270° (opposite the ESP32), low down, with foam tape. Twist the three cells'
@@ -242,7 +242,7 @@ With the base still upside down:
    in this position.
 2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores. With the pads, the
    reader lead goes on up through the hole in the foot into the column; plug it in at the post, leaving it slack.
-3. Fill the ballast pockets with lead shot, level with the rim. That's about 180 cm³, or 1.2 kg. A few drops of
+3. Fill the ballast pockets with lead shot, level with the rim. That's about 165 cm³, or 1.1 kg. A few drops of
    superglue or a thin coat of epoxy on top stops it rattling.
 4. Cut the cork sheet to the outline of foot and plates (trace round them) and stick it on. It closes the pockets and
    stops the base sliding on the table.

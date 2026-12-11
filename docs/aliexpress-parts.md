@@ -63,7 +63,7 @@ cam parts.
 | Detent magnets | Pairs in the halo and cup that click the tower into each of the three tap positions, plus the glass position marker. | 7 | [YDJK N52 disc magnets](https://www.aliexpress.com/item/1005010805205054.html) | D6×3, 10 pcs | 18,84 kr | 5.0 (9) | 228 | Fits the Ø6.2 × 3 mm pockets (`MAGNET_*`). No 6×3 N52 listing has 1000+ sold. Buy 2 packs. |
 | Cork sheet | Glued under the foot and plates. It closes the ballast pockets and stops the base sliding. | 1 | [2 mm adhesive cork roll 12×24"](https://www.aliexpress.com/item/1005008108065039.html) | 305×610 mm | 22,93 kr | 4.9 (15) | 204 | The foot and plates outline is 309 × 350 mm, so one plate tip needs a separate patch from the offcut. Check the photos for the variant; the 24 cm one is too narrow. |
 | | | | [1 m self-adhesive cork roll 2 mm](https://www.aliexpress.com/item/1005012096712186.html) | 40 cm × 1 m | 60,7 kr | 5.0 (3) | 43 | More cork than you need, but covers the 309 × 350 mm outline in one piece. |
-| Ballast | Weight in the foot pockets, so the base doesn't tip when you pull the tap. | ~1.2 kg | Buy locally | | | | | AliExpress only has small fishing split-shot packs, not bulk shot. Try a fishing or hunting shop. |
+| Ballast | Weight in the foot pockets, so the base doesn't tip when you pull the tap. | ~1.1 kg | Buy locally | | | | | AliExpress only has small fishing split-shot packs, not bulk shot. Try a fishing or hunting shop. |
 
 ## Electronics and lighting
 
@@ -189,7 +189,7 @@ The cover's 10 M3 inserts are counted in the [mechanical](#mechanical) table.
 
 The first pick of each part, one pack each, comes to about **305 NOK** at the prices above. The 10,58 kr
 new-shopper prices only apply to a first order, so at list price it's closer to **580 NOK**. The real total falls
-between the two. Add AliExpress shipping, plus lead shot bought locally (~1.2 kg).
+between the two. Add AliExpress shipping, plus lead shot bought locally (~1.1 kg).
 
 | Part | Pick | Price |
 |---|---|---|

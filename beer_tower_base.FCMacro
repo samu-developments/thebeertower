@@ -188,6 +188,9 @@ LOAD_CELL_TOP = 22.2            # cell top, just under the seat floor (22.5) and
 LOAD_CELL_PEDESTAL = 2.0        # the fixed end sits on this, so the free end can bend down
 LOAD_CELL_PEDESTAL_L = 25.0     # pedestal length from the fixed end; stops short of the strain gauges in the middle
 TRENCH_CLEARANCE = 0.6          # round the cell in its trench
+CELL_GLUE = 1.0                 # the real cells have ~1 mm of glue on the sides over the gauges (user, 2026-12-11)
+CELL_CABLE_W = 3.5              # the lead leaves the glue in the middle of the cell's inner side (toward the post) and
+                                # runs along it to the M5 end (user, 2026-12-11): channel this wide beside the trench
 TRENCH_WALL = 1.6               # wall left between a trench and the ballast pocket
 CELL_WIRE_SLOT = 4.0            # trench runs on this far past the fixed end, for the lead to rise to the seat floor
 # Load ring: printed, sits on the 3 free ends (2 pegs into each end's M4 threads) and carries 3 domes up into the
@@ -926,21 +929,37 @@ def load_ring():
     return cut_all(body, holes + [switch_notch, holder]).removeSplitter()
 
 
-def wire_slot(a):
+def wire_slot(a, grow=0.0):
     """
-    Slot beyond the fixed end of the cell at a, from the cell's lead up to the seat floor.
+    Slot beyond the fixed end of the cell at a, from the cable channel on its inner side across to the cell's axis,
+    for the lead to rise to the seat floor.
     """
     half, f = LOAD_CELL_L / 2.0, -LOAD_CELL_FREE_SIGN
     s0, s1 = sorted((f * half, f * (half + CELL_WIRE_SLOT + TRENCH_CLEARANCE)))
-    return cell_box(a, s0, s1, 6.0, Z_CELL0 + 2.0, FOOT_H + 1.0 - Z_CELL0 - 2.0)
+    x0 = LOAD_CELL_D - LOAD_CELL_W / 2.0 - CELL_GLUE - TRENCH_CLEARANCE - CELL_CABLE_W
+    z0 = 0.0 if grow else Z_CELL0 + 1.0
+    return rotated(Part.makeBox(LOAD_CELL_D + 3.0 - x0 + 2.0 * grow, s1 - s0 + 2.0 * grow, FOOT_H + 1.0 - z0,
+                                Vec(x0 - grow, s0 - grow, z0)), a)
+
+
+def cable_channel(a, grow, z0, z1):
+    """
+    Channel along the inner side of the cell at a, from its middle to its fixed end, for the lead; grown by grow.
+    """
+    half, f = LOAD_CELL_L / 2.0, -LOAD_CELL_FREE_SIGN
+    s0, s1 = sorted((f * -5.0, f * (half + TRENCH_CLEARANCE)))
+    x1 = LOAD_CELL_D - LOAD_CELL_W / 2.0 - CELL_GLUE - TRENCH_CLEARANCE
+    box = Part.makeBox(CELL_CABLE_W + 2.0 * grow, s1 - s0 + 2.0 * grow, z1 - z0,
+                       Vec(x1 - CELL_CABLE_W - grow, s0 - grow, z0))
+    return rotated(box, a)
 
 
 def trench(a, grow, z0, z1):
     """
-    Box round the cell at chord angle a, grown by grow on every side, from z0 to z1.
+    Box round the cell at chord angle a, grown by grow on every side (plus the glue on the sides), from z0 to z1.
     """
     half = LOAD_CELL_L / 2.0 + grow
-    return cell_box(a, -half, half, LOAD_CELL_W + 2.0 * grow, z0, z1 - z0)
+    return cell_box(a, -half, half, LOAD_CELL_W + 2.0 * (grow + CELL_GLUE), z0, z1 - z0)
 
 
 def load_pads(outer):
@@ -1271,9 +1290,12 @@ def ballast_pockets():
         grow = TRENCH_CLEARANCE + TRENCH_WALL
         hub_pocket = cut_all(hub_pocket, [cyl(CELL_PILLAR_R, FOOT_H, x, y, 0) for x, y in fixed]
                              + [cell_box(a, -LOAD_CELL_L / 2.0 - CELL_WIRE_SLOT - grow, LOAD_CELL_L / 2.0 + CELL_WIRE_SLOT
-                                         + grow, LOAD_CELL_W + 2.0 * grow, 0, FOOT_H) for a in LOAD_CELL_ANGLES])
+                                         + grow, LOAD_CELL_W + 2.0 * (grow + CELL_GLUE), 0, FOOT_H) for a in LOAD_CELL_ANGLES]
+                             + [cable_channel(a, TRENCH_WALL, 0, FOOT_H) for a in LOAD_CELL_ANGLES]
+                             + [wire_slot(a, TRENCH_WALL) for a in LOAD_CELL_ANGLES])
         walls = fuse_all([cell_box(a, -LOAD_CELL_L / 2.0 - CELL_WIRE_SLOT - grow, LOAD_CELL_L / 2.0 + CELL_WIRE_SLOT
-                                   + grow, LOAD_CELL_W + 2.0 * grow, 0, FOOT_H) for a in LOAD_CELL_ANGLES])
+                                   + grow, LOAD_CELL_W + 2.0 * (grow + CELL_GLUE), 0, FOOT_H) for a in LOAD_CELL_ANGLES])
+        walls = walls.fuse(fuse_all([wire_slot(a, TRENCH_WALL) for a in LOAD_CELL_ANGLES]))
         lobe_pockets = [p.cut(walls) for p in lobe_pockets]
     return lobe_pockets + [hub_pocket]
 
@@ -1302,6 +1324,7 @@ def make_foot():
                      + [cyl(BOLT_CBORE_D / 2.0, cbore, x, y, 0) for x, y in fixed])
         trenches = [trench(a, TRENCH_CLEARANCE, Z_TRENCH, FOOT_H + 1.0) for a in LOAD_CELL_ANGLES]
         trenches += [wire_slot(a) for a in LOAD_CELL_ANGLES]
+        trenches += [cable_channel(a, 0.0, Z_CELL0 + 1.0, FOOT_H + 1.0) for a in LOAD_CELL_ANGLES]
     bolts = [cyl(BOLT_CLEAR_D / 2.0, FOOT_H, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
     cbores = [cyl(BOLT_CBORE_D / 2.0, BOLT_CBORE_DEPTH, *polar(BOLT_POS_R, a), 0) for a in LOBE_ANGLES]
 
@@ -2502,7 +2525,9 @@ def make_wiring():
     f = -LOAD_CELL_FREE_SIGN                              # towards the fixed end
     s_lead = half + CELL_WIRE_SLOT / 2.0
     for a in LOAD_CELL_ANGLES:
-        core = ([cell_point(a, f * (half + 0.8)) + (z_mid,), cell_point(a, f * s_lead) + (z_mid,),
+        n_ch = -(LOAD_CELL_W / 2.0 + CELL_GLUE + TRENCH_CLEARANCE + CELL_CABLE_W / 2.0)   # in the cable channel
+        core = ([cell_point(a, 0.0, -LOAD_CELL_W / 2.0 - 0.5) + (z_mid,), cell_point(a, 0.0, n_ch) + (z_mid,),
+                 cell_point(a, f * (half + 1.5), n_ch) + (z_mid,), cell_point(a, f * s_lead) + (z_mid,),
                  cell_point(a, f * s_lead) + (z_floor,), cell_point(a, f * (half - 6.0), -12.0) + (z_floor,)]
                 + ways[a] + [pc(23.0, 268.0, z_floor)])
         run("load_cells", ["red", "black", "white", "green"],
