@@ -111,7 +111,7 @@ LEVER_PROFILE = [(14.0, -6.8, 9.2, 28.0), (26.0, -6.8, 9.2, 28.4), (34.0, -5.2, 
                  (82.0, -1.2, 14.6, 33.0), (94.0, -5.5, 14.6, 34.4), (106.0, -12.5, 14.1, 36.0),
                  (114.0, -14.7, 13.1, 37.0), (120.0, -13.5, 11.5, 37.0), (126.0, -8.5, 6.9, 36.0)]
 LEVER_BADGE_D = 23.0            # opening in the lever head ring the badge sits in (user measured 2026-10-27: ring 27 OD, 2 wall) ...
-LEVER_BADGE_T = 4.0
+LEVER_BADGE_T = 5.0             # badge thickness (4 -> 5, user 2026-12-12)
 LEVER_BADGE_TAB_W = 1.75        # ... with 3 tabs, 120 deg apart (21 mm triangle), pushed 1 mm further into slots
 LEVER_BADGE_TAB_L = 1.0
 LEVER_BADGE_FIT = 0.1           # printed badge is this much smaller per side than the measured pocket
