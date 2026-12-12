@@ -429,7 +429,8 @@ LOGO_FACE = 0.6                 # outer layer of the logos in white (looks as be
 # ring in the cup floor, which is fed through the slip ring's 3 LED circuits (5 V, GND, data).
 GLOW_BOX_RI = 61.5              # back wall of the boxes, where the strip is stuck. 6.75 mm of socket wall in front
 GLOW_MARGIN = 2.0               # box past the logo on every side
-GLOW_BRIDGE = 5.0               # flat part of the box roof; the rest slopes at 45 deg so it prints without support
+GLOW_BRIDGE = 0.0               # flat part of the box roof; the rest slopes at 45 deg so it prints without support. Was 5:
+                                # the flat roof printed over air (user, 2026-12-12), so the roof is now all slope
 GLOW_LED_PITCH = 1000.0 / 60    # 60 LEDs/m strip, 10 mm wide
 GLOW_STRIP_W = 10.0
 GLOW_WIRE_W = 3.5               # groove in the cup underside that links the boxes and runs in to the uplight ring
@@ -736,7 +737,14 @@ def glow_boxes(logo_span):
     r0, r1, r1_top = GLOW_BOX_RI, cup_r(0.0) - LOGO_DEPTH, cup_r(top) - LOGO_DEPTH   # front follows the taper
     slope = r1_top - r0 - GLOW_BRIDGE
     assert slope > 0, "cup wall too thin at the top of the light boxes"
-    pts = [(r0, 0.0), (r1, 0.0), (r1_top, top), (r1_top - GLOW_BRIDGE, top), (r0, top - slope), (r0, 0.0)]
+    # The strip wall's foot over the underside wire groove is cut back at 45 deg from the groove's inner edge, so
+    # it grows out from the floor instead of hanging 3.5 mm out over the open groove (failed print, 2026-12-12).
+    rg = GLOW_BOX_RI - GLOW_WIRE_W
+    pts = [(rg, 0.0), (r1, 0.0), (r1_top, top)]
+    if GLOW_BRIDGE > 0:
+        pts.append((r1_top - GLOW_BRIDGE, top))
+    pts += [(r0, top - slope), (r0, GLOW_WIRE_DEPTH + (r0 - rg)), (rg, GLOW_WIRE_DEPTH), (rg, 0.0)]
+    assert GLOW_WIRE_DEPTH + (r0 - rg) < LOGO_Z - GLOW_STRIP_W / 2.0, "strip wall chamfer reaches the LED strip"
     profile = Part.Face(Part.makePolygon([Vec(r, 0, Z_CUP0 + z) for r, z in pts]))
     span = glow_box_span(logo_span)
     box = profile.revolve(Vec(0, 0, 0), Vec(0, 0, 1), span)

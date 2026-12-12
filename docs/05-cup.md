@@ -65,8 +65,9 @@ The uplight ring can't light the logos: it shines straight up into the beer, and
   behind it is clear (`cup_glow`) and carries the light through.
 - **A light box behind each logo**, hollow inside the cup wall: from the cup underside up to just above the logo,
   between the logo skin and a back wall 61.5 mm from the axis (`GLOW_BOX_RI`). That leaves 6.75 mm of wall round the
-  socket. The roof slopes at 45° to a 5 mm bridge, so it prints without supports. The boxes are open at the bottom,
-  which is how the LEDs go in.
+  socket. The roof is one 45° slope from the back wall up to the outer skin (no flat bridge: that printed over air,
+  2026-12-12), and the back wall's foot over the underside wire groove is cut back at 45° too, so the cup prints
+  without supports. The boxes are open at the bottom, which is how the LEDs go in.
 - **5 LEDs per logo**, cut from a 60 LED/m WS2812B strip (10 mm wide) and stuck on the back wall facing the logo,
   about 8 mm behind it. The macro prints how many fit.
 - **Wiring:** a groove (3.5 wide, 3 deep) round the cup underside (r 58-62) links the three boxes, and a 3.5 mm wide groove
