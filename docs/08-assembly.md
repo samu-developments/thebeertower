@@ -216,6 +216,7 @@ microphone, which sit in the column wall. In the picture the column is cut away 
    column top (beside the halo groove) and lay it flat in the short groove next to the hole, where it sits below the
    surface, so the base can stand on the column top in the next steps. A strip of tape holds it. Plug the 5-pin lead
    into the ESP32's lead, leaving it slack like the others.
+   **Glass pad readers:** plug them in now too (see section 6, step 2): the column interior can't be reached later.
 6. **Load ring:** screw an **M5×12** button head into each of its 3 bosses from the top, dome up, until the head
    sits flat (it cuts its own thread). Lower the ring over the post electronics with the blocks down, so each
    block's 2 pegs drop into the M4 threads of a cell's free end. It only fits one way round. Check it rocks on
@@ -241,7 +242,11 @@ With the base still upside down:
 1. Drop each glass plate's tongue into its recess, recess side of the plate (glass side) facing the table, i.e. down
    in this position.
 2. Bolt each plate with **2× M5×12** button heads. They sit flush in the plate's counterbores. With the pads, the
-   reader lead goes on up through the hole in the foot into the column; plug it in at the post, leaving it slack.
+   reader lead goes on up through the hole in the foot into the column. **The column interior can't be reached
+   any more at this point**, so the reader plugs must already be joined inside, before the column goes on (step 5.6):
+   either fit the readers to their plates then and feed the leads up and plug them in, or plug in a 20 cm 6-wire lead
+   per reader and push its bare ends down through the reader's Ø6 hole in the foot, then solder the reader to those
+   ends here.
 3. Fill the ballast pockets with lead shot, level with the rim. That's about 170 cm³, or 1.1 kg. A few drops of
    superglue or a thin coat of epoxy on top stops it rattling.
 4. Cut the cork sheet to the outline of foot and plates (trace round them) and stick it on. It closes the pockets and
