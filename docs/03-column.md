@@ -25,7 +25,7 @@ The twisted hourglass that lifts the tower. Made by `beer_tower_base.FCMacro`.
   hangs through, a wire hole for the LED strip, a groove that seats the halo. The bearing's countersunk screws end flush, so no groove for screw heads.
   Three short grooves and Ø5 holes (`POS_HOLE_*`) take the glass position switch leads from the halo into the column;
   the bore narrows fast under the plate, so the holes sit 57.5 mm out, inside the halo.
-- A USB-C slot at the back, over a lobe, 50 mm up (`PORT_ANGLE`, `USB_*`), 9.5 × 7.2 mm (was 3.6 tall: too thin for
+- A USB-C slot at the back, over a lobe, 50 mm up (`PORT_ANGLE`, `USB_*`), 12 × 7.2 mm (was 9.5 × 3.6: too thin for
   the real charger, 2026-12-13). Round it, a 21 mm wide pocket (`CHARGER_POCKET_W`, board 20 + 1) takes the charger board's front
   edge into the wall, stopping 1.2 mm short of the outside (`CHARGER_POCKET_SKIN`), so the USB-C sits nearly flush.
   It sits above the bolt boss on that side; lower than about 45 mm it cuts into the boss.
