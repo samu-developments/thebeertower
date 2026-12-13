@@ -210,7 +210,10 @@ Instead of printing a whole new top cover, the original cap gets a small statue,
   disc on 1 mm stems through the recess into the square holes. Two Ø2.3 holes take the goat's hoof pins.
 - **`statue_goat`**: a 3D goat rearing on its hind legs, 40 mm tall (`STATUE_GOAT_H`), carved from outlines in
   `goat_3d_raw()`: the body is its side outline (`GOAT_BODY_SIDE`) trimmed by a front outline (`GOAT_BODY_FRONT`, width
-  by height), and each leg, horn and the thin tail (middle only) is its own side outline, a few mm thick. The print script then
+  by height), and each leg, horn and the thin tail (middle only) is its own side outline, a few mm thick. Legs and horn roots
+  reach the middle plane so they start on the bed in the print halves. The horns sweep out sideways
+  (`GOAT_HORN_SPREAD`), the ears stick out flat to the sides like on the head logos (`GOAT_EAR_*`), and the eyes are
+  small dimples (`STATUE_EYE`). The print script then
   remeshes it finely and smooths it (Taubin), so the edges come out naturally rounded. A Ø2 x 1.5 pin under each hind
   hoof (left sharp).
 - **`statue_pedestal`**: a small round pedestal, Ø18 to Ø15 x 6 mm (`STATUE_PED_*`), in its own colour (black in the
@@ -219,6 +222,5 @@ Instead of printing a whole new top cover, the original cap gets a small statue,
   (`STATUE_TEXT*`).
 
 Print file: `goat_statue.3mf`, made by `tools/print-files/split_goat_statue.py` after the macro. The disc prints top
-face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces, so nothing
-needs support. Glue the halves together (CA glue), the hoof pins into the pedestal and the pedestal into the disc. Suggested colours: gold disc with white
+face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces; only the sideways horn tips need a few small tree supports (on build plate only). Glue the halves together (CA glue), the hoof pins into the pedestal and the pedestal into the disc. Suggested colours: gold disc with white
 text (sub-parts disc_GOLD / text_WHITE), black pedestal, white goat.
