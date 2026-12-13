@@ -25,6 +25,10 @@ by `beer_tower_base.FCMacro` (the speaker seat and grille in the column) and the
   at the normal volume.
 - A new sound cuts off one that is still playing, and pulls closer together than `soundGap` (3 s) don't start a new
   pull sound, so pumping the lever doesn't make a racket.
+- Switching the tower on plays `startup.wav` once (setting `startSound`, empty = none; a ding if the file is missing).
+- Other usermods use the same speaker: the [beer level](13-beer-level.md) warns when it runs low and beeps while it's
+  refilled, and the [drinking games](19-drinking-games.md) play their own sounds. They call `tapPlaySound(path)` or
+  `tapPlayTone(hz, ms, bell)`, a generated beep or ding that needs no file.
 - Playback runs in its own task, so the light keeps following the tap while a sound plays.
 
 Why not a DFPlayer Mini (MP3 player with a microSD card): the card would be sealed inside the column, so changing a

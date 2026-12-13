@@ -101,6 +101,18 @@ Twist each colour together, solder and heat-shrink. Colours can differ between m
 when you press on the column, swap A+ and A−. Run the HX711 from 3V3, not 5 V, because its data pin then talks at the
 ESP32's 3.3 V.
 
+## Low, refill and full
+
+- When the level drops under `lowPercent` (15 %), the whole halo flashes red for 4 seconds and `lowSound`
+  (`/low.wav`, a low beep without it) plays once. After that the halo blinks red briefly every 3 seconds
+  (`lowBlink`). It warns again only after a refill past `lowPercent` + 5 %.
+- Refilling: when the weight rises by `refillStartMl` (150 ml) for 2 seconds, the halo becomes a progress bar of
+  how full the tower is, gold on dim, and a short beep plays every 5 %, higher in pitch the fuller it gets
+  (300 Hz empty up to 1200 Hz full). The stats page shows "Refilling… x %".
+- At `fullPercent` (97 %) the halo goes green for `fullMs` (3 s) and `fullSound` (`/full.wav`, a ding without
+  it) plays. It can go off again once the level has been under `fullPercent` - 5 %.
+- Sounds go through the `tap_pour` speaker ([sound](11-sound.md)). The starter WAVs are in `firmware/sounds`.
+
 ## Firmware
 
 The `beer_level` WLED usermod in [`firmware/usermods/beer_level`](../firmware/usermods/beer_level). Build it in

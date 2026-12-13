@@ -11,7 +11,11 @@
  *   Pulling the lever and turning the tower show up as noise and are ignored.
  * - After a pour (the level drops by more than gaugeMinMl and settles) the ring shows a fuel
  *   gauge for gaugeMs: one LED per twelfth of the tower, green when full, red when nearly empty.
- * - Under lowPercent, one LED gives a short red blink every 3 seconds.
+ * - Dropping under lowPercent: the halo flashes red for a few seconds and lowSound plays (a low
+ *   beep without the file). After that the whole halo blinks red briefly every 3 seconds.
+ * - Refilling (the weight rises by refillStartMl for 2 s): the halo shows the % full and a beep
+ *   rises in pitch every 5 %. At fullPercent the halo goes green for fullMs and fullSound plays
+ *   (a ding without the file). Sounds go through tap_pour's speaker.
  * - GET /api/level returns the level as JSON, for the pour stats page.
  * - beerLevelMl() gives tap_pour the level, so it can measure each pour as the weight drop.
  *
@@ -26,6 +30,9 @@ namespace BeerLevel {
 
 // Read by tap_pour through a weak declaration, so either usermod builds without the other.
 extern "C" float beerLevelMl() { return BeerLevel::ml; }
+// From tap_pour, if it is built in with a speaker.
+extern "C" bool tapPlaySound(const char* path) __attribute__((weak));
+extern "C" bool tapPlayTone(uint16_t hz, uint16_t ms, bool bell) __attribute__((weak));
 
 class BeerLevelUsermod : public Usermod {
 
@@ -47,6 +54,17 @@ class BeerLevelUsermod : public Usermod {
     uint16_t gaugeMs = 4000;
     uint16_t gaugeMinMl = 30;
     bool lowBlink = true;
+    String lowSound = "/low.wav";
+    bool refillShow = true;             // % on the halo and rising beeps while refilling
+    uint16_t refillStartMl = 150;       // rise that counts as a refill (more than a hand on the tower)
+    uint8_t fullPercent = 97;
+    uint16_t fullMs = 3000;
+    String fullSound = "/full.wav";
+
+    float liveMl = NAN;                 // unsettled level, follows a refill as it happens
+    bool refilling = false, lowArmed = true, fullArmed = true;
+    unsigned long riseSince = 0, lastRise = 0, fullUntil = 0, lowFlashUntil = 0;
+    uint8_t tonePct = 0;
 
     int32_t samples[WINDOW] = {0};
     uint8_t count = 0, head = 0;
@@ -80,9 +98,43 @@ class BeerLevelUsermod : public Usermod {
 
     float rawToMl(int32_t raw) { return (raw - tareRaw) / rawPerGram / density; }
 
-    uint8_t percent() {
-      if (isnan(BeerLevel::ml) || !capacityMl) return 0;
-      return constrain(int(BeerLevel::ml * 100.0f / capacityMl + 0.5f), 0, 100);
+    uint8_t pctOf(float ml) {
+      if (isnan(ml) || !capacityMl) return 0;
+      return constrain(int(ml * 100.0f / capacityMl + 0.5f), 0, 100);
+    }
+    uint8_t percent() { return pctOf(BeerLevel::ml); }
+
+    void sound(const String& file, uint16_t hz, uint16_t ms, bool bell) {
+      if (tapPlaySound && file.length() && tapPlaySound(file.c_str())) return;
+      if (tapPlayTone) tapPlayTone(hz, ms, bell);
+    }
+
+    // Follows the unsettled weight, so a refill shows while the beer goes in.
+    void trackRefill(float live) {
+      liveMl = live;
+      unsigned long now = millis();
+      if (!refilling) {
+        if (!refillShow || isnan(shownMl) || live < shownMl + refillStartMl) { riseSince = 0; return; }
+        if (!riseSince) riseSince = now;
+        if (now - riseSince < 2000) return;
+        refilling = true;
+        lastRise = now;
+        tonePct = pctOf(shownMl) / 5 * 5;
+      }
+      uint8_t p = pctOf(live);
+      if (p >= tonePct + 5) {                   // every 5 % up: a beep, higher the fuller it is
+        tonePct = p / 5 * 5;
+        lastRise = now;
+        if (tapPlayTone) tapPlayTone(300 + 9 * p, 120, false);
+      }
+      if (p >= fullPercent && fullArmed) {
+        fullArmed = false;
+        refilling = false;
+        fullUntil = now + fullMs;
+        sound(fullSound, 1320, 900, true);
+      } else if (now - lastRise > 8000) {
+        refilling = false;                       // stopped filling before full
+      }
     }
 
     void addSample(int32_t raw) {
@@ -99,6 +151,7 @@ class BeerLevelUsermod : public Usermod {
         hi = max(hi, samples[i]);
         sum += samples[i];
       }
+      if (calibrated()) trackRefill(max(0.0f, rawToMl(int32_t(sum / WINDOW))));
       stable = rawPerGram > 0.0f && (hi - lo) / rawPerGram <= stableGrams;
       if (!stable) return;
       stableRaw = int32_t(sum / WINDOW);
@@ -106,6 +159,14 @@ class BeerLevelUsermod : public Usermod {
 
       float now = max(0.0f, rawToMl(stableRaw));
       BeerLevel::ml = now;
+      uint8_t p = percent();
+      if (p < lowPercent && lowArmed) {          // just went low: flash and warn once
+        lowArmed = false;
+        lowFlashUntil = millis() + 4000;
+        sound(lowSound, 330, 700, false);
+      }
+      if (p >= lowPercent + 5) lowArmed = true;
+      if (p < fullPercent - 5) fullArmed = true;
       if (isnan(shownMl) || now > shownMl) shownMl = now;     // refilled: no gauge, just follow
       else if (shownMl - now >= gaugeMinMl) {                 // a pour has settled
         shownMl = now;
@@ -126,6 +187,8 @@ class BeerLevelUsermod : public Usermod {
         root["stable"] = stable;
         root["tared"] = calibrated();
         root["low"] = !isnan(BeerLevel::ml) && percent() < lowPercent;
+        root["refilling"] = refilling;
+        if (refilling) root["livePct"] = pctOf(liveMl);
         response->setLength();
         request->send(response);
       });
@@ -153,11 +216,30 @@ class BeerLevelUsermod : public Usermod {
     }
 
     void handleOverlayDraw() override {
-      if (!enabled || isnan(BeerLevel::ml) || !stable) return;
-      // The gauge goes round segment 0, the halo, so the cup LEDs keep their effect.
+      if (!enabled) return;
+      // Everything here goes round segment 0, the halo, so the cup LEDs keep their effect.
       Segment& seg = strip.getSegment(0);
       unsigned first = seg.start, n = seg.stop > seg.start ? seg.stop - seg.start : 0;
       if (!n) return;
+      unsigned long now = millis();
+      if (fullUntil && long(fullUntil - now) > 0) {             // full: all green
+        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, RGBW32(0, 255, 40, 0));
+        return;
+      }
+      fullUntil = 0;
+      if (refilling) {                                           // refilling: % full, gold on dim
+        uint8_t p = pctOf(liveMl);
+        unsigned lit = (p * n + 99) / 100;
+        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, i < lit ? RGBW32(255, 170, 20, 0) : RGBW32(12, 8, 2, 0));
+        return;
+      }
+      if (lowFlashUntil && long(lowFlashUntil - now) > 0) {     // just went low: fast red flashing
+        uint32_t c = (now / 200) % 2 ? RGBW32(255, 0, 0, 0) : 0;
+        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, c);
+        return;
+      }
+      lowFlashUntil = 0;
+      if (isnan(BeerLevel::ml) || !stable) return;
       uint8_t pct = percent();
       if (gaugeUntil && millis() < gaugeUntil) {
         unsigned lit = (pct * n + 99) / 100;
@@ -166,7 +248,8 @@ class BeerLevelUsermod : public Usermod {
         return;
       }
       gaugeUntil = 0;
-      if (lowBlink && pct < lowPercent && millis() % 3000 < 250) strip.setPixelColor(first, RGBW32(255, 0, 0, 0));
+      if (lowBlink && pct < lowPercent && now % 3000 < 250)
+        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, RGBW32(255, 0, 0, 0));
     }
 
     void addToJsonInfo(JsonObject& root) override {
@@ -202,6 +285,12 @@ class BeerLevelUsermod : public Usermod {
       top["gaugeMs"] = gaugeMs;
       top["gaugeMinMl"] = gaugeMinMl;
       top["lowBlink"] = lowBlink;
+      top["lowSound"] = lowSound;
+      top["refillShow"] = refillShow;
+      top["refillStartMl"] = refillStartMl;
+      top["fullPercent"] = fullPercent;
+      top["fullMs"] = fullMs;
+      top["fullSound"] = fullSound;
     }
 
     bool readFromConfig(JsonObject& root) override {
@@ -225,6 +314,12 @@ class BeerLevelUsermod : public Usermod {
       complete &= getJsonValue(top["gaugeMs"], gaugeMs, 4000);
       complete &= getJsonValue(top["gaugeMinMl"], gaugeMinMl, 30);
       complete &= getJsonValue(top["lowBlink"], lowBlink, true);
+      complete &= getJsonValue(top["lowSound"], lowSound, "/low.wav");
+      complete &= getJsonValue(top["refillShow"], refillShow, true);
+      complete &= getJsonValue(top["refillStartMl"], refillStartMl, 150);
+      complete &= getJsonValue(top["fullPercent"], fullPercent, 97);
+      complete &= getJsonValue(top["fullMs"], fullMs, 3000);
+      complete &= getJsonValue(top["fullSound"], fullSound, "/full.wav");
       if (density <= 0.0f) density = 1.01f;
 
       // One-shot actions from the settings page, done on the last settled reading
@@ -247,6 +342,10 @@ class BeerLevelUsermod : public Usermod {
       oappend(F("addInfo('BeerLevel:lowPercent',1,'% left that blinks the low warning');"));
       oappend(F("addInfo('BeerLevel:stableGrams',1,'g of wobble that still counts as settled');"));
       oappend(F("addInfo('BeerLevel:gaugeMs',1,'ms the level shows on the ring after a pour');"));
+      oappend(F("addInfo('BeerLevel:lowSound',1,'WAV when it goes low (beeps without it)');"));
+      oappend(F("addInfo('BeerLevel:refillStartMl',1,'ml rise that starts the refill display');"));
+      oappend(F("addInfo('BeerLevel:fullPercent',1,'% that counts as full: green + fullSound');"));
+      oappend(F("addInfo('BeerLevel:fullSound',1,'WAV when full (a ding without it)');"));
     }
 };
 

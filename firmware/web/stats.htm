@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beer tower stats</title>
-<meta name="claude:search" content="Live view and pour stats for a home beer tower: the tower drawn from above with its LEDs glowing as they do now and the tap turning to the glass it pours into, beer left in the keg drawn as a filling glass, tonight's pours per glass position, a leaderboard of who drank what, a bar chart of past nights and the latest pours. Dark green and gold scoreboard look, like a pub league table.">
+<meta name="claude:search" content="Live view and pour stats for a home beer tower: the tower drawn from above at an angle with its LEDs glowing as they do now and the tap turning to the glass it pours into, beer left in the keg drawn as a filling glass, tonight's pours per glass position, a leaderboard of who drank what, a bar chart of past nights and the latest pours. Pick or build drinking games with timed sips, random chances and exact-pour targets. Dark green and gold scoreboard look, like a pub league table.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -25,7 +25,6 @@ section{padding:26px 0}
 .hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:28px;align-items:center}
 .tower svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .tower .cap{text-align:center;font-size:14px}
-#cup{transition:transform .8s ease}
 .newpad{background:var(--foam);color:#1a1200;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
 .newpad button{margin-left:8px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -60,6 +59,21 @@ section{padding:26px 0}
 .chart .col:hover div,.chart .col:focus div{background:var(--foam)}
 .axis{display:flex;justify-content:space-between;color:var(--dim);font-size:13px;margin-top:6px}
 #tip{min-height:1.5em;color:var(--dim);font-size:14px;margin-top:4px}
+.games{display:flex;flex-wrap:wrap;gap:10px}
+.games button{background:var(--card);color:var(--ink);border:2px solid transparent;min-height:48px;padding:8px 16px}
+.games button.on{border-color:var(--gold);background:var(--gold);color:#1a1200}
+.gamenow{margin:16px 0;font-size:20px;font-weight:700}
+.gamenow .big{font-size:56px;color:var(--gold);display:block}
+h3{font-size:16px;color:var(--dim);margin:18px 0 8px}
+.events{list-style:none;margin:0;padding:0}
+.events li{padding:8px 0;border-bottom:1px solid var(--line)}
+.events li:first-child{font-weight:700;color:var(--gold)}
+.events time{color:var(--dim);font-weight:400;margin-right:8px}
+.editor label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rule{background:var(--bg);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.rule b{width:100%}
+.rule input{width:7em}.rule input[list]{width:10em}.rule input.wide{width:14em}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;width:100%}
 table{width:100%;border-collapse:collapse}
 th,td{text-align:right;padding:8px 4px;border-bottom:1px solid var(--line)}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:left}
@@ -86,8 +100,8 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 
 <section class="band"><div class="wrap hero">
   <div class="tower">
-    <svg id="tower" viewBox="-172 -178 344 344" role="img" aria-label="The tower seen from above, with its lights as they are now"></svg>
-    <div class="dim cap" id="towerCap">Live from above: halo, uplight and logos as they glow now.</div>
+    <svg id="tower" viewBox="-178 -205 356 330" role="img" aria-label="The tower seen from above at an angle, with its lights as they are now"></svg>
+    <div class="dim cap" id="towerCap">Live: halo, uplight and logos as they glow now. The tap turns to the glass it is at.</div>
   </div>
   <div>
     <div id="newPad" class="newpad hidden"></div>
@@ -107,6 +121,33 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
       <div><div class="dim">Beer left in the keg</div><div class="big" id="levelMl">–</div><div class="dim" id="levelPct"></div></div>
     </div>
   </div>
+</div></section>
+
+<section id="gamesSection" class="hidden"><div class="wrap">
+  <h2>Drinking games</h2>
+  <div class="games" id="gameList"></div>
+  <div class="gamenow" id="gameNow"></div>
+  <div class="two">
+    <div><h3>What happened</h3><ul class="events" id="events"></ul></div>
+    <div id="scoreBox" class="hidden"><h3>Pour scores</h3>
+      <div class="scroll"><table><thead><tr><th>Who</th><th>Hits</th><th>Tries</th><th>Closest</th></tr></thead><tbody id="scores"></tbody></table></div>
+      <form id="clearScores"><button class="ghost">Clear scores</button></form>
+    </div>
+  </div>
+  <details id="gameEdit"><summary id="gameEditTitle">Make a new game</summary>
+    <form id="gameForm" class="editor">
+      <label>Name <input id="gName" maxlength="32" required placeholder="Game name"></label>
+      <div id="rules"></div>
+      <div class="addrow">
+        <button type="button" class="ghost" data-add="chance">+ Random chance on a pour</button>
+        <button type="button" class="ghost" data-add="timer">+ Sound every so often</button>
+        <button type="button" class="ghost" data-add="target">+ Pour exactly x ml</button>
+      </div>
+      <div class="addrow"><button>Save game</button><button type="button" class="ghost" id="gDelete">Delete game</button><button type="button" class="ghost" id="gNew">Start a new one</button></div>
+    </form>
+    <form id="soundForm"><span>Add a sound (WAV, 8 or 16 bit)</span><input type="file" id="soundFile" accept=".wav,audio/wav"><button>Upload</button></form>
+    <datalist id="soundNames"></datalist>
+  </details>
 </div></section>
 
 <section id="peopleSection" class="hidden"><div class="wrap">
@@ -250,70 +291,110 @@ function showPads(d) {
 function showLevel(d) {
   $('level').classList.remove('hidden');
   $('levelMl').textContent = d.ml == null ? 'settling…' : litres(d.ml);
-  $('levelPct').textContent = d.pct == null ? '' : d.pct + ' %' + (d.low ? ' · running low!' : '');
-  const h = d.pct == null ? 0 : 144 * d.pct / 100;
+  const pct = d.refilling && d.livePct != null ? d.livePct : d.pct;
+  $('levelPct').textContent = pct == null ? '' : d.refilling ? 'Refilling… ' + pct + ' %' : pct + ' %' + (d.low ? ' · running low!' : '');
+  const h = pct == null ? 0 : 144 * pct / 100;
   $('beer').setAttribute('y', 152 - h); $('beer').setAttribute('height', h);
   $('foam').setAttribute('y', 152 - h - 10); $('foam').setAttribute('height', h ? 10 : 0);
 }
 
 
-// ---- Live tower view, seen from above ----
+// ---- Live tower view, from above at an angle ----
 // Plates (glass positions 1-3) are fixed on the foot; the cup turns, so the tap points at the glass it pours into.
 // LED colours come from WLED's /json/live, split by the segments named Halo, Uplight and Logos.
 const NS = 'http://www.w3.org/2000/svg';
-const PLATE_DEG = [0, -90, 30, 150];        // screen angle of each position, 0 unused
-const HALO_START_DEG = -90;                 // where halo LED 0 sits (clockwise from there)
+const PLATE_DEG = [0, 90, 210, 330];        // angle of each position (90 = front, towards you)
+const HALO_START_DEG = 90;                  // where halo LED 0 sits (clockwise seen from above)
 const LOGO_FROM_TAP = [60, 180, 300];       // the three logo light boxes, 5 LEDs each
-const xy = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+const TILT = 0.5;                           // 1 = straight down, smaller = flatter view
+const Z_HALO = 46, Z_CUP = 140, Z_TAP = 118, Z_GLASS = 62;
+const P = (r, deg, z = 0) => { const a = deg * Math.PI / 180; return [r * Math.cos(a), r * Math.sin(a) * TILT - z * 0.92]; };
+const front = deg => Math.sin(deg * Math.PI / 180) > 0;
 const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
-let seg = { halo: [0, 88], up: [88, 112], logo: [112, 127] }, dots = { halo: [], up: [], logo: [] }, cupDeg = PLATE_DEG[1], plates = [];
-function buildTower() {
-  const svg = $('tower');
-  el('circle', { r: 128, fill: '#0a1d13' }, svg);
-  for (const a of [-30, 90, 210]) { const [x, y] = xy(112, a); el('circle', { cx: x, cy: y, r: 40, fill: '#0a1d13' }, svg); }
-  for (let p = 1; p <= 3; p++) {
-    const [x, y] = xy(112, PLATE_DEG[p]), g = el('g', { transform: `translate(${x} ${y})` }, svg);
-    el('circle', { r: 36, fill: '#1f4a33', stroke: '#2f6047', 'stroke-width': 2 }, g);
-    const pad = el('circle', { r: 27, fill: 'none', stroke: 'none', 'stroke-width': 5 }, g);
-    const glass = el('circle', { r: 21, fill: '#f2b13455', stroke: '#fff8e6aa', 'stroke-width': 2, visibility: 'hidden' }, g);
-    const who = el('text', { y: 5, 'text-anchor': 'middle', fill: '#f6f1e3', 'font-size': 12, 'font-weight': 700 }, g);
-    const [lx, ly] = xy(34, PLATE_DEG[p]);
-    const lab = el('text', { x: lx * 1.45, y: ly * 1.45 + 4, 'text-anchor': 'middle', fill: '#a9c2b3', 'font-size': 11 }, g);
-    plates[p] = { pad, glass, who, lab };
+const ell = (g, r, z, at) => el('ellipse', { cx: 0, cy: -z * 0.92, rx: r, ry: r * TILT, ...at }, g);
+const cyl = (g, r, z0, z1, fill, top) => {            // a standing cylinder: side, then top
+  const y0 = -z0 * 0.92, y1 = -z1 * 0.92, ry = r * TILT;
+  el('path', { d: `M${-r} ${y1}V${y0}A${r} ${ry} 0 0 0 ${r} ${y0}V${y1}Z`, fill }, g);
+  return ell(g, r, z1, { fill: top });
+};
+let seg = { halo: [0, 88], up: [88, 112], logo: [112, 127] }, dots = { halo: [], up: [], logo: [] };
+let cupDeg = PLATE_DEG[1], shownDeg = cupDeg, view = { pouring: false, open: 0, plates: [], people: [] }, lastLeds = null, anim = 0;
+const n = k => Math.max(0, seg[k][1] - seg[k][0]);
+function glassAt(g, p) {
+  const deg = PLATE_DEG[p], [x, y] = P(112, deg), on = view.plates[p], person = on && view.people.find(q => q.uid === on.uid);
+  const pg = el('g', { transform: `translate(${x} ${y})` }, g);
+  ell(pg, 36, 0, { fill: '#1f4a33', stroke: '#2f6047', 'stroke-width': 2 });
+  if (on) ell(pg, 30, 0, { fill: 'none', stroke: colour(person ? person.color : '#ffffff'), 'stroke-width': 5 });
+  if (on || (view.pouring && view.pos === p)) {               // a glass on the plate
+    const fill = view.pouring && view.pos === p ? '#f2b134cc' : '#f2b13466';
+    el('path', { d: `M-20 0L-24 ${-Z_GLASS}A24 ${24 * TILT} 0 0 0 24 ${-Z_GLASS}L20 0A20 ${20 * TILT} 0 0 1 -20 0Z`, fill, stroke: '#fff8e6aa', 'stroke-width': 1.5 }, pg);
+    ell(pg, 24, Z_GLASS / .92, { fill: '#fff8e655', stroke: '#fff8e6aa', 'stroke-width': 1.5 });
   }
-  el('circle', { r: 80, fill: 'none', stroke: '#1f4a33', 'stroke-width': 10 }, svg);
-  const halo = el('g', {}, svg); halo.id = 'haloG';
-  const cup = el('g', { id: 'cup' }, svg);
-  el('circle', { r: 70, fill: '#173c29', stroke: '#2a5540', 'stroke-width': 2 }, cup);
-  el('circle', { r: 34, fill: '#0d2418' }, cup);
-  const up = el('g', {}, cup); up.id = 'upG';
-  const logo = el('g', {}, cup); logo.id = 'logoG';
-  el('rect', { x: 58, y: -7, width: 54, height: 14, rx: 6, fill: '#c9ccd1' }, cup);           // tap shank
-  el('circle', { cx: 112, cy: 0, r: 9, fill: '#e4e6ea' }, cup);                                // spout
-  el('circle', { id: 'stream', cx: 112, cy: 0, r: 6, fill: '#f2b134', visibility: 'hidden' }, cup);
-  layoutDots();
 }
-function ring(g, n, r, from, span, size) {
-  g.innerHTML = '';
-  return [...Array(n)].map((_, i) => { const [x, y] = xy(r, from + span * (n > 1 ? i / (span >= 360 ? n : n - 1) : 0)); return el('circle', { cx: x, cy: y, r: size, fill: '#ffffff14' }, g); });
+function labelAt(g, p) {
+  const [x, y] = P(112, PLATE_DEG[p]), on = view.plates[p];
+  const t = el('text', { x, y: y + 36 * TILT + 16, 'text-anchor': 'middle', fill: on ? '#f6f1e3' : '#a9c2b3', 'font-size': 12, 'font-weight': on ? 700 : 400, stroke: '#123222', 'stroke-width': 3, 'paint-order': 'stroke' }, g);
+  t.textContent = (on ? (on.name || 'new pad') + ' · ' : '') + names[p];
 }
-function layoutDots() {
-  const n = k => Math.max(0, seg[k][1] - seg[k][0]);
-  dots.halo = ring($('haloG'), n('halo'), 80, HALO_START_DEG, 360, n('halo') > 40 ? 2.6 : 4);
-  dots.up = ring($('upG'), n('up'), 26, 0, 360, 3);
-  const g = $('logoG'); g.innerHTML = ''; dots.logo = [];
+function drawTap(g) {
+  const deg = shownDeg, [x0, y0] = P(66, deg, Z_TAP), [x1, y1] = P(112, deg, Z_TAP), [x2, y2] = P(112, deg, Z_TAP - 26);
+  el('path', { d: `M${x0} ${y0}L${x1} ${y1}L${x2} ${y2}`, fill: 'none', stroke: '#c9ccd1', 'stroke-width': 11, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+  const [lx, ly] = P(92, deg, Z_TAP + 4);
+  el('line', { x1: lx, y1: ly, x2: lx, y2: ly - 34 + (view.pouring ? 14 * view.open / 100 : 0), stroke: '#1a1a1a', 'stroke-width': 8, 'stroke-linecap': 'round' }, g);   // lever
+  if (view.pouring) {
+    const [sx, sy] = P(112, deg, Z_GLASS / .92 + 4);
+    el('line', { x1: x2, y1: y2 + 4, x2: sx, y2: sy, stroke: '#f2b134', 'stroke-width': 3 + view.open / 25, 'stroke-linecap': 'round' }, g);
+  }
+}
+function render() {
+  const svg = $('tower'); svg.innerHTML = '';
+  dots = { halo: [], up: [], logo: [] };
+  // foot: a trefoil with lobes between the plates, then plates and glasses at the back
+  const foot = (z, fill) => { ell(svg, 128, z, { fill }); for (const a of [30, 150, 270]) { const [x, y] = P(108, a, z); el('ellipse', { cx: x, cy: y, rx: 44, ry: 44 * TILT, fill }, svg); } };
+  foot(-14, '#06140d'); foot(0, '#0a1d13');
+  for (let p = 1; p <= 3; p++) if (!front(PLATE_DEG[p])) glassAt(svg, p);
+  // column with the halo LEDs round its top edge
+  cyl(svg, 80, 0, Z_HALO, '#143423', '#1f4a33');
+  for (let i = 0; i < n('halo'); i++) {
+    const [x, y] = P(80, HALO_START_DEG + 360 * i / n('halo'), Z_HALO);
+    dots.halo.push(el('circle', { cx: x, cy: y, r: n('halo') > 40 ? 2.4 : 3.6, fill: '#ffffff14' }, svg));
+  }
+  if (!front(shownDeg)) drawTap(svg);
+  // cup: side with the logo light boxes facing you, top with the uplight ring under its window
+  cyl(svg, 70, Z_HALO, Z_CUP, '#173c29', '#1f4a33');
   const per = Math.max(1, Math.round(n('logo') / 3));
   for (let i = 0; i < n('logo'); i++) {
     const box = Math.min(2, Math.floor(i / per)), k = i - box * per;
-    const [x, y] = xy(58, LOGO_FROM_TAP[box] - 14 + 28 * (per > 1 ? k / (per - 1) : .5));
-    dots.logo.push(el('circle', { cx: x, cy: y, r: 3.5, fill: '#ffffff14' }, g));
+    const deg = shownDeg + LOGO_FROM_TAP[box] - 14 + 28 * (per > 1 ? k / (per - 1) : .5);
+    const [x, y] = P(70, deg, 96);
+    const c = el('circle', { cx: x, cy: y, r: 3.6, fill: '#ffffff14' }, svg);
+    if (!front(deg)) c.setAttribute('visibility', 'hidden');
+    dots.logo.push(c);
   }
+  ell(svg, 34, Z_CUP / .92 * .92, { fill: '#0d2418' });
+  for (let i = 0; i < n('up'); i++) {
+    const [x, y] = P(26, shownDeg + 360 * i / n('up'), Z_CUP);
+    dots.up.push(el('circle', { cx: x, cy: y, r: 2.6, fill: '#ffffff14' }, svg));
+  }
+  if (front(shownDeg)) drawTap(svg);
+  for (let p = 1; p <= 3; p++) if (front(PLATE_DEG[p])) glassAt(svg, p);
+  for (let p = 1; p <= 3; p++) labelAt(svg, p);
+  if (lastLeds) showLeds(lastLeds);
 }
+function turnTo(deg) {                       // turns the cup the short way round
+  let d = ((deg - shownDeg) % 360 + 540) % 360 - 180;
+  if (!d) return render();
+  cancelAnimationFrame(anim);
+  const from = shownDeg, t0 = performance.now(), ms = matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 800;
+  const step = now => { const k = Math.min(1, (now - t0) / ms); shownDeg = from + d * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); render(); if (k < 1) anim = requestAnimationFrame(step); };
+  anim = requestAnimationFrame(step);
+}
+function buildTower() { render(); }
 function showLeds(d) {
-  const leds = d.leds || [], step = d.n || 1;
-  const at = i => leds[Math.floor(i / step)];
+  lastLeds = d;
+  const leds = d.leds || [], stepN = d.n || 1;
   for (const k of ['halo', 'up', 'logo']) dots[k].forEach((c, i) => {
-    const h = at(seg[k][0] + i);
+    const h = leds[Math.floor((seg[k][0] + i) / stepN)];
     c.setAttribute('fill', h && h !== '000000' ? '#' + h : '#ffffff14');
   });
 }
@@ -322,22 +403,135 @@ function showSegments(d) {
   const h = find(/halo/i), u = find(/up/i), l = find(/logo/i);
   if (!h && !u && !l) return;
   const next = { halo: h ? [h.start, h.stop] : [0, 0], up: u ? [u.start, u.stop] : [0, 0], logo: l ? [l.start, l.stop] : [0, 0] };
-  if (JSON.stringify(next) !== JSON.stringify(seg)) { seg = next; layoutDots(); }
+  if (JSON.stringify(next) !== JSON.stringify(seg)) { seg = next; render(); }
 }
 function showTower(d) {
-  if (d.pos) cupDeg = PLATE_DEG[d.pos];
-  $('cup').style.transform = `rotate(${cupDeg}deg)`;
-  $('stream').setAttribute('visibility', d.pouring ? 'visible' : 'hidden');
-  $('stream').setAttribute('r', d.pouring ? 4 + (+d.open || 0) / 14 : 6);
-  for (let p = 1; p <= 3; p++) plates[p].lab.textContent = names[p];
+  const before = JSON.stringify([view.pouring, view.open, view.pos]);
+  Object.assign(view, { pouring: !!d.pouring, open: +d.open || 0, pos: d.pos });
+  if (d.pos && PLATE_DEG[d.pos] !== cupDeg) { cupDeg = PLATE_DEG[d.pos]; turnTo(cupDeg); }
+  else if (before !== JSON.stringify([view.pouring, view.open, view.pos])) render();
 }
 function showPlates(d, people) {
-  for (let p = 1; p <= 3; p++) {
-    const on = d.plates[p], person = on && people.find(x => x.uid === on.uid);
-    plates[p].pad.setAttribute('stroke', on ? colour(person ? person.color : '#ffffff') : 'none');
-    plates[p].glass.setAttribute('visibility', on ? 'visible' : 'hidden');
-    plates[p].who.textContent = on ? (on.name || 'new') : '';
+  const before = JSON.stringify([view.plates, view.people]);
+  view.plates = d.plates; view.people = people;
+  if (before !== JSON.stringify([view.plates, view.people])) render();
+}
+
+
+// ---- Drinking games (drink_games usermod, /api/games) ----
+const RULES = {
+  chance: { title: 'Random chance on a pour', fields: [['pct', '% chance', 'number', 17], ['who', 'Only for (name, empty = anyone)', 'text', ''],
+    ['sound', 'Sound', 'sound', '/boom.wav'], ['msg', 'Message', 'wide', 'Bang! Down your glass.'], ['color', 'Halo colour', 'color', '#ff3b30']] },
+  timer: { title: 'Sound every so often', fields: [['minS', 'Every (s) from', 'number', 60], ['maxS', 'to (s, same = fixed)', 'number', 60],
+    ['sound', 'Sound', 'sound', '/sip.wav'], ['msg', 'Message', 'wide', 'Everyone takes a sip!'], ['color', 'Halo colour', 'color', '#f2b134']] },
+  target: { title: 'Pour exactly x ml', fields: [['ml', 'Every pour (ml)', 'number', 200], ['tol', '± ml', 'number', 15],
+    ['sound', 'Hit sound', 'sound', '/win.wav'], ['sound2', 'Miss sound', 'sound', '/fail.wav'], ['msg', 'On a miss', 'wide', 'Miss: drink a penalty sip'], ['color', 'Halo colour', 'color', '#7be08a']] },
+};
+let games = { games: [], active: '' }, editId = '', nextAt = 0, gameEditing = false;
+function ruleForm(r) {
+  const def = RULES[r.type];
+  return `<div class="rule" data-type="${r.type}"><b>${def.title}</b>` + def.fields.map(([k, label, kind, d]) => {
+    const v = esc(r[k] ?? d);
+    const input = kind === 'color' ? `<input type="color" name="${k}" value="${colour(String(r[k] ?? d)).toLowerCase()}">`
+      : kind === 'number' ? `<input type="number" name="${k}" value="${v}" min="0">`
+      : `<input name="${k}" value="${v}"${kind === 'sound' ? ' list="soundNames"' : ''}${kind === 'wide' ? ' class="wide" maxlength="47"' : ''}>`;
+    return `<label>${label} ${input}</label>`;
+  }).join('') + `<button type="button" class="ghost" data-del>Remove</button></div>`;
+}
+function editGame(g) {
+  editId = g ? g.id : '';
+  $('gName').value = g ? g.name : '';
+  $('rules').innerHTML = (g ? g.rules : []).filter(r => RULES[r.type]).map(ruleForm).join('');
+  $('gameEditTitle').textContent = g ? 'Edit "' + g.name + '"' : 'Make a new game';
+  $('gDelete').classList.toggle('hidden', !g);
+}
+function readGame() {
+  return { id: editId, name: $('gName').value.trim(), rules: [...$('rules').children].map(div => {
+    const r = { type: div.dataset.type };
+    for (const i of div.querySelectorAll('input')) r[i.name] = i.type === 'number' ? +i.value : i.value;
+    return r;
+  }) };
+}
+function showGames(d) {
+  $('gamesSection').classList.remove('hidden');
+  games = d;
+  const active = d.games.find(g => g.id === d.active);
+  $('gameList').innerHTML = `<button type="button" data-id=""${active ? '' : ' class="on"'}>No game</button>` +
+    d.games.map(g => `<button type="button" data-id="${esc(g.id)}"${g.id === d.active ? ' class="on"' : ''}>${esc(g.name)}</button>`).join('');
+  for (const b of $('gameList').children) b.onclick = () => {
+    post({ action: 'select', id: b.dataset.id }, '/api/games');
+    const g = games.games.find(x => x.id === b.dataset.id);
+    if (g && !gameEditing) editGame(g);
+  };
+  nextAt = d.nextS != null ? Date.now() + d.nextS * 1000 : 0;
+  tickGame();
+  $('events').innerHTML = d.events.map(e => `<li>${e.t ? `<time>${new Date(e.t * 1000).toISOString().slice(11, 16)}</time>` : ''}${esc(e.text)}</li>`).join('') ||
+    '<li class="dim">Nothing yet. Pick a game and pour.</li>';
+  const target = active && active.rules.some(r => r.type === 'target');
+  $('scoreBox').classList.toggle('hidden', !target && !d.scores.length);
+  $('scores').innerHTML = d.scores.slice().sort((a, b) => b.hits - a.hits || a.best - b.best).map(x =>
+    `<tr><td>${esc(x.who)}</td><td>${x.hits}</td><td>${x.tries}</td><td>${x.best < 0 ? '–' : '±' + x.best + ' ml'}</td></tr>`).join('') ||
+    '<tr><td colspan="4">No pours in this game yet</td></tr>';
+  $('soundNames').innerHTML = d.sounds.map(n => `<option value="${esc(n)}">`).join('');
+  if (!gameEditing && !$('gameEdit').open) editGame(active);
+}
+function tickGame() {
+  const active = games.games.find(g => g.id === games.active);
+  if (!active) { $('gameNow').textContent = 'No game running. Pick one above.'; return; }
+  const left = nextAt ? Math.max(0, Math.round((nextAt - Date.now()) / 1000)) : null;
+  $('gameNow').innerHTML = esc(active.name) + ' is on.' +
+    (left != null ? `<span class="big">${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}</span>until the next one` : '');
+}
+setInterval(tickGame, 1000);
+$('gameForm').onfocusin = () => { gameEditing = true; };
+$('gameForm').onclick = e => {
+  const add = e.target.dataset.add;
+  if (add) { gameEditing = true; $('rules').insertAdjacentHTML('beforeend', ruleForm({ type: add })); }
+  if (e.target.hasAttribute('data-del')) e.target.closest('.rule').remove();
+};
+$('gameForm').onsubmit = e => {
+  e.preventDefault();
+  const g = readGame();
+  if (!g.rules.length) { $('err').textContent = 'Add at least one rule.'; return; }
+  gameEditing = false;
+  post({ action: 'save', game: JSON.stringify(g) }, '/api/games');
+};
+$('gDelete').onclick = () => { if (editId && confirm('Delete this game?')) { gameEditing = false; post({ action: 'delete', id: editId }, '/api/games'); editGame(null); } };
+$('gNew').onclick = () => { gameEditing = true; editGame(null); $('gName').focus(); };
+$('clearScores').onsubmit = e => { e.preventDefault(); post({ action: 'scores' }, '/api/games'); };
+$('soundForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = $('soundFile').files[0];
+  if (!f) return;
+  if (DEMO) { $('err').textContent = 'Sample data: nothing is uploaded.'; return; }
+  const name = '/' + f.name.toLowerCase().replace(/[^a-z0-9._-]/g, '').slice(-19);
+  if (!name.endsWith('.wav')) { $('err').textContent = 'Pick a .wav file.'; return; }
+  const fd = new FormData();
+  fd.append('data', f, name);
+  const r = await fetch('/upload', { method: 'POST', body: fd });
+  $('err').textContent = r.ok ? '' : r.status === 401 ? 'Unlock the settings PIN in WLED first' : 'Upload failed';
+  if (r.ok) { $('soundFile').value = ''; refresh(); }
+};
+
+// Games in demo mode are kept in the page, so the editor can be tried without the tower.
+const demoGames = { active: 'sip-minute', nextS: 42, sounds: ['/pull1.wav', '/pull2.wav', '/close1.wav', '/sip.wav', '/boom.wav', '/win.wav', '/fail.wav'],
+  games: [
+    { id: 'sip-minute', name: 'Sip every minute', rules: [{ type: 'timer', minS: 60, maxS: 60, sound: '/sip.wav', msg: 'Everyone takes a sip!', color: '#F2B134' }] },
+    { id: 'surprise-sips', name: 'Surprise sips', rules: [{ type: 'timer', minS: 120, maxS: 600, sound: '/sip.wav', msg: 'Surprise! Everyone drinks.', color: '#5CC8FF' }] },
+    { id: 'roulette', name: 'Tap roulette', rules: [{ type: 'chance', pct: 17, who: '', sound: '/boom.wav', msg: 'Bang! Down your glass.', color: '#FF3B30' }] },
+    { id: 'perfect-pour', name: 'Perfect 200 ml', rules: [{ type: 'target', ml: 200, tol: 15, sound: '/win.wav', sound2: '/fail.wav', msg: 'Miss: drink a penalty sip', color: '#7BE08A' }] }],
+  events: [{ t: 22 * 3600 + 120, text: 'Everyone takes a sip!' }, { t: 22 * 3600 + 60, text: 'Kari: Bang! Down your glass.' }, { t: 22 * 3600, text: 'Game on: Sip every minute' }],
+  scores: [{ who: 'Ola', hits: 3, tries: 5, best: 4 }, { who: 'Kari', hits: 2, tries: 6, best: 7 }] };
+function demoPost(b) {
+  const g = demoGames;
+  if (b.action === 'select') { g.active = b.id; g.events.unshift({ t: 0, text: b.id ? 'Game on: ' + g.games.find(x => x.id === b.id).name : 'Game stopped' });
   }
+  if (b.action === 'save') { const n = JSON.parse(b.game); if (!n.id) n.id = 'g' + Date.now().toString(36); editId = n.id;
+    const i = g.games.findIndex(x => x.id === n.id); i < 0 ? g.games.push(n) : (g.games[i] = n); }
+  if (b.action === 'delete') { g.games = g.games.filter(x => x.id !== b.id); if (g.active === b.id) g.active = ''; }
+  if (b.action === 'scores') g.scores = [];
+  g.events = g.events.slice(0, 12);
+  showGames(demo('/api/games'));
 }
 
 // Sample data for ?demo (and the preview), so the page can be seen without the tower.
@@ -348,11 +542,16 @@ function demo(url) {
     const ml = i ? [0, 900 + (i * 377) % 1500, 600 + (i * 211) % 1300, 300 + (i * 157) % 1100] : [120, 1860, 1240, 980];
     return { night, ml, pours: ml.map(m => Math.round(m / 330)) };
   });
-  if (url === '/api/pours') return { names: ['?', 'Left', 'Front', 'Right'], tonight: days[0], pos: 2, pouring, open: pouring ? 40 + now * 9 : 0,
+  if (url === '/api/pours') return { names: ['?', 'Front', 'Left', 'Right'], tonight: days[0], pos: 1, pouring, open: pouring ? 40 + now * 9 : 0,
     pourMl: pouring ? now * 55 : 0, flowRate: 30, nights,
     total: { pours: [3, 61, 44, 38], ml: [400, 20450, 14800, 12300] },
     recent: [['Ola', 2, 330], ['Kari', 1, 410], ['', 3, 280], ['Ola', 2, 350], ['Mats', 3, 300], ['Kari', 1, 330]].map(([who, pos, ml], i) =>
       ({ t: 22 * 3600 - i * 900, pos, ml, s: (ml / 30).toFixed(1) * 1, w: i % 2 === 0, who })) };
+  if (url === '/api/games') {
+    const g = JSON.parse(JSON.stringify(demoGames)), a = g.games.find(x => x.id === g.active), r = a && a.rules.find(x => x.type === 'timer');
+    if (r) g.nextS = r.minS - Math.floor(Date.now() / 1000) % r.minS; else delete g.nextS;
+    return g;
+  }
   if (url === '/json/state') return { seg: [{ n: 'Halo', start: 0, stop: 88 }, { n: 'Uplight', start: 88, stop: 112 }, { n: 'Logos', start: 112, stop: 127 }] };
   if (url === '/json/live') {
     const ms = Date.now() / 1000, hex = (r, g, b) => [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -375,6 +574,7 @@ const SECTIONS = [
   { url: '/api/pours', show: showPours },
   { url: '/api/level', show: showLevel, optional: true, hide: 'level' },
   { url: '/api/pads', show: showPads, optional: true },
+  { url: '/api/games', show: showGames, optional: true },
   { url: '/json/state', show: showSegments, optional: true, every: 5 },
 ];
 let tick = 0;
@@ -401,6 +601,7 @@ async function refresh() {
 }
 
 async function post(body, url = '/api/pours') {
+  if (DEMO && url === '/api/games') { if (body.action === 'save' || body.action === 'delete') $('err').textContent = 'Sample data: kept in this page only.'; demoPost(body); return; }
   if (DEMO) { $('err').textContent = 'Sample data: nothing is saved.'; return; }
   const r = await fetch(url, { method: 'POST', body: new URLSearchParams(body) });
   const d = await r.json();

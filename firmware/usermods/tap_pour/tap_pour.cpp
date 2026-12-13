@@ -38,6 +38,8 @@
  * to the same hour next day (needs WLED's time, NTP). Saved to /pours.json after each pour.
  * GET /api/pours returns it all as JSON; POST /api/pours with action=reset or
  * action=calibrate&ml=<measured> changes it. The page /stats.htm (firmware/web) shows it.
+ * startSound (default /startup.wav) plays once when the tower is switched on (a ding without the
+ * file, nothing if left empty). tapPlaySound() and tapPlayTone() let other usermods use the speaker.
  * With the glass_pads usermod built in, each pour is also booked to the person whose RFID pad
  * is on that glass plate, and the recent pours carry their name ("who").
  */
@@ -50,6 +52,8 @@ extern "C" void padPourStarted(uint8_t pos) __attribute__((weak));
 extern "C" const char* padPourCounted(float ml, uint32_t t, uint32_t night) __attribute__((weak));
 extern "C" void padPourAdjust(float deltaMl) __attribute__((weak));
 extern "C" void padStatsReset() __attribute__((weak));
+// Defined by the drink_games usermod, if it is built in: told about each counted pour.
+extern "C" void gamePourCounted(uint8_t pos, float ml, const char* who) __attribute__((weak));
 
 namespace TapSound {
 
@@ -190,10 +194,41 @@ namespace TapSound {
     playing = false;
   }
 
+  // A generated tone, for sounds that need no file: "#t880,150" plain beep, "#d1320,700" bell (dies away).
+  void tone(const char* spec) {
+    char kind = spec[1];
+    int hz = 0, ms = 0;
+    if (sscanf(spec + 2, "%d,%d", &hz, &ms) != 2 || hz < 50 || hz > 8000 || ms < 10 || ms > 3000) return;
+    const uint32_t rate = 22050;
+    static int16_t out[256 * 2];
+    setRate(rate);
+    playing = true;
+    uint32_t total = rate * ms / 1000, fade = rate / 200;      // 5 ms fades, so it doesn't click
+    float phase = 0.0f, step = 2.0f * PI * hz / rate;
+    for (uint32_t done = 0; done < total && !uxQueueMessagesWaiting(queue);) {
+      int32_t v = volume * scale;
+      float gain = float(v / 100 * (v / 100)) / 10000.0f * 0.5f;
+      unsigned n = min<uint32_t>(256, total - done);
+      for (unsigned i = 0; i < n; i++, done++) {
+        float env = kind == 'd' ? expf(-5.0f * done / total) : 1.0f;
+        if (done < fade) env *= float(done) / fade;
+        if (total - done < fade) env *= float(total - done) / fade;
+        float s = sinf(phase) + (kind == 'd' ? 0.3f * sinf(2.76f * phase) : 0.0f);   // bell overtone
+        phase += step;
+        if (phase > 2.0f * PI) phase -= 2.0f * PI;
+        out[2 * i] = out[2 * i + 1] = int16_t(s * env * gain * 32000.0f);
+      }
+      write(out, n * 4);
+    }
+    playing = false;
+  }
+
   void task(void*) {
     char path[24];
     for (;;) {
-      if (xQueueReceive(queue, path, portMAX_DELAY) == pdTRUE) play(path);
+      if (xQueueReceive(queue, path, portMAX_DELAY) != pdTRUE) continue;
+      if (path[0] == '#') tone(path);
+      else play(path);
     }
   }
 
@@ -221,6 +256,24 @@ namespace TapSound {
     snprintf(path, sizeof(path), "/%s%u.wav", base, pick);
     xQueueOverwrite(queue, path);
   }
+}
+
+// Lets other usermods (drink_games) play a WAV file on the speaker. Interrupts a sound that is playing.
+extern "C" bool tapPlaySound(const char* path) {
+  if (!TapSound::queue || !path || strlen(path) > 23 || !WLED_FS.exists(path)) return false;
+  char p[24];
+  strlcpy(p, path, sizeof(p));
+  xQueueOverwrite(TapSound::queue, p);
+  return true;
+}
+
+// A generated tone (no file needed): bell = dies away like a ding, else a plain beep.
+extern "C" bool tapPlayTone(uint16_t hz, uint16_t ms, bool bell) {
+  if (!TapSound::queue) return false;
+  char p[24];
+  snprintf(p, sizeof(p), "#%c%u,%u", bell ? 'd' : 't', hz, ms);
+  xQueueOverwrite(TapSound::queue, p);
+  return true;
 }
 
 namespace PourStats {
@@ -373,6 +426,7 @@ class TapPourUsermod : public Usermod {
     bool volFollow = true;            // pull sound gets louder the further the tap is open
     uint8_t volMin = 30;              // percent of volume with the tap barely open
     bool closeSound = true;
+    String startSound = "/startup.wav"; // played once when the tower is switched on; empty = none
     bool soundReady = false;
     uint8_t lastPull = 0, lastClose = 0;
     unsigned long lastSound = 0;
@@ -453,6 +507,7 @@ class TapPourUsermod : public Usermod {
       if (who) strlcpy(p.who, who, sizeof(p.who));
       PourStats::add(p, nightStart);
       PourStats::save();
+      if (gamePourCounted) gamePourCounted(pourPos, ml, who);
     }
 
     void setupStats() {
@@ -589,7 +644,12 @@ class TapPourUsermod : public Usermod {
     void setup() override {
       if (pin >= 0 && !PinManager::allocatePin(pin, false, PinOwner::UM_Unspecified)) pin = -1;
       setupSound();
-      if (!initDone) { setupStats(); PourStats::load(); }
+      if (!initDone) {
+        setupStats();
+        PourStats::load();
+        // Switched on: play the startup sound, or a ding if the file isn't there.
+        if (soundReady && startSound.length() && !tapPlaySound(startSound.c_str())) tapPlayTone(880, 600, true);
+      }
       initDone = true;
     }
 
@@ -682,6 +742,7 @@ class TapPourUsermod : public Usermod {
       top["volume"] = volume;
       top["soundGap"] = soundGap;
       top["closeSound"] = closeSound;
+      top["startSound"] = startSound;
       top["volFollow"] = volFollow;
       top["volMin"] = volMin;
       top["bclkPin"] = bclkPin;
@@ -719,6 +780,7 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["volume"], volume, 70);
       complete &= getJsonValue(top["soundGap"], soundGap, 3000);
       complete &= getJsonValue(top["closeSound"], closeSound, true);
+      complete &= getJsonValue(top["startSound"], startSound, "/startup.wav");
       complete &= getJsonValue(top["volFollow"], volFollow, true);
       complete &= getJsonValue(top["volMin"], volMin, 30);
       volMin = min<uint8_t>(volMin, 100);
@@ -758,6 +820,7 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:idlePreset',1,'0 = back to the preset before the pour');"));
       oappend(F("addInfo('TapPour:volume',1,'% (0-100)');"));
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
+      oappend(F("addInfo('TapPour:startSound',1,'WAV played when switched on, empty = none');"));
       oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));
       oappend(F("addInfo('TapPour:bclkPin',1,'MAX98357A pins, reboot after changing');"));
       oappend(F("addInfo('TapPour:posPins[]',0,'hall switches under glass positions 1, 2, 3');"));
