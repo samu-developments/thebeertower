@@ -48,7 +48,7 @@ class BeerLevelUsermod : public Usermod {
     int32_t tareRaw = 0;                // reading with the empty tower seated, 0 = not tared
     float rawPerGram = 143.0f;          // about right for 3 TAL220B 5 kg cells at 3.3 V; calibrate
     float density = 1.01f;              // g per ml, beer
-    uint16_t capacityMl = 3500;         // a full tower
+    uint16_t capacityMl = 3300;         // a full tower (3.3 l)
     uint8_t lowPercent = 15;
     uint16_t stableGrams = 8;           // max spread over one second for a settled reading
     bool gauge = true;
@@ -331,7 +331,7 @@ class BeerLevelUsermod : public Usermod {
       complete &= getJsonValue(top["tareRaw"], tareRaw, 0);
       complete &= getJsonValue(top["rawPerGram"], rawPerGram, 143.0f);
       complete &= getJsonValue(top["density"], density, 1.01f);
-      complete &= getJsonValue(top["capacityMl"], capacityMl, 3500);
+      complete &= getJsonValue(top["capacityMl"], capacityMl, 3300);
       complete &= getJsonValue(top["lowPercent"], lowPercent, 15);
       complete &= getJsonValue(top["stableGrams"], stableGrams, 8);
       complete &= getJsonValue(top["gauge"], gauge, true);

@@ -3,3 +3,5 @@ __pycache__/
 *.FCBak
 *.FCStd1
 /.idea/
+tools/live-view/meshes/
+tools/manual-renders/meshes/

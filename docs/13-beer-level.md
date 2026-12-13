@@ -131,7 +131,7 @@ next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-get-the-firmware)).
 - **Low beer:** under `lowPercent`, the first halo LED gives a short red blink every 3 seconds.
 - **Info page:** "Beer left" in ml and %, and the raw scale reading.
 - **JSON:** `GET /api/level` returns
-  `{"ml": 2140, "pct": 61, "capacityMl": 3500, "raw": 512345, "grams": 2161.4, "stable": true, "tared": true, "low": false}`.
+  `{"ml": 2140, "pct": 61, "capacityMl": 3300, "raw": 512345, "grams": 2161.4, "stable": true, "tared": true, "low": false}`.
   `ml` and `pct` are `null` until it's tared and while the reading settles. The pour stats page shows it.
 - `tap_pour` calls `beerLevelMl()` from this usermod, when it's built in, to measure each pour as the weight drop
   instead of the time the tap was open.
@@ -144,8 +144,7 @@ Under **Config → Usermods → BeerLevel**, with the base assembled:
    `tare` and save.
 2. Pour a known amount of water into the tower, for example 1000 g (1 litre) weighed on a kitchen scale. Wait until it
    settles, enter `1000` as `calGrams` and save. That sets `rawPerGram`.
-3. Empty it again. Set `capacityMl` to what the tower holds when full (3500 for this tower; filled to the top it
-   takes about 4800).
+3. Empty it again. Set `capacityMl` to what the tower holds when full (3300: the tower holds 3.3 l).
 
 Both `tare` and `calGrams` clear themselves after saving. Tare again if you change anything on the weighed part,
 like fitting the top cover.
@@ -158,7 +157,7 @@ like fitting the top cover.
 | `tareRaw` | 0 | The zero reading. 0 means not tared. |
 | `rawPerGram` | 143 | Set by `calGrams`. 143 is a rough figure for three 5 kg cells at 3.3 V. |
 | `density` | 1.01 | g per ml. Beer is about 1.01; water 1.00. |
-| `capacityMl` | 3500 | A full tower, for the percentage. |
+| `capacityMl` | 3300 | A full tower, for the percentage. |
 | `lowPercent` | 15 | Below this the low-beer blink starts. |
 | `stableGrams` | 8 | How much the reading may wobble over one second and still count as settled. |
 | `gauge` / `gaugeMs` / `gaugeMinMl` | on / 4000 / 30 | The fuel gauge after a pour: on or off, how long, and the smallest pour that shows it. |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beer tower stats</title>
+<title>The GOAT</title>
 <meta name="claude:search" content="Live view and pour stats for a home beer tower: the tower drawn from above at an angle with its LEDs glowing as they do now and the tap turning to the glass it pours into, beer left in the keg drawn as a filling glass, tonight's pours per glass position, a leaderboard of who drank what, a bar chart of past nights and the latest pours. Pick or build drinking games with timed sips, random chances and exact-pour targets. Dark green and gold scoreboard look, like a pub league table.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
@@ -24,6 +24,8 @@ section{padding:26px 0}
 .dim{color:var(--dim)}
 .hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:28px;align-items:center}
 .tower svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+#tower3d{width:100%;height:min(640px,78vh);touch-action:pan-y;cursor:grab}
+#tower3d canvas{display:block;width:100%!important;height:100%!important}
 .tower .cap{text-align:center;font-size:14px}
 .hdr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .bat{font-weight:700;border:2px solid var(--line);border-radius:8px;padding:2px 10px}
@@ -105,14 +107,15 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Beer tower</h1><span class="hdr"><span id="status">Loading…</span><span id="bat" class="bat hidden"></span></span></div></header>
+<header><div class="wrap"><h1>The GOAT</h1><span class="hdr"><span id="status">Loading…</span><span id="bat" class="bat hidden"></span></span></div></header>
 
 <section class="band"><div class="wrap hero">
   <div class="tower">
+    <div id="tower3d" class="hidden"></div>
     <svg id="tower" viewBox="-178 -205 356 330" role="img" aria-label="The tower seen from above at an angle, with its lights as they are now"></svg>
     <div class="mood hidden" id="mood"><div class="moodtop"><span>Mood</span><b id="moodWord"></b></div>
       <div class="moodbar"><div id="moodFill"></div><i id="moodNow"></i></div></div>
-    <div class="dim cap" id="towerCap">Live: halo, uplight and logos as they glow now. The tap turns to the glass it is at.</div>
+    <div class="dim cap" id="towerCap">Live: the lights glow as they do now, the beer in the tower shows what's left, and the tap turns to the glass it is at.</div>
   </div>
   <div>
     <div id="newPad" class="newpad hidden"></div>
@@ -299,11 +302,14 @@ function showPads(d) {
   }
 }
 
+// What the 3D view (module script below) draws; it reads this every frame.
+window.towerState = { pos: 1, pouring: false, open: 0, pourMl: 0, plates: [], people: [], names, levelPct: null, leds: null, seg: null };
 function showLevel(d) {
   $('level').classList.remove('hidden');
   $('levelMl').textContent = d.ml == null ? 'settling…' : litres(d.ml);
   const pct = d.refilling && d.livePct != null ? d.livePct : d.pct;
   $('levelPct').textContent = pct == null ? '' : d.refilling ? 'Refilling… ' + pct + ' %' : pct + ' %' + (d.low ? ' · running low!' : '');
+  towerState.levelPct = pct;
   const h = pct == null ? 0 : 144 * pct / 100;
   $('beer').setAttribute('y', 152 - h); $('beer').setAttribute('height', h);
   $('foam').setAttribute('y', 152 - h - 10); $('foam').setAttribute('height', h ? 10 : 0);
@@ -403,6 +409,7 @@ function turnTo(deg) {                       // turns the cup the short way roun
 function buildTower() { render(); }
 function showLeds(d) {
   lastLeds = d;
+  towerState.leds = d; towerState.seg = seg;
   const leds = d.leds || [], stepN = d.n || 1;
   for (const k of ['halo', 'up', 'logo']) dots[k].forEach((c, i) => {
     const h = leds[Math.floor((seg[k][0] + i) / stepN)];
@@ -419,12 +426,15 @@ function showSegments(d) {
 function showTower(d) {
   const before = JSON.stringify([view.pouring, view.open, view.pos]);
   Object.assign(view, { pouring: !!d.pouring, open: +d.open || 0, pos: d.pos });
+  Object.assign(towerState, { pouring: !!d.pouring, open: +d.open || 0, pourMl: +d.pourMl || 0, names });
+  if (d.pos) towerState.pos = d.pos;
   if (d.pos && PLATE_DEG[d.pos] !== cupDeg) { cupDeg = PLATE_DEG[d.pos]; turnTo(cupDeg); }
   else if (before !== JSON.stringify([view.pouring, view.open, view.pos])) render();
 }
 function showPlates(d, people) {
   const before = JSON.stringify([view.plates, view.people]);
   view.plates = d.plates; view.people = people;
+  towerState.plates = d.plates; towerState.people = people;
   if (before !== JSON.stringify([view.plates, view.people])) render();
 }
 
@@ -588,7 +598,7 @@ function demo(url) {
     });
     return { leds, n: 1 };
   }
-  if (url === '/api/level') return { ml: 11200, pct: 56, low: false };
+  if (url === '/api/level') return { ml: 1850, pct: 56, capacityMl: 3300, low: false };
   return { plates: [null, { uid: '04A1B2C3', name: 'Kari' }, null, { uid: '04FF0011' }], readers: [null, true, true, true],
     people: [['04A1B2C3', 'Kari', '#ff6b9a', 6, 2050, 12, 4100], ['04D4E5F6', 'Ola', '#5cc8ff', 5, 1680, 20, 6900],
       ['04778899', 'Mats', '#b48cff', 3, 980, 9, 3000], ['04112233', 'Ingrid', '#7be08a', 0, 0, 15, 5200]]
@@ -646,5 +656,199 @@ setInterval(refresh, 2000);
 live();
 }
 </script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module">
+// 3D live view: the real CAD parts (tower.glb, made by tools/live-view from the FreeCAD macros) with the LEDs
+// coloured live, the beer in the tower at its level, the cup turning to the tap position and glasses on the
+// plates. Needs three.js from the internet; without it the flat drawing above stays.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+
+const I = { CUP_ROT: 60, GAP_ANGLES: [60, 180, 300], LOGO_ANGLES: [240, 360, 480], HALO_LED_FEED: 90, UPLIGHT_R: 31.5,
+  UPLIGHT_Z: 156, RIM: 536, TUBE_FLOOR: 241.5, TUBE_R: 66, TUBE_R_LOW: 63.75, SPOUT_X: 130.3, CAPACITY_ML: 3300 };
+const HALO_DIR = 1;                         // 1 = halo LEDs count anticlockwise seen from above, -1 = clockwise
+const box = document.getElementById('tower3d');
+const S = window.towerState;
+const rad = d => d * Math.PI / 180;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 5000);
+camera.up.set(0, 0, 1);
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x10261a, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(300, -500, 900); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xbfd8ff, 0.8); fill.position.set(-500, 300, 300); scene.add(fill);
+const upLight = new THREE.PointLight(0xffaa30, 0, 500, 1.4); upLight.position.set(0, 0, I.TUBE_FLOOR + 10); scene.add(upLight);
+
+const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.55, metalness: o.m ?? 0.05,
+  transparent: o.op != null, opacity: o.op ?? 1, depthWrite: o.op == null, side: o.side ?? THREE.FrontSide });
+const GREEN = 0x1d4a30, WHITE = 0xf2efe6;
+const MAT = {
+  foot_body: std(0xc9a227, { r: 0.35, m: 0.45 }), foot_inlay: std(WHITE), column_body: std(GREEN), cup_body: std(GREEN),
+  cup_inlay: std(WHITE), tower: std(0x1b4a2e, { r: 0.45 }), tube: std(0xdfeff0, { r: 0.05, op: 0.22, side: THREE.DoubleSide }),
+  tap: std(0xd4d7dc, { r: 0.18, m: 0.95 }), lever_badges: std(WHITE), cover_body: std(GREEN), cover_inlay: std(WHITE),
+  goat_head_left: std(WHITE), goat_head_right: std(WHITE), goat_eye_left: std(0xd9332a), goat_eye_right: std(0xd9332a),
+  goat_horn_left: std(0xccbc94), goat_horn_right: std(0xccbc94), goat_nose: std(0x262626), goat_bezel: std(0x262626),
+  glass_plate: std(0x173c29),
+};
+const TURNS = /^(cup_|logo_|tower|tube|tap|lever_badges|cover_|goat_)/;   // everything that turns with the cup
+
+const cup = new THREE.Group(); scene.add(cup);
+const haloMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92 });
+let halo = null, logos = [], glass0 = null, spout = new THREE.Vector3(I.SPOUT_X, 0, 160);
+const glasses = [], beerIn = [];
+
+// beer in the tower: a cylinder in the clear tube from the container floor up to the level, with foam on top
+const beerMat = new THREE.MeshStandardMaterial({ color: 0xd98a00, emissive: 0x7a3a00, emissiveIntensity: 0.6, roughness: 0.15, transparent: true, opacity: 0.9 });
+const beer = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 72), beerMat); beer.rotation.x = Math.PI / 2; cup.add(beer);
+const foam = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 72), std(0xfff6e2, { r: 0.9 })); foam.rotation.x = Math.PI / 2; cup.add(foam);
+const FILL_H = I.CAPACITY_ML * 1000 / (Math.PI * I.TUBE_R ** 2);              // height of 3.3 l in the tube
+const z0 = I.TUBE_FLOOR + 3;
+function setCyl(m, r, za, zb) { m.scale.set(r, Math.max(0.01, zb - za), r); m.position.set(0, 0, (za + zb) / 2); m.visible = zb - za > 0.05; }
+const stream = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3, 1, 16), beerMat); stream.rotation.x = Math.PI / 2; scene.add(stream);
+
+new GLTFLoader().load(location.pathname.replace(/[^/]*$/, '') + 'tower.glb', gltf => {
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const name = o.name;
+    let g = o.geometry.clone().applyMatrix4(o.matrixWorld);
+    g = toCreasedNormals(g, rad(35));
+    let mat = MAT[name] || MAT[name.replace(/_\d+$/, '')] || std(0x888888);
+    if (name === 'halo_ring') {
+      g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+      mat = haloMat;
+    }
+    if (name.startsWith('logo_')) mat = new THREE.MeshBasicMaterial({ color: 0x9a9890 });
+    const m = new THREE.Mesh(g, mat);
+    if (name === 'halo_ring') halo = m;
+    if (name.startsWith('logo_')) logos[+name.slice(5)] = m;
+    if (name === 'glass') { glass0 = m; return; }
+    if (name === 'tap') { g.computeBoundingBox(); const p = g.attributes.position; let best = -1;
+      for (let i = 0; i < p.count; i++) { const z = p.getZ(i), r = Math.hypot(p.getX(i), p.getY(i)); if (r > I.SPOUT_X - 12 && (best < 0 || z < spout.z)) { spout.set(p.getX(i), p.getY(i), z); best = i; } } }
+    (TURNS.test(name) ? cup : scene).add(m);
+  });
+  // a glass on each plate (the exported one stands at the first), with beer that rises while it pours
+  for (let k = 0; k < 3; k++) {
+    const g = new THREE.Group(); g.rotation.z = rad(I.GAP_ANGLES[k] - I.CUP_ROT); scene.add(g);
+    const gl = glass0.clone(); gl.material = std(0xe8f4f4, { r: 0.05, op: 0.3, side: THREE.DoubleSide }); g.add(gl);
+    glass0.geometry.computeBoundingBox();
+    const bb = glass0.geometry.boundingBox, c = bb.getCenter(new THREE.Vector3());
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.86, 1, 40), beerMat); b.rotation.x = Math.PI / 2; g.add(b);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry((bb.max.x - bb.min.x) / 2 * 0.86, 2.2, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    ring.position.set(c.x, c.y, bb.min.z + 0.5); g.add(ring);
+    const label = sprite(); label.position.set(c.x * 1.25, c.y * 1.25, bb.min.z - 12); g.add(label);
+    glasses.push({ g, gl, b, ring, label, c, bb, ml: 0 });
+  }
+  box.classList.remove('hidden'); document.getElementById('tower').classList.add('hidden'); fit();
+  requestAnimationFrame(frame);
+}, undefined, () => {});      // no model: keep the flat drawing
+
+function sprite() {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+  sp.scale.set(150, 28, 1); sp.userData = { cv, text: '' };
+  return sp;
+}
+function label(sp, text, bold) {
+  if (sp.userData.text === text) return;
+  sp.userData.text = text;
+  const cv = sp.userData.cv, x = cv.getContext('2d');
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.font = (bold ? '700 ' : '500 ') + '44px Inter, system-ui, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.lineWidth = 10; x.strokeStyle = '#0d2418'; x.strokeText(text, 256, 48); x.fillStyle = bold ? '#f6f1e3' : '#a9c2b3'; x.fillText(text, 256, 48);
+  sp.material.map.needsUpdate = true;
+}
+
+renderer.domElement.setAttribute('aria-label', 'The tower in 3D, live: lights, beer level and tap position');
+box.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false; controls.enableDamping = true; controls.minPolarAngle = rad(20); controls.maxPolarAngle = rad(95);
+controls.minDistance = 500; controls.maxDistance = 2600;
+function fit() {
+  const w = box.clientWidth, h = box.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  const d = 680 / 2 / Math.tan(rad(camera.fov / 2)) * Math.max(1, 0.62 / camera.aspect) * 1.15;
+  if (!fit.done) {                           // looking at the first glass position, a little from the side and above
+    const a = rad(I.GAP_ANGLES[0] - 28);
+    camera.position.set(Math.cos(a) * d * 0.94, Math.sin(a) * d * 0.94, 320 + d * 0.34);
+    controls.target.set(0, 0, 300); fit.done = true;
+  }
+  controls.update();
+}
+new ResizeObserver(fit).observe(box);
+
+// colours
+const col = new THREE.Color(), tmp = new THREE.Color();
+const hex = h => h && h !== '000000' ? col.set('#' + h) : null;
+let shownDeg = 0;
+function ledsOf(range) { const L = S.leds; if (!L || !range) return []; const out = []; for (let i = range[0]; i < range[1]; i++) out.push(L.leds[Math.floor(i / (L.n || 1))]); return out; }
+function paint() {
+  const seg = S.seg || { halo: [0, 88], up: [88, 112], logo: [112, 127] };
+  const h = ledsOf(seg.halo), u = ledsOf(seg.up), l = ledsOf(seg.logo);
+  if (halo && h.length) {                    // every halo vertex takes the colour of its nearest LED
+    const p = halo.geometry.attributes.position, c = halo.geometry.attributes.color;
+    for (let i = 0; i < p.count; i++) {
+      let a = (Math.atan2(p.getY(i), p.getX(i)) * 180 / Math.PI - I.HALO_LED_FEED) * HALO_DIR;
+      a = ((a % 360) + 360) % 360;
+      const led = h[Math.floor(a / 360 * h.length) % h.length];
+      if (hex(led)) c.setXYZ(i, col.r, col.g, col.b); else c.setXYZ(i, 0.55, 0.57, 0.55);
+    }
+    c.needsUpdate = true;
+  }
+  const per = Math.max(1, Math.round(l.length / 3));
+  logos.forEach((m, k) => {                  // each logo glows in the mix of its LEDs
+    let r = 0, g = 0, b = 0, n = 0;
+    for (let i = k * per; i < Math.min(l.length, (k + 1) * per); i++) if (hex(l[i])) { r += col.r; g += col.g; b += col.b; n++; }
+    m.material.color.setRGB(n ? Math.max(0.35, r / n) : 0.6, n ? Math.max(0.35, g / n) : 0.59, n ? Math.max(0.35, b / n) : 0.56);
+  });
+  let r = 0, g = 0, b = 0, n = 0;
+  for (const x of u) if (hex(x)) { r += col.r; g += col.g; b += col.b; n++; }
+  upLight.intensity = n ? 9000 * n / Math.max(1, u.length) : 0;
+  if (n) { upLight.color.setRGB(r / n, g / n, b / n); beerMat.emissive.setRGB(0.25 + 0.5 * r / n, 0.1 + 0.4 * g / n, 0.4 * b / n); }
+  else beerMat.emissive.set(0x5a2a00);
+}
+
+let last = 0;
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (t - last < 30) return;
+  const dt = Math.min(0.1, (t - last) / 1000); last = t;
+  // cup turns the short way to the tap position
+  const want = I.GAP_ANGLES[(S.pos || 1) - 1] - I.CUP_ROT;
+  const d = ((want - shownDeg) % 360 + 540) % 360 - 180;
+  shownDeg += Math.abs(d) < 0.3 ? d : d * Math.min(1, dt * 4);
+  cup.rotation.z = rad(shownDeg);
+  // beer left in the tower
+  const pct = S.levelPct == null ? 0 : S.levelPct, top = z0 + FILL_H * pct / 100;
+  setCyl(beer, I.TUBE_R - 0.6, z0, top); setCyl(foam, I.TUBE_R - 0.6, top, pct ? top + 4 : top);
+  // glasses: shown with a pad on the plate or while pouring into them; beer rises with the pour
+  glasses.forEach((G, k) => {
+    const p = k + 1, on = S.plates && S.plates[p], person = on && (S.people || []).find(x => x.uid === on.uid);
+    const pouring = S.pouring && S.pos === p;
+    G.ml = pouring ? Math.max(G.ml, S.pourMl) : on ? G.ml : 0;
+    G.gl.visible = !!(on || pouring || G.ml);
+    G.ring.visible = !!on; if (on) G.ring.material.color.set(person && /^#[0-9a-f]{6}$/i.test(person.color) ? person.color : '#ffffff');
+    const gh = G.bb.max.z - G.bb.min.z, r = (G.bb.max.x - G.bb.min.x) / 2 * 0.9, lv = Math.min(1, G.ml / 500) * (gh - 8);
+    G.b.visible = G.gl.visible && lv > 0.5; G.b.scale.set(r, Math.max(0.01, lv), r); G.b.position.set(G.c.x, G.c.y, G.bb.min.z + 4 + lv / 2);
+    label(G.label, (on ? (on.name || 'new pad') + ' · ' : '') + ((S.names || [])[p] || p), !!on);
+  });
+  // stream from the spout into the glass under it
+  const sp = spout.clone().applyAxisAngle(new THREE.Vector3(0, 0, 1), rad(shownDeg));
+  const G = glasses[(S.pos || 1) - 1], gTop = G ? G.bb.min.z + 10 : 0;
+  stream.visible = !!S.pouring && !!G;
+  if (stream.visible) { stream.scale.set(0.6 + S.open / 120, Math.max(1, sp.z - gTop), 0.6 + S.open / 120); stream.position.set(sp.x, sp.y, (sp.z + gTop) / 2); }
+  paint();
+  controls.update();
+  renderer.render(scene, camera);
+}
+</script>
+
 </body>
 </html>

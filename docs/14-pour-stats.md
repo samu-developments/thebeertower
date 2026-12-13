@@ -70,7 +70,14 @@ The page is a single file, [`firmware/web/stats.htm`](../firmware/web/stats.htm)
 `http://<tower>/edit` like the sounds, then open `http://<tower>/stats.htm`. It refreshes every 2 seconds and shows,
 top to bottom:
 
-- **The tower, live, seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (read twice a
+- **The tower in 3D, live**: the real CAD parts (`firmware/web/tower.glb`, upload it next to `stats.htm`) with the
+  halo and logos glowing in their live LED colours, the uplight lighting the beer, the beer in the tower at its
+  measured level (3.3 l = full), the cup turning to the tap position, the beer stream while it pours and a glass on
+  each plate that has a pad, ringed in the person's colour. Drag to look around. It loads three.js from the
+  internet (cdn.jsdelivr.net); without it, or without `tower.glb`, the flat drawing below is shown instead.
+  `tower.glb` is made from the FreeCAD macros by `tools/live-view` (`export_live.py`, then `make_glb.py`); run
+  them again after changing the parts.
+- **The flat drawing (fallback), seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (read twice a
   second from WLED's own `/json/live`, split by the segments named Halo, Uplight and Logos from `/json/state`), the cup
   turned so the tap points at the glass position it is at, a gold spout while it pours, and each plate ringed in the
   colour of the pad on it with the person's name. `HALO_START_DEG` and `PLATE_DEG` at the top of the drawing code set
