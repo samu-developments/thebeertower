@@ -210,8 +210,9 @@ Instead of printing a whole new top cover, the original cap gets a small statue,
   disc on 1 mm stems through the recess into the square holes. Two Ø2.3 holes take the goat's hoof pins.
 - **`statue_goat`**: a 3D goat rearing on its hind legs, 40 mm tall (`STATUE_GOAT_H`), carved from outlines in
   `goat_3d_raw()`: the body is its side outline (`GOAT_BODY_SIDE`) trimmed by a front outline (`GOAT_BODY_FRONT`, width
-  by height), and each leg and horn is its own side outline, a few mm thick, with softened edges. A Ø2 x 1.5 pin under
-  each hind hoof.
+  by height), and each leg, horn and the thin tail (middle only) is its own side outline, a few mm thick. The print script then
+  remeshes it finely and smooths it (Taubin), so the edges come out naturally rounded. A Ø2 x 1.5 pin under each hind
+  hoof (left sharp).
 - **`statue_pedestal`**: a small round pedestal, Ø18 to Ø15 x 6 mm (`STATUE_PED_*`), in its own colour (black in the
   render). The goat's hoof pins go into its top; a Ø6 spigot underneath goes into a hole in the disc.
 - **`statue_text`**: "GOAT" like on the printed top cover, a flush white 0.6 mm inlay in the disc in front of the goat

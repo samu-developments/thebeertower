@@ -391,16 +391,18 @@ def make_badge():
 # Rearing goat, side views facing +x, hooves on z = 0, in units of ~1 mm (scaled to STATUE_GOAT_H afterwards).
 # The goat is built like a carving: each piece is its side outline pushed out across y, the body also trimmed by a
 # front-view outline (width by height), then the edges are softened a little.
-GOAT_BODY_SIDE = [   # torso, neck and head with ear, beard and tail; legs and horns are separate
+GOAT_BODY_SIDE = [   # torso, neck and head with ear and beard; legs, horns and tail are separate
     (4.4, 18.4), (3.6, 14.5), (5.0, 11.0), (9.5, 11.5), (12.5, 15.5), (17.0, 20.0), (19.6, 22.6),
     (21.6, 25.2), (21.8, 28.6), (21.6, 31.0), (22.0, 33.4), (22.8, 31.4), (23.9, 34.2), (24.0, 36.4),
     (25.2, 37.0), (26.0, 38.2), (24.6, 39.5), (20.8, 41.0), (18.6, 41.0), (16.2, 39.6), (14.0, 38.2), (15.6, 37.4),
-    (15.0, 35.0), (13.6, 31.0), (10.5, 26.8), (7.6, 22.8), (5.4, 19.8), (3.6, 20.8), (3.0, 19.8)]
+    (15.0, 35.0), (13.6, 31.0), (10.5, 26.8), (7.6, 22.8), (5.4, 19.8)]
 GOAT_BODY_FRONT = [  # half width across y by height z
     (2.8, 8.0), (4.4, 12.0), (4.6, 18.0), (4.2, 24.0), (3.2, 28.0), (2.4, 31.0), (2.3, 34.5), (2.7, 37.5), (2.3, 40.5),
     (1.6, 42.0)]
 GOAT_HORN_SIDE = [(20.4, 40.4), (19.6, 41.4), (18.4, 43.2), (16.0, 44.8), (13.2, 44.6), (11.4, 43.0), (13.4, 43.0),
                   (15.4, 42.2), (16.6, 40.6), (18.0, 40.0)]
+GOAT_TAIL_SIDE = [(6.0, 19.6), (4.6, 20.4), (3.4, 21.6), (2.7, 21.0), (3.4, 19.6), (4.8, 18.4)]   # thin, in the middle
+GOAT_TAIL_T = 1.6
 GOAT_HIND_SIDE = [(3.0, 0.0), (7.6, 0.0), (7.8, 1.8), (7.0, 5.8), (9.2, 9.4), (12.0, 12.4), (11.0, 15.0), (6.0, 16.0),
                   (3.4, 13.0), (3.4, 11.0), (4.4, 8.6), (3.6, 5.0), (3.0, 1.6)]
 GOAT_FORE_LOW_SIDE = [(18.5, 24.5), (20.4, 22.0), (22.0, 22.0), (22.4, 20.2), (24.0, 20.4), (24.2, 22.8), (23.6, 24.2),
@@ -439,7 +441,7 @@ def goat_3d_raw():
     front = [Vec(-20, -w, z) for w, z in GOAT_BODY_FRONT] + [Vec(-20, w, z) for w, z in reversed(GOAT_BODY_FRONT)]
     front = Part.Face(Part.makePolygon(front + [front[0]])).extrude(Vec(60, 0, 0))
     body = _soften(side.common(front), 0.9)
-    parts = [body]
+    parts = [body, _side_piece(GOAT_TAIL_SIDE, 0.0, GOAT_TAIL_T, 0.4)]
     for sgn in (1.0, -1.0):
         parts += [
             _side_piece(GOAT_HIND_SIDE, 2.3 * sgn, 2.8, 0.6),

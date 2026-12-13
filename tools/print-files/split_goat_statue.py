@@ -18,6 +18,9 @@ import trimesh
 
 BED = 256.0
 GAP = 8.0
+SMOOTH_EDGE = 0.45      # the goat is remeshed to triangles this small, then smoothed, so its carved edges come out
+SMOOTH_STEPS = 40       # naturally rounded (Taubin smoothing keeps the volume)
+PIN_KEEP = 2.4          # vertices this close above the bottom (the hoof pins) stay as they are
 
 
 def to_manifold(t):
@@ -27,7 +30,9 @@ def to_manifold(t):
 
 def to_trimesh(m):
     mm = m.to_mesh()
-    return trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+    t = trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+    t.merge_vertices()
+    return t
 
 
 def turned(t, axis, deg):
@@ -35,6 +40,20 @@ def turned(t, axis, deg):
     t.apply_transform(trimesh.transformations.rotation_matrix(np.radians(deg), axis))
     t.apply_translation([0, 0, -t.bounds[0][2]])
     return t
+
+
+def smoothed(goat):
+    """
+    Rounded edges for the goat: fine remesh, then Taubin smoothing, leaving the hoof pins sharp.
+    """
+    v, f = trimesh.remesh.subdivide_to_size(goat.vertices, goat.faces, max_edge=SMOOTH_EDGE)
+    m = trimesh.Trimesh(v, f)
+    m.merge_vertices()
+    keep = m.vertices[:, 2] < m.bounds[0][2] + PIN_KEEP
+    orig = m.vertices.copy()
+    trimesh.smoothing.filter_taubin(m, lamb=0.5, nu=-0.53, iterations=SMOOTH_STEPS)
+    m.vertices[keep] = orig[keep]
+    return m
 
 
 def mesh_xml(oid, name, t):
@@ -90,8 +109,11 @@ def main(folder):
     goat = trimesh.load(os.path.join(folder, "statue_goat.stl"))
     goat.merge_vertices()
     assert goat.is_watertight, "statue_goat.stl is not closed"
+    goat = smoothed(goat)
+    goat.export(os.path.join(folder, "statue_goat_smooth.stl"))
     pos, neg = to_manifold(goat).split_by_plane([0, 1, 0], 0.0)       # y >= 0 is the goat's left half
-    left, right = to_trimesh(pos), to_trimesh(neg)
+    # the cut can leave a sliver of a couple of triangles: keep each half's main piece
+    left, right = [max(to_trimesh(h).split(only_watertight=False), key=lambda c: len(c.faces)) for h in (pos, neg)]
     # disc and its text turned together (top face on the bed, clips up), centred on the plate
     d = flipped(disc, [0, 0, 0])
     shift = [BED / 2 - d.bounds[:, 0].mean(), BED / 2 - d.bounds[:, 1].mean(), -d.bounds[0][2]]
