@@ -711,7 +711,11 @@ const z0 = I.TUBE_FLOOR + 3;
 function setCyl(m, r, za, zb) { m.scale.set(r, Math.max(0.01, zb - za), r); m.position.set(0, 0, (za + zb) / 2); m.visible = zb - za > 0.05; }
 const stream = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 3, 1, 16), beerMat); stream.rotation.x = Math.PI / 2; scene.add(stream);
 
-new GLTFLoader().load(location.pathname.replace(/[^/]*$/, '') + 'tower.glb', gltf => {
+const base = location.pathname.replace(/[^/]*$/, '');
+const model = window.MODEL_JSON     // the preview can't serve .glb, so it gets the same bytes as base64 in tower.json
+  ? fetch(base + 'tower.json').then(r => r.json()).then(j => Uint8Array.from(atob(j.glb), c => c.charCodeAt(0)).buffer)
+  : fetch(base + 'tower.glb').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); });
+model.then(buf => new GLTFLoader().parse(buf, '', gltf => {
   gltf.scene.updateMatrixWorld(true);
   gltf.scene.traverse(o => {
     if (!o.isMesh) return;
@@ -741,16 +745,16 @@ new GLTFLoader().load(location.pathname.replace(/[^/]*$/, '') + 'tower.glb', glt
     const b = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.86, 1, 40), beerMat); b.rotation.x = Math.PI / 2; g.add(b);
     const ring = new THREE.Mesh(new THREE.TorusGeometry((bb.max.x - bb.min.x) / 2 * 0.86, 2.2, 8, 48), new THREE.MeshBasicMaterial({ color: 0xffffff }));
     ring.position.set(c.x, c.y, bb.min.z + 0.5); g.add(ring);
-    const label = sprite(); label.position.set(c.x * 1.25, c.y * 1.25, bb.min.z - 12); g.add(label);
+    const label = sprite(); label.position.set(c.x * 1.32, c.y * 1.32, bb.min.z + 4); g.add(label);
     glasses.push({ g, gl, b, ring, label, c, bb, ml: 0 });
   }
   box.classList.remove('hidden'); document.getElementById('tower').classList.add('hidden'); fit();
   requestAnimationFrame(frame);
-}, undefined, () => {});      // no model: keep the flat drawing
+})).catch(() => {});          // no model or no three.js: keep the flat drawing
 
 function sprite() {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
-  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), transparent: true }));
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false, transparent: true }));
   sp.scale.set(150, 28, 1); sp.userData = { cv, text: '' };
   return sp;
 }
