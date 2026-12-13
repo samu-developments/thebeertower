@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Beer tower stats</title>
-<meta name="claude:search" content="Live pour stats page for a home beer tower: beer left in the keg drawn as a filling glass, tonight's pours per glass position, a leaderboard of who drank what, a bar chart of past nights and the latest pours. Dark green and gold scoreboard look, like a pub league table.">
+<meta name="claude:search" content="Live view and pour stats for a home beer tower: the tower drawn from above with its LEDs glowing as they do now and the tap turning to the glass it pours into, beer left in the keg drawn as a filling glass, tonight's pours per glass position, a leaderboard of who drank what, a bar chart of past nights and the latest pours. Dark green and gold scoreboard look, like a pub league table.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -22,11 +22,16 @@ header .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justi
 section{padding:26px 0}
 .band{background:var(--band)}
 .dim{color:var(--dim)}
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:28px;align-items:center}
+.tower svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.tower .cap{text-align:center;font-size:14px}
+#cup{transition:transform .8s ease}
+.newpad{background:var(--foam);color:#1a1200;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
+.newpad button{margin-left:8px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
-.keg{display:flex;gap:18px;align-items:center}
-.keg svg{width:min(42vw,190px);height:auto;flex:none}
-.keg .big{font-size:clamp(44px,8vw,72px);color:var(--gold)}
+.keg{display:flex;gap:16px;align-items:center;margin-top:18px}
+.keg svg{width:64px;height:auto;flex:none}
+.keg .big{font-size:44px;color:var(--gold)}
 .total .big{font-size:clamp(52px,10vw,96px)}
 .total .big small{font-size:.45em;color:var(--dim)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:10px;margin-top:14px}
@@ -80,22 +85,27 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 <header><div class="wrap"><h1>Beer tower</h1><span id="status">Loading…</span></div></header>
 
 <section class="band"><div class="wrap hero">
-  <div class="keg" id="level">
-    <svg viewBox="0 0 120 160" aria-hidden="true">
-      <defs><clipPath id="glass"><path d="M14 8h92l-10 144H24z"/></clipPath></defs>
-      <g clip-path="url(#glass)">
-        <rect x="0" y="0" width="120" height="160" fill="#ffffff10"/>
-        <rect id="beer" x="0" y="152" width="120" height="0" fill="#f2b134"/>
-        <rect id="foam" x="0" y="140" width="120" height="12" fill="#fff8e6"/>
-      </g>
-      <path d="M14 8h92l-10 144H24z" fill="none" stroke="#f6f1e3" stroke-width="4" stroke-linejoin="round"/>
-    </svg>
-    <div><div class="dim">Beer left in the keg</div><div class="big" id="levelMl">–</div><div class="dim" id="levelPct"></div></div>
+  <div class="tower">
+    <svg id="tower" viewBox="-172 -178 344 344" role="img" aria-label="The tower seen from above, with its lights as they are now"></svg>
+    <div class="dim cap" id="towerCap">Live from above: halo, uplight and logos as they glow now.</div>
   </div>
   <div>
+    <div id="newPad" class="newpad hidden"></div>
     <div class="total"><div class="dim" id="tonightTitle">Tonight</div><div class="big" id="tonightL">–</div></div>
     <div class="live hidden" id="live"></div>
     <div class="grid" id="tonight"></div>
+    <div class="keg" id="level">
+      <svg viewBox="0 0 120 160" aria-hidden="true">
+        <defs><clipPath id="glass"><path d="M14 8h92l-10 144H24z"/></clipPath></defs>
+        <g clip-path="url(#glass)">
+          <rect x="0" y="0" width="120" height="160" fill="#ffffff10"/>
+          <rect id="beer" x="0" y="152" width="120" height="0" fill="#f2b134"/>
+          <rect id="foam" x="0" y="140" width="120" height="12" fill="#fff8e6"/>
+        </g>
+        <path d="M14 8h92l-10 144H24z" fill="none" stroke="#f6f1e3" stroke-width="5" stroke-linejoin="round"/>
+      </svg>
+      <div><div class="dim">Beer left in the keg</div><div class="big" id="levelMl">–</div><div class="dim" id="levelPct"></div></div>
+    </div>
   </div>
 </div></section>
 
@@ -189,6 +199,7 @@ function showPours(d) {
   $('flow').textContent = 'Flow fully open: ' + d.flowRate + ' ml/s';
   $('status').textContent = d.pouring ? 'Pouring at ' + names[d.pos] : d.pos ? 'Tap at ' + names[d.pos] : 'Tap between glasses';
   $('status').classList.toggle('pour', !!d.pouring);
+  showTower(d);
   $('foot').textContent = 'All time: ' + sum(d.total.pours) + ' pours, ' + litres(sum(d.total.ml)) + '. Updates every 2 seconds.' + (DEMO ? ' Showing sample data.' : '');
 }
 
@@ -211,10 +222,16 @@ function showPads(d) {
   $('plates').textContent = 'On the plates now: ' + [1, 2, 3].map(i =>
     names[i] + ' ' + (!d.readers[i] ? '(no reader)' : d.plates[i] ? (d.plates[i].name || 'new pad') : '–')).join(', ');
 
-  if (editing) return;
+  showPlates(d, d.people);
   const known = new Set(d.people.map(p => p.uid));
   const fresh = [1, 2, 3].map(i => d.plates[i]).filter(p => p && !known.has(p.uid))
     .map(p => ({ uid: p.uid, name: '', color: '#ffffff', fresh: true }));
+  const freshAt = [1, 2, 3].filter(i => d.plates[i] && !known.has(d.plates[i].uid));
+  $('newPad').classList.toggle('hidden', !freshAt.length);
+  if (freshAt.length) $('newPad').innerHTML = `New pad on ${freshAt.map(i => esc(names[i])).join(' and ')}. Who is it?<button type="button" id="nameIt">Name it</button>`;
+  if (freshAt.length) $('nameIt').onclick = () => { $('padBox').open = true; $('padBox').scrollIntoView({ behavior: 'smooth' });
+    const f = $('padList').querySelector('form input[name=name]'); if (f) f.focus(); };
+  if (editing) return;
   $('padList').innerHTML = fresh.concat(d.people).map(p =>
     `<form class="pad" data-uid="${esc(p.uid)}"><span class="who">${p.fresh ? 'New pad ' + esc(p.uid.slice(-4)) : esc(p.name)}</span>` +
     `<input name="name" maxlength="16" placeholder="Name" value="${esc(p.name)}" style="width:9em">` +
@@ -239,6 +256,90 @@ function showLevel(d) {
   $('foam').setAttribute('y', 152 - h - 10); $('foam').setAttribute('height', h ? 10 : 0);
 }
 
+
+// ---- Live tower view, seen from above ----
+// Plates (glass positions 1-3) are fixed on the foot; the cup turns, so the tap points at the glass it pours into.
+// LED colours come from WLED's /json/live, split by the segments named Halo, Uplight and Logos.
+const NS = 'http://www.w3.org/2000/svg';
+const PLATE_DEG = [0, -90, 30, 150];        // screen angle of each position, 0 unused
+const HALO_START_DEG = -90;                 // where halo LED 0 sits (clockwise from there)
+const LOGO_FROM_TAP = [60, 180, 300];       // the three logo light boxes, 5 LEDs each
+const xy = (r, deg) => [r * Math.cos(deg * Math.PI / 180), r * Math.sin(deg * Math.PI / 180)];
+const el = (tag, at, parent) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.appendChild(e); return e; };
+let seg = { halo: [0, 88], up: [88, 112], logo: [112, 127] }, dots = { halo: [], up: [], logo: [] }, cupDeg = PLATE_DEG[1], plates = [];
+function buildTower() {
+  const svg = $('tower');
+  el('circle', { r: 128, fill: '#0a1d13' }, svg);
+  for (const a of [-30, 90, 210]) { const [x, y] = xy(112, a); el('circle', { cx: x, cy: y, r: 40, fill: '#0a1d13' }, svg); }
+  for (let p = 1; p <= 3; p++) {
+    const [x, y] = xy(112, PLATE_DEG[p]), g = el('g', { transform: `translate(${x} ${y})` }, svg);
+    el('circle', { r: 36, fill: '#1f4a33', stroke: '#2f6047', 'stroke-width': 2 }, g);
+    const pad = el('circle', { r: 27, fill: 'none', stroke: 'none', 'stroke-width': 5 }, g);
+    const glass = el('circle', { r: 21, fill: '#f2b13455', stroke: '#fff8e6aa', 'stroke-width': 2, visibility: 'hidden' }, g);
+    const who = el('text', { y: 5, 'text-anchor': 'middle', fill: '#f6f1e3', 'font-size': 12, 'font-weight': 700 }, g);
+    const [lx, ly] = xy(34, PLATE_DEG[p]);
+    const lab = el('text', { x: lx * 1.45, y: ly * 1.45 + 4, 'text-anchor': 'middle', fill: '#a9c2b3', 'font-size': 11 }, g);
+    plates[p] = { pad, glass, who, lab };
+  }
+  el('circle', { r: 80, fill: 'none', stroke: '#1f4a33', 'stroke-width': 10 }, svg);
+  const halo = el('g', {}, svg); halo.id = 'haloG';
+  const cup = el('g', { id: 'cup' }, svg);
+  el('circle', { r: 70, fill: '#173c29', stroke: '#2a5540', 'stroke-width': 2 }, cup);
+  el('circle', { r: 34, fill: '#0d2418' }, cup);
+  const up = el('g', {}, cup); up.id = 'upG';
+  const logo = el('g', {}, cup); logo.id = 'logoG';
+  el('rect', { x: 58, y: -7, width: 54, height: 14, rx: 6, fill: '#c9ccd1' }, cup);           // tap shank
+  el('circle', { cx: 112, cy: 0, r: 9, fill: '#e4e6ea' }, cup);                                // spout
+  el('circle', { id: 'stream', cx: 112, cy: 0, r: 6, fill: '#f2b134', visibility: 'hidden' }, cup);
+  layoutDots();
+}
+function ring(g, n, r, from, span, size) {
+  g.innerHTML = '';
+  return [...Array(n)].map((_, i) => { const [x, y] = xy(r, from + span * (n > 1 ? i / (span >= 360 ? n : n - 1) : 0)); return el('circle', { cx: x, cy: y, r: size, fill: '#ffffff14' }, g); });
+}
+function layoutDots() {
+  const n = k => Math.max(0, seg[k][1] - seg[k][0]);
+  dots.halo = ring($('haloG'), n('halo'), 80, HALO_START_DEG, 360, n('halo') > 40 ? 2.6 : 4);
+  dots.up = ring($('upG'), n('up'), 26, 0, 360, 3);
+  const g = $('logoG'); g.innerHTML = ''; dots.logo = [];
+  const per = Math.max(1, Math.round(n('logo') / 3));
+  for (let i = 0; i < n('logo'); i++) {
+    const box = Math.min(2, Math.floor(i / per)), k = i - box * per;
+    const [x, y] = xy(58, LOGO_FROM_TAP[box] - 14 + 28 * (per > 1 ? k / (per - 1) : .5));
+    dots.logo.push(el('circle', { cx: x, cy: y, r: 3.5, fill: '#ffffff14' }, g));
+  }
+}
+function showLeds(d) {
+  const leds = d.leds || [], step = d.n || 1;
+  const at = i => leds[Math.floor(i / step)];
+  for (const k of ['halo', 'up', 'logo']) dots[k].forEach((c, i) => {
+    const h = at(seg[k][0] + i);
+    c.setAttribute('fill', h && h !== '000000' ? '#' + h : '#ffffff14');
+  });
+}
+function showSegments(d) {
+  const find = re => (d.seg || []).find(x => re.test(x.n || ''));
+  const h = find(/halo/i), u = find(/up/i), l = find(/logo/i);
+  if (!h && !u && !l) return;
+  const next = { halo: h ? [h.start, h.stop] : [0, 0], up: u ? [u.start, u.stop] : [0, 0], logo: l ? [l.start, l.stop] : [0, 0] };
+  if (JSON.stringify(next) !== JSON.stringify(seg)) { seg = next; layoutDots(); }
+}
+function showTower(d) {
+  if (d.pos) cupDeg = PLATE_DEG[d.pos];
+  $('cup').style.transform = `rotate(${cupDeg}deg)`;
+  $('stream').setAttribute('visibility', d.pouring ? 'visible' : 'hidden');
+  $('stream').setAttribute('r', d.pouring ? 4 + (+d.open || 0) / 14 : 6);
+  for (let p = 1; p <= 3; p++) plates[p].lab.textContent = names[p];
+}
+function showPlates(d, people) {
+  for (let p = 1; p <= 3; p++) {
+    const on = d.plates[p], person = on && people.find(x => x.uid === on.uid);
+    plates[p].pad.setAttribute('stroke', on ? colour(person ? person.color : '#ffffff') : 'none');
+    plates[p].glass.setAttribute('visibility', on ? 'visible' : 'hidden');
+    plates[p].who.textContent = on ? (on.name || 'new') : '';
+  }
+}
+
 // Sample data for ?demo (and the preview), so the page can be seen without the tower.
 function demo(url) {
   const t = Math.floor(Date.now() / 1000), now = t % 40, pouring = now < 6;
@@ -252,6 +353,16 @@ function demo(url) {
     total: { pours: [3, 61, 44, 38], ml: [400, 20450, 14800, 12300] },
     recent: [['Ola', 2, 330], ['Kari', 1, 410], ['', 3, 280], ['Ola', 2, 350], ['Mats', 3, 300], ['Kari', 1, 330]].map(([who, pos, ml], i) =>
       ({ t: 22 * 3600 - i * 900, pos, ml, s: (ml / 30).toFixed(1) * 1, w: i % 2 === 0, who })) };
+  if (url === '/json/state') return { seg: [{ n: 'Halo', start: 0, stop: 88 }, { n: 'Uplight', start: 88, stop: 112 }, { n: 'Logos', start: 112, stop: 127 }] };
+  if (url === '/json/live') {
+    const ms = Date.now() / 1000, hex = (r, g, b) => [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
+    const leds = [...Array(127)].map((_, i) => {
+      if (i < 88) { const a = (i / 88 + ms / 6) * 2 * Math.PI; return hex(128 + 127 * Math.sin(a), 128 + 127 * Math.sin(a + 2.1), 128 + 127 * Math.sin(a + 4.2)); }
+      if (i < 112) { const k = .6 + .4 * Math.sin(ms * 2); return hex(255 * k, 170 * k, 40 * k); }
+      return hex(255, 240, 200);
+    });
+    return { leds, n: 1 };
+  }
   if (url === '/api/level') return { ml: 11200, pct: 56, low: false };
   return { plates: [null, { uid: '04A1B2C3', name: 'Kari' }, null, { uid: '04FF0011' }], readers: [null, true, true, true],
     people: [['04A1B2C3', 'Kari', '#ff6b9a', 6, 2050, 12, 4100], ['04D4E5F6', 'Ola', '#5cc8ff', 5, 1680, 20, 6900],
@@ -264,11 +375,19 @@ const SECTIONS = [
   { url: '/api/pours', show: showPours },
   { url: '/api/level', show: showLevel, optional: true, hide: 'level' },
   { url: '/api/pads', show: showPads, optional: true },
+  { url: '/json/state', show: showSegments, optional: true, every: 5 },
 ];
+let tick = 0;
+
+async function live() {   // LED colours, twice a second
+  try { showLeds(DEMO ? demo('/json/live') : await (await fetch('/json/live', { cache: 'no-store' })).json()); } catch (e) {}
+  setTimeout(live, 500);
+}
 
 async function refresh() {
+  tick++;
   for (const s of SECTIONS) {
-    if (s.missing) continue;
+    if (s.missing || (s.every && (tick - 1) % s.every)) continue;
     try {
       if (DEMO) { s.show(demo(s.url)); continue; }
       const r = await fetch(s.url, { cache: 'no-store' });
@@ -293,8 +412,10 @@ async function post(body, url = '/api/pours') {
 $('calForm').onsubmit = e => { e.preventDefault(); post({ action: 'calibrate', ml: $('calMl').value }); $('calMl').value = ''; };
 $('resetForm').onsubmit = e => { e.preventDefault(); if (confirm('Clear every pour and night?')) post({ action: 'reset' }); };
 
+buildTower();
 refresh();
 setInterval(refresh, 2000);
+live();
 }
 </script>
 </body>

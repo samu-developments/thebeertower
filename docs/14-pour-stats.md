@@ -70,6 +70,12 @@ The page is a single file, [`firmware/web/stats.htm`](../firmware/web/stats.htm)
 `http://<tower>/edit` like the sounds, then open `http://<tower>/stats.htm`. It refreshes every 2 seconds and shows,
 top to bottom:
 
+- **The tower, live, seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (read twice a
+  second from WLED's own `/json/live`, split by the segments named Halo, Uplight and Logos from `/json/state`), the cup
+  turned so the tap points at the glass position it is at, a gold spout while it pours, and each plate ringed in the
+  colour of the pad on it with the person's name. `HALO_START_DEG` and `PLATE_DEG` at the top of the drawing code set
+  where halo LED 0 and the three plates are drawn; check them against the real tower once it is wired.
+- A **New pad on ...** banner when an unknown pad is put down, with a button that opens the naming form.
 - **Beer left** as a filling glass (from `/api/level`, hidden without the scale), and **tonight's litres** with a
   card per glass position. While the tap is open a gold bar shows the live pour and how far the lever is open.
 - **Who's drinking tonight**: a league table of the pads (from `/api/pads`) in their own colours, ranked by tonight's
