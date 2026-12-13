@@ -444,6 +444,7 @@ GLOW_WIRE_DEPTH = 3.0
 GLOW_FEED_ANGLE = 90.0          # cup angle (tap marker at 0) of the groove in from the uplight ring
 GLOW_FEED_DEPTH = max(SCREW_HEAD_PROUD, 3.0) + 2.0   # deeper than the logo ring groove, clear of any screw heads
 RIM_CHAMFER = 1.5
+OLD_CUP_GAP = 4.0               # gap under the tower shoulder of cups printed before 2026-12-13 (socket COLLAR_H - 4)
 CUP_R_TOP = 140.9 / 2.0         # the cup wall tapers from COLUMN_R_END (flush with the halo) at its bottom to this at the
                                 # rim, flush with the green shell over the collar: the 146.5 fit test ring stood out
                                 # 2.8 mm all round at the shoulder (user, 2026-11-03; the tower scan says ~138.7 there)
@@ -1614,6 +1615,26 @@ def make_cup():
 # ----------------------------------------------------------------------------------------------
 # Fit test ring
 # ----------------------------------------------------------------------------------------------
+
+
+def make_cup_spacer():
+    """
+    Ring glued on the rim of a cup printed with the old 4 mm gap under the tower shoulder (OLD_CUP_GAP), so it ends
+    1 mm under the shoulder like the current cup. Its outside carries on the old cup's taper, flush with it; its
+    bore is the socket bore. A 45 deg skirt under its outer edge fills the old rim bevel; top outer edge chamfered
+    like the cup rim. Prints top face down (skirt up), no supports.
+    """
+    old_h = CUP_FLOOR + COLLAR_H - OLD_CUP_GAP
+    h = OLD_CUP_GAP - (COLLAR_H - SOCKET_DEPTH)
+    assert h > 0.5, "the current cup has no gap to fill"
+    r_old = lambda z: COLUMN_R_END + (CUP_R_TOP - COLUMN_R_END) * z / old_h
+    z0 = Z_CUP0 + old_h
+    c = min(RIM_CHAMFER, h - 0.6)
+    b = RIM_CHAMFER   # the old cup's rim bevel: a skirt under the ring's outer edge fills it, so the outside runs on
+    pts = [(SOCKET_R, z0), (r_old(old_h) - b, z0), (r_old(old_h - b), z0 - b), (r_old(old_h + h - c), z0 + h - c),
+           (r_old(old_h + h) - c, z0 + h), (SOCKET_R, z0 + h), (SOCKET_R, z0)]
+    profile = Part.Face(Part.makePolygon([Vec(r, 0, z) for r, z in pts]))
+    return profile.revolve(Vec(0, 0, 0), Vec(0, 0, 1), 360)
 
 
 def make_fit_test():
@@ -2814,6 +2835,7 @@ def main():
         ("cup_inlay", cup_inlay, (0.95, 0.95, 0.95), True),
         ("cup_glow", cup_glow, (0.85, 0.95, 1.00), True),
         ("fit_test_ring", make_fit_test(), (0.95, 0.60, 0.10), True),
+        ("cup_spacer_ring", make_cup_spacer(), (0.10, 0.22, 0.15), True),
         ("bearing_test_column", bearing_test_column, (0.95, 0.60, 0.10), True),
         ("bearing_test_cup", bearing_test_cup, (0.95, 0.60, 0.10), True),
         ("tap_sensor_arm", make_sensor_arm(), (0.10, 0.22, 0.15), True),
@@ -2849,7 +2871,7 @@ def main():
         import FreeCADGui
         [setattr(obj.ViewObject, "ShapeColor", colour) for obj, _, _, colour, _ in objects]
         [setattr(obj.ViewObject, "Transparency", transparency[name]) for obj, name, _, _, _ in objects if name in transparency]
-        for name in ("fit_test_ring", "bearing_test_column", "bearing_test_cup"):
+        for name in ("fit_test_ring", "cup_spacer_ring", "bearing_test_column", "bearing_test_cup"):
             doc.getObject(name).ViewObject.Visibility = False
         FreeCADGui.SendMsgToActiveView("ViewFit")
         FreeCADGui.activeDocument().activeView().viewIsometric()

@@ -39,6 +39,7 @@ JOBS = {
     "column": [("column", FLIP, ["column_body"])],
     "load_ring": [("load_ring", FLIP, ["load_ring"])],
     "cup": [("cup", AS_IS, ["cup_body", "cup_inlay", "cup_glow"])],
+    "cup_spacer_ring": [("cup_spacer_ring", FLIP, ["cup_spacer_ring"])],
     "glass_plate": [("glass_plate", AS_IS, ["glass_plate"])],
     "cover": [("cover", FLIP, ["cover_body", "cover_inlay"])],
     "cover_floor": [("cover_floor", AS_IS, ["cover_floor"])],
