@@ -19,7 +19,7 @@ Made by `beer_tower_base.FCMacro`. Only one STL is exported: **print it three ti
 
 - **Takes a personal pad.** Under the glass recess the pocket goes 1.6 mm deeper (`GLASS_PAD_T`) for a
   [glass pad](17-glass-pads.md) with an NFC tag, so the glass stands at the same height. A Ø17 finger notch on the
-  outer side lets you lift the pad out. Underneath, a 38 × 26 × 3 mm pocket holds the RFID reader 1.4 mm under the
+  outer side lets you lift the pad out. Underneath, a 3.5 mm deep pocket (38.5 × 34, `RFID_POCKET_DEPTH`, deepened 2026-12-13 for the crystal) holds the RFID reader 0.9 mm under the
   pad, and a groove takes its lead to a Ø6 hole through the tongue at r 59. `GLASS_PAD = False` leaves all of this out.
 
 ## Mounting

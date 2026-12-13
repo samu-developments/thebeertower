@@ -243,8 +243,10 @@ RFID_BOARD_L = 37.5             # "RC522 mini" SPI reader board, 37.5 x 33 (list
 RFID_BOARD_W = 33.0             # on the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
 RFID_BOARD_T = 1.2              # down toward the cork, long side radial, header end toward the tower. VERIFY on the board.
 RFID_CLEARANCE = 0.5            # per side round the board
-RFID_POCKET_DEPTH = 3.0         # PCB 1.2 + parts. VERIFY on the real board. The cork sheet closes the pocket.
-RFID_SKIN_MIN = 1.2             # plastic left between the reader pocket and the pad pocket floor (1.4 with the values here)
+RFID_POCKET_DEPTH = 3.5         # PCB 1.2 + parts. 3.0 was too shallow: the crystal stuck out (user, 2026-12-13). The cork
+                                # sheet closes the pocket.
+RFID_SKIN_MIN = 0.8             # plastic left between the reader pocket and the pad pocket floor (0.9 with the values here;
+                                # the reader PCB lies right under it, so it carries the glass)
 RFID_GROOVE_W = 7.0             # lead groove in the plate underside from the pocket in along the centreline: 6 thin wires,
 RFID_GROOVE_DEPTH = 2.5         # three by two
 RFID_HOLE_D = 6.0               # lead hole up through the tongue and the foot above it, opening on the seat floor inside
@@ -359,7 +361,8 @@ TIE_SLOT_H = 3.0
 # Electronics openings in the column (at the back, over a lobe)
 PORT_ANGLE = 0.0
 USB_W = 9.5
-USB_H = 3.6
+USB_H = 7.2                      # was 3.6: too thin for the charger's USB-C and board (user, 2026-12-13)
+CHARGER_POCKET_SKIN = 1.2        # the charger board pocket stops this short of the column outside (at a flute trough)
 USB_Z = 50.0                     # above the column bolt boss under it (boss + cone end at 42.5)
 SWITCH_D = 6.2
 SWITCH_Z = 42.0                 # low down beside the USB slot
@@ -877,6 +880,13 @@ def bore_radius(z):
     return column_radius((z - Z_COL_BOT) / (Z_COL_TOP - Z_COL_BOT)) - COLUMN_WALL - FLUTE_AMP
 
 
+def charger_x_out():
+    """
+    Radius of the charger board's front edge: in its pocket in the column wall, 0.5 mm short of the pocket end.
+    """
+    return bore_radius(USB_Z) + COLUMN_WALL - CHARGER_POCKET_SKIN - 0.5
+
+
 def cell_point(deg, s, n=0.0):
     """
     Point on the load cell chord centred at deg: s along the cell (+ towards the fixed end), n outward.
@@ -1078,6 +1088,11 @@ def make_column():
                 halo_led_groove()]
 
     usb = rotated(Part.makeBox(30.0, USB_W, USB_H, Vec(45.0, -USB_W / 2.0, USB_Z - USB_H / 2.0)), PORT_ANGLE)
+    # pocket for the charger board's front edge in the wall round the slot, so the USB-C sits nearer flush
+    r_in = bore_radius(USB_Z) - 5.0
+    charger_pocket = rotated(Part.makeBox(charger_x_out() + 0.5 - r_in, CHARGER_POCKET_W, USB_H,
+                                          Vec(r_in, -CHARGER_POCKET_W / 2.0, USB_Z - USB_H / 2.0)), PORT_ANGLE)
+    usb = usb.fuse(charger_pocket)
     switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)),
                      PORT_ANGLE + SWITCH_ANGLE)
 
@@ -1921,7 +1936,8 @@ HOLDER_W, HOLDER_L, HOLDER_H = 21.0, 42.0, 78.0     # 2x18650 parallel holder (l
 HOLDER_Z = 28.0                                     # holder bottom, clear of the HX711 leads on the seat floor
 CELL_D, CELL_L = 18.4, 66.0                         # 18650; protected ones are ~69 long, drawn 66 in the holder
 ESP_W, ESP_L, ESP_T = 25.4, 65.3, 1.2               # Lolin S3 Pro board
-CHARGER_L, CHARGER_W, CHARGER_T = 22.0, 18.0, 1.6   # USB-C charge/boost module (guess from the listing photos)
+CHARGER_L, CHARGER_W, CHARGER_T = 22.0, 19.5, 1.6   # USB-C charge/boost module (width: just under 20, user 2026-12-13)
+CHARGER_POCKET_W = CHARGER_W + 1.0
 AMP_W, AMP_L, AMP_Z = 17.8, 19.3, 64.0              # MAX98357A board; bottom just above the lower zip-tie slot
 HX711_W, HX711_L = 21.0, 34.0                       # HX711 board
 MIC_BOARD = 14.0                                    # INMP441 module, square
@@ -2124,12 +2140,12 @@ def make_hardware():
                                  Part.makeBox(14.0, 2.0, 15.0, Vec(-7.0, ey, ez + 9.0)),          # microSD socket
                                  Part.makeBox(18.0, 3.1, 25.5, Vec(-9.0, ey, ez + ESP_L - 25.5))]),  # ESP32-S3 module
         (0.72, 0.72, 0.72))
-    # charger with its USB-C socket in the column slot, board 1 mm short of the wall under it
-    cx_out = bore_radius(USB_Z) - 1.0
+    # charger with its USB-C socket in the column slot, board front edge in its pocket in the wall
+    cx_out = charger_x_out()
     add("charger_board", rotated(Part.makeBox(CHARGER_L, CHARGER_W, CHARGER_T, Vec(cx_out - CHARGER_L, -CHARGER_W / 2.0,
                                                                                    USB_Z - 1.6 - CHARGER_T)),
                                  PORT_ANGLE), (0.16, 0.37, 0.69))
-    add("charger_usb", rotated(Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out - 1.5, -4.45, USB_Z - 1.6)), PORT_ANGLE),
+    add("charger_usb", rotated(Part.makeBox(7.3, 8.9, 3.2, Vec(cx_out + 1.0 - 7.3, -4.45, USB_Z - 1.6)), PORT_ANGLE),   # 1 mm past the board (guess)
         (0.78, 0.78, 0.78))
     # MAX98357A amp flat on the post on the charger side, between the zip-tie slots, screw terminal up
     add("amp_board", Part.makeBox(1.2, AMP_W, AMP_L, Vec(POST_R + 1.0, -AMP_W / 2.0, AMP_Z)), (0.48, 0.18, 0.56))
@@ -2434,7 +2450,7 @@ def make_wiring():
 
     # battery holder top -> charger B+ / B-, round the ESP32 side of the post and down to the charger at the USB slot
     bx0 = -(POST_R + 1.0)
-    cx_out = bore_radius(USB_Z) - 1.0
+    cx_out = charger_x_out()
     ctop = USB_Z - 1.6                                    # charger board top
     cpad = {k: (cx_out - CHARGER_L + 2.0, y, ctop + WIRE_POWER_D / 2.0)   # pads at the inner end (a guess)
             for k, y in (("B+", -3.5), ("B-", -6.0), ("OUT+", 3.5), ("OUT-", 6.0))}
