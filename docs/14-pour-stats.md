@@ -67,8 +67,19 @@ survives power-off and firmware updates over Wi-Fi. To keep a copy, download it 
 ## Web page and API
 
 The page is a single file, [`firmware/web/stats.htm`](../firmware/web/stats.htm). Upload it at
-`http://<tower>/edit` like the sounds, then open `http://<tower>/stats.htm`. It refreshes every 2 seconds and shows
-the live pour while the tap is open.
+`http://<tower>/edit` like the sounds, then open `http://<tower>/stats.htm`. It refreshes every 2 seconds and shows,
+top to bottom:
+
+- **Beer left** as a filling glass (from `/api/level`, hidden without the scale), and **tonight's litres** with a
+  card per glass position. While the tap is open a gold bar shows the live pour and how far the lever is open.
+- **Who's drinking tonight**: a league table of the pads (from `/api/pads`) in their own colours, ranked by tonight's
+  litres, or the all-time table before anyone has poured tonight.
+- **Nights**: a bar chart of litres per night (last 21; hover or tap a bar for the split), with the full table
+  folded under it, and the **last pours** with who poured them ("Guest" without a pad).
+- Folded at the bottom: naming pads and picking their colours, **Calibrate** and **Reset**.
+
+Open it with `?demo` (`stats.htm?demo`, also works straight from the repo on a laptop) to see it with sample data;
+nothing is sent to the tower in demo mode.
 
 | Call | What it does |
 |---|---|
