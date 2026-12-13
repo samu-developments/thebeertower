@@ -201,19 +201,17 @@ or textured PEI plate for the face. Push it in until it clicks.
 
 ## Rearing goat statue (2026-12-13)
 
-Instead of printing a whole new top cover, the original cap gets a small statue on the same clip-in badge:
+Instead of printing a whole new top cover, the original cap gets a small statue, clipped into the same holes:
 
-![Goat statue on the badge](img/goat_statue.png)
+![Goat statue](img/goat_statue.png)
 
-- **`statue_plate`**: the badge (same outline and clips), plain green, without the goat/CAPRA art. A Ø18.3 x 0.45 mm
-  pocket in the middle of its top centres the disc.
-- **`statue_disc`**: a raised circle, Ø36 x 5 mm (`STATUE_DISC_*`), with a Ø18 x 0.4 spigot underneath. It runs over
-  the inner ends of the three slots onto the cap top, which is fine since the badge sits flush. A slot in the top takes
-  the goat's tab.
-- **`statue_goat`**: a goat rearing on its hind legs, 36 mm tall, 4 mm thick (`STATUE_GOAT_*`, outline
-  `REARING_GOAT`), with a 3 mm tab under the hind hooves. Edges have a 0.4 mm chamfer.
+- **`statue_disc`**: a thin round disc, Ø90 x 2 mm (`STATUE_DISC_*`), that sits on the cap top and covers the whole
+  flower recess (its lobe tips are 75 mm apart). Nothing is printed in the recess: the badge's six clips hang from the
+  disc on 1 mm stems through the recess into the square holes. Two Ø2.3 holes take the goat's hoof pins.
+- **`statue_goat`**: a 3D goat rearing on its hind legs, 40 mm tall (`STATUE_GOAT_H`), built from rounded shapes in
+  `goat_3d_raw()`, with a Ø2 x 1.5 pin under each hind hoof.
 
-Print file: `goat_statue.3mf`, three objects, all flat on the bed without supports (plate top face down, disc top face
-down, goat lying on its side). Suggested colours: green plate, gold disc, white goat. Glue the goat into the disc slot
-and the disc into the plate pocket (CA glue), then clip the plate into the cap. The disc is round, so turn it before
-the glue sets to point the goat where you want.
+Print file: `goat_statue.3mf`, made by `tools/print-files/split_goat_statue.py` after the macro. The disc prints top
+face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces, so nothing
+needs support. Glue the halves together (CA glue), then the pins into the disc. Suggested colours: gold disc, white
+goat (or green disc to match the cap).

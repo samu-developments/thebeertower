@@ -45,8 +45,6 @@ JOBS = {
     "cover_floor": [("cover_floor", AS_IS, ["cover_floor"])],
     "cover_fit_test": [("cover_fit_test", FLIP, ["cover_fit_test"])],
     "cover_badge": [("cover_badge", FLIP, ["badge_body", "badge_inlay"])],
-    "goat_statue": [("statue_plate", FLIP, ["statue_plate"]), ("statue_disc", FLIP, ["statue_disc"]),
-                    ("statue_goat", FACE_YMINUS, ["statue_goat"])],
     "goat_head": [("goat_head_left", FLAT_XPLUS, ["goat_head_left", "goat_eye_left"]),
                   ("goat_head_right", FLAT_XMINUS, ["goat_head_right", "goat_eye_right"])],
     "goat_horns": [("goat_horn_left", FLAT_XPLUS, ["goat_horn_left"]),

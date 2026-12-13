@@ -120,17 +120,17 @@ TEXT_W_MAX = 36.0               # the text is made smaller if a wide font makes 
 TEXT_Y = -2.0                   # straight across the middle, under the goat, above the bottom slot
 TEXT_TRACKING = 1.0
 ART_MARGIN = 0.8                # minimum green between the art and the badge edge or a clip
-# Rearing goat statue (2026-12-13): instead of the flat art, a plain badge plate, a raised round plinth glued on it and a
-# small goat rearing on its hind legs, plugged into a slot in the plinth. Three parts, all print flat without supports.
-STATUE_DISC_D = 36.0            # raised circle; it runs over the inner ends of the three slots (they reach r ~10), onto the cap
-STATUE_DISC_H = 5.0             # above the badge top
-STATUE_DISC_CHAMFER = 0.8
-STATUE_SPIGOT_D = 18.0          # under the disc, into a matching pocket in the plate middle, so it sits centred
-STATUE_SPIGOT_H = 0.4
-STATUE_GOAT_H = 36.0            # goat height above the disc (hooves to horn top)
-STATUE_GOAT_T = 4.0             # thickness of the goat cut-out
-STATUE_TAB_H = 3.0              # tab under the hind hooves, into the disc
-STATUE_FIT = 0.15               # per side, tab in slot and spigot in pocket
+# Rearing goat statue (2026-12-13): instead of the flat badge, a round disc that covers the whole flower, held by the same
+# clips (no plate in the recess), with a small 3D goat rearing on its hind legs glued on top.
+# tools/print-files/split_goat_statue.py cuts the goat down its middle into two halves that print flat on their cut
+# faces without supports, and makes goat_statue.3mf.
+STATUE_DISC_D = 90.0            # covers the recess (lobe tips 74.9 apart, r 43.2) with ~1.8 mm to spare at the tips
+STATUE_DISC_H = 2.0             # on the cap top (user: thin, to save filament)
+STATUE_DISC_CHAMFER = 0.6
+STATUE_GOAT_H = 40.0            # goat height, hooves to horn top
+STATUE_PIN_D = 2.0              # a pin under each hind hoof, into a hole in the disc
+STATUE_PIN_L = 1.5
+STATUE_FIT = 0.15               # per side, pin in hole
 FONT_FILE = ""                  # path to a bold .ttf/.otf; leave empty to pick the first of FONT_CANDIDATES found
 FONT_CANDIDATES = [
     "/usr/share/fonts/noto/NotoSans-Black.ttf",                     # Linux (Arch, Fedora)
@@ -381,74 +381,121 @@ def make_badge():
     return body, inlay.removeSplitter(), face
 
 
-# Rearing goat, side view facing +x, hind hooves on y = 0 (traced by hand, units before scaling)
-REARING_GOAT = [
-    (3.0, 0), (7.6, 0), (7.8, 1.8), (7.0, 5.8), (9.2, 9.4), (12.0, 12.4),            # hind hoof, cannon, hock, stifle
-    (14.5, 16.0), (17.4, 19.6), (19.4, 22.4),                                       # belly
-    (22.0, 22.0), (22.4, 20.2), (24.0, 20.4), (24.2, 22.8), (23.6, 24.2), (21.2, 25.0),   # lower foreleg, tucked
-    (24.2, 26.6), (24.6, 25.2), (26.0, 25.6), (26.0, 28.2), (25.0, 29.4), (21.6, 28.4),   # upper foreleg, knee up
-    (21.4, 31.0), (22.0, 33.6), (22.6, 32.0), (23.8, 34.2), (24.0, 36.4),           # throat, beard, chin
-    (25.2, 37.0), (26.0, 38.2), (24.6, 39.5), (20.8, 41.0),                         # mouth, nose, forehead
-    (19.6, 41.4), (18.4, 43.2), (16.0, 44.8), (13.2, 44.6), (11.4, 43.0),           # horn, sweeping back
-    (13.4, 43.0), (15.4, 42.2), (16.6, 40.6), (16.2, 39.6), (14.0, 38.2), (15.6, 37.4),   # horn inside, ear
-    (15.0, 35.0), (13.6, 31.0), (10.5, 26.8), (7.6, 22.8), (5.4, 19.8),             # neck, back
-    (3.6, 20.8), (3.0, 19.8), (4.4, 18.4),                                          # tail
-    (3.4, 15.0), (3.4, 11.0), (4.4, 8.6), (3.6, 5.0), (3.0, 1.6),                   # buttock, hock, cannon
-]
-
-
-def statue_goat_scale():
-    return STATUE_GOAT_H / max(y for _, y in REARING_GOAT)
-
-
-def statue_goat_x0():
+def _capsule(p1, p2, r1, r2):
     """
-    x shift that puts the goat's middle over the disc centre.
+    Rounded limb from p1 (radius r1) to p2 (radius r2).
     """
-    xs = [x for x, _ in REARING_GOAT]
-    return -0.5 * (min(xs) + max(xs)) * statue_goat_scale()
+    a, b = Vec(*p1), Vec(*p2)
+    d = b.sub(a)
+    shape = Part.makeSphere(r1, a).fuse(Part.makeSphere(r2, b))
+    if d.Length > 1e-6:
+        body = (Part.makeCylinder(r1, d.Length, a, d) if abs(r1 - r2) < 1e-6
+                else Part.makeCone(r1, r2, d.Length, a, d))
+        shape = shape.fuse(body)
+    return shape
 
 
-def statue_tab_box(grow):
+def _ellipsoid(centre, axes, tilt_deg=0.0):
     """
-    Tab under the hind hooves (grow = 0) or the slot for it (grow = STATUE_FIT), in assembled position.
+    Ellipsoid with semi-axes (along x, y, z), tilted about y by tilt_deg (+ lifts its +x end), then moved to centre.
     """
-    k, x0 = statue_goat_scale(), statue_goat_x0()
-    xa, xb = 3.0 * k + x0 + 0.6, 7.6 * k + x0 - 0.6
-    z_top = PLATE_T + STATUE_DISC_H
-    return Part.makeBox(xb - xa + 2 * grow, STATUE_GOAT_T + 2 * grow, STATUE_TAB_H + 0.01 + grow,
-                        Vec(xa - grow, -STATUE_GOAT_T / 2.0 - grow, z_top - STATUE_TAB_H - grow))
+    m = App.Matrix()
+    m.scale(*axes)
+    e = Part.makeSphere(1.0).transformGeometry(m)
+    e.rotate(Vec(0, 0, 0), Vec(0, 1, 0), -tilt_deg)
+    e.translate(Vec(*centre))
+    return e
+
+
+def _chain(points, r0, r1):
+    """
+    Capsules through the points, radius tapering from r0 to r1.
+    """
+    n = len(points) - 1
+    rs = [r0 + (r1 - r0) * i / n for i in range(n + 1)]
+    return fuse_all([_capsule(points[i], points[i + 1], rs[i], rs[i + 1]) for i in range(n)])
+
+
+def goat_3d_raw():
+    """
+    Goat rearing on its hind legs, facing +x, hooves on z = 0, built from rounded shapes in units of ~1 mm
+    (scaled to STATUE_GOAT_H afterwards). y is across the goat; the left and right legs differ a little.
+    """
+    parts = [
+        _ellipsoid((4.2, 0, 17.8), (10.0, 4.3, 5.4), 60.0),                      # body, front end up
+        _ellipsoid((0.0, 0, 11.6), (4.2, 4.4, 4.4)),                             # haunches
+        _capsule((7.6, 0, 24.0), (10.4, 0, 31.2), 3.1, 2.3),                     # neck
+        _ellipsoid((12.6, 0, 33.2), (5.0, 2.6, 3.0), -28.0),                     # head, nose down
+        _capsule((14.2, 0, 32.2), (16.4, 0, 30.9), 1.9, 1.3),                    # muzzle
+        _capsule((14.4, 0, 30.4), (14.0, 0, 27.6), 1.0, 0.4),                    # beard
+        _capsule((3.0, 0, 12.0), (1.6, 0, 14.6), 0.9, 0.5),                      # tail, up
+    ]
+    for side in (1.0, -1.0):
+        y = 2.8 * side
+        lift = 1.6 if side > 0 else 0.0                                          # the far foreleg higher
+        parts += [
+            _capsule((0.0, y, 11.0), (2.8, y, 6.8), 3.0, 2.1),                   # thigh to stifle
+            _capsule((2.8, y, 6.8), (-1.4, y, 3.6), 1.9, 1.4),                   # gaskin to hock (back)
+            _capsule((-1.4, y, 3.6), (-0.2, y, 1.1), 1.3, 1.2),                  # cannon
+            _capsule((-0.6, y, 1.1), (0.8, y, 1.1), 1.1, 1.1),                   # hoof
+            _capsule((7.8, y * 1.1, 21.6), (11.6, y * 1.1, 21.4 + lift), 2.2, 1.6),   # upper foreleg, forward
+            _capsule((11.6, y * 1.1, 21.4 + lift), (14.2, y * 1.1, 24.6 + lift), 1.6, 1.3),   # forearm up to the knee
+            _capsule((14.2, y * 1.1, 24.6 + lift), (15.0, y * 1.1, 20.6 + lift), 1.3, 1.1),   # cannon hanging down
+            _ellipsoid((10.6, 1.9 * side, 35.2), (1.6, 0.6, 0.9), 0.0),                     # ear
+            _chain([(11.4, 1.0 * side, 35.6), (10.2, 1.5 * side, 37.8), (8.0, 1.9 * side, 39.0),
+                    (5.8, 2.2 * side, 38.6), (4.6, 2.4 * side, 37.2)], 1.25, 0.6),    # horn, sweeping back
+        ]
+    goat = fuse_all(parts).removeSplitter()
+    bb = goat.optimalBoundingBox()      # BoundBox is loose round the ellipsoids' spline surfaces
+    goat.translate(Vec(0, 0, -bb.ZMin))
+    return goat
 
 
 def make_statue_goat():
     """
-    The goat stands on the disc top, its profile in the x-z plane, STATUE_GOAT_T thick across y.
+    The goat on the disc top, scaled to STATUE_GOAT_H and centred over the disc, with a pin under each hind hoof.
     """
-    k, x0 = statue_goat_scale(), statue_goat_x0()
-    z_top = PLATE_T + STATUE_DISC_H
-    pts = [Vec(x * k + x0, STATUE_GOAT_T / 2.0, y * k + z_top) for x, y in REARING_GOAT]
-    goat = Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(Vec(0, -STATUE_GOAT_T, 0))
-    try:   # soften the faces' edges a little
-        goat = goat.makeChamfer(0.4, [e for e in goat.Edges if abs(e.BoundBox.YLength) < 1e-6])
-    except Part.OCCError:
-        App.Console.PrintWarning("Goat edge chamfer failed, edges left sharp\n")
-    return goat.fuse(statue_tab_box(0.0)).removeSplitter()
+    raw = goat_3d_raw()
+    k = STATUE_GOAT_H / raw.optimalBoundingBox().ZLength
+    m = App.Matrix()
+    m.scale(k, k, k)
+    goat = raw.transformGeometry(m)
+    bb = goat.optimalBoundingBox()
+    goat.translate(Vec(-(bb.XMin + bb.XMax) / 2.0, 0, PLATE_T + STATUE_DISC_H))
+    pins = [Part.makeCylinder(STATUE_PIN_D / 2.0, STATUE_PIN_L + 0.3, Vec(*p, PLATE_T + STATUE_DISC_H - STATUE_PIN_L))
+            for p in statue_pin_xy()]
+    return goat.fuse(fuse_all(pins)).removeSplitter()
+
+
+def statue_pin_xy():
+    """
+    Under the hind hooves (hoof centre at raw x 0.1, y +-2.8), after scaling and centring.
+    """
+    raw = goat_3d_raw()
+    bb = raw.optimalBoundingBox()
+    k = STATUE_GOAT_H / bb.ZLength
+    x0 = -(bb.XMin + bb.XMax) / 2.0 * k
+    return [(0.1 * k + x0, 2.8 * k), (0.1 * k + x0, -2.8 * k)]
 
 
 def make_statue_disc():
+    """
+    Disc on the cap top over the whole flower, with the badge's clips reaching down through the recess (1 mm
+    stems to the recess floor) into the square holes, and holes for the goat's hoof pins.
+    """
     z0, h, c = PLATE_T, STATUE_DISC_H, STATUE_DISC_CHAMFER
     r = STATUE_DISC_D / 2.0
     disc = Part.makeCylinder(r, h - c, Vec(0, 0, z0)).fuse(Part.makeCone(r, r - c, c, Vec(0, 0, z0 + h - c)))
-    disc = disc.fuse(Part.makeCylinder(STATUE_SPIGOT_D / 2.0, STATUE_SPIGOT_H + 0.01, Vec(0, 0, z0 - STATUE_SPIGOT_H)))
-    return disc.cut(statue_tab_box(STATUE_FIT)).removeSplitter()
-
-
-def make_statue_plate():
-    face = badge_face()
-    body = make_plate(face).fuse(fuse_all(clips()))
-    depth = STATUE_SPIGOT_H + 0.05   # a hair deeper than the spigot, so the disc sits on its flat underside
-    pocket = Part.makeCylinder(STATUE_SPIGOT_D / 2.0 + STATUE_FIT, depth + 0.1, Vec(0, 0, PLATE_T - depth))
-    return body.cut(pocket).removeSplitter()
+    stems = []
+    for a, side, (x, y) in hole_centres():
+        st = Part.makeBox(CLIP_W, CLIP_W, z0 - 0.4 + 0.01, Vec(-CLIP_W / 2.0, -CLIP_W / 2.0, 0.4))
+        st.rotate(Vec(0, 0, 0), Vec(0, 0, 1), a - 90.0)
+        st.translate(Vec(x, y, 0))
+        stems.append(st)
+    disc = disc.fuse(fuse_all(stems + clips()))
+    holes = [Part.makeCylinder(STATUE_PIN_D / 2.0 + STATUE_FIT, STATUE_PIN_L + 0.3,
+                               Vec(*p, z0 + h - STATUE_PIN_L - 0.3)) for p in statue_pin_xy()]
+    return disc.cut(fuse_all(holes)).removeSplitter()
 
 
 def make_outline_test(face):
@@ -537,8 +584,7 @@ def export_part(shape, name, out):
 
 
 COLOURS = {"badge_body": (0.10, 0.22, 0.15), "badge_inlay": (0.95, 0.95, 0.95), "badge_outline_test": (0.9, 0.5, 0.1),
-           "ghost_recess": (0.6, 0.6, 0.6), "statue_plate": (0.10, 0.22, 0.15), "statue_disc": (0.85, 0.65, 0.20),
-           "statue_goat": (0.95, 0.95, 0.95)}
+           "ghost_recess": (0.6, 0.6, 0.6), "statue_disc": (0.85, 0.65, 0.20), "statue_goat": (0.95, 0.95, 0.95)}
 
 
 def main():
@@ -547,15 +593,17 @@ def main():
     parts = {"badge_body": body, "badge_inlay": inlay}
     check_parts(parts, face)
     parts["badge_outline_test"] = make_outline_test(face)
-    parts["statue_plate"] = make_statue_plate()
     parts["statue_disc"] = make_statue_disc()
-    parts["statue_goat"] = make_statue_goat()
-    for n in ("statue_plate", "statue_disc", "statue_goat"):
+    goat = make_statue_goat()
+    parts["statue_goat"] = goat
+    for n in ("statue_disc", "statue_goat"):
         assert parts[n].isValid() and len(parts[n].Solids) == 1, n + " is not one valid solid"
-    for a, b in (("statue_plate", "statue_disc"), ("statue_disc", "statue_goat"), ("statue_plate", "statue_goat")):
-        assert parts[a].common(parts[b]).Volume < 0.01, a + " and " + b + " overlap"
-    App.Console.PrintMessage("Statue: disc D{:.0f} x {:.1f}, goat {:.1f} tall x {:.1f} long x {:.1f} thick\n".format(
-        STATUE_DISC_D, STATUE_DISC_H, STATUE_GOAT_H, parts["statue_goat"].BoundBox.XLength, STATUE_GOAT_T))
+    assert parts["statue_disc"].common(goat).Volume < 0.01, "disc and goat overlap"
+    rec = recess_face()
+    assert rec.cut(Part.Face(Part.Wire(Part.makeCircle(STATUE_DISC_D / 2.0 - 1.0)))).Area < 1e-3, "disc does not cover the flower"
+    gb = goat.optimalBoundingBox()
+    App.Console.PrintMessage("Statue: disc D{:.0f} x {:.1f}, goat {:.1f} tall x {:.1f} long x {:.1f} wide, {:.1f} cm3\n".format(
+        STATUE_DISC_D, STATUE_DISC_H, gb.ZLength, gb.XLength, gb.YLength, goat.Volume / 1000.0))
     assert parts["badge_outline_test"].isValid(), "badge_outline_test is not a valid solid"
 
     recess = recess_face().extrude(Vec(0, 0, RECESS_DEPTH))     # for checking the fit only, not exported
@@ -572,7 +620,7 @@ def main():
         [setattr(obj.ViewObject, "ShapeColor", COLOURS[name]) for obj, name, _ in objects]
         doc.getObject("ghost_recess").ViewObject.Visibility = False
         doc.getObject("badge_outline_test").ViewObject.Visibility = False
-        for n in ("statue_plate", "statue_disc", "statue_goat"):
+        for n in ("statue_disc", "statue_goat"):
             doc.getObject(n).ViewObject.Visibility = False
         FreeCADGui.SendMsgToActiveView("ViewFit")
         FreeCADGui.activeDocument().activeView().viewIsometric()

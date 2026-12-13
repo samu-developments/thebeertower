@@ -1,0 +1,95 @@
+"""
+Print file for the goat statue on the original cap (beer_tower_badge.FCMacro, STATUE_*): the disc upside down (clips
+up) and the 3D goat cut down its middle (y = 0) into two halves, each lying on its flat cut face, so nothing needs
+support. Glue the halves together, then into the disc's two hoof-pin holes.
+
+Run after beer_tower_badge.FCMacro, with plain Python (pip install trimesh manifold3d numpy):
+  python3 tools/print-files/split_goat_statue.py out
+It reads statue_disc.stl and statue_goat.stl there and writes print/goat_statue.3mf (three objects, one plate) and
+print/statue_disc.stl, print/statue_goat_left.stl, print/statue_goat_right.stl.
+"""
+import os
+import sys
+import zipfile
+
+import manifold3d as m3
+import numpy as np
+import trimesh
+
+BED = 256.0
+GAP = 8.0
+
+
+def to_manifold(t):
+    return m3.Manifold(m3.Mesh(vert_properties=np.asarray(t.vertices, np.float32),
+                               tri_verts=np.asarray(t.faces, np.uint32)))
+
+
+def to_trimesh(m):
+    mm = m.to_mesh()
+    return trimesh.Trimesh(mm.vert_properties[:, :3], mm.tri_verts)
+
+
+def turned(t, axis, deg):
+    t = t.copy()
+    t.apply_transform(trimesh.transformations.rotation_matrix(np.radians(deg), axis))
+    t.apply_translation([0, 0, -t.bounds[0][2]])
+    return t
+
+
+def object_xml(oid, name, t):
+    v = "".join('<vertex x="%.5f" y="%.5f" z="%.5f"/>' % tuple(p) for p in t.vertices)
+    f = "".join('<triangle v1="%d" v2="%d" v3="%d"/>' % tuple(tri) for tri in t.faces)
+    return '<object id="%d" name="%s" type="model"><mesh><vertices>%s</vertices><triangles>%s</triangles></mesh></object>' % (
+        oid, name, v, f)
+
+
+def write_3mf(path, parts):
+    res = "".join(object_xml(i, n, t) for i, (n, t) in enumerate(parts, 1))
+    items = "".join('<item objectid="%d"/>' % i for i in range(1, len(parts) + 1))
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
+             'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Title">goat_statue</metadata>'
+             '<resources>%s</resources><build>%s</build></model>' % (res, items))
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("[Content_Types].xml",
+                   '<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/'
+                   'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.'
+                   'relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing'
+                   '-3dmodel+xml"/></Types>')
+        z.writestr("_rels/.rels",
+                   '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/'
+                   'package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://'
+                   'schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+        z.writestr("3D/3dmodel.model", model)
+
+
+def main(folder):
+    disc = trimesh.load(os.path.join(folder, "statue_disc.stl"))
+    goat = trimesh.load(os.path.join(folder, "statue_goat.stl"))
+    goat.merge_vertices()
+    assert goat.is_watertight, "statue_goat.stl is not closed"
+    right, left = to_manifold(goat).split_by_plane([0, 1, 0], 0.0)     # (y >= 0, y < 0) -> left half is y >= 0
+    left, right = to_trimesh(right), to_trimesh(left)
+    parts = [("statue_disc", turned(disc, [1, 0, 0], 180)),            # top face on the bed, clips up
+             ("statue_goat_left", turned(left, [1, 0, 0], 90)),        # cut face (-y) on the bed
+             ("statue_goat_right", turned(right, [1, 0, 0], -90))]     # cut face (+y) on the bed
+    # disc in the middle of the plate, the halves side by side above it
+    d = parts[0][1]
+    d.apply_translation([BED / 2 - d.bounds[:, 0].mean(), BED / 2 - d.bounds[:, 1].mean(), 0])
+    x = BED / 2 - GAP / 2
+    for i, (_, t) in enumerate(parts[1:]):
+        dx = (x - t.bounds[1][0]) if i == 0 else (BED / 2 + GAP / 2 - t.bounds[0][0])
+        t.apply_translation([dx, d.bounds[1][1] + GAP - t.bounds[0][1], 0])
+    out = os.path.join(folder, "print")
+    os.makedirs(out, exist_ok=True)
+    for name, t in parts:
+        assert t.is_watertight, name + " is not closed"
+        flat = t.area_faces[(t.triangles_center[:, 2] < 0.01) & (t.face_normals[:, 2] < -0.99)].sum()
+        print("%s: %.1f x %.1f x %.1f mm, %.1f cm3, %.0f mm2 on the bed" % (
+            name, *(t.bounds[1] - t.bounds[0]), t.volume / 1000.0, flat))
+        t.export(os.path.join(out, name + ".stl"))
+    write_3mf(os.path.join(out, "goat_statue.3mf"), parts)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "out")
