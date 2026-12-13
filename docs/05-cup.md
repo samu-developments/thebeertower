@@ -8,7 +8,7 @@ bed.
 ## Socket
 
 - Fits the tower's 106 mm collar with 3.5 mm of clearance (Ø109.5 bore; 1.5 and 2.5 were too tight on the printed fit
-  tests, and the collar measures just over 106), 46 mm deep, so the tower shoulder sits 4 mm above the cup rim (`COLLAR_D`, `COLLAR_H` 50,
+  tests, and the collar measures just over 106), 49 mm deep, so the tower shoulder sits 1 mm above the cup rim (4 mm until 2026-12-13) (`COLLAR_D`, `COLLAR_H` 50,
   `SOCKET_CLEARANCE`).
 - **Keys:** 4 ribs running the full height of the socket wall (`NOTCH_COUNT`, `KEY_*`), matching the 4 grooves on
   the collar. The grooves are a third of a circle, 11 mm across and about 3.2 mm deep (`GROOVE_W`,
@@ -94,6 +94,6 @@ points midway between two grooves, so it is 45 and the notch sits midway between
 should line up with the notch.
 
 Its outside is the cup rim's outside (`TEST_OUTER_R` = `CUP_R_TOP`, Ø140.9), so pushed up to the shoulder it also
-shows whether the cup sits flush with the green shell. The real cup rim stops 4 mm under the shoulder, so the ring sits
+shows whether the cup sits flush with the green shell. The real cup rim stops 1 mm under the shoulder, so the ring sits
 a bit higher than the cup will. The first version at Ø146.5 stood out 2.8 mm all round (2026-11-03), which is where
 the cup taper comes from (see [Outside](#outside)).
