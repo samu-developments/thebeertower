@@ -85,7 +85,9 @@ top to bottom:
 - **Battery %** in the header and a **mood bar** under the tower: how loud the room is, averaged over a minute
   (bar) with a tick for right now (`/api/status`, `tower_status` usermod; battery needs a divider, see docs/10).
 - **Drinking games**: pick, make and edit games ([drinking games](19-drinking-games.md)).
-- A **New pad on ...** banner when an unknown pad is put down, with a button that opens the naming form.
+- **Where are you?** at the top: your name (remembered on the phone) and a button per glass spot to say where you
+  stand, so pours are booked to you without the NFC pads ([details](17-glass-pads.md)).
+- A **New pad on ...** banner (only with the NFC readers fitted) when an unknown pad is put down, with a button that opens the naming form.
 - **Beer left** as a filling glass (from `/api/level`, hidden without the scale), and **tonight's litres** with a
   card per glass position. While the tap is open a gold bar shows the live pour and how far the lever is open.
 - **Who's drinking tonight**: a league table of the pads (from `/api/pads`) in their own colours, ranked by tonight's

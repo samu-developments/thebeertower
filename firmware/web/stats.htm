@@ -36,6 +36,19 @@ section{padding:26px 0}
 .moodbar{position:relative;height:14px;border-radius:7px;background:var(--line);margin-top:4px;overflow:hidden}
 .moodbar div{height:100%;background:linear-gradient(90deg,#5cc8ff,#f2b134,#ff3b30);transition:width .6s}
 .moodbar i{position:absolute;top:0;bottom:0;width:3px;background:var(--foam);transition:left .3s}
+.spot{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.spot .hi{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:700;font-size:18px}
+.spot .hi .dot{width:18px;height:18px}
+.spot form{margin:8px 0 0}
+.spot input[name=name]{width:11em}
+.spots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.spots button{min-height:64px;background:var(--bg);color:var(--ink);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:6px}
+.spots button small{font-weight:400;color:var(--dim);font-size:13px}
+.spots button.mine{border-color:var(--gold);background:var(--gold);color:#1a1200}
+.spots button.mine small{color:#1a1200}
+.known{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.known button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:600;display:flex;gap:6px;align-items:center;min-height:36px;padding:4px 10px}
+.linkish{background:none;border:0;color:var(--dim);text-decoration:underline;font-weight:400;min-height:auto;padding:0 4px}
 .newpad{background:var(--foam);color:#1a1200;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
 .newpad button{margin-left:8px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -118,6 +131,10 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
     <div class="dim cap" id="towerCap">Live: the lights glow as they do now, the beer in the tower shows what's left, and the tap turns to the glass it is at.</div>
   </div>
   <div>
+    <div id="spot" class="spot hidden">
+      <div id="spotWho"></div>
+      <div class="spots" id="spotBtns"></div>
+    </div>
     <div id="newPad" class="newpad hidden"></div>
     <div class="total"><div class="dim" id="tonightTitle">Tonight</div><div class="big" id="tonightL">–</div></div>
     <div class="live hidden" id="live"></div>
@@ -186,10 +203,10 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 </div></section>
 
 <section><div class="wrap">
-  <details id="padBox" class="hidden"><summary>Name pads and pick colours</summary>
+  <details id="padBox" class="hidden"><summary>People: names and colours</summary>
     <p class="dim" id="plates"></p>
     <div id="padList"></div>
-    <p class="dim">Put a new pad on a plate to name it. Its colour flashes on the halo when the pad goes down.</p>
+    <p class="dim">Everyone who picked a spot is listed here. Fix a name or colour, or forget someone (and their counts). Needs the WLED settings PIN.</p>
   </details>
   <details><summary>Calibrate and reset</summary>
     <form id="calForm">
@@ -272,12 +289,13 @@ function showPads(d) {
     `<div class="row"><span class="pos">${i + 1}</span><span class="who"><span class="dot" style="background:${colour(p.color)}"></span>${esc(p.name)}</span>` +
     `<span class="val">${litres(key(p))}</span><div class="bar"><div style="width:${100 * key(p) / top}%;background:${colour(p.color)}"></div></div>` +
     `<span class="sub">${active.length ? night(p).nightPours + ' pours tonight · ' : ''}${p.pours} pours, ${litres(p.ml)} all time</span></div>`).join('') ||
-    '<p class="dim">No pads have poured yet. Put your pad under your glass.</p>';
+    '<p class="dim">Nobody has poured yet. Pick your spot at the top, then pour.</p>';
 
   $('plates').textContent = 'On the plates now: ' + [1, 2, 3].map(i =>
-    names[i] + ' ' + (!d.readers[i] ? '(no reader)' : d.plates[i] ? (d.plates[i].name || 'new pad') : '–')).join(', ');
+    names[i] + ' ' + (d.plates[i] ? (d.plates[i].name || 'new pad') : 'free')).join(', ');
 
   showPlates(d, d.people);
+  showSpot(d);
   const known = new Set(d.people.map(p => p.uid));
   const fresh = [1, 2, 3].map(i => d.plates[i]).filter(p => p && !known.has(p.uid))
     .map(p => ({ uid: p.uid, name: '', color: '#ffffff', fresh: true }));
@@ -569,6 +587,57 @@ function showStatus(d) {
   $('moodWord').textContent = m.level < 15 ? 'Quiet' : m.level < 35 ? 'Chatty' : m.level < 60 ? 'Lively' : m.level < 80 ? 'Loud' : 'Party!';
 }
 
+
+// ---- "I'm at ..." : picking your spot instead of an NFC pad ----
+// Your name and colour are kept on this phone (cookie, and local storage as a spare), so next time it's one tap.
+const me = {
+  get(k) {
+    const m = document.cookie.match(new RegExp('(?:^|; )goat' + k + '=([^;]*)'));
+    if (m) return decodeURIComponent(m[1]);
+    try { return localStorage.getItem('goat' + k) || ''; } catch (e) { return ''; }
+  },
+  set(k, v) {
+    document.cookie = 'goat' + k + '=' + encodeURIComponent(v) + '; max-age=31536000; path=/; SameSite=Lax';
+    try { v ? localStorage.setItem('goat' + k, v) : localStorage.removeItem('goat' + k); } catch (e) {}
+  },
+};
+let pads = null, spotEditing = false;
+const idOf = name => ('M:' + name).toUpperCase().slice(0, 20);
+function showSpot(d) {
+  pads = d;
+  $('spot').classList.remove('hidden');
+  if (spotEditing) return;
+  const name = me.get('Name'), color = me.get('Color') || '#f2b134';
+  if (!name) {
+    const known = d.people.filter(p => p.uid.startsWith('M:'));
+    $('spotWho').innerHTML = `<div class="hi">Who are you?</div>
+      <form id="meForm"><input name="name" maxlength="16" placeholder="Your name" required autocomplete="nickname">
+      <input name="color" type="color" value="${colour(color).toLowerCase()}" aria-label="Your colour"><button>That's me</button></form>` +
+      (known.length ? `<div class="dim" style="margin-top:8px">Been here before? Tap your name:</div><div class="known">` +
+        known.map(p => `<button type="button" data-name="${esc(p.name)}" data-color="${colour(p.color)}"><span class="dot" style="background:${colour(p.color)}"></span>${esc(p.name)}</button>`).join('') + '</div>' : '');
+    $('meForm').onfocusin = () => { spotEditing = true; };
+    $('meForm').onsubmit = e => { e.preventDefault(); spotEditing = false;
+      me.set('Name', e.target.name.value.trim().slice(0, 16)); me.set('Color', e.target.color.value); showSpot(pads); };
+    for (const b of $('spotWho').querySelectorAll('[data-name]')) b.onclick = () => { me.set('Name', b.dataset.name); me.set('Color', b.dataset.color); showSpot(pads); };
+    $('spotBtns').innerHTML = '';
+    return;
+  }
+  const mine = idOf(name), person = d.people.find(p => p.uid === mine), c = colour(person ? person.color : color);
+  const at = [1, 2, 3].find(i => d.plates[i] && d.plates[i].uid === mine);
+  $('spotWho').innerHTML = `<div class="hi"><span class="dot" style="background:${c}"></span>${esc(name)}` +
+    `<span class="dim" style="font-weight:400;font-size:15px">${at ? 'you are at ' + esc(names[at]) : 'where are you standing?'}</span>` +
+    `<button type="button" class="linkish" id="notMe">Not ${esc(name)}?</button>` +
+    (at ? `<button type="button" class="linkish" id="leaveSpot">Leave</button>` : '') + '</div>';
+  $('spotBtns').innerHTML = [1, 2, 3].map(i => {
+    const p = d.plates[i], here = p && p.uid === mine;
+    return `<button type="button" data-plate="${i}" class="${here ? 'mine' : ''}">${esc(names[i])}` +
+      `<small>${here ? "you're here" : p ? esc(p.name || 'taken') + ' · tap to take' : 'free'}</small></button>`;
+  }).join('');
+  for (const b of $('spotBtns').children) b.onclick = () => post({ action: 'claim', plate: b.dataset.plate, name, color: c }, '/api/pads');
+  $('notMe').onclick = () => { if (at) post({ action: 'leave', plate: at }, '/api/pads'); me.set('Name', ''); showSpot(pads); };
+  if (at) $('leaveSpot').onclick = () => post({ action: 'leave', plate: at }, '/api/pads');
+}
+
 // Sample data for ?demo (and the preview), so the page can be seen without the tower.
 function demo(url) {
   const t = Math.floor(Date.now() / 1000), now = t % 40, pouring = now < 6;
@@ -599,10 +668,24 @@ function demo(url) {
     return { leds, n: 1 };
   }
   if (url === '/api/level') return { ml: 1850, pct: 56, capacityMl: 3300, low: false };
-  return { plates: [null, { uid: '04A1B2C3', name: 'Kari' }, null, { uid: '04FF0011' }], readers: [null, true, true, true],
-    people: [['04A1B2C3', 'Kari', '#ff6b9a', 6, 2050, 12, 4100], ['04D4E5F6', 'Ola', '#5cc8ff', 5, 1680, 20, 6900],
-      ['04778899', 'Mats', '#b48cff', 3, 980, 9, 3000], ['04112233', 'Ingrid', '#7be08a', 0, 0, 15, 5200]]
+  if (!demoPads) demoPads = { plates: [null, { uid: 'M:KARI', name: 'Kari', manual: true }, null, { uid: 'M:OLA', name: 'Ola', manual: true }], readers: [null, false, false, false],
+    people: [['M:KARI', 'Kari', '#ff6b9a', 6, 2050, 12, 4100], ['M:OLA', 'Ola', '#5cc8ff', 5, 1680, 20, 6900],
+      ['M:MATS', 'Mats', '#b48cff', 3, 980, 9, 3000], ['M:INGRID', 'Ingrid', '#7be08a', 0, 0, 15, 5200]]
       .map(([uid, name, color, nightPours, nightMl, pours, ml]) => ({ uid, name, color, nightPours, nightMl, pours, ml, night: days[0] })) };
+  return JSON.parse(JSON.stringify(demoPads));
+}
+let demoPads = null;
+function demoPadPost(b) {             // claim / leave in the preview, kept in the page
+  const d = demoPads, n = +b.plate;
+  if (b.action === 'leave') d.plates[n] = null;
+  if (b.action === 'claim') {
+    const uid = idOf(b.name);
+    let p = d.people.find(x => x.uid === uid);
+    if (!p) d.people.push(p = { uid, name: b.name, color: b.color, pours: 0, ml: 0, nightPours: 0, nightMl: 0, night: '' });
+    for (let i = 1; i <= 3; i++) if (d.plates[i] && d.plates[i].uid === uid) d.plates[i] = null;
+    d.plates[n] = { uid, name: p.name, manual: true };
+  }
+  showPads(demo('/api/pads'));
 }
 
 // url, what to do with the answer, and whether it's optional (hidden if the tower doesn't serve it)
@@ -638,6 +721,7 @@ async function refresh() {
 }
 
 async function post(body, url = '/api/pours') {
+  if (DEMO && url === '/api/pads' && (body.action === 'claim' || body.action === 'leave')) { demoPadPost(body); return; }
   if (DEMO && url === '/api/games') { if (body.action === 'save' || body.action === 'delete') $('err').textContent = 'Sample data: kept in this page only.'; demoPost(body); return; }
   if (DEMO) { $('err').textContent = 'Sample data: nothing is saved.'; return; }
   const r = await fetch(url, { method: 'POST', body: new URLSearchParams(body) });

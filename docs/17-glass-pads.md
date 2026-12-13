@@ -5,6 +5,24 @@ Put your pad in the recess of a glass plate and stand your glass on it. A small 
 the pad, so every pour from that position is booked to you. The stats page then shows who has poured what tonight
 and in total, and the halo flashes your colour when your pad goes down.
 
+## Without the readers: pick your spot on the page (how the tower runs now)
+
+The RC522 readers are not fitted (2026-12-13), so `useReaders` is off (Config → Usermods → GlassPads, the default)
+and people tell the tower where they stand instead:
+
+1. Open `http://<tower>/stats.htm` on your phone. The first time it asks **Who are you?**: type your name and pick a
+   colour, or tap your name if you've been here before. The phone remembers you (a cookie, kept a year), so next
+   time you skip this.
+2. Tap **Front**, **Left** or **Right** (the glass position names) for the spot you're at. Pours from that spot are
+   now booked to you, and the halo flashes your colour. A spot someone else has shows their name: tapping it takes
+   it over. Taking a spot frees the one you were on.
+3. **Leave** frees your spot. **Not you?** forgets the name on this phone, so someone else can use it.
+
+People are kept by name, so the same name on another phone is the same person with the same counts. A spot stays
+taken until someone else takes it or its person leaves; a reboot frees all spots. API:
+`POST /api/pads action=claim&plate=1..3&name=..&color=%23rrggbb` and `action=leave&plate=..`, no PIN needed. Fitting
+the readers later: turn `useReaders` on and reboot; a pad read on a plate takes over from a claimed spot.
+
 ![Glass pad](img/rfid-pads/pad.png)
 
 ![Pad in a glass plate](img/rfid-pads/plate_pad.png)

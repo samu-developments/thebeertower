@@ -19,6 +19,10 @@
  *   or else the first one put down while it ran. No pad = not booked to anyone ("Guest").
  * - A pad that pours for the first time is added as "Pad XXXX"; name it and pick its colour
  *   on /stats.htm. People, their colours and their counts are kept in /pads.json.
+ * - Without readers (useReaders off, the default now): everyone picks their plate on /stats.htm
+ *   ("I'm at ..."). POST /api/pads action=claim&plate=1..3&name=..&color=%23rrggbb puts them there (and off
+ *   any other plate); action=leave&plate=.. frees it. Neither needs the PIN. A claimed plate stays theirs
+ *   until someone else takes it or they leave. A pad read on the plate (readers fitted) takes over.
  * - GET /api/pads: what is on each plate and everyone's counts. POST /api/pads with
  *   action=save&uid=..&name=..&color=%23rrggbb, action=forget&uid=.., or action=reset
  *   (clears the counts, keeps the names). POSTs need WLED's settings PIN unlocked.
@@ -55,6 +59,7 @@ namespace Pads {
   char plateUid[PLATES][UID_MAX * 2 + 1] = {};
   unsigned long plateSeen[PLATES] = {};
   bool platePresent[PLATES] = {};
+  bool plateManual[PLATES] = {};      // taken on the stats page ("I'm here"), not read from a pad
 
   // The pour in progress and the person it was last booked to.
   bool pourOpen = false;
@@ -225,7 +230,9 @@ class GlassPadsUsermod : public Usermod {
     unsigned long greetUntil = 0;
 
     // POST /api/pads arrives on the web server's task; loop() applies it.
-    volatile uint8_t postAction = 0;  // 1 save, 2 forget, 3 reset
+    volatile uint8_t postAction = 0;  // 1 save, 2 forget, 3 reset, 4 claim a plate, 5 leave a plate
+    uint8_t postPlate = 0;
+    bool useReaders = false;          // RC522 readers fitted; without them people pick their plate on the page
     String postUid, postName, postColor;
 
     static const char _name[];
@@ -257,6 +264,7 @@ class GlassPadsUsermod : public Usermod {
         strlcpy(Pads::plateUid[i], uid, sizeof(Pads::plateUid[i]));
         Pads::plateSeen[i] = now;
         Pads::platePresent[i] = true;
+        Pads::plateManual[i] = false;
         // a pour with no pad yet takes the first one put down on its plate
         if (Pads::pourOpen && !Pads::pourUid[0] && Pads::pourPlate == i + 1)
           strlcpy(Pads::pourUid, uid, sizeof(Pads::pourUid));
@@ -265,7 +273,7 @@ class GlassPadsUsermod : public Usermod {
           greetColor = p >= 0 ? Pads::people[p].color : 0xFFFFFF;
           greetUntil = now + greetMs;
         }
-      } else if (Pads::platePresent[i] && now - Pads::plateSeen[i] > holdMs) {
+      } else if (Pads::platePresent[i] && !Pads::plateManual[i] && now - Pads::plateSeen[i] > holdMs) {
         Pads::platePresent[i] = false;
       }
     }
@@ -298,6 +306,7 @@ class GlassPadsUsermod : public Usermod {
         o["uid"] = Pads::plateUid[i];
         int8_t p = Pads::find(Pads::plateUid[i]);
         if (p >= 0) o["name"] = Pads::people[p].name;
+        if (Pads::plateManual[i]) o["manual"] = true;
       }
       JsonArray ok = root.createNestedArray("readers");
       ok.add(nullptr);
@@ -309,12 +318,13 @@ class GlassPadsUsermod : public Usermod {
 
     void handlePost(AsyncWebServerRequest* request) {
       const char* json = "application/json";
-      if (!correctPIN) { request->send(401, json, "{\"error\":\"locked\"}"); return; }
       if (postAction) { request->send(409, json, "{\"error\":\"busy, try again\"}"); return; }
       auto param = [request](const char* k) {
         return request->hasParam(k, true) ? request->getParam(k, true)->value() : String();
       };
       String action = param("action");
+      // claim and leave are for everyone at the table; the rest changes the list, so it needs the PIN
+      if (action != "claim" && action != "leave" && !correctPIN) { request->send(401, json, "{\"error\":\"locked\"}"); return; }
       String uid = param("uid");
       uid.toUpperCase();
       if ((action == "save" || action == "forget") && (uid.length() < 2 || uid.length() > Pads::UID_MAX * 2)) {
@@ -332,11 +342,48 @@ class GlassPadsUsermod : public Usermod {
         postAction = 2;
       } else if (action == "reset") {
         postAction = 3;
+      } else if (action == "claim" || action == "leave") {
+        int plate = param("plate").toInt();
+        postName = param("name");
+        postName.trim();
+        if (plate < 1 || plate > Pads::PLATES) { request->send(400, json, "{\"error\":\"plate must be 1-3\"}"); return; }
+        if (action == "claim" && (postName.length() < 1 || postName.length() > 16)) {
+          request->send(400, json, "{\"error\":\"name must be 1-16 characters\"}");
+          return;
+        }
+        postPlate = plate;
+        postColor = param("color");
+        postAction = action == "claim" ? 4 : 5;
       } else {
-        request->send(400, json, "{\"error\":\"action must be save, forget or reset\"}");
+        request->send(400, json, "{\"error\":\"action must be claim, leave, save, forget or reset\"}");
         return;
       }
       request->send(200, json, "{\"ok\":true}");
+    }
+
+    // Someone picked a plate on the stats page: they are known by name ("M:" + name in capitals as their id,
+    // so the same name on another phone is the same person), and leave any other plate they were on.
+    void claim(uint8_t plate, String name, const String& color) {
+      String uid = "M:" + name;
+      uid.toUpperCase();
+      uid = uid.substring(0, Pads::UID_MAX * 2);
+      int8_t i = Pads::find(uid.c_str());
+      if (i < 0) {
+        i = Pads::add(uid.c_str());
+        if (i < 0) return;            // list full
+        strlcpy(Pads::people[i].name, name.c_str(), sizeof(Pads::people[i].name));
+      }
+      if (color.length()) Pads::people[i].color = Pads::parseColor(color.c_str(), Pads::people[i].color);
+      for (uint8_t k = 0; k < Pads::PLATES; k++)
+        if (k != plate && Pads::plateManual[k] && !strcmp(Pads::plateUid[k], uid.c_str())) {
+          Pads::platePresent[k] = Pads::plateManual[k] = false;
+          Pads::plateUid[k][0] = 0;
+        }
+      strlcpy(Pads::plateUid[plate], uid.c_str(), sizeof(Pads::plateUid[plate]));
+      Pads::platePresent[plate] = Pads::plateManual[plate] = true;
+      // a pour already running on that plate goes to them
+      if (Pads::pourOpen && !Pads::pourUid[0] && Pads::pourPlate == plate + 1) strlcpy(Pads::pourUid, uid.c_str(), sizeof(Pads::pourUid));
+      if (greet) { greetColor = Pads::people[i].color; greetUntil = millis() + greetMs; }
     }
 
     void applyPost() {
@@ -352,6 +399,11 @@ class GlassPadsUsermod : public Usermod {
         Pads::forget(postUid.c_str());
       } else if (a == 3) {
         Pads::resetCounts();
+      } else if (a == 4) {
+        claim(postPlate - 1, postName, postColor);
+      } else if (a == 5) {
+        Pads::platePresent[postPlate - 1] = Pads::plateManual[postPlate - 1] = false;
+        Pads::plateUid[postPlate - 1][0] = 0;
       }
       postAction = 0;
       Pads::save();
@@ -360,7 +412,7 @@ class GlassPadsUsermod : public Usermod {
   public:
     void setup() override {
       Pads::load();
-      if (enabled) startReaders();
+      if (enabled && useReaders) startReaders();
       initDone = true;
     }
 
@@ -402,7 +454,7 @@ class GlassPadsUsermod : public Usermod {
         if (i) s += F(", ");
         s += i + 1;
         s += ':';
-        if (!readerOk[i]) { s += F(" no reader"); continue; }
+        if (useReaders && !readerOk[i]) { s += F(" no reader"); continue; }
         if (!Pads::platePresent[i]) { s += F(" -"); continue; }
         int8_t p = Pads::find(Pads::plateUid[i]);
         s += ' ';
@@ -414,6 +466,7 @@ class GlassPadsUsermod : public Usermod {
     void addToConfig(JsonObject& root) override {
       JsonObject top = root.createNestedObject(FPSTR(_name));
       top["enabled"] = enabled;
+      top["useReaders"] = useReaders;
       top["sckPin"] = sckPin;
       top["misoPin"] = misoPin;
       top["mosiPin"] = mosiPin;
@@ -431,6 +484,7 @@ class GlassPadsUsermod : public Usermod {
       JsonObject top = root[FPSTR(_name)];
       bool complete = !top.isNull();
       complete &= getJsonValue(top["enabled"], enabled, true);
+      if (!initDone) complete &= getJsonValue(top["useReaders"], useReaders, false);
       if (!initDone) {
         complete &= getJsonValue(top["sckPin"], sckPin, 12);
         complete &= getJsonValue(top["misoPin"], misoPin, 13);
@@ -447,6 +501,7 @@ class GlassPadsUsermod : public Usermod {
     }
 
     void appendConfigData() override {
+      oappend(F("addInfo('GlassPads:useReaders',0,'RC522 readers fitted (reboot); off = people pick their plate on the stats page');"));
       oappend(F("addInfo('GlassPads:csPins',1,'chip select of the readers under plates 1, 2, 3 (reboot)');"));
       oappend(F("addInfo('GlassPads:sckPin',1,'shared SPI bus (reboot)');"));
       oappend(F("addInfo('GlassPads:holdMs',1,'ms a pad counts as there after its last read');"));
