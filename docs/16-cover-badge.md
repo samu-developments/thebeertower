@@ -198,3 +198,22 @@ or textured PEI plate for the face. Push it in until it clicks.
   little if the gap is still all round).
 - The scans don't show the cap's underside, including the 80 mm ring inside it. The clips reach 5 mm below the
   recess floor, and the stock badge's clips reach 6 mm.
+
+## Rearing goat statue (2026-12-13)
+
+Instead of printing a whole new top cover, the original cap gets a small statue on the same clip-in badge:
+
+![Goat statue on the badge](img/goat_statue.png)
+
+- **`statue_plate`**: the badge (same outline and clips), plain green, without the goat/CAPRA art. A Ø18.3 x 0.45 mm
+  pocket in the middle of its top centres the disc.
+- **`statue_disc`**: a raised circle, Ø36 x 5 mm (`STATUE_DISC_*`), with a Ø18 x 0.4 spigot underneath. It runs over
+  the inner ends of the three slots onto the cap top, which is fine since the badge sits flush. A slot in the top takes
+  the goat's tab.
+- **`statue_goat`**: a goat rearing on its hind legs, 36 mm tall, 4 mm thick (`STATUE_GOAT_*`, outline
+  `REARING_GOAT`), with a 3 mm tab under the hind hooves. Edges have a 0.4 mm chamfer.
+
+Print file: `goat_statue.3mf`, three objects, all flat on the bed without supports (plate top face down, disc top face
+down, goat lying on its side). Suggested colours: green plate, gold disc, white goat. Glue the goat into the disc slot
+and the disc into the plate pocket (CA glue), then clip the plate into the cap. The disc is round, so turn it before
+the glue sets to point the goat where you want.
