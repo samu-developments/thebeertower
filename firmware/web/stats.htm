@@ -25,6 +25,15 @@ section{padding:26px 0}
 .hero{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,6fr);gap:28px;align-items:center}
 .tower svg{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
 .tower .cap{text-align:center;font-size:14px}
+.hdr{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bat{font-weight:700;border:2px solid var(--line);border-radius:8px;padding:2px 10px}
+.bat.low{border-color:var(--red);color:var(--red)}
+.mood{max-width:520px;margin:6px auto 10px}
+.moodtop{display:flex;justify-content:space-between;color:var(--dim);font-size:14px}
+.moodtop b{color:var(--ink);font-size:16px}
+.moodbar{position:relative;height:14px;border-radius:7px;background:var(--line);margin-top:4px;overflow:hidden}
+.moodbar div{height:100%;background:linear-gradient(90deg,#5cc8ff,#f2b134,#ff3b30);transition:width .6s}
+.moodbar i{position:absolute;top:0;bottom:0;width:3px;background:var(--foam);transition:left .3s}
 .newpad{background:var(--foam);color:#1a1200;border-radius:12px;padding:12px 14px;margin-bottom:14px;font-weight:700}
 .newpad button{margin-left:8px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -96,11 +105,13 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
-<header><div class="wrap"><h1>Beer tower</h1><span id="status">Loading…</span></div></header>
+<header><div class="wrap"><h1>Beer tower</h1><span class="hdr"><span id="status">Loading…</span><span id="bat" class="bat hidden"></span></span></div></header>
 
 <section class="band"><div class="wrap hero">
   <div class="tower">
     <svg id="tower" viewBox="-178 -205 356 330" role="img" aria-label="The tower seen from above at an angle, with its lights as they are now"></svg>
+    <div class="mood hidden" id="mood"><div class="moodtop"><span>Mood</span><b id="moodWord"></b></div>
+      <div class="moodbar"><div id="moodFill"></div><i id="moodNow"></i></div></div>
     <div class="dim cap" id="towerCap">Live: halo, uplight and logos as they glow now. The tap turns to the glass it is at.</div>
   </div>
   <div>
@@ -534,6 +545,20 @@ function demoPost(b) {
   showGames(demo('/api/games'));
 }
 
+
+// ---- Battery and mood (tower_status usermod, /api/status) ----
+function showStatus(d) {
+  const b = d.battery;
+  $('bat').classList.toggle('hidden', !b);
+  if (b) { $('bat').textContent = 'Battery ' + b.pct + ' %'; $('bat').title = b.volts + ' V'; $('bat').classList.toggle('low', b.pct < 20); }
+  const m = d.mood;
+  $('mood').classList.toggle('hidden', !m);
+  if (!m) return;
+  $('moodFill').style.width = m.level + '%';
+  $('moodNow').style.left = 'calc(' + m.now + '% - 1px)';
+  $('moodWord').textContent = m.level < 15 ? 'Quiet' : m.level < 35 ? 'Chatty' : m.level < 60 ? 'Lively' : m.level < 80 ? 'Loud' : 'Party!';
+}
+
 // Sample data for ?demo (and the preview), so the page can be seen without the tower.
 function demo(url) {
   const t = Math.floor(Date.now() / 1000), now = t % 40, pouring = now < 6;
@@ -552,6 +577,7 @@ function demo(url) {
     if (r) g.nextS = r.minS - Math.floor(Date.now() / 1000) % r.minS; else delete g.nextS;
     return g;
   }
+  if (url === '/api/status') { const s = Date.now() / 1000; return { battery: { pct: 72, volts: 3.98 }, mood: { level: 58, now: Math.round(58 + 30 * Math.sin(s * 1.7) * Math.sin(s * .37)) } }; }
   if (url === '/json/state') return { seg: [{ n: 'Halo', start: 0, stop: 88 }, { n: 'Uplight', start: 88, stop: 112 }, { n: 'Logos', start: 112, stop: 127 }] };
   if (url === '/json/live') {
     const ms = Date.now() / 1000, hex = (r, g, b) => [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();
@@ -575,6 +601,7 @@ const SECTIONS = [
   { url: '/api/level', show: showLevel, optional: true, hide: 'level' },
   { url: '/api/pads', show: showPads, optional: true },
   { url: '/api/games', show: showGames, optional: true },
+  { url: '/api/status', show: showStatus, optional: true },
   { url: '/json/state', show: showSegments, optional: true, every: 5 },
 ];
 let tick = 0;

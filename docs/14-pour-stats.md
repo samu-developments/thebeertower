@@ -75,6 +75,9 @@ top to bottom:
   turned so the tap points at the glass position it is at, a gold spout while it pours, and each plate ringed in the
   colour of the pad on it with the person's name. `HALO_START_DEG` and `PLATE_DEG` at the top of the drawing code set
   where halo LED 0 and the three plates are drawn; check them against the real tower once it is wired.
+- **Battery %** in the header and a **mood bar** under the tower: how loud the room is, averaged over a minute
+  (bar) with a tick for right now (`/api/status`, `tower_status` usermod; battery needs a divider, see docs/10).
+- **Drinking games**: pick, make and edit games ([drinking games](19-drinking-games.md)).
 - A **New pad on ...** banner when an unknown pad is put down, with a button that opens the naming form.
 - **Beer left** as a filling glass (from `/api/level`, hidden without the scale), and **tonight's litres** with a
   card per glass position. While the tap is open a gold bar shows the live pour and how far the lever is open.

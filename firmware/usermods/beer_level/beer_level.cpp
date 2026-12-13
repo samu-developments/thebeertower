@@ -13,7 +13,7 @@
  *   gauge for gaugeMs: one LED per twelfth of the tower, green when full, red when nearly empty.
  * - Dropping under lowPercent: the halo flashes red for a few seconds and lowSound plays (a low
  *   beep without the file). After that the whole halo blinks red briefly every 3 seconds.
- * - Refilling (the weight rises by refillStartMl for 2 s): the halo shows the % full and a beep
+ * - Refilling (the weight rises steadily by refillStartMl for 3 s, with the tap closed for 3 s): the halo shows the % full and a beep
  *   rises in pitch every 5 %. At fullPercent the halo goes green for fullMs and fullSound plays
  *   (a ding without the file). Sounds go through tap_pour's speaker.
  * - GET /api/level returns the level as JSON, for the pour stats page.
@@ -33,6 +33,7 @@ extern "C" float beerLevelMl() { return BeerLevel::ml; }
 // From tap_pour, if it is built in with a speaker.
 extern "C" bool tapPlaySound(const char* path) __attribute__((weak));
 extern "C" bool tapPlayTone(uint16_t hz, uint16_t ms, bool bell) __attribute__((weak));
+extern "C" bool tapPouring() __attribute__((weak));
 
 class BeerLevelUsermod : public Usermod {
 
@@ -63,7 +64,8 @@ class BeerLevelUsermod : public Usermod {
 
     float liveMl = NAN;                 // unsettled level, follows a refill as it happens
     bool refilling = false, lowArmed = true, fullArmed = true;
-    unsigned long riseSince = 0, lastRise = 0, fullUntil = 0, lowFlashUntil = 0;
+    unsigned long riseSince = 0, lastRise = 0, fullUntil = 0, lowFlashUntil = 0, quietSince = 0, fullSince = 0;
+    float riseLow = NAN;                // lowest level seen while the rise was being confirmed
     uint8_t tonePct = 0;
 
     int32_t samples[WINDOW] = {0};
@@ -109,25 +111,42 @@ class BeerLevelUsermod : public Usermod {
       if (tapPlayTone) tapPlayTone(hz, ms, bell);
     }
 
-    // Follows the unsettled weight, so a refill shows while the beer goes in.
+    // Follows the unsettled weight, so a refill shows while the beer goes in. Filters against
+    // things that also add weight for a moment: the lever being pulled (and 3 s after), a hand or
+    // glass leaning on the tower, knocks. live is the median of the last second, so single spikes
+    // don't count; a refill must rise steadily for 3 s, never dip back, and stay believable.
     void trackRefill(float live) {
       liveMl = live;
       unsigned long now = millis();
+      bool tap = tapPouring && tapPouring();
+      if (tap) quietSince = 0;
+      else if (!quietSince) quietSince = now;
+      bool quiet = quietSince && now - quietSince > 3000;
+      bool believable = live <= capacityMl * 1.15f;            // more than a full tower: someone's leaning on it
       if (!refilling) {
-        if (!refillShow || isnan(shownMl) || live < shownMl + refillStartMl) { riseSince = 0; return; }
-        if (!riseSince) riseSince = now;
-        if (now - riseSince < 2000) return;
+        if (!refillShow || isnan(shownMl) || !quiet || !believable || live < shownMl + refillStartMl) {
+          riseSince = 0;
+          return;
+        }
+        if (!riseSince) { riseSince = now; riseLow = live; }
+        if (live < riseLow - 20.0f) { riseSince = 0; return; }  // went back down: not beer going in
+        riseLow = max(riseLow, live - 40.0f);                    // must keep climbing (pouring wobbles ~40 ml)
+        if (now - riseSince < 3000) return;
         refilling = true;
         lastRise = now;
+        fullSince = 0;
         tonePct = pctOf(shownMl) / 5 * 5;
       }
+      if (tap || !believable) { refilling = false; riseSince = 0; return; }   // lever pulled or a lean: stop showing
       uint8_t p = pctOf(live);
       if (p >= tonePct + 5) {                   // every 5 % up: a beep, higher the fuller it is
         tonePct = p / 5 * 5;
         lastRise = now;
         if (tapPlayTone) tapPlayTone(300 + 9 * p, 120, false);
       }
-      if (p >= fullPercent && fullArmed) {
+      if (p >= fullPercent && !fullSince) fullSince = now;
+      if (p < fullPercent) fullSince = 0;
+      if (fullSince && now - fullSince >= 1500 && fullArmed) {   // full for 1.5 s, not a slosh
         fullArmed = false;
         refilling = false;
         fullUntil = now + fullMs;
@@ -151,7 +170,12 @@ class BeerLevelUsermod : public Usermod {
         hi = max(hi, samples[i]);
         sum += samples[i];
       }
-      if (calibrated()) trackRefill(max(0.0f, rawToMl(int32_t(sum / WINDOW))));
+      if (calibrated()) {
+        int32_t sorted[WINDOW];
+        memcpy(sorted, samples, sizeof(sorted));
+        std::sort(sorted, sorted + WINDOW);
+        trackRefill(max(0.0f, rawToMl(sorted[WINDOW / 2])));    // median: one bump doesn't move it
+      }
       stable = rawPerGram > 0.0f && (hi - lo) / rawPerGram <= stableGrams;
       if (!stable) return;
       stableRaw = int32_t(sum / WINDOW);
@@ -160,7 +184,7 @@ class BeerLevelUsermod : public Usermod {
       float now = max(0.0f, rawToMl(stableRaw));
       BeerLevel::ml = now;
       uint8_t p = percent();
-      if (p < lowPercent && lowArmed) {          // just went low: flash and warn once
+      if (p < lowPercent && lowArmed && !(tapPouring && tapPouring())) {          // just went low: flash and warn once
         lowArmed = false;
         lowFlashUntil = millis() + 4000;
         sound(lowSound, 330, 700, false);

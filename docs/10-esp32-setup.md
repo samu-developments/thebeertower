@@ -38,7 +38,7 @@ To build it yourself, use PlatformIO (the VS Code extension or the `pio` command
 
 1. Clone WLED: `git clone https://github.com/wled/WLED`. The usermods use the `custom_usermods` build system in
    current WLED `main`.
-2. Copy `firmware/usermods/tap_pour`, `firmware/usermods/beer_level` and `firmware/usermods/glass_pads` from this
+2. Copy all the folders in `firmware/usermods` (tap_pour, beer_level, glass_pads, drink_games, tower_status) from this
    repo into WLED's `usermods/` folder.
 3. Copy [`firmware/platformio_override.ini`](../firmware/platformio_override.ini) next to WLED's `platformio.ini`.
    It adds the `beer_tower_s3` environment: it extends `esp32s3dev_16MB_opi`, which matches the S3 Pro's module
@@ -146,8 +146,9 @@ Make these on the main page, then save each with **Presets → + Preset**:
 
 ## 7. Sounds
 
-Upload `pull1.wav`, `close1.wav` and so on at `http://<tower address>/edit`. The starter sounds are in
-`firmware/sounds`. Formats, names and how much fits: [sound](11-sound.md#sound-files).
+Upload all the WAVs in `firmware/sounds` at `http://<tower address>/edit`: `pull1.wav`, `close1.wav` and so on for
+the tap, `startup.wav` for switching on, `low.wav` and `full.wav` for the beer level, and `sip.wav`, `boom.wav`,
+`win.wav`, `fail.wav` for the starter [drinking games](19-drinking-games.md). Formats, names and how much fits: [sound](11-sound.md#sound-files).
 
 ## 8. Pour stats
 
@@ -157,6 +158,9 @@ Upload `pull1.wav`, `close1.wav` and so on at `http://<tower address>/edit`. The
 3. Turn the tower to each glass and watch "Glass position" on the **Info** page. Name the three glasses in
    `posNames` under **Config → Usermods → TapPour** to match.
 4. Pour a glass and correct the estimate on `http://<tower address>/stats.htm` (**Calibrate**).
+5. Optional battery %: a 100k/100k divider from battery + to a free pin (an ADC2 pin like GPIO18 works, with the odd
+   read lost to Wi-Fi), then set Config → Usermods → TowerStatus → `batPin` and reboot. Tune `divider` until the
+   Info page's Battery voltage matches a multimeter. The mood bar needs nothing: it uses the music mic.
 
 Details and every setting: [pour stats](14-pour-stats.md).
 

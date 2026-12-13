@@ -106,9 +106,14 @@ ESP32's 3.3 V.
 - When the level drops under `lowPercent` (15 %), the whole halo flashes red for 4 seconds and `lowSound`
   (`/low.wav`, a low beep without it) plays once. After that the halo blinks red briefly every 3 seconds
   (`lowBlink`). It warns again only after a refill past `lowPercent` + 5 %.
-- Refilling: when the weight rises by `refillStartMl` (150 ml) for 2 seconds, the halo becomes a progress bar of
+- Refilling: when the weight rises steadily by `refillStartMl` (150 ml) for 3 seconds, the halo becomes a progress bar of
   how full the tower is, gold on dim, and a short beep plays every 5 %, higher in pitch the fuller it gets
   (300 Hz empty up to 1200 Hz full). The stats page shows "Refilling… x %".
+- Filters, so pouring or leaning doesn't look like a refill: the level used is the median of the last second (one
+  bump doesn't move it); nothing counts while the tap is open, while a pour is being weighed or for 3 s after; the
+  rise must keep climbing for 3 s and never fall back more than 20 ml; a reading above 115 % of a full tower is
+  taken as someone leaning on it; pulling the lever stops the refill display. Full must hold for 1.5 s, so a
+  slosh doesn't ding. The low warning also waits until the tap is closed.
 - At `fullPercent` (97 %) the halo goes green for `fullMs` (3 s) and `fullSound` (`/full.wav`, a ding without
   it) plays. It can go off again once the level has been under `fullPercent` - 5 %.
 - Sounds go through the `tap_pour` speaker ([sound](11-sound.md)). The starter WAVs are in `firmware/sounds`.

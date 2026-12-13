@@ -25,7 +25,10 @@ by `beer_tower_base.FCMacro` (the speaker seat and grille in the column) and the
   at the normal volume.
 - A new sound cuts off one that is still playing, and pulls closer together than `soundGap` (3 s) don't start a new
   pull sound, so pumping the lever doesn't make a racket.
-- Switching the tower on plays `startup.wav` once (setting `startSound`, empty = none; a ding if the file is missing).
+- Switching the tower on plays `startup.wav` once (setting `startSound`, empty = none; a ding if the file is missing),
+  with a 5 second welcome light show (`welcome`, `welcomeMs`): a gold comet spins round the halo faster and faster,
+  the uplight glows up, the three logos light one by one, then the halo fills, flashes white and fades back to the
+  normal effect. It uses segments 0, 1 and 2 (halo, uplight, logos).
 - Other usermods use the same speaker: the [beer level](13-beer-level.md) warns when it runs low and beeps while it's
   refilled, and the [drinking games](19-drinking-games.md) play their own sounds. They call `tapPlaySound(path)` or
   `tapPlayTone(hz, ms, bell)`, a generated beep or ding that needs no file.

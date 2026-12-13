@@ -38,7 +38,8 @@
  * to the same hour next day (needs WLED's time, NTP). Saved to /pours.json after each pour.
  * GET /api/pours returns it all as JSON; POST /api/pours with action=reset or
  * action=calibrate&ml=<measured> changes it. The page /stats.htm (firmware/web) shows it.
- * startSound (default /startup.wav) plays once when the tower is switched on (a ding without the
+ * Switched on: a welcome light show (welcome, welcomeMs) runs over the normal effect, and
+ * startSound (default /startup.wav) plays once (a ding without the
  * file, nothing if left empty). tapPlaySound() and tapPlayTone() let other usermods use the speaker.
  * With the glass_pads usermod built in, each pour is also booked to the person whose RFID pad
  * is on that glass plate, and the recent pours carry their name ("who").
@@ -258,6 +259,10 @@ namespace TapSound {
   }
 }
 
+// True while the tap is open or a pour is still being weighed, so the scale can ignore the lever's push.
+volatile bool tapBusy = false;
+extern "C" bool tapPouring() { return tapBusy; }
+
 // Lets other usermods (drink_games) play a WAV file on the speaker. Interrupts a sound that is playing.
 extern "C" bool tapPlaySound(const char* path) {
   if (!TapSound::queue || !path || strlen(path) > 23 || !WLED_FS.exists(path)) return false;
@@ -427,6 +432,10 @@ class TapPourUsermod : public Usermod {
     uint8_t volMin = 30;              // percent of volume with the tap barely open
     bool closeSound = true;
     String startSound = "/startup.wav"; // played once when the tower is switched on; empty = none
+    bool welcome = true;              // light show when switched on, over the normal effect
+    uint16_t welcomeMs = 5000;
+    unsigned long welcomeStart = 0;   // set on the first frame drawn after boot
+    bool welcomeDone = false;
     bool soundReady = false;
     uint8_t lastPull = 0, lastClose = 0;
     unsigned long lastSound = 0;
@@ -689,8 +698,58 @@ class TapPourUsermod : public Usermod {
         if (!closedSince) closedSince = millis();
         if (millis() - closedSince >= closeDelay) stopPour();
       }
+      tapBusy = pouring || pourPending || open;
       if (pouring && open) followTap();
       if (pouring && open) pourMl += flowRate * opening * dt / 1000.0f;
+    }
+
+    // Welcome show when switched on: a gold comet spins round the halo faster and faster, the
+    // uplight glows up, the three logos light one by one, then the halo fills and flashes white
+    // and everything fades back to the normal effect. Segments: 0 halo, 1 uplight, 2 logos.
+    void handleOverlayDraw() override {
+      if (!welcome || welcomeDone || !welcomeMs) return;
+      if (!welcomeStart) welcomeStart = millis();
+      float t = float(millis() - welcomeStart) / welcomeMs;
+      if (t >= 1.0f) { welcomeDone = true; return; }
+      float fadeOut = t > 0.85f ? (1.0f - t) / 0.15f : 1.0f;
+      auto put = [](unsigned i, float r, float g, float b, float k) {
+        k = constrain(k, 0.0f, 1.0f);
+        strip.setPixelColor(i, RGBW32(uint8_t(r * k), uint8_t(g * k), uint8_t(b * k), 0));
+      };
+      unsigned segs = strip.getSegmentsNum();
+      if (segs > 0) {                                          // halo
+        Segment& h = strip.getSegment(0);
+        unsigned n = h.stop > h.start ? h.stop - h.start : 0;
+        for (unsigned i = 0; i < n; i++) {
+          float k = 0.0f;
+          if (t < 0.6f) {                                      // comet, 3 turns, speeding up
+            float head = (t / 0.6f) * (t / 0.6f) * 3.0f * n;
+            float behind = fmodf(head - i + 3.0f * n, float(n));
+            k = behind < 12.0f ? 1.0f - behind / 12.0f : 0.0f;
+            put(h.start + i, 255, 170, 20, k);
+          } else if (t < 0.8f) {                               // fills from LED 0 both ways
+            float reach = (t - 0.6f) / 0.2f * n / 2.0f;
+            float d = min(float(i), float(n - i));
+            put(h.start + i, 255, 170, 20, d <= reach ? 1.0f : 0.0f);
+          } else {                                             // white flash, then fade
+            float w = t < 0.85f ? 1.0f : fadeOut;
+            put(h.start + i, 255, 240, 200, w);
+          }
+        }
+      }
+      if (segs > 1) {                                          // uplight glows up
+        Segment& u = strip.getSegment(1);
+        float k = (t < 0.2f ? 0.0f : min(1.0f, (t - 0.2f) / 0.5f)) * fadeOut;
+        for (unsigned i = u.start; i < u.stop; i++) put(i, 255, 150, 30, k);
+      }
+      if (segs > 2) {                                          // logos one by one
+        Segment& l = strip.getSegment(2);
+        unsigned n = l.stop > l.start ? l.stop - l.start : 0, per = max(1u, (n + 2) / 3);
+        for (unsigned i = 0; i < n; i++) {
+          float on = 0.35f + 0.1f * (i / per);
+          put(l.start + i, 255, 255, 255, (t < on ? 0.0f : min(1.0f, (t - on) / 0.05f)) * fadeOut);
+        }
+      }
     }
 
     void addToJsonInfo(JsonObject& root) override {
@@ -743,6 +802,8 @@ class TapPourUsermod : public Usermod {
       top["soundGap"] = soundGap;
       top["closeSound"] = closeSound;
       top["startSound"] = startSound;
+      top["welcome"] = welcome;
+      top["welcomeMs"] = welcomeMs;
       top["volFollow"] = volFollow;
       top["volMin"] = volMin;
       top["bclkPin"] = bclkPin;
@@ -781,6 +842,8 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["soundGap"], soundGap, 3000);
       complete &= getJsonValue(top["closeSound"], closeSound, true);
       complete &= getJsonValue(top["startSound"], startSound, "/startup.wav");
+      complete &= getJsonValue(top["welcome"], welcome, true);
+      complete &= getJsonValue(top["welcomeMs"], welcomeMs, 5000);
       complete &= getJsonValue(top["volFollow"], volFollow, true);
       complete &= getJsonValue(top["volMin"], volMin, 30);
       volMin = min<uint8_t>(volMin, 100);
@@ -821,6 +884,7 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:volume',1,'% (0-100)');"));
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
       oappend(F("addInfo('TapPour:startSound',1,'WAV played when switched on, empty = none');"));
+      oappend(F("addInfo('TapPour:welcomeMs',1,'ms of the welcome light show when switched on');"));
       oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));
       oappend(F("addInfo('TapPour:bclkPin',1,'MAX98357A pins, reboot after changing');"));
       oappend(F("addInfo('TapPour:posPins[]',0,'hall switches under glass positions 1, 2, 3');"));

@@ -1,0 +1,4 @@
+{
+  "name": "tower_status",
+  "build": { "libArchive": false }
+}
