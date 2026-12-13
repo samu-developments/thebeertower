@@ -240,9 +240,10 @@ GLASS_PAD_NOTCH_D = 17.0        # finger notch in the recess wall on the outer s
 GLASS_PAD_NOTCH_OUT = 2.0       # pad pocket floor, its centre this far outside the recess edge, so a fingertip gets
                                 # under the pad edge to lift it out
 RFID_BOARD_L = 37.5             # "RC522 mini" SPI reader board, 37.5 x 33 (listing bought 2026-11-04): MFRC522 and parts on top, antenna coil
-RFID_BOARD_W = 33.0             # on the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
+RFID_BOARD_W = 20.0             # measured 20 by the user 2026-12-13 (listing said 33). On the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
 RFID_BOARD_T = 1.2              # down toward the cork, long side radial, header end toward the tower. VERIFY on the board.
 RFID_CLEARANCE = 0.5            # per side round the board
+RFID_CLEARANCE_W = 0.25         # per side across the board: pocket 20.5 wide (user, 2026-12-13)
 RFID_POCKET_DEPTH = 3.8         # PCB 1.2 + parts. 3.0 was too shallow: the crystal stuck out (user, 2026-12-13); then the user
                                 # asked for the thinnest skin over the reader: 3 layers at 0.2. The cork sheet closes the pocket.
 RFID_SKIN_MIN = 0.59            # plastic left between the reader pocket and the pad pocket floor (0.6 = 3 layers at 0.2: one
@@ -1385,7 +1386,7 @@ def glass_pad_checks():
     """
     notch_x = spout_x() + recess_r() + GLASS_PAD_NOTCH_OUT
     x_in, x_out = rfid_pocket_x()
-    half_w = RFID_BOARD_W / 2.0 + RFID_CLEARANCE
+    half_w = RFID_BOARD_W / 2.0 + RFID_CLEARANCE_W
     hole = RFID_HOLE_D / 2.0
     c = {
         "skin": Z_PAD_FLOOR - RFID_POCKET_DEPTH,
@@ -1447,7 +1448,7 @@ def glass_pad_cuts():
     pocket = cyl(recess_r(), GLASS_PAD_T + GLASS_RECESS_DEPTH / 2.0, spout_x(), 0, Z_PAD_FLOOR)
     notch = cyl(GLASS_PAD_NOTCH_D / 2.0, GLASS_PLATE_T, spout_x() + recess_r() + GLASS_PAD_NOTCH_OUT, 0, Z_PAD_FLOOR)
     x_in, x_out = rfid_pocket_x()
-    half_w = RFID_BOARD_W / 2.0 + RFID_CLEARANCE
+    half_w = RFID_BOARD_W / 2.0 + RFID_CLEARANCE_W
     reader = Part.makeBox(x_out - x_in, 2.0 * half_w, RFID_POCKET_DEPTH + 1.0, Vec(x_in, -half_w, -1.0))
     groove = Part.makeBox(x_in + 1.0 - RFID_HOLE_R, RFID_GROOVE_W, RFID_GROOVE_DEPTH + 1.0,
                           Vec(RFID_HOLE_R, -RFID_GROOVE_W / 2.0, -1.0))
