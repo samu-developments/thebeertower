@@ -131,6 +131,10 @@ STATUE_GOAT_H = 40.0            # goat height, hooves to horn top
 STATUE_PIN_D = 2.0              # a pin under each hind hoof, into a hole in the disc
 STATUE_PIN_L = 1.5
 STATUE_FIT = 0.15               # per side, pin in hole
+STATUE_PED_D = (18.0, 15.0)     # small pedestal under the hooves: bottom and top diameter
+STATUE_PED_H = 6.0
+STATUE_PED_CHAMFER = 0.8        # top edge
+STATUE_PED_SPIGOT = (6.0, 1.2)  # diameter, length: under the pedestal, into a hole in the disc
 STATUE_TEXT = "GOAT"            # like the printed top cover, in a white inlay on the disc in front of the goat
 STATUE_TEXT_H = 9.0             # cap height
 STATUE_TEXT_Y = -27.0           # text centre; the goat's side faces -y, so it reads under the goat seen from there
@@ -457,8 +461,9 @@ def make_statue_goat():
     m.scale(k, k, k)
     goat = raw.transformGeometry(m)
     bb = goat.optimalBoundingBox()
-    goat.translate(Vec(-(bb.XMin + bb.XMax) / 2.0, 0, PLATE_T + STATUE_DISC_H))
-    pins = [Part.makeCylinder(STATUE_PIN_D / 2.0, STATUE_PIN_L + 0.3, Vec(*p, PLATE_T + STATUE_DISC_H - STATUE_PIN_L))
+    z_ped = statue_ped_top()
+    goat.translate(Vec(-(bb.XMin + bb.XMax) / 2.0, 0, z_ped))
+    pins = [Part.makeCylinder(STATUE_PIN_D / 2.0, STATUE_PIN_L + 0.3, Vec(*p, z_ped - STATUE_PIN_L))
             for p in statue_pin_xy()]
     return goat.fuse(fuse_all(pins)).removeSplitter()
 
@@ -472,6 +477,35 @@ def statue_pin_xy():
     k = STATUE_GOAT_H / bb.ZLength
     x0 = -(bb.XMin + bb.XMax) / 2.0 * k
     return [(5.3 * k + x0, 2.3 * k), (5.3 * k + x0, -2.3 * k)]
+
+
+def statue_ped_top():
+    return PLATE_T + STATUE_DISC_H + STATUE_PED_H
+
+
+def statue_ped_xy():
+    """
+    Pedestal centre: under the middle of the two hind hooves.
+    """
+    (x, _), _ = statue_pin_xy()
+    return x, 0.0
+
+
+def make_statue_pedestal():
+    """
+    Small tapered round pedestal the goat stands on: hoof-pin holes in its top, a spigot under it into the disc.
+    Prints top face down, spigot up.
+    """
+    x, y = statue_ped_xy()
+    z0, h, c = PLATE_T + STATUE_DISC_H, STATUE_PED_H, STATUE_PED_CHAMFER
+    rb, rt = STATUE_PED_D[0] / 2.0, STATUE_PED_D[1] / 2.0
+    r_c = rb + (rt - rb) * (h - c) / h
+    ped = Part.makeCone(rb, r_c, h - c, Vec(x, y, z0)).fuse(Part.makeCone(r_c, rt - c, c, Vec(x, y, z0 + h - c)))
+    sd, sl = STATUE_PED_SPIGOT
+    ped = ped.fuse(Part.makeCylinder(sd / 2.0, sl + 0.01, Vec(x, y, z0 - sl)))
+    holes = [Part.makeCylinder(STATUE_PIN_D / 2.0 + STATUE_FIT, STATUE_PIN_L + 0.3,
+                               Vec(*p, z0 + h - STATUE_PIN_L - 0.3)) for p in statue_pin_xy()]
+    return ped.cut(fuse_all(holes)).removeSplitter()
 
 
 def make_statue_disc():
@@ -489,9 +523,9 @@ def make_statue_disc():
         st.translate(Vec(x, y, 0))
         stems.append(st)
     disc = disc.fuse(fuse_all(stems + clips()))
-    holes = [Part.makeCylinder(STATUE_PIN_D / 2.0 + STATUE_FIT, STATUE_PIN_L + 0.3,
-                               Vec(*p, z0 + h - STATUE_PIN_L - 0.3)) for p in statue_pin_xy()]
-    return disc.cut(fuse_all(holes).fuse(make_statue_text())).removeSplitter()
+    sd, sl = STATUE_PED_SPIGOT
+    hole = Part.makeCylinder(sd / 2.0 + STATUE_FIT, sl + 0.2 + 0.1, Vec(*statue_ped_xy(), z0 + h - sl - 0.2))
+    return disc.cut(hole.fuse(make_statue_text())).removeSplitter()
 
 
 def make_statue_text():
@@ -594,7 +628,7 @@ def export_part(shape, name, out):
 
 COLOURS = {"badge_body": (0.10, 0.22, 0.15), "badge_inlay": (0.95, 0.95, 0.95), "badge_outline_test": (0.9, 0.5, 0.1),
            "ghost_recess": (0.6, 0.6, 0.6), "statue_disc": (0.85, 0.65, 0.20), "statue_goat": (0.95, 0.95, 0.95),
-           "statue_text": (0.95, 0.95, 0.95)}
+           "statue_text": (0.95, 0.95, 0.95), "statue_pedestal": (0.85, 0.65, 0.20)}
 
 
 def main():
@@ -605,13 +639,16 @@ def main():
     parts["badge_outline_test"] = make_outline_test(face)
     parts["statue_disc"] = make_statue_disc()
     parts["statue_text"] = make_statue_text()
+    parts["statue_pedestal"] = make_statue_pedestal()
     goat = make_statue_goat()
     parts["statue_goat"] = goat
-    for n in ("statue_disc", "statue_goat"):
+    for n in ("statue_disc", "statue_goat", "statue_pedestal"):
         assert parts[n].isValid() and len(parts[n].Solids) == 1, n + " is not one valid solid"
     assert parts["statue_disc"].common(goat).Volume < 0.01, "disc and goat overlap"
     assert parts["statue_disc"].common(parts["statue_text"]).Volume < 0.01, "disc and text overlap"
     assert parts["statue_text"].common(goat).Volume < 0.01, "text under the goat"
+    for n in ("statue_disc", "statue_goat", "statue_text"):
+        assert parts["statue_pedestal"].common(parts[n]).Volume < 0.01, "pedestal and " + n + " overlap"
     rec = recess_face()
     assert rec.cut(Part.Face(Part.Wire(Part.makeCircle(STATUE_DISC_D / 2.0 - 1.0)))).Area < 1e-3, "disc does not cover the flower"
     gb = goat.optimalBoundingBox()
@@ -633,7 +670,7 @@ def main():
         [setattr(obj.ViewObject, "ShapeColor", COLOURS[name]) for obj, name, _ in objects]
         doc.getObject("ghost_recess").ViewObject.Visibility = False
         doc.getObject("badge_outline_test").ViewObject.Visibility = False
-        for n in ("statue_disc", "statue_goat", "statue_text"):
+        for n in ("statue_disc", "statue_goat", "statue_text", "statue_pedestal"):
             doc.getObject(n).ViewObject.Visibility = False
         FreeCADGui.SendMsgToActiveView("ViewFit")
         FreeCADGui.activeDocument().activeView().viewIsometric()

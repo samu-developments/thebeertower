@@ -1,12 +1,12 @@
 """
 Print file for the goat statue on the original cap (beer_tower_badge.FCMacro, STATUE_*): the disc upside down (clips
 up) and the 3D goat cut down its middle (y = 0) into two halves, each lying on its flat cut face, so nothing needs
-support. Glue the halves together, then into the disc's two hoof-pin holes.
+support. Glue the halves together, the hoof pins into the pedestal and the pedestal into the disc.
 
 Run after beer_tower_badge.FCMacro, with plain Python (pip install trimesh manifold3d numpy):
   python3 tools/print-files/split_goat_statue.py out
-It reads statue_disc.stl, statue_text.stl (the white GOAT inlay) and statue_goat.stl there and writes print/goat_statue.3mf (three objects, one plate) and
-print/statue_disc.stl, print/statue_text.stl, print/statue_goat_left.stl, print/statue_goat_right.stl.
+It reads statue_disc.stl, statue_text.stl (the white GOAT inlay), statue_pedestal.stl and statue_goat.stl there and writes print/goat_statue.3mf (three objects, one plate) and
+print/statue_disc.stl, print/statue_text.stl, print/statue_pedestal.stl, print/statue_goat_left.stl, print/statue_goat_right.stl.
 """
 import os
 import sys
@@ -86,6 +86,7 @@ def flipped(t, shift):
 def main(folder):
     disc = trimesh.load(os.path.join(folder, "statue_disc.stl"))
     text = trimesh.load(os.path.join(folder, "statue_text.stl"))
+    ped = trimesh.load(os.path.join(folder, "statue_pedestal.stl"))
     goat = trimesh.load(os.path.join(folder, "statue_goat.stl"))
     goat.merge_vertices()
     assert goat.is_watertight, "statue_goat.stl is not closed"
@@ -96,10 +97,12 @@ def main(folder):
     shift = [BED / 2 - d.bounds[:, 0].mean(), BED / 2 - d.bounds[:, 1].mean(), -d.bounds[0][2]]
     d, txt = flipped(disc, shift), flipped(text, shift)
     halves = [("statue_goat_left", turned(left, [1, 0, 0], 90)),        # cut face (-y) on the bed
-              ("statue_goat_right", turned(right, [1, 0, 0], -90))]     # cut face (+y) on the bed
-    for i, (_, t) in enumerate(halves):
-        dx = (BED / 2 - GAP / 2 - t.bounds[1][0]) if i == 0 else (BED / 2 + GAP / 2 - t.bounds[0][0])
-        t.apply_translation([dx, d.bounds[1][1] + GAP - t.bounds[0][1], 0])
+              ("statue_goat_right", turned(right, [1, 0, 0], -90)),     # cut face (+y) on the bed
+              ("statue_pedestal", turned(ped, [1, 0, 0], 180))]         # top face on the bed, spigot up
+    x = BED / 2 - GAP - sum(t.bounds[1][0] - t.bounds[0][0] for _, t in halves) / 2.0
+    for _, t in halves:   # in a row above the disc
+        t.apply_translation([x - t.bounds[0][0], d.bounds[1][1] + GAP - t.bounds[0][1], 0])
+        x += t.bounds[1][0] - t.bounds[0][0] + GAP
     out = os.path.join(folder, "print")
     os.makedirs(out, exist_ok=True)
     for name, t in [("statue_disc", d), ("statue_text", txt)] + halves:

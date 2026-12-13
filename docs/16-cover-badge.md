@@ -212,10 +212,12 @@ Instead of printing a whole new top cover, the original cap gets a small statue,
   `goat_3d_raw()`: the body is its side outline (`GOAT_BODY_SIDE`) trimmed by a front outline (`GOAT_BODY_FRONT`, width
   by height), and each leg and horn is its own side outline, a few mm thick, with softened edges. A Ø2 x 1.5 pin under
   each hind hoof.
+- **`statue_pedestal`**: a small round pedestal, Ø18 to Ø15 x 6 mm (`STATUE_PED_*`), in its own colour (black in the
+  render). The goat's hoof pins go into its top; a Ø6 spigot underneath goes into a hole in the disc.
 - **`statue_text`**: "GOAT" like on the printed top cover, a flush white 0.6 mm inlay in the disc in front of the goat
   (`STATUE_TEXT*`).
 
 Print file: `goat_statue.3mf`, made by `tools/print-files/split_goat_statue.py` after the macro. The disc prints top
 face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces, so nothing
-needs support. Glue the halves together (CA glue), then the pins into the disc. Suggested colours: gold disc with white
-text (sub-parts disc_GOLD / text_WHITE), white goat.
+needs support. Glue the halves together (CA glue), the hoof pins into the pedestal and the pedestal into the disc. Suggested colours: gold disc with white
+text (sub-parts disc_GOLD / text_WHITE), black pedestal, white goat.
