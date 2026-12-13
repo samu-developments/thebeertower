@@ -243,10 +243,10 @@ RFID_BOARD_L = 37.5             # "RC522 mini" SPI reader board, 37.5 x 33 (list
 RFID_BOARD_W = 33.0             # on the underside. It goes in antenna side UP against the pocket ceiling, parts hanging
 RFID_BOARD_T = 1.2              # down toward the cork, long side radial, header end toward the tower. VERIFY on the board.
 RFID_CLEARANCE = 0.5            # per side round the board
-RFID_POCKET_DEPTH = 3.5         # PCB 1.2 + parts. 3.0 was too shallow: the crystal stuck out (user, 2026-12-13). The cork
-                                # sheet closes the pocket.
-RFID_SKIN_MIN = 0.8             # plastic left between the reader pocket and the pad pocket floor (0.9 with the values here;
-                                # the reader PCB lies right under it, so it carries the glass)
+RFID_POCKET_DEPTH = 3.8         # PCB 1.2 + parts. 3.0 was too shallow: the crystal stuck out (user, 2026-12-13); then the user
+                                # asked for the thinnest skin over the reader: 3 layers at 0.2. The cork sheet closes the pocket.
+RFID_SKIN_MIN = 0.59            # plastic left between the reader pocket and the pad pocket floor (0.6 = 3 layers at 0.2: one
+                                # bridge layer + 2; the reader PCB lies right under it, so it carries the glass)
 RFID_GROOVE_W = 7.0             # lead groove in the plate underside from the pocket in along the centreline: 6 thin wires,
 RFID_GROOVE_DEPTH = 2.5         # three by two
 RFID_HOLE_D = 6.0               # lead hole up through the tongue and the foot above it, opening on the seat floor inside
