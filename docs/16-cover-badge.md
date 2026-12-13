@@ -208,10 +208,14 @@ Instead of printing a whole new top cover, the original cap gets a small statue,
 - **`statue_disc`**: a thin round disc, Ø90 x 2 mm (`STATUE_DISC_*`), that sits on the cap top and covers the whole
   flower recess (its lobe tips are 75 mm apart). Nothing is printed in the recess: the badge's six clips hang from the
   disc on 1 mm stems through the recess into the square holes. Two Ø2.3 holes take the goat's hoof pins.
-- **`statue_goat`**: a 3D goat rearing on its hind legs, 40 mm tall (`STATUE_GOAT_H`), built from rounded shapes in
-  `goat_3d_raw()`, with a Ø2 x 1.5 pin under each hind hoof.
+- **`statue_goat`**: a 3D goat rearing on its hind legs, 40 mm tall (`STATUE_GOAT_H`), carved from outlines in
+  `goat_3d_raw()`: the body is its side outline (`GOAT_BODY_SIDE`) trimmed by a front outline (`GOAT_BODY_FRONT`, width
+  by height), and each leg and horn is its own side outline, a few mm thick, with softened edges. A Ø2 x 1.5 pin under
+  each hind hoof.
+- **`statue_text`**: "GOAT" like on the printed top cover, a flush white 0.6 mm inlay in the disc in front of the goat
+  (`STATUE_TEXT*`).
 
 Print file: `goat_statue.3mf`, made by `tools/print-files/split_goat_statue.py` after the macro. The disc prints top
 face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces, so nothing
-needs support. Glue the halves together (CA glue), then the pins into the disc. Suggested colours: gold disc, white
-goat (or green disc to match the cap).
+needs support. Glue the halves together (CA glue), then the pins into the disc. Suggested colours: gold disc with white
+text (sub-parts disc_GOLD / text_WHITE), white goat.
