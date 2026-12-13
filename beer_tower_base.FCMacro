@@ -367,6 +367,8 @@ CHARGER_POCKET_SKIN = 1.2        # the charger board pocket stops this short of 
 USB_Z = 50.0                     # above the column bolt boss under it (boss + cone end at 42.5)
 SWITCH_D = 6.2
 SWITCH_Z = 42.0                 # low down beside the USB slot
+SWITCH_RECESS = 1.5              # flat pocket inside the wall where the switch body sits, so more thread comes through for
+                                 # the silicone boot (its base is 1.5 mm, user 2026-12-13). The outside hole is unchanged.
 SWITCH_ANGLE = 25.0             # beside the USB slot, round from PORT_ANGLE, clear of the charger board inside
 
 # Speaker in the column wall, behind a grille (plays sounds when the tap opens)
@@ -377,8 +379,8 @@ SPEAKER_DEPTH = 20.0            # front rim to the back of the magnet (keep-out 
 SPEAKER_SEAT = 2.0              # depth of the recess the speaker rim drops into
 SPEAKER_PAD_WALL = 3.0          # pad material round the recess
 SPEAKER_OPENING_D = 32.0        # open area in front of the cone, behind the grille
-GRILLE_HOLE_D = 3.0
-GRILLE_PITCH = 4.5              # hex pattern, centre to centre
+GRILLE_HOLE_D = 2.0              # was 3.0, smaller on the user's request (2026-12-13)
+GRILLE_PITCH = 3.2              # hex pattern, centre to centre (was 4.5): about the same open area
 
 # Microphone (INMP441 I2S module) behind a small hole in the column wall, so the light can follow music
 MIC_ANGLE = 120.0               # over a lobe, opposite the speaker (300) so it hears the room more than the tower
@@ -1096,6 +1098,10 @@ def make_column():
     usb = usb.fuse(charger_pocket)
     switch = rotated(Part.makeCylinder(SWITCH_D / 2.0, 30.0, Vec(45.0, 0, SWITCH_Z), Vec(1, 0, 0)),
                      PORT_ANGLE + SWITCH_ANGLE)
+    if SWITCH_RECESS > 0:   # flat seat for the body (13 x 10 + 0.3 a side), its floor where the body face now sits
+        sw_r = switch_face_x()
+        seat = Part.makeBox(sw_r - 40.0, 13.6, 10.6, Vec(40.0, -6.8, SWITCH_Z - 5.3))
+        switch = switch.fuse(rotated(seat, PORT_ANGLE + SWITCH_ANGLE))
 
     return cut_all(with_bosses, insert_holes + light_hole + bearing_inserts + halo_groove + head_relief + led_wire
                    + [usb, switch] + speaker_cuts + mic_cuts() + seats + position_lead_cuts())
@@ -1991,7 +1997,7 @@ def switch_face_x():
     slopes in toward the waist above SWITCH_Z, so the body's top corners touch first.
     """
     zs = [SWITCH_Z - 5.0 + i for i in range(11)]
-    return min(math.sqrt(bore_radius(z) ** 2 - 6.5 ** 2) for z in zs) - 0.2
+    return min(math.sqrt(bore_radius(z) ** 2 - 6.5 ** 2) for z in zs) - 0.2 + SWITCH_RECESS
 
 
 def esp_frame():

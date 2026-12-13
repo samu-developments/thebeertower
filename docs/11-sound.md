@@ -41,7 +41,7 @@ sound would mean taking the base apart. It's also known for hiss through a small
 
 | Where | What | Parameters |
 |---|---|---|
-| Column wall, over the third lobe gap (300°), at the waist | A pad on the inside of the wall with a flat face and a 2 mm recess the speaker's rim drops into. An opening in front of the cone, and 37 Ø3 mm holes through the wall in a hex pattern. The pad comes to a 45° point at the top, so it prints upside down without supports. | `SPEAKER_*`, `GRILLE_*` |
+| Column wall, over the third lobe gap (300°), at the waist | A pad on the inside of the wall with a flat face and a 2 mm recess the speaker's rim drops into. An opening in front of the cone, and 73 Ø2 mm holes through the wall in a hex pattern (3.2 mm pitch). The pad comes to a 45° point at the top, so it prints upside down without supports. | `SPEAKER_*`, `GRILLE_*` |
 
 - The grille faces out over the third glass plate, between the battery side (180°) and the USB slot (0°). Nothing
   else on the post is in that direction.
