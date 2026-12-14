@@ -13,3 +13,16 @@ Every part is one named node. The page colours them by name, turns the cup parts
 `tap`, `lever_badges`, `cover_*`, `goat_*`) to the tap position, colours `halo_ring` per vertex from the halo LEDs and
 `logo_0..2` from the logo LEDs, and copies `glass` onto each plate. If a macro moves a height the page uses (halo,
 tube floor, rim), update the `I` numbers at the top of the 3D script in `stats.htm` from `meshes/info.json`.
+
+## three3d.js.gz
+
+The 3D library for the page, served from the tower so the 3D view works with no internet (the page falls back to
+cdn.jsdelivr.net when it's missing). It is three.js 0.160.0 with GLTFLoader, OrbitControls and toCreasedNormals in
+one ES module:
+
+```
+npm i three@0.160.0 esbuild
+printf "export * from 'three';\nexport { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';\nexport { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';\nexport { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js';\n" > entry3d.js
+npx esbuild entry3d.js --bundle --minify --format=esm --legal-comments=none --outfile=three3d.js
+gzip -9 three3d.js    # -> firmware/web/three3d.js.gz (~186 kB)
+```

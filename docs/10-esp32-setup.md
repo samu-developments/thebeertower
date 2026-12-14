@@ -152,7 +152,7 @@ the tap, `startup.wav` for switching on, `low.wav` and `full.wav` for the beer l
 
 ## 8. Pour stats
 
-1. Upload [`firmware/web/stats.htm`](../firmware/web/stats.htm) and `firmware/web/tower.glb` (the 3D model) at `http://<tower address>/edit`, like the sounds.
+1. Upload [`firmware/web/stats.htm`](../firmware/web/stats.htm) `firmware/web/tower.glb` (the 3D model) and `firmware/web/three3d.js.gz` (the 3D library, so the 3D view also works on the tower's own hotspot with no internet; upload it with that name, WLED unpacks it on the fly) at `http://<tower address>/edit`, like the sounds.
 2. Turn on **Config → Time & Macros → Get time from NTP server** and pick your time zone, so pours land on the
    right night.
 3. Turn the tower to each glass and watch "Glass position" on the **Info** page. Name the three glasses in

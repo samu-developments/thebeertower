@@ -73,8 +73,9 @@ top to bottom:
 - **The tower in 3D, live**: the real CAD parts (`firmware/web/tower.glb`, upload it next to `stats.htm`) with the
   halo and logos glowing in their live LED colours, the uplight lighting the beer, the beer in the tower at its
   measured level (3.3 l = full), the cup turning to the tap position, the beer stream while it pours and a glass on
-  each plate that has a pad, ringed in the person's colour. Drag to look around. It loads three.js from the
-  internet (cdn.jsdelivr.net); without it, or without `tower.glb`, the flat drawing below is shown instead.
+  each plate that has a pad, ringed in the person's colour. Drag to look around. It loads three.js from
+  `three3d.js.gz` on the tower (upload it next to `stats.htm`; works on the hotspot with no internet), else from
+  cdn.jsdelivr.net; without either, or without `tower.glb`, the flat drawing below is shown instead.
   `tower.glb` is made from the FreeCAD macros by `tools/live-view` (`export_live.py`, then `make_glb.py`); run
   them again after changing the parts.
 - **The flat drawing (fallback), seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (read twice a

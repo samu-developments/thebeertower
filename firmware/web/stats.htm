@@ -744,11 +744,14 @@ live();
 <script type="module">
 // 3D live view: the real CAD parts (tower.glb, made by tools/live-view from the FreeCAD macros) with the LEDs
 // coloured live, the beer in the tower at its level, the cup turning to the tap position and glasses on the
-// plates. Needs three.js from the internet; without it the flat drawing above stays.
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+// plates. three.js comes from three3d.js(.gz) on the tower (works on the tower's own hotspot with no internet),
+// else from the internet; without either the flat drawing above stays.
+const L = await import(location.pathname.replace(/[^/]*$/, '') + 'three3d.js').catch(async () => {
+  const m = await Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/controls/OrbitControls.js'), import('three/addons/utils/BufferGeometryUtils.js')]);
+  return Object.assign({}, ...m);
+});
+const THREE = L, { GLTFLoader, OrbitControls, toCreasedNormals } = L;
 
 const I = { CUP_ROT: 60, GAP_ANGLES: [60, 180, 300], LOGO_ANGLES: [240, 360, 480], HALO_LED_FEED: 90, UPLIGHT_R: 31.5,
   UPLIGHT_Z: 156, RIM: 536, TUBE_FLOOR: 241.5, TUBE_R: 66, TUBE_R_LOW: 63.75, SPOUT_X: 130.3, CAPACITY_ML: 3300 };
