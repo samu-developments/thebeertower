@@ -274,6 +274,9 @@ With the base still upside down:
 3. **Slip ring:** turn the cup upside down on the bench. Glue the slip ring's flange into the round pocket under the
    floor with epoxy. Thread all six housing leads up through the hole in the middle: three for the sensor, three for
    the LEDs.
+   **Flanged slip ring with the rotor stub on the flange end (Senring SNM012A and similar):** skip the gluing above
+   and the key in step 5. This type sits the other way up, on the post: see [Flange-end slip ring](#flange-end-slip-ring-snm012a)
+   below. Only its rotor leads (the ones out of the small stub) go up through the hole in the cup floor.
    **LED ring:** turn the cup over. Solder the three LED leads to the ring's input pads (DIN, 5V, GND) and three
    wires about 10 cm long to its output pads (DOUT, 5V, GND). Push the output wires down through the slot where the
    deep groove breaks through the pocket floor, under where the ring's board will lie, and lay the ring in the
@@ -295,6 +298,23 @@ With the base still upside down:
 6. **Bearing outer ring:** lay the bearing on the cup underside, outer-ring holes over the M3 inserts. Fix the outer
    ring with **4× M3×14 countersunk** from below, into the ring's countersinks, a washer between the ring and the cup
    on each screw, so the ring stands off the cup. The heads end flush with the ring.
+
+### Flange-end slip ring (SNM012A)
+
+On the Senring SNM012A the small rotor stub comes out through the flange, and the housing (stator) leads leave the
+far end of the 25 mm body. So the housing stands still on the post and the stub turns with the cup:
+
+1. Cut the small slotted socket tube off the post cap, flush with the cap, and open the cap hole to 13 mm (step
+   drill or round file) so the Ø12.5 body drops through.
+2. Cut the housing leads to about 8 cm and join them to the six wires coming up the post (LED data, LED 5V, LED GND,
+   3V3, signal GND, GPIO3). Beep each pair through before you heat-shrink.
+3. Drop the body down through the cap hole, big end down, so the flange rests on the cap and the stub points up.
+   Fix the flange with a few dots of hot glue or three small screws through its holes.
+4. Thread the rotor leads (out of the stub) up through the hole in the cup floor when the cup goes on, and fix them
+   in the hole with a dab of hot glue. Leave a little slack below the floor: the leads turn the stub (the maker
+   allows this), and slack keeps the cup's weight off the post so the beer scale still reads.
+5. Find which rotor lead belongs to which housing lead with the beep test, not by colour. Step 9 then joins the
+   rotor leads, not the housing leads, to the LED ring and the tap sensor wire.
 
 ## 8. Cup onto the column
 
