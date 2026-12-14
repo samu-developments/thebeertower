@@ -225,19 +225,19 @@ Print file: `goat_statue.3mf`, made by `tools/print-files/split_goat_statue.py` 
 face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces; only the sideways horn tips need a few small tree supports (on build plate only). Glue the halves together (CA glue), the hoof pins into the pedestal and the pedestal into the disc. Suggested colours: gold disc with white
 text (sub-parts disc_GOLD / text_WHITE), black pedestal, white goat.
 
-### Downloaded goat figure on a rock (2026-12-14)
+### Downloaded goat figure on the pedestal (2026-12-14)
 
-The statue can also use a downloaded figure and base instead of the carved goat. With `STATUE_FIGURE = True` the
-disc is Ø100 (`STATUE_DISC_D`) with no pedestal hole, and the "GOAT" text sits further forward (`STATUE_TEXT_Y -33`)
-so it stays clear of the rock. Then run:
+The statue can also use a downloaded goat figure instead of the carved goat. With `STATUE_FIGURE = True` the
+small pedestal moves to `STATUE_FIGURE_PED_XY` (the figure's hind hooves are at its back end) and is made without
+pin holes. Then run:
 
-    python3 tools/print-files/goat_statue_figure.py FIGURE.stl BASE.stl OUT [base_scale 0.55] [figure_scale 1.0]
+    python3 tools/print-files/goat_statue_figure.py FIGURE.stl OUT [figure_scale 1.0]
 
-It keeps the figure's largest shell, scales the base and centres it behind the text, turns the figure so its hooves
-point along -x, sets the hooves over the rock's highest area and sinks them 1 mm into it. It writes
-`goat_statue_assembled.stl` (preview as it sits on the cap) and `goat_statue_figure.3mf` with two objects:
-`statue_disc` (disc_GOLD + text_WHITE, top face down) and `goat_on_rock` (rock + goat_WHITE, on the rock's flat
-bottom, tree supports on build plate only). Glue the rock onto the disc.
+It keeps the figure's largest shell, turns it to leap sideways along +x, stands its two lowest hooves on the
+pedestal top and adds a Ø2 pin under each hoof (1.5 mm up into the hoof, 3 mm down). The pedestal gets matching
+Ø2.3 holes, 3.3 deep, for glue. It writes `goat_statue_assembled.stl` (preview as it sits on the cap) and
+`goat_statue_figure.3mf` with three objects: `statue_disc` (disc_GOLD + text_WHITE, top face down),
+`statue_pedestal_BLACK` (top face down) and `goat_WHITE` (upright on its pins, tree supports on build plate only).
 
-The downloaded meshes are not in this repo: they are under the author's licence, which does not allow sharing them
-or remixes of them. Keep the files and the output for personal use.
+The downloaded mesh is not in this repo: it is under its author's licence, which does not allow sharing it or
+remixes of it. Keep the file and the output for personal use.

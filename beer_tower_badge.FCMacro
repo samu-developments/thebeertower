@@ -124,9 +124,10 @@ ART_MARGIN = 0.8                # minimum green between the art and the badge ed
 # clips (no plate in the recess), with a small 3D goat rearing on its hind legs glued on top.
 # tools/print-files/split_goat_statue.py cuts the goat down its middle into two halves that print flat on their cut
 # faces without supports, and makes goat_statue.3mf.
-STATUE_DISC_D = 100.0           # covers the recess (lobe tips 74.9 apart, r 43.2); 100 leaves room for a rock base + text
-STATUE_FIGURE = True            # True: a bought/downloaded figure on a rock base is glued on the disc (made by
-                                # tools/print-files/goat_statue_figure.py), so no pedestal hole. False: our carved goat
+STATUE_DISC_D = 90.0            # covers the recess (lobe tips 74.9 apart, r 43.2) with ~1.8 mm to spare at the tips
+STATUE_FIGURE = True            # True: a downloaded goat figure stands on the pedestal (its hoof pins and the pedestal
+                                # holes are added by tools/print-files/goat_statue_figure.py). False: our carved goat
+STATUE_FIGURE_PED_XY = (-16.0, 2.0)  # pedestal centre for the figure (its hooves are at its back end, it leaps to +x)
 STATUE_DISC_H = 2.0             # on the cap top (user: thin, to save filament)
 STATUE_DISC_CHAMFER = 0.6
 STATUE_GOAT_H = 40.0            # goat height, hooves to horn top
@@ -139,7 +140,7 @@ STATUE_PED_CHAMFER = 0.8        # top edge
 STATUE_PED_SPIGOT = (6.0, 1.2)  # diameter, length: under the pedestal, into a hole in the disc
 STATUE_TEXT = "GOAT"            # like the printed top cover, in a white inlay on the disc in front of the goat
 STATUE_TEXT_H = 9.0             # cap height
-STATUE_TEXT_Y = -33.0           # text centre, at the front (-y); the rock base sits behind it
+STATUE_TEXT_Y = -27.0           # text centre; the goat's side faces -y, so it reads under the goat seen from there
 FONT_FILE = ""                  # path to a bold .ttf/.otf; leave empty to pick the first of FONT_CANDIDATES found
 FONT_CANDIDATES = [
     "/usr/share/fonts/noto/NotoSans-Black.ttf",                     # Linux (Arch, Fedora)
@@ -521,6 +522,8 @@ def statue_ped_xy():
     """
     Pedestal centre: under the middle of the two hind hooves.
     """
+    if STATUE_FIGURE:
+        return STATUE_FIGURE_PED_XY
     (x, _), _ = statue_pin_xy()
     return x, 0.0
 
@@ -537,6 +540,8 @@ def make_statue_pedestal():
     ped = Part.makeCone(rb, r_c, h - c, Vec(x, y, z0)).fuse(Part.makeCone(r_c, rt - c, c, Vec(x, y, z0 + h - c)))
     sd, sl = STATUE_PED_SPIGOT
     ped = ped.fuse(Part.makeCylinder(sd / 2.0, sl + 0.01, Vec(x, y, z0 - sl)))
+    if STATUE_FIGURE:
+        return ped.removeSplitter()     # hoof-pin holes are drilled by goat_statue_figure.py, where the hooves are
     holes = [Part.makeCylinder(STATUE_PIN_D / 2.0 + STATUE_FIT, STATUE_PIN_L + 0.3,
                                Vec(*p, z0 + h - STATUE_PIN_L - 0.3)) for p in statue_pin_xy()]
     return ped.cut(fuse_all(holes)).removeSplitter()
@@ -557,11 +562,9 @@ def make_statue_disc():
         st.translate(Vec(x, y, 0))
         stems.append(st)
     disc = disc.fuse(fuse_all(stems + clips()))
-    cut = make_statue_text()
-    if not STATUE_FIGURE:
-        sd, sl = STATUE_PED_SPIGOT
-        cut = cut.fuse(Part.makeCylinder(sd / 2.0 + STATUE_FIT, sl + 0.2 + 0.1, Vec(*statue_ped_xy(), z0 + h - sl - 0.2)))
-    return disc.cut(cut).removeSplitter()
+    sd, sl = STATUE_PED_SPIGOT
+    hole = Part.makeCylinder(sd / 2.0 + STATUE_FIT, sl + 0.2 + 0.1, Vec(*statue_ped_xy(), z0 + h - sl - 0.2))
+    return disc.cut(hole.fuse(make_statue_text())).removeSplitter()
 
 
 def make_statue_text():
@@ -684,7 +687,7 @@ def main():
     assert parts["statue_disc"].common(parts["statue_text"]).Volume < 0.01, "disc and text overlap"
     assert parts["statue_text"].common(goat).Volume < 0.01, "text under the goat"
     for n in ("statue_disc", "statue_goat", "statue_text"):
-        assert STATUE_FIGURE or parts["statue_pedestal"].common(parts[n]).Volume < 0.01, "pedestal and " + n + " overlap"
+        assert (STATUE_FIGURE and n == "statue_goat") or parts["statue_pedestal"].common(parts[n]).Volume < 0.01, "pedestal and " + n + " overlap"
     rec = recess_face()
     assert rec.cut(Part.Face(Part.Wire(Part.makeCircle(STATUE_DISC_D / 2.0 - 1.0)))).Area < 1e-3, "disc does not cover the flower"
     gb = goat.optimalBoundingBox()

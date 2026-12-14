@@ -1,84 +1,112 @@
 """
-Goat statue for the original cap, with a figure and a rock base you downloaded yourself (their files stay with you:
-they are not part of this repository, so check their licence before you share prints or files).
+Goat statue for the original cap, with a goat figure you downloaded yourself (the file stays with you: it is not part
+of this repository, so check its licence before you share prints or files).
 
-The figure is turned to leap sideways (seen from the front, where the GOAT text is), its hind hooves sunk into the
-highest part of the rock; rock and figure become ONE object with two sub-parts (give each its filament), to print in
-one go on the rock's flat bottom with tree supports. The disc (statue_disc + statue_text from beer_tower_badge.FCMacro,
-STATUE_FIGURE = True) is a second object, top face down. Glue the rock onto the disc behind the text.
+The figure stands on the small pedestal from beer_tower_badge.FCMacro (STATUE_FIGURE = True, pedestal at
+STATUE_FIGURE_PED_XY). Its two lowest hooves (the hind hooves of a leaping goat) get a pin each (STATUE_PIN_D x
+PIN_DOWN, starting PIN_UP inside the hoof) that goes into a hole drilled in the pedestal top, to glue. The figure is
+turned to leap sideways along +x, so it is seen side-on from the front, where the GOAT text is.
 
-  python3 tools/print-files/goat_statue_figure.py FIGURE.stl BASE.stl OUT_FOLDER [base scale] [figure scale]
-Needs trimesh, numpy, manifold3d (pip). Reads out/statue_disc.stl and out/statue_text.stl.
+  python3 tools/print-files/goat_statue_figure.py FIGURE.stl OUT_FOLDER [figure scale]
+Needs trimesh, numpy, scipy, manifold3d (pip). Reads out/statue_disc.stl, statue_text.stl, statue_pedestal.stl.
+Writes goat_statue_figure.3mf (disc, pedestal, goat: three objects) and goat_statue_assembled.stl (preview on the cap).
 """
 import os
 import sys
 
+import manifold3d as m3d
 import numpy as np
 import trimesh
+from scipy.cluster.vq import kmeans2
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from split_goat_statue import flipped, write_3mf  # noqa: E402
 
-DISC_TOP = 3.0          # disc top above the cap top's recess floor (PLATE_T + STATUE_DISC_H)
-BASE_Y = 12.0           # rock centre, behind the text
-SINK = 1.0              # hooves sunk this far into the rock
-BED = 256.0
-GAP = 8.0
+# keep in step with beer_tower_badge.FCMacro
+PED_TOP = 1.0 + 2.0 + 6.0      # PLATE_T + STATUE_DISC_H + STATUE_PED_H, above the recess floor
+PED_TOP_R = 15.0 / 2.0 - 0.8   # flat top radius (STATUE_PED_D[1] / 2 - STATUE_PED_CHAMFER)
+PIN_D = 2.0                    # STATUE_PIN_D
+FIT = 0.15                     # STATUE_FIT, per side
+PIN_DOWN = 3.0                 # pin below the hoof, into the pedestal (6 mm tall)
+PIN_UP = 1.5                   # pin start inside the hoof
+HOLE_EXTRA = 0.3               # hole deeper than the pin, room for glue
+HOOF_Z = 1.0                   # vertices this close to the figure's bottom are its standing hooves
+BED, GAP = 256.0, 8.0
 
 
-def main(figure_path, base_path, out, base_scale=0.55, figure_scale=1.0):
+def to_manifold(t):
+    return m3d.Manifold(m3d.Mesh(vert_properties=np.asarray(t.vertices, np.float32), tri_verts=np.asarray(t.faces, np.uint32)))
+
+
+def to_trimesh(m):
+    k = m.to_mesh()
+    return trimesh.Trimesh(np.asarray(k.vert_properties)[:, :3], np.asarray(k.tri_verts))
+
+
+def cyl(r, z0, z1, xy):
+    c = trimesh.creation.cylinder(radius=r, height=z1 - z0, sections=32)
+    c.apply_translation([xy[0], xy[1], (z0 + z1) / 2.0])
+    return c
+
+
+def main(figure_path, out, figure_scale=1.0):
     fig = trimesh.load(figure_path)
     fig = max(fig.split(only_watertight=False), key=lambda p: len(p.faces))   # drop stray specks
-    base = trimesh.load(base_path)
-
-    base.apply_scale(base_scale)
-    base.apply_translation([-base.bounds[:, 0].mean(), BASE_Y - base.bounds[:, 1].mean(), DISC_TOP - base.bounds[0][2]])
-
     fig.apply_scale(figure_scale)
     fig.apply_translation([0, 0, -fig.bounds[0][2]])
-    hooves = fig.vertices[fig.vertices[:, 2] < 1.0 * figure_scale]
-    hx, hy = hooves[:, 0].mean(), hooves[:, 1].mean()
-    # turn so the hooves point to -x (the figure leaps along +x, side on to the front)
-    ang = np.arctan2(hy, hx)
-    fig.apply_transform(trimesh.transformations.rotation_matrix(np.pi - ang, [0, 0, 1]))
-    hooves = fig.vertices[fig.vertices[:, 2] < 1.0 * figure_scale]
-    # put the hooves over the highest part of the rock, on its centre line
-    top = base.vertices[base.vertices[:, 2] > base.bounds[1][2] - 3.0]
-    tx = top[:, 0].mean()
-    fig.apply_translation([tx - hooves[:, 0].mean(), BASE_Y - hooves[:, 1].mean(), 0])
-    hooves = fig.vertices[fig.vertices[:, 2] < 1.0 * figure_scale]
-    ray = trimesh.ray.ray_triangle.RayMeshIntersector(base)
-    surf = []
-    for p in hooves[:: max(1, len(hooves) // 200)]:
-        loc, _, _ = ray.intersects_location([[p[0], p[1], 500.0]], [[0, 0, -1.0]])
-        if len(loc):
-            surf.append(loc[:, 2].max() - p[2])
-    assert surf, "the hooves are not over the rock"
-    fig.apply_translation([0, 0, float(np.median(surf)) - SINK])
 
-    disc = trimesh.load("out/statue_disc.stl")
-    text = trimesh.load("out/statue_text.stl")
-    print("rock %.1f x %.1f x %.1f mm, figure %.1f x %.1f x %.1f mm, top %.1f above the cap" % (
-        *base.extents, *fig.extents, fig.bounds[1][2]))
+    def hooves():
+        low = fig.vertices[fig.vertices[:, 2] < HOOF_Z]
+        _, lab = kmeans2(low[:, :2], 2, seed=1, minit="++")
+        return [low[lab == k][:, :2].mean(axis=0) for k in range(2)]
+
+    # turn so the hooves point to -x (the figure leaps along +x, side on to the front)
+    mid = np.mean(hooves(), axis=0)
+    c = fig.vertices[:, :2].mean(axis=0)
+    ang = np.arctan2(*(mid - c)[::-1])
+    fig.apply_transform(trimesh.transformations.rotation_matrix(np.pi - ang, [0, 0, 1]))
+
+    ped = trimesh.load(os.path.join("out", "statue_pedestal.stl"))
+    px, py = ped.bounds[:, :2].mean(axis=0)
+    h = hooves()
+    mid = np.mean(h, axis=0)
+    fig.apply_translation([px - mid[0], py - mid[1], PED_TOP])
+    h = [p - mid + [px, py] for p in h]
+    for p in h:
+        d = np.hypot(p[0] - px, p[1] - py)
+        assert d + PIN_D / 2.0 + FIT + 0.8 < PED_TOP_R, "hoof pin %.1f mm out, too close to the pedestal edge" % d
+
+    pins = [cyl(PIN_D / 2.0, PED_TOP - PIN_DOWN, PED_TOP + PIN_UP, p) for p in h]
+    holes = [cyl(PIN_D / 2.0 + FIT, PED_TOP - PIN_DOWN - HOLE_EXTRA, PED_TOP + 1.0, p) for p in h]
+    try:
+        goat = to_trimesh(to_manifold(fig) + to_manifold(pins[0]) + to_manifold(pins[1]))
+        assert goat.volume > fig.volume * 0.9
+    except Exception:   # downloaded resin meshes are often not closed: let the slicer merge the shells instead
+        goat = trimesh.util.concatenate([fig] + pins)
+    ped = to_trimesh(to_manifold(ped) - to_manifold(holes[0]) - to_manifold(holes[1]))
+
+    disc = trimesh.load(os.path.join("out", "statue_disc.stl"))
+    text = trimesh.load(os.path.join("out", "statue_text.stl"))
+    print("figure %.1f x %.1f x %.1f mm, hoof pins %.1f mm apart, top %.1f above the cap" % (
+        *fig.extents, np.hypot(*(h[0] - h[1])), fig.bounds[1][2]))
     os.makedirs(out, exist_ok=True)
-    # assembled preview (as it sits on the cap)
-    trimesh.util.concatenate([disc, text, base, fig]).export(os.path.join(out, "goat_statue_assembled.stl"))
-    # print: disc top face down; rock + figure on the rock's flat bottom, beside it
-    shift = [0, 0, 0]
-    d = flipped(disc, shift)
-    shift = [BED / 2 - d.bounds[:, 0].mean() - 60, BED / 2 - d.bounds[:, 1].mean(), -d.bounds[0][2]]
+    trimesh.util.concatenate([disc, text, ped, goat]).export(os.path.join(out, "goat_statue_assembled.stl"))
+
+    # print: disc and pedestal top face down; goat upright, standing on its pins, tree supports
+    d0 = flipped(disc, [0, 0, 0])
+    shift = [BED / 2 - d0.bounds[:, 0].mean() - 50, BED / 2 - d0.bounds[:, 1].mean(), -d0.bounds[0][2]]
     d, t = flipped(disc, shift), flipped(text, shift)
-    dz = -base.bounds[0][2]
-    rock, goat = base.copy(), fig.copy()
-    move = [d.bounds[1][0] + GAP - rock.bounds[0][0], BED / 2 - rock.bounds[:, 1].mean(), dz]
-    rock.apply_translation(move)
-    goat.apply_translation(move)
+    p = flipped(ped, [0, 0, 0])
+    p.apply_translation([d.bounds[1][0] + GAP - p.bounds[0][0], BED / 2 - 40 - p.bounds[:, 1].mean(), -p.bounds[0][2]])
+    g = goat.copy()
+    g.apply_translation([d.bounds[1][0] + GAP - g.bounds[0][0], BED / 2 + 15 - g.bounds[:, 1].mean(), -g.bounds[0][2]])
     write_3mf(os.path.join(out, "goat_statue_figure.3mf"),
               [("statue_disc", [("disc_GOLD", d), ("text_WHITE", t)]),
-               ("goat_on_rock", [("rock", rock), ("goat_WHITE", goat)])])
-    return disc, text, base, fig
+               ("statue_pedestal_BLACK", [("pedestal", p)]),
+               ("goat_WHITE", [("goat", g)])])
+    return disc, text, ped, goat
 
 
 if __name__ == "__main__":
     a = sys.argv[1:]
-    main(a[0], a[1], a[2], *(float(x) for x in a[3:5]))
+    main(a[0], a[1], *(float(x) for x in a[2:3]))
