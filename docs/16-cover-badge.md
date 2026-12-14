@@ -224,3 +224,20 @@ Instead of printing a whole new top cover, the original cap gets a small statue,
 Print file: `goat_statue.3mf`, made by `tools/print-files/split_goat_statue.py` after the macro. The disc prints top
 face down (clips up); the goat is cut down its middle into two halves that lie on their flat cut faces; only the sideways horn tips need a few small tree supports (on build plate only). Glue the halves together (CA glue), the hoof pins into the pedestal and the pedestal into the disc. Suggested colours: gold disc with white
 text (sub-parts disc_GOLD / text_WHITE), black pedestal, white goat.
+
+### Downloaded goat figure on a rock (2026-12-14)
+
+The statue can also use a downloaded figure and base instead of the carved goat. With `STATUE_FIGURE = True` the
+disc is Ø100 (`STATUE_DISC_D`) with no pedestal hole, and the "GOAT" text sits further forward (`STATUE_TEXT_Y -33`)
+so it stays clear of the rock. Then run:
+
+    python3 tools/print-files/goat_statue_figure.py FIGURE.stl BASE.stl OUT [base_scale 0.55] [figure_scale 1.0]
+
+It keeps the figure's largest shell, scales the base and centres it behind the text, turns the figure so its hooves
+point along -x, sets the hooves over the rock's highest area and sinks them 1 mm into it. It writes
+`goat_statue_assembled.stl` (preview as it sits on the cap) and `goat_statue_figure.3mf` with two objects:
+`statue_disc` (disc_GOLD + text_WHITE, top face down) and `goat_on_rock` (rock + goat_WHITE, on the rock's flat
+bottom, tree supports on build plate only). Glue the rock onto the disc.
+
+The downloaded meshes are not in this repo: they are under the author's licence, which does not allow sharing them
+or remixes of them. Keep the files and the output for personal use.
