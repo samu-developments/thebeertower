@@ -37,7 +37,8 @@
  * weight drop is used instead and flowRate follows it. A night runs from nightStart o'clock
  * to the same hour next day (needs WLED's time, NTP). Saved to /pours.json after each pour.
  * GET /api/pours returns it all as JSON; POST /api/pours with action=reset or
- * action=calibrate&ml=<measured> changes it. The page /stats.htm (firmware/web) shows it.
+ * action=calibrate&ml=<measured> changes it; action=play&file=/x.wav
+ * (or no file: a beep) plays a sound now to test the speaker. The page /stats.htm (firmware/web) shows it.
  * Switched on: a welcome light show (welcome, welcomeMs) runs over the normal effect, and
  * startSound (default /startup.wav) plays once (a ding without the
  * file, nothing if left empty). tapPlaySound() and tapPlayTone() let other usermods use the speaker.
@@ -559,8 +560,16 @@ class TapPourUsermod : public Usermod {
     // Runs on the web server's task, so the change itself is left to loop().
     void handlePost(AsyncWebServerRequest* request) {
       const char* json = "application/json";
-      if (!correctPIN) { request->send(401, json, "{\"error\":\"locked\"}"); return; }
       String action = request->hasParam("action", true) ? request->getParam("action", true)->value() : String();
+      if (action == "play") {          // test the speaker: action=play&file=/x.wav, or no file for a beep (no PIN)
+        String file = request->hasParam("file", true) ? request->getParam("file", true)->value() : String();
+        bool ok = file.length() ? tapPlaySound(file.c_str()) : tapPlayTone(880, 400, true);
+        if (ok) request->send(200, json, "{\"ok\":true}");
+        else request->send(400, json, file.length() ? "{\"error\":\"no such sound, or the speaker isn't set up\"}"
+                                                    : "{\"error\":\"the speaker isn't set up\"}");
+        return;
+      }
+      if (!correctPIN) { request->send(401, json, "{\"error\":\"locked\"}"); return; }
       if (action == "reset") {
         postAction = 1;
       } else if (action == "calibrate" && request->hasParam("ml", true)) {

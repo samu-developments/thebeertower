@@ -122,3 +122,7 @@ Under **Config → Usermods → TapPour**, next to the tap sensor settings in [E
 | Silent, but sounds are found | The file isn't plain PCM WAV (convert it as above), or a wire from GPIO5-7 is off. |
 | Crackles or gaps | Usually a weak 5 V supply. Turn the volume down, and check the 22 AWG wires to the amp. |
 | Buzz with the tap closed | The amp's GND isn't at the same point as the ESP32's. Run both from the same GND wire. |
+
+## Testing the speaker
+
+On the stats page, open the drinking games editor and use **Test the speaker**: pick any WAV on the tower (or Beep) and press Play. Or `curl -d action=play -d file=/startup.wav http://<tower>/api/pours`.
