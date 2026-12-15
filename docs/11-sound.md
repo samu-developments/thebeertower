@@ -123,6 +123,14 @@ Under **Config → Usermods → TapPour**, next to the tap sensor settings in [E
 | Crackles or gaps | Usually a weak 5 V supply. Turn the volume down, and check the 22 AWG wires to the amp. |
 | Buzz with the tap closed | The amp's GND isn't at the same point as the ESP32's. Run both from the same GND wire. |
 
-## Testing the speaker
+## Testing the speaker and volume
 
 On the stats page, open the drinking games editor and use **Test the speaker**: pick any WAV on the tower (or Beep) and press Play. Or `curl -d action=play -d file=/startup.wav http://<tower>/api/pours`.
+
+The test plays at the set volume without the tap's volume follow. To make it louder:
+
+1. Config → Usermods → TapPour → **volume** 100 (default 70; the scale is squared, so 70 is about half the signal).
+   **volMin** sets how quiet the pull sound starts with the tap barely open.
+2. The starter WAVs are normalised to full scale; make your own loud too (normalise to about -0.5 dB).
+3. Hardware: the MAX98357A's **GAIN** pin. Unconnected is 9 dB, a wire to GND is 12 dB, and 100 kΩ to GND is 15 dB
+   (the loudest). The amp is also louder on a full battery than an empty one.

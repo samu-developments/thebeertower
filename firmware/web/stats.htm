@@ -178,7 +178,7 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
     </form>
     <form id="soundForm"><span>Add a sound (WAV, 8 or 16 bit)</span><input type="file" id="soundFile" accept=".wav,audio/wav"><button>Upload</button></form>
     <datalist id="soundNames"></datalist>
-    <form id="testForm"><span>Test the speaker</span><select id="testSound"><option value="">Beep</option></select><button>Play</button></form>
+    <form id="testForm"><span>Test the speaker</span><select id="testSound"><option value="">Beep</option></select><button>Play</button><span id="testMsg" class="dim"></span></form>
   </details>
 </div></section>
 
@@ -735,7 +735,18 @@ async function post(body, url = '/api/pours') {
   setTimeout(refresh, 300);   // the tower applies it on its next loop
 }
 
-$('testForm').onsubmit = e => { e.preventDefault(); post({ action: 'play', file: $('testSound').value }); };
+$('testForm').onsubmit = async e => {
+  e.preventDefault();
+  const m = $('testMsg');
+  if (DEMO) { m.textContent = 'Sample data: no speaker here.'; return; }
+  m.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/pours', { method: 'POST', body: new URLSearchParams({ action: 'play', file: $('testSound').value }) });
+    const d = await r.json().catch(() => ({}));
+    m.textContent = r.ok ? 'Playing on the tower now' : d.error === 'locked' || /reset or calibrate/.test(d.error || '')
+      ? 'The tower needs the new firmware for this' : (d.error || 'Failed (' + r.status + ')');
+  } catch (err) { m.textContent = 'No answer from the tower'; }
+};
 $('calForm').onsubmit = e => { e.preventDefault(); post({ action: 'calibrate', ml: $('calMl').value }); $('calMl').value = ''; };
 $('resetForm').onsubmit = e => { e.preventDefault(); if (confirm('Clear every pour and night?')) post({ action: 'reset' }); };
 

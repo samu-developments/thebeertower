@@ -64,6 +64,7 @@ namespace TapSound {
   volatile uint8_t volume = 70;       // percent
   volatile uint8_t scale = 100;       // percent of volume, follows the tap while pouring
   volatile bool playing = false;
+  volatile bool testing = false;      // test from the stats page: ignore the tap's volume follow
 #if ESP_IDF_VERSION_MAJOR >= 5
   i2s_chan_handle_t tx = nullptr;
 #endif
@@ -177,7 +178,7 @@ namespace TapSound {
       size_t got = f.read((uint8_t*)in, min<uint32_t>(left, 256 * frameBytes));
       if (!got) break;
       left -= got;
-      int32_t v = volume * scale;                     // 0 .. 10000
+      int32_t v = volume * (testing ? 100 : scale);                     // 0 .. 10000
       int32_t target = v / 100 * (v / 100) * 4096 / 10000;   // squared, so the slider feels even; 4096 = full
       if (gain < 0) gain = target;
       unsigned n = got / frameBytes;
@@ -194,6 +195,7 @@ namespace TapSound {
     }
     f.close();
     playing = false;
+    testing = false;
   }
 
   // A generated tone, for sounds that need no file: "#t880,150" plain beep, "#d1320,700" bell (dies away).
@@ -208,7 +210,7 @@ namespace TapSound {
     uint32_t total = rate * ms / 1000, fade = rate / 200;      // 5 ms fades, so it doesn't click
     float phase = 0.0f, step = 2.0f * PI * hz / rate;
     for (uint32_t done = 0; done < total && !uxQueueMessagesWaiting(queue);) {
-      int32_t v = volume * scale;
+      int32_t v = volume * (testing ? 100 : scale);
       float gain = float(v / 100 * (v / 100)) / 10000.0f * 0.5f;
       unsigned n = min<uint32_t>(256, total - done);
       for (unsigned i = 0; i < n; i++, done++) {
@@ -223,6 +225,7 @@ namespace TapSound {
       write(out, n * 4);
     }
     playing = false;
+    testing = false;
   }
 
   void task(void*) {
@@ -231,6 +234,7 @@ namespace TapSound {
       if (xQueueReceive(queue, path, portMAX_DELAY) != pdTRUE) continue;
       if (path[0] == '#') tone(path);
       else play(path);
+      testing = false;
     }
   }
 
@@ -563,7 +567,9 @@ class TapPourUsermod : public Usermod {
       String action = request->hasParam("action", true) ? request->getParam("action", true)->value() : String();
       if (action == "play") {          // test the speaker: action=play&file=/x.wav, or no file for a beep (no PIN)
         String file = request->hasParam("file", true) ? request->getParam("file", true)->value() : String();
+        TapSound::testing = true;
         bool ok = file.length() ? tapPlaySound(file.c_str()) : tapPlayTone(880, 400, true);
+        if (!ok) TapSound::testing = false;
         if (ok) request->send(200, json, "{\"ok\":true}");
         else request->send(400, json, file.length() ? "{\"error\":\"no such sound, or the speaker isn't set up\"}"
                                                     : "{\"error\":\"the speaker isn't set up\"}");
