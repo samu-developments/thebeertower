@@ -7,7 +7,7 @@ STATUE_FIGURE_PED_XY). Its two lowest hooves (the hind hooves of a leaping goat)
 PIN_DOWN, starting PIN_UP inside the hoof) that goes into a hole drilled in the pedestal top, to glue. The figure is
 turned to leap sideways along +x, so it is seen side-on from the front, where the GOAT text is.
 
-  python3 tools/print-files/goat_statue_figure.py FIGURE.stl OUT_FOLDER [figure scale]
+  python3 tools/print-files/goat_statue_figure.py FIGURE.stl OUT_FOLDER [figure scale, default 1.5 = STATUE_FIGURE_SCALE]
 Needs trimesh, numpy, scipy, manifold3d (pip). Reads out/statue_disc.stl, statue_text.stl, statue_pedestal.stl.
 Writes goat_statue_figure.3mf (disc, pedestal, goat: three objects) and goat_statue_assembled.stl (preview on the cap).
 """
@@ -24,11 +24,10 @@ from split_goat_statue import flipped, write_3mf  # noqa: E402
 
 # keep in step with beer_tower_badge.FCMacro
 PED_TOP = 1.0 + 2.0 + 6.0      # PLATE_T + STATUE_DISC_H + STATUE_PED_H, above the recess floor
-PED_TOP_R = 15.0 / 2.0 - 0.8   # flat top radius (STATUE_PED_D[1] / 2 - STATUE_PED_CHAMFER)
-PIN_D = 2.0                    # STATUE_PIN_D
+PIN_D = 3.0                    # pin under each hoof (hooves ~4.5 mm wide at 1.5x)
 FIT = 0.15                     # STATUE_FIT, per side
-PIN_DOWN = 3.0                 # pin below the hoof, into the pedestal (6 mm tall)
-PIN_UP = 1.5                   # pin start inside the hoof
+PIN_DOWN = 4.0                 # pin below the hoof, into the pedestal (6 mm tall)
+PIN_UP = 2.0                   # pin start inside the hoof
 HOLE_EXTRA = 0.3               # hole deeper than the pin, room for glue
 HOOF_Z = 1.0                   # vertices this close to the figure's bottom are its standing hooves
 BED, GAP = 256.0, 8.0
@@ -49,7 +48,7 @@ def cyl(r, z0, z1, xy):
     return c
 
 
-def main(figure_path, out, figure_scale=1.0):
+def main(figure_path, out, figure_scale=1.5):
     fig = trimesh.load(figure_path)
     fig = max(fig.split(only_watertight=False), key=lambda p: len(p.faces))   # drop stray specks
     fig.apply_scale(figure_scale)
@@ -68,13 +67,15 @@ def main(figure_path, out, figure_scale=1.0):
 
     ped = trimesh.load(os.path.join("out", "statue_pedestal.stl"))
     px, py = ped.bounds[:, :2].mean(axis=0)
+    top = ped.vertices[ped.vertices[:, 2] > ped.bounds[1][2] - 0.01]
+    ped_top_r = np.hypot(top[:, 0] - px, top[:, 1] - py).max()     # flat top radius, inside the chamfer
     h = hooves()
     mid = np.mean(h, axis=0)
     fig.apply_translation([px - mid[0], py - mid[1], PED_TOP])
     h = [p - mid + [px, py] for p in h]
     for p in h:
         d = np.hypot(p[0] - px, p[1] - py)
-        assert d + PIN_D / 2.0 + FIT + 0.8 < PED_TOP_R, "hoof pin %.1f mm out, too close to the pedestal edge" % d
+        assert d + PIN_D / 2.0 + FIT + 0.8 < ped_top_r, "hoof pin %.1f mm out, too close to the pedestal edge" % d
 
     pins = [cyl(PIN_D / 2.0, PED_TOP - PIN_DOWN, PED_TOP + PIN_UP, p) for p in h]
     holes = [cyl(PIN_D / 2.0 + FIT, PED_TOP - PIN_DOWN - HOLE_EXTRA, PED_TOP + 1.0, p) for p in h]

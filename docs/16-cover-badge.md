@@ -228,14 +228,15 @@ text (sub-parts disc_GOLD / text_WHITE), black pedestal, white goat.
 ### Downloaded goat figure on the pedestal (2026-12-14)
 
 The statue can also use a downloaded goat figure instead of the carved goat. With `STATUE_FIGURE = True` the
-small pedestal moves to `STATUE_FIGURE_PED_XY` (the figure's hind hooves are at its back end) and is made without
-pin holes. Then run:
+pedestal moves to `STATUE_FIGURE_PED_XY` (the figure's hind hooves are at its back end; keep it, a disc with that
+hole is already printed), is Ø27 to Ø24 (`STATUE_FIGURE_PED_D`) and is made without pin holes. The figure is scaled
+1.5x (`STATUE_FIGURE_SCALE`, 81 mm tall, horns 90 mm above the cap). Then run:
 
-    python3 tools/print-files/goat_statue_figure.py FIGURE.stl OUT [figure_scale 1.0]
+    python3 tools/print-files/goat_statue_figure.py FIGURE.stl OUT [figure_scale 1.5]
 
 It keeps the figure's largest shell, turns it to leap sideways along +x, stands its two lowest hooves on the
-pedestal top and adds a Ø2 pin under each hoof (1.5 mm up into the hoof, 3 mm down). The pedestal gets matching
-Ø2.3 holes, 3.3 deep, for glue. It writes `goat_statue_assembled.stl` (preview as it sits on the cap) and
+pedestal top and adds a Ø3 pin under each hoof (2 mm up into the hoof, 4 mm down). The pedestal gets matching
+Ø3.3 holes, 4.3 deep, for glue. It writes `goat_statue_assembled.stl` (preview as it sits on the cap) and
 `goat_statue_figure.3mf` with three objects: `statue_disc` (disc_GOLD + text_WHITE, top face down),
 `statue_pedestal_BLACK` (top face down) and `goat_WHITE` (upright on its pins, tree supports on build plate only).
 

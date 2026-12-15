@@ -127,7 +127,9 @@ ART_MARGIN = 0.8                # minimum green between the art and the badge ed
 STATUE_DISC_D = 90.0            # covers the recess (lobe tips 74.9 apart, r 43.2) with ~1.8 mm to spare at the tips
 STATUE_FIGURE = True            # True: a downloaded goat figure stands on the pedestal (its hoof pins and the pedestal
                                 # holes are added by tools/print-files/goat_statue_figure.py). False: our carved goat
-STATUE_FIGURE_PED_XY = (-16.0, 2.0)  # pedestal centre for the figure (its hooves are at its back end, it leaps to +x)
+STATUE_FIGURE_SCALE = 1.5       # the figure's scale in goat_statue_figure.py (user: 50% bigger, 2026-12-15)
+STATUE_FIGURE_PED_XY = (-16.0, 2.0)  # pedestal centre for the figure = the hole in the already printed disc (keep it)
+STATUE_FIGURE_PED_D = (27.0, 24.0)    # pedestal for the figure: hooves 14 mm apart at 1.5x
 STATUE_DISC_H = 2.0             # on the cap top (user: thin, to save filament)
 STATUE_DISC_CHAMFER = 0.6
 STATUE_GOAT_H = 40.0            # goat height, hooves to horn top
@@ -535,7 +537,8 @@ def make_statue_pedestal():
     """
     x, y = statue_ped_xy()
     z0, h, c = PLATE_T + STATUE_DISC_H, STATUE_PED_H, STATUE_PED_CHAMFER
-    rb, rt = STATUE_PED_D[0] / 2.0, STATUE_PED_D[1] / 2.0
+    rb, rt = (STATUE_FIGURE_PED_D if STATUE_FIGURE else STATUE_PED_D)
+    rb, rt = rb / 2.0, rt / 2.0
     r_c = rb + (rt - rb) * (h - c) / h
     ped = Part.makeCone(rb, r_c, h - c, Vec(x, y, z0)).fuse(Part.makeCone(r_c, rt - c, c, Vec(x, y, z0 + h - c)))
     sd, sl = STATUE_PED_SPIGOT
