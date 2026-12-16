@@ -338,16 +338,17 @@ export const SCENES = {
     ],
   },
 
-  // 8. Tower, sensor arm and wire route
+  // 8. Tower, sensor clamp and wire route
   sensor: {
     w: 1400, h: 950, panels: [
-      { rect: [0, 0, 760, 950], caption: "Sensor arm on the tower, wire into the cup", fov: 24, ...cam([50, 60, 230], 620, 15, 18),
+      { rect: [0, 0, 760, 950], caption: "Sensor clamp on the tap, wire into the cup", fov: 24, ...cam([50, 60, 230], 620, 15, 18),
         parts: [P("ghost_tower", 0x2f6b4a), P("ghost_tube", 0xbfbfbf, { op: 0.3 }), P("ghost_tap", 0x333333), P("ghost_badges", 0xf2f2f2), P("tap_sensor_arm", HL), ...cup(), ...halo(), ...column(),
                 ...wires(["tap_sensor"])],
         labels: [
-          { t: "sensor arm (VHB tape)\nSS49E in the tip", p: pol(90, 60, 266), dx: -170, dy: -40 },
-          { t: "magnet on the lever back", p: pol(103, 60, 265), dx: 60, dy: -90 },
-          { t: "wire down the tower\n(clear tape)", p: pol(70.6, 52, 240), dx: -150, dy: 60 },
+          { t: "SS49E in the post top", p: pol(85, 60, 256), dx: -190, dy: -60 },
+          { t: "clamp round the tap shank\n(M3×10 through the ears)", p: pol(82, 61, 216), dx: 40, dy: 110 },
+          { t: "magnet on the lever back", p: pol(90, 60, 256), dx: 60, dy: -90 },
+          { t: "wire down the tower\n(clear tape)", p: pol(71.5, 39, 240), dx: -110, dy: 0 },
           { t: "into the cup channel at the rim", p: pol(70.4, 38, 220), dx: 60, dy: 70 },
         ] },
       { rect: [760, 0, 640, 950], caption: "Cup channel, tower lifted out", ...cam([0, 0, 180], 520, -80, 62),
