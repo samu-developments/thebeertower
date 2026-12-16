@@ -30,7 +30,7 @@ From the table up:
 | 5 | [Cup](docs/05-cup.md) | Rotating socket for the tower collar, with the uplight LED ring in its floor and glowing CAPRA logos | `cup_body` + `cup_inlay` + `cup_glow`, `fit_test_ring` |
 | 6 | [Top cover](docs/06-top-cover.md) | Push-fit cap on top of the tower with "GOAT", the goat cam's head and its battery box | `cover_body` + `cover_inlay`, `cover_floor`, `cover_fit_test`, `goat_*` (see [mood camera](docs/15-mood-camera.md)) |
 | 6b | [Cap badge](docs/16-cover-badge.md) | Green badge with the goat and CAPRA that clips into the recess on the original cap, flush | `badge_body` + `badge_inlay` |
-| 7 | [Tap sensor](docs/09-tap-sensor.md) | Arm taped to the tower that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
+| 7 | [Tap sensor](docs/09-tap-sensor.md) | Clamp on the tap shank that reads how far the tap is open, plus the slip ring key | `tap_sensor_arm`, `slip_ring_key` |
 
 Also: [electronics and lighting](docs/07-electronics.md), the `tap_pour` WLED usermod in `firmware/` (see [tap sensor](docs/09-tap-sensor.md)),
 [sound](docs/11-sound.md) (speaker and amp in the column, sounds uploaded over Wi-Fi), [music mode](docs/12-music.md)

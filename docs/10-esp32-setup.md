@@ -96,7 +96,7 @@ white or amber on the logos at about half brightness looks best and leaves the c
 
 ## 5. Calibrate the tap sensor
 
-Do this with the base assembled, the tower seated and the sensor arm fitted
+Do this with the base assembled, the tower seated and the sensor clamp fitted
 (see [assembly](08-assembly.md#9-tower-and-tap-sensor)).
 
 1. Switch on with the tap **closed**. The usermod learns the closed reading in the first second (`restRaw` = −1).

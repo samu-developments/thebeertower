@@ -8,7 +8,8 @@ Run the macros first, then this, all with freecadcmd:
   freecadcmd beer_tower_cover.FCMacro
   freecadcmd beer_tower_badge.FCMacro
   freecadcmd tools/print-files/make_print_files.py
-Files go to out/print/ (3MF per print job, plus one STL per part).
+Files go to out/print/ (3MF per print job, plus one STL per part). To rebuild only some jobs, set
+PRINT_JOBS=tap_sensor_arm_and_key,cup (comma-separated job names) in the environment.
 """
 import math
 import os
@@ -32,6 +33,7 @@ FLIP = ("x", 180)          # upside down
 FLAT_XPLUS = ("y", 90)     # the face pointing +x goes on the bed
 FLAT_XMINUS = ("y", -90)   # the face pointing -x goes on the bed
 FACE_YMINUS = ("x", 90)    # the face pointing -y goes on the bed
+SENSOR_FACE_DOWN = [("z", -60), ("y", 90)]   # tap sensor clamp: undo its turn to the tap (60 deg), sensor face on the bed
 
 # file name: list of objects on the plate; an object is (name, turn, [sub-parts]), sub-parts sharing one turn
 JOBS = {
@@ -50,7 +52,7 @@ JOBS = {
     "goat_horns": [("goat_horn_left", FLAT_XPLUS, ["goat_horn_left"]),
                    ("goat_horn_right", FLAT_XMINUS, ["goat_horn_right"])],
     "goat_nose_bezel": [("goat_nose", FACE_YMINUS, ["goat_nose"]), ("goat_bezel", FLIP, ["goat_bezel"])],
-    "tap_sensor_arm_and_key": [("tap_sensor_arm", AS_IS, ["tap_sensor_arm"]),
+    "tap_sensor_arm_and_key": [("tap_sensor_arm", SENSOR_FACE_DOWN, ["tap_sensor_arm"]),
                                ("slip_ring_key", AS_IS, ["slip_ring_key"])],
     "lever_badges_x2": [("lever_badge_1", AS_IS, ["lever_badge"]), ("lever_badge_2", AS_IS, ["lever_badge"])],
 }
@@ -58,10 +60,11 @@ JOBS = {
 
 def turned(name, turn):
     mesh = Mesh.Mesh(os.path.join(SRC, name + ".stl"))
-    mat = App.Matrix()
-    if turn[1]:
-        mat.rotateX(math.radians(turn[1])) if turn[0] == "x" else mat.rotateY(math.radians(turn[1]))
-    mesh.transform(mat)
+    for axis, deg in (turn if isinstance(turn, list) else [turn]):  # a list of turns is applied in order
+        if deg:
+            mat = App.Matrix()
+            {"x": mat.rotateX, "y": mat.rotateY, "z": mat.rotateZ}[axis](math.radians(deg))
+            mesh.transform(mat)
     return mesh
 
 
@@ -121,7 +124,10 @@ def write_3mf(path, title, placed):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
+    only = [j for j in os.environ.get("PRINT_JOBS", "").split(",") if j]
     for job_name, job in JOBS.items():
+        if only and job_name not in only:
+            continue
         placed = place(job)
         write_3mf(os.path.join(OUT, job_name + ".3mf"), job_name, placed)
         for obj_name, subs, meshes in placed:

@@ -449,17 +449,23 @@ CUP_R_TOP = 140.9 / 2.0         # the cup wall tapers from COLUMN_R_END (flush w
                                 # rim, flush with the green shell over the collar: the 146.5 fit test ring stood out
                                 # 2.8 mm all round at the shoulder (user, 2026-11-03; the tower scan says ~138.7 there)
 
-# Tap sensor: an SS49E linear hall sensor on an arm taped to the clear tube, behind the tap lever. A 6x3 magnet
-# glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open.
+# Tap sensor: an SS49E linear hall sensor in a holder clamped round the tap shank, behind the tap lever. A 6x3 magnet
+# glued to the back of the lever moves away from it as the tap opens, so the ESP32 reads how far it is open. The
+# holder rides on the tap, not the clear tube, so the beer container comes out with nothing in the way (user, 2026-12-16).
 SENSOR_Z = 23.0                 # magnet and sensor height above the pivot. As low as it goes: the round housing reaches
                                 # TAP_HOUSING_H and sticks out behind the lever, so the magnet and arm sit just above it.
                                 # Low, so the 90 deg lever swing moves the magnet away slowly; at 30 the signal is gone ~20 deg open
 SENSOR_GAP = 2.0                # sensor face to magnet with the tap closed
-ARM_W = 10.0
-ARM_H = 8.0
-PAD_W = 40.0                    # curved pad that sits on the clear tube, inside the tap window, with VHB tape
-PAD_H = 30.0
-PAD_T = 3.0
+ARM_W = 10.0                    # post from the clamp up to the sensor, side to side ...
+ARM_H = 8.0                     # ... and its sensor head this tall, centred on SENSOR_Z
+CLAMP_W = 9.0                   # clamp band along the shank, on the bare shank between the seal ring and the lever housing
+                                # (about 13 mm there in the model; user 2026-12-16: the shank is round, use the model)
+CLAMP_FIT = 0.3                 # bore over TAP_BODY_D, per side; the screw pulls it tight
+CLAMP_WALL = 2.5
+CLAMP_SLIT = 1.5                # split under the shank ...
+CLAMP_EAR_W = 12.0              # ... closed by an M3x10 through two ears (clearance hole one side, M3 insert the other)
+CLAMP_EAR_H = 7.0
+CLAMP_SCREW_D = 3.2
 HALL_W = 4.4                    # SS49E body is 4.0 x 3.0 x 1.5, plus fit
 HALL_H = 3.4
 HALL_T = 1.8
@@ -524,7 +530,6 @@ GAP_ANGLES = [a + 60.0 for a in LOBE_ANGLES]
 Z_PAD_FLOOR = GLASS_PLATE_T - GLASS_RECESS_DEPTH - GLASS_PAD_T if GLASS_PAD else None   # pad pocket floor
 if GLASS_PAD:
     assert Z_PAD_FLOOR - RFID_POCKET_DEPTH >= RFID_SKIN_MIN, "too little plastic between the reader and the pad"
-assert math.degrees(PAD_W / TUBE_D) < WINDOW_ARC / 2.0, "sensor pad wider than the tap window"
 assert SENSOR_Z - max(MAGNET_D, ARM_H) / 2.0 > TAP_HOUSING_H + 1.0, "magnet or sensor arm down in the lever housing"
 
 
@@ -1727,30 +1732,59 @@ def lever_back_r(z_above_shank):
     return LEVER_PIVOT_R + LEVER_LEAN * z_above_shank - LEVER_T / 2.0
 
 
+def clamp_x():
+    """
+    Radial span of the clamp band on the shank: it ends flush with the sensor face and must sit between the seal ring
+    and the lever housing.
+    """
+    x1 = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
+    return x1 - CLAMP_W, x1
+
+
+def sensor_slot_z():
+    """
+    Height above the shank where the wire slot behind the sensor starts: just over the seal ring, so the wires can
+    run back over it to the tube.
+    """
+    return SEAL_D / 2.0 + 2.0
+
+
 def make_sensor_arm():
     """
-    Curved pad taped to the clear tube above the tap (the tap comes out through a window in
-    the green shell), with an arm reaching out to just behind the lever. The sensor drops into a pocket in the arm tip, flat face toward the magnet,
-    legs down into the wire channel under the arm. Pad and arm bottoms are flush, so it
-    prints upright without support.
+    Split clamp band round the tap shank, between the chrome seal ring and the lever housing, with a post up to just
+    behind the lever magnet. The sensor drops into a pocket at the post tip, flat face toward the magnet, legs down a
+    slot that opens on the tower side of the post, where the wires come out. An M3x10 through the two ears under the
+    shank pulls it tight (clearance hole on -y, M3 insert on +y). Everything runs along the shank, so it prints on its
+    sensor face (+x) without supports. It rides on the tap, so the beer container lifts out with nothing in the way.
     """
-    body_r = tube_r(TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0 + PAD_H)  # the tube tapers; touch at the pad top
-    z0 = RAISE + TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0
-    face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
-    half_deg = math.degrees(PAD_W / 2.0 / body_r)
-    pad = ring(body_r + PAD_T, body_r, PAD_H, z0).common(
-        Part.makeBox(body_r + PAD_T + 1.0, 2.0 * body_r, PAD_H, Vec(0, -body_r, z0)))
-    pad = pad.common(rotated(Part.makeBox(body_r + PAD_T + 1.0, body_r, PAD_H, Vec(0, 0, z0)), -half_deg)
-                     .common(rotated(Part.makeBox(body_r + PAD_T + 1.0, body_r, PAD_H, Vec(0, -body_r, z0)), half_deg)))
-    arm = Part.makeBox(face_r - body_r - 1.0, ARM_W, ARM_H, Vec(body_r + 1.0, -ARM_W / 2.0, z0))
-    pocket_r = face_r - HALL_SKIN - HALL_T
-    pocket = Part.makeBox(HALL_T, HALL_W, ARM_H, Vec(pocket_r, -HALL_W / 2.0, z0 + ARM_H / 2.0 - HALL_H / 2.0))
-    legs = Part.makeBox(HALL_T, HALL_W, ARM_H, Vec(pocket_r, -HALL_W / 2.0, z0))
-    channel = Part.makeBox(pocket_r - body_r + 1.0, SENSOR_WIRE_W, SENSOR_WIRE_DEPTH,
-                           Vec(body_r - 1.0, -SENSOR_WIRE_W / 2.0, z0))
-    seal = rod(SEAL_D / 2.0 + SEAL_GAP, Vec(body_r - 5.0, 0, RAISE + TAP_SHANK_Z),
-               Vec(body_r + SEAL_T + SEAL_GAP, 0, RAISE + TAP_SHANK_Z))  # notch round the shank seal
-    solid = cut_all(pad.fuse(arm).removeSplitter(), [pocket, legs, channel, seal])
+    x0, x1 = clamp_x()
+    zs = RAISE + TAP_SHANK_Z
+    r_in = TAP_BODY_D / 2.0 + CLAMP_FIT
+    r_out = r_in + CLAMP_WALL
+    seal_face = tube_r(TAP_SHANK_Z) + SEAL_T
+    housing_back = LEVER_PIVOT_R + 0.5 - TAP_HOUSING_D / 2.0
+    assert x0 > seal_face + 0.5, "sensor clamp runs into the shank seal ring: shorten CLAMP_W"
+    assert x1 < housing_back - 1.0, "sensor clamp runs into the lever housing"
+    z_top = SENSOR_Z + ARM_H / 2.0
+    assert z_top - HALL_H - 1.0 > sensor_slot_z(), "sensor pocket too low for the wire slot"
+    band = rod(r_out, Vec(x0, 0, zs), Vec(x1, 0, zs))
+    post = Part.makeBox(CLAMP_W, ARM_W, z_top, Vec(x0, -ARM_W / 2.0, zs))
+    ears = Part.makeBox(CLAMP_W, CLAMP_EAR_W, r_out + CLAMP_EAR_H - r_in,
+                        Vec(x0, -CLAMP_EAR_W / 2.0, zs - r_out - CLAMP_EAR_H))
+    body = fuse_all([band, post, ears]).removeSplitter()
+    bore = rod(r_in, Vec(x0 - 1.0, 0, zs), Vec(x1 + 1.0, 0, zs))
+    slit = Part.makeBox(CLAMP_W + 2.0, CLAMP_SLIT, r_out + CLAMP_EAR_H + 1.0,
+                        Vec(x0 - 1.0, -CLAMP_SLIT / 2.0, zs - r_out - CLAMP_EAR_H - 0.5))
+    z_screw = zs - r_out - CLAMP_EAR_H / 2.0
+    xm = (x0 + x1) / 2.0
+    screw = Part.makeCylinder(CLAMP_SCREW_D / 2.0, CLAMP_EAR_W / 2.0 + 1.0, Vec(xm, -CLAMP_EAR_W / 2.0 - 1.0, z_screw),
+                              Vec(0, 1, 0))
+    insert = Part.makeCylinder(INSERT_M3_D / 2.0, CLAMP_EAR_W / 2.0 + 1.0, Vec(xm, 0, z_screw), Vec(0, 1, 0))
+    pocket_r = x1 - HALL_SKIN - HALL_T
+    pocket = Part.makeBox(HALL_T, HALL_W, z_top, Vec(pocket_r, -HALL_W / 2.0, zs + SENSOR_Z - HALL_H / 2.0))
+    slot = Part.makeBox(pocket_r + HALL_T - x0 + 1.0, SENSOR_WIRE_W, z_top,
+                        Vec(x0 - 1.0, -SENSOR_WIRE_W / 2.0, zs + sensor_slot_z()))
+    solid = cut_all(body, [bore, slit, screw, insert, pocket, slot])
     return rotated(solid, GAP_ANGLES[0])
 
 
@@ -2685,7 +2719,7 @@ def make_wiring():
     hole = [(x * 1.1, y * 1.1) for x in (-1, 0, 1) for y in (-0.5, 0.5)]
     face_r = lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP
     pocket_r = face_r - HALL_SKIN - HALL_T
-    z_arm = RAISE + TAP_SHANK_Z + SENSOR_Z - ARM_H / 2.0
+    z_arm = RAISE + TAP_SHANK_Z + sensor_slot_z()               # bottom of the wire slot in the clamp post
     tube_at = lambda z: tube_r(z - RAISE) + WIRE_SLIP_D / 2.0 + 0.05
     shell_at = lambda z: shell_r(z - RAISE) + WIRE_SLIP_D / 2.0 + 0.1
     z_sill = RAISE + WINDOW_Z0 + 1.0
@@ -2708,7 +2742,7 @@ def make_wiring():
                 pc(r_ch, ch + da(r_ch), z_rim), pc(shell_at(RAISE + COLLAR_H) + 1.5, ch + da(70.0), z_rim),
                 pc(shell_at(RAISE + COLLAR_H), ch + da(70.0), RAISE + COLLAR_H + 1.0),
                 pc(shell_at(z_sill), ch + da(70.0), z_sill), pc(tube_at(z_sill + 1.0), ch + da(70.0), z_sill + 1.0)]
-        # straight up the tube, clear of the chrome seal round the tap shank, then over it and along under the arm
+        # straight up the tube, clear of the chrome seal round the tap shank, then over it into the clamp post's slot
         assert angle_gap(ch, GAP_ANGLES[0]) > math.degrees((SEAL_D / 2.0 + 2.0) / tube_r(TAP_SHANK_Z)), \
             "sensor wire channel under the tap shank seal"
         z_over = (RAISE + TAP_SHANK_Z + SEAL_D / 2.0 + z_arm) / 2.0
@@ -2888,8 +2922,10 @@ def main():
             RAISE, spout_z, GLASS_H, spout_z - GLASS_Z - GLASS_H, spout_z - tilted_rim_z,
             Z_COL_TOP - Z_COL_BOT, 2 * (LOBE_DIST + LOBE_R), out))
     App.Console.PrintMessage(
-        "Tap sensor arm reaches {:.1f} mm from the tower axis. Sensor wire channel {:+d} deg from the tap marker.\n"
-        .format(lever_back_r(SENSOR_Z) - MAGNET_H - SENSOR_GAP, sensor_channel_angle()))
+        "Tap sensor clamp on the shank from {:.1f} to {:.1f} mm from the tower axis (seal ring ends at {:.1f}, lever "
+        "housing starts at {:.1f}). Sensor wire channel {:+d} deg from the tap marker.\n"
+        .format(clamp_x()[0], clamp_x()[1], tube_r(TAP_SHANK_Z) + SEAL_T, LEVER_PIVOT_R + 0.5 - TAP_HOUSING_D / 2.0,
+                sensor_channel_angle()))
     if SCALE:
         App.Console.PrintMessage(
             "Scale: column floats {:.1f} mm over its seat on 3 load cells; dome tops at {:.2f}, pads at {:.2f} mm.\n"

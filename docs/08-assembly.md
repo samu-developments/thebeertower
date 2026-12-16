@@ -22,7 +22,7 @@ see [`tools/manual-renders`](../tools/manual-renders/README.md).
 | `column_body` | green | 1 | Upside down, top plate on the bed. |
 | `halo_ring` | translucent white | 1 | 100% infill, so no infill pattern shows when lit. |
 | `cup_body` + `cup_inlay` + `cup_glow` | green + white + clear | 1 | Floor on the bed. |
-| `tap_sensor_arm` | green | 1 | Upright as exported. |
+| `tap_sensor_arm` | green | 1 | Lying on its sensor face, as exported. |
 | `slip_ring_key` | any | 1 | Tiny. |
 | `lever_badge` | white | 2 | Optional: a goat head that replaces the white flower on each side of the tap lever. Its horn tips and beard are the 3 push-in tabs, 0.4 mm long past the Ø23 circle (`LEVER_BADGE_CLIP_L`, `LEVER_BADGE_*`, `BADGE_GOAT_*`). Flat on the bed. |
 | `fit_test_ring` | any | 1 | Chamfered face on the bed, as exported. Print this first, see [before you start](#before-you-start). |
@@ -63,7 +63,7 @@ Listings for all of these are in [AliExpress parts](aliexpress-parts.md).
   aluminium tape. See [cup](05-cup.md#glowing-logos).
 - Mini toggle switch (6 mm thread), 330 Ω resistor, 1000 µF 16 V capacitor
 - 22 AWG silicone wire in red, black and a third colour, plus thin 3-core wire for the sensor
-- Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, VHB tape.
+- Tap sensor: SS49E linear hall sensor (TO-92S), 12.5 mm 6-wire capsule slip ring, one M3×10 and one M3 insert for the clamp.
   See [tap sensor](09-tap-sensor.md).
 - Beer level: 3× TAL220-type 5 kg bar load cells (80 mm, M5 threads one end, M4 the other), the printed load ring
   and an HX711 board. See [beer level](13-beer-level.md).
@@ -343,9 +343,11 @@ cup floor above it.
    only one of them puts the tap over the marker.
 2. **Magnet:** glue the spare 6×3 magnet to the back of the tap lever (the side facing the tower), 23 mm above the
    shank, with epoxy.
-3. **Sensor:** solder the SS49E to the thin 3-core wire, flat face toward the lever, and push it into the pocket in
-   the tip of `tap_sensor_arm`, legs down into the channel. Stick the arm to the tower with VHB tape so the tip sits
-   2 mm behind the magnet with the tap closed.
+3. **Sensor:** solder the SS49E to the thin 3-core wire, flat face toward the lever, and push it into the pocket at
+   the top of the `tap_sensor_arm` post, wires out of the slot on the tower side (an M3 insert goes in the ear with
+   the smaller hole first). Clamp it round the tap shank, between the chrome seal ring and the lever housing, so the
+   sensor sits 2 mm behind the magnet with the tap closed, and tighten the M3×10 through the ears. Nothing is stuck
+   to the tower itself.
 4. **Wire:** cut the sensor wire about 2 cm below the cup rim and put the second 3-pin plug and socket in the cut,
    so the tower can come off (see [Lifting the tower off](#lifting-the-tower-off)). The sensor half runs down the
    tower body under clear tape and ends in the plug just above the rim. The cup half runs from the rim down the
@@ -378,9 +380,9 @@ straight up for cleaning:
 2. Unplug the sensor connector at the cup rim and push the cup's short tail down into its channel.
 3. Lift the tower straight up. The ribs run the full 46 mm of the socket, so keep it upright until the collar is
    clear, or it can catch on them.
-4. The top cover is a push fit, so it pulls off too. The sensor arm and its wire stay taped to the tower. Wash by
-   hand and keep the sensor end and plug out of the water, or slip a small bag over them. Don't put the tower in the
-   dishwasher with the arm on, as the heat lets go of the VHB tape.
+4. The top cover is a push fit, so it pulls off too. The sensor clamp stays on the tap and its wire on the tower.
+   Wash by hand and keep the sensor end and plug out of the water, or slip a small bag over them. To take the beer
+   container out of the shell, the clamp comes away with the tap, so nothing is stuck to the container.
 5. To put it back, line the tap up with the triangle marker, lower it in and plug the sensor back in.
 
 ## Check during the dry fit

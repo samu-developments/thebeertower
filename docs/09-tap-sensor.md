@@ -5,16 +5,19 @@ open, the brighter, faster and stronger that effect gets. When the tap closes, t
 doing. Made by `beer_tower_base.FCMacro` (printed parts) and the `tap_pour` WLED usermod in
 [`firmware/usermods/tap_pour`](../firmware/usermods/tap_pour).
 
-**Prints:** `tap_sensor_arm` (green, upright as exported, no supports) and `slip_ring_key` (any colour, tiny).
-**Buy:** an SS49E linear hall sensor, a 12.5 mm 6-wire capsule slip ring and a strip of VHB tape. The magnet is a
-spare 6×3 mm detent magnet. See [AliExpress parts](aliexpress-parts.md#tap-sensor).
+**Prints:** `tap_sensor_arm` (green, lying on its sensor face as exported, no supports) and `slip_ring_key` (any
+colour, tiny).
+**Buy:** an SS49E linear hall sensor and a 12.5 mm 6-wire capsule slip ring. The magnet is a spare 6×3 mm detent
+magnet. The clamp also takes one M3×10 and one M3 heat-set insert from the base's stock. See [AliExpress parts](aliexpress-parts.md#tap-sensor).
 
 ## How it works
 
 - A 6×3 mm magnet is glued to the back of the tap lever (the side facing the tower), 23 mm above the pivot
   (`SENSOR_Z`).
-- `tap_sensor_arm` is taped to the tower body just above the tap. Its arm reaches out to 2 mm behind the magnet
-  (`SENSOR_GAP`) and holds an SS49E **linear** hall sensor. Pulling the lever swings the magnet away, and the
+- `tap_sensor_arm` is a split clamp round the tap shank, on the bare bit between the chrome seal ring and the
+  lever housing. A short post on it comes up to 2 mm behind the magnet (`SENSOR_GAP`) and holds an SS49E **linear**
+  hall sensor. It rides on the tap, so nothing is stuck to the beer container and it lifts out freely. (Until
+  2026-12-16 the holder was a pad taped to the clear tube, which got in the way of taking the container out.) Pulling the lever swings the magnet away, and the
   sensor's output voltage falls smoothly with the distance.
 - The lever stands upright when closed and tips 90° out to open. The field from a small magnet is nearly gone
   20 mm away, so the reading only changes over roughly the first 25-30° of the swing. That is why the magnet sits as
@@ -33,25 +36,22 @@ the tap, so it can't be fitted without taking the tap apart.
 
 | Where | What | Parameters |
 |---|---|---|
-| `tap_sensor_arm` | A 40 × 30 mm pad curved to the Ø139 clear tube (the tap comes out through a window in the green shell, so the pad sits in that window), with an arm out to 86.5 mm from the tower axis. The pad's bottom edge is notched round the shank seal. The sensor drops into a pocket at the tip, flat (marked) face toward the lever, legs down into a 3.5 mm wire channel under the arm. | `SENSOR_*`, `ARM_*`, `PAD_*`, `HALL_*`, `SEAL_*` |
+| `tap_sensor_arm` | A 9 mm wide split clamp round the Ø21 shank (bore +0.3 per side), 77.5-86.5 mm from the tower axis. In the model the bare shank runs from the seal ring at 73.4 to the lever housing at 88.5. Two ears under the shank take an M3×10 (clearance hole on one side, M3 insert on the other) to pull it tight. A 10 mm post rises from the band to 27 mm above the shank. The sensor drops into a pocket at its top, flat (marked) face toward the lever behind a 0.8 mm skin, and its legs go down a 3.5 mm slot. The slot opens on the tower side of the post, where the wires come out. | `SENSOR_*`, `ARM_*`, `CLAMP_*`, `HALL_*` |
 | Cup | A 3.5 × 2.5 mm channel down the socket wall and across the floor to the Ø6 hole in the middle of the floor, in the uplight pocket. It sits next to the tap (the macro prints the angle, −22° with `TAP_FROM_NOTCH_DEG` 45), clear of the key ribs and the bearing inserts. The tower collar covers it. | `SENSOR_WIRE_*`, `SLIP_WIRE_HOLE_D` |
 | Cup floor, underside | A Ø24.4 × 1.5 mm pocket for the slip ring flange. The ring hangs down through the bearing and the hole in the column top. | `SLIP_FLANGE_*` |
 | LED post | A slotted socket on the cap. The key on the slip ring's rotor drops into its slots, so the rotor stays still while the housing turns with the cup. | `SLIP_SOCKET_*`, `SLIP_TAB_W` |
 | `slip_ring_key` | A sleeve glued on the rotor stub, with two tabs. | `SLIP_ROTOR_*`, `SLIP_KEY_WALL` |
 
-The arm's reach comes from the tap: `LEVER_PIVOT_R` (tower axis to lever pivot, 99.5), `LEVER_LEAN` (0, the closed
+The clamp's position comes from the tap: `LEVER_PIVOT_R` (tower axis to lever pivot, 99.5), `LEVER_LEAN` (0, the closed
 lever is upright), `LEVER_T` (16, the thickness of its flat cam foot) and `TAP_SHANK_Z` (76), all measured on
 2026-10-26. The foot of the lever is a cam that lifts the gate, pinned 5 mm up, so the lever tips about its foot
-rather than a fixed pin; check the 2 mm gap on the real tap before taping the arm down. The tap comes out through
-the front window of the green shell (3D scan), so the pad is curved to the clear tube (`TUBE_D` 139) and tapes onto
-it inside that window, 3.75 mm deeper than the shell. The ghost tap in the model shows the magnet, so you can check
+rather than a fixed pin; check the 2 mm gap on the real tap before tightening the clamp. The ghost tap in the model shows the magnet, so you can check
 the gap. The round housing the lever foot sits in reaches 17 mm above the shank (93 from the table, measured
-2026-10-29; `TAP_HOUSING_H`) and sticks out behind the lever, so the magnet and arm sit just above it at 23 mm
+2026-10-29; `TAP_HOUSING_H`) and sticks out behind the lever, so the magnet and sensor sit just above it at 23 mm
 (`SENSOR_Z`); the macro stops if they would reach down into it. The photo scans put the lever's back there about
-7 mm behind the pivot rather than 8, so check the 2 mm gap before taping the arm down.
-The chrome seal ring round the shank (Ø29 x 6, `SEAL_D`/`SEAL_T`, on the outside of the tube) reaches 14.5 mm
-above the shank. The pad's bottom edge is now well above it at 19, and the pad is still notched round it with 1 mm
-clearance (`SEAL_GAP`) in case the sensor is lowered.
+7 mm behind the pivot rather than 8, so check the 2 mm gap before tightening the clamp. The clamp band must fit
+between the chrome seal ring round the shank (Ø29 × 6, `SEAL_D`/`SEAL_T`) and the round lever housing; the macro
+stops if it runs into either, and prints where it sits. The shank is round there (user, 2026-12-16).
 
 The slip ring sizes (`SLIP_*`) are typical for a 12.5 mm capsule ring, but listings differ. Measure yours: flange
 diameter and thickness, overall length from the flange top to the rotor tip, and the rotor stub's diameter and
@@ -83,7 +83,7 @@ ESP32-S3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
 
 ## Assembly
 
-1. Print the cup, the arm and the key. Check that the sensor drops into the arm pocket.
+1. Print the cup, the clamp (`tap_sensor_arm`) and the key. Check that the sensor drops into the clamp pocket.
 2. Glue the slip ring flange into the pocket under the cup floor, threading the housing leads up through the hole.
 3. Glue `slip_ring_key` onto the rotor stub, tabs out.
 4. Cut the rotor leads to about 6 cm and put a 6-pin plug on them (three for the sensor, three for the LEDs). Before the column goes on, a lead from the ESP32
@@ -93,13 +93,16 @@ ESP32-S3:   3V3 ── Vcc     GND ── GND     GPIO3 ── Out
    until the key tabs drop into the socket slots. The key floats a little up and down, so bearing play doesn't load
    the slip ring. See [assembly](08-assembly.md#8-cup-onto-the-column).
 6. Seat the tower. Glue the magnet to the back of the lever with epoxy or superglue, 23 mm above the pivot.
-7. Solder the sensor to the wire, push it into the arm pocket, and stick the arm to the tower with VHB tape so its tip
-   sits 2 mm behind the magnet with the tap closed. Run the wire down the tower body (clear tape holds it) to a small
-   3-pin plug just above the cup rim. A short lead with the matching socket goes from the rim down the cup channel
+7. Press an M3 insert into the clamp ear with the smaller hole. Solder the sensor to the wire, push it into the
+   pocket at the top of the post and lead the wires out of the slot on the tower side. Spring the clamp open over the
+   shank, between the seal ring and the lever housing, post up behind the lever. Slide it until the sensor face sits
+   2 mm behind the magnet with the tap closed, then tighten the M3×10 through the ears. Run the wire down the tower
+   body (clear tape holds it) to a small 3-pin plug just above the cup rim. A short lead with the matching socket goes from the rim down the cup channel
    and is spliced to the slip ring leads.
 
 The tower is not screwed in, so it lifts out of the cup for cleaning once the plug at the rim is pulled apart. The
-arm stays on the tower; keep it dry when washing. See [assembly](08-assembly.md#lifting-the-tower-off).
+clamp stays on the tap and goes wherever the tap goes, so the container comes out with nothing in the way; keep the
+sensor and plug dry when washing. See [assembly](08-assembly.md#lifting-the-tower-off).
 
 ## WLED setup
 
