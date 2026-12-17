@@ -99,6 +99,13 @@ To upload:
 Starter sounds made for this project are in [`firmware/sounds`](../firmware/sounds): `pull1.wav` (a bottle-cap
 "pssht"), `pull2.wav` (a glug) and `close1.wav` (a glass clink). Replace them with your own.
 
+## Wi-Fi speaker on a Raspberry Pi
+
+The same sounds can play on a Raspberry Pi on the Wi-Fi, through its own speaker (3.5 mm, HDMI, USB or Bluetooth),
+for example when the column speaker has stopped working and the tower shouldn't be opened. The tower sends each
+sound as a small UDP message, the Pi fetches the WAV from the tower and plays it, with the volume following the
+lever. Setup and settings (`piSound`, `piHost`, `piPort`, `localAmp`): [`firmware/pi-speaker`](../firmware/pi-speaker/README.md).
+
 ## Usermod settings
 
 Under **Config → Usermods → TapPour**, next to the tap sensor settings in [ESP32 setup](10-esp32-setup.md#usermod-settings-config--usermods--tappour):
@@ -112,6 +119,8 @@ Under **Config → Usermods → TapPour**, next to the tap sensor settings in [E
 | `soundGap` | 3000 | Milliseconds after a pull sound before another pull can start one. |
 | `closeSound` | on | Play a `close` sound when the pour ends. |
 | `bclkPin` / `lrcPin` / `doutPin` | 5 / 6 / 7 | The amp's BCLK, LRC and DIN. Reboot after changing them. |
+| `localAmp` | on | The amp in the column. Off = sounds play on the [Pi](../firmware/pi-speaker/README.md) only. Reboot after changing. |
+| `piSound` / `piHost` / `piPort` | on / empty / 21330 | Also play on a Raspberry Pi; see [`firmware/pi-speaker`](../firmware/pi-speaker/README.md). |
 
 ## Troubleshooting
 

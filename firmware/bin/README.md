@@ -1,8 +1,10 @@
 # Beer tower firmware for the Lolin S3 Pro
 
-Built 2026-12-01 from WLED `main` (commit a8e6cdf, reports itself as 17.0.0-dev) with the beer tower usermods:
-tap_pour (tap sensor, sounds, glass position switches), beer_level (HX711 load cells), glass_pads (RC522 readers)
-and AudioReactive (INMP441 mic on GPIO15/16/17). Build settings: [`firmware/platformio_override.ini`](../platformio_override.ini).
+Built 2026-12-17 from WLED `main` (commit a8e6cdf, reports itself as 17.0.0-dev) with the beer tower usermods:
+tap_pour (tap sensor, sounds, glass position switches, welcome show), beer_level (HX711 load cells, low/refill/full),
+glass_pads (RC522 readers), drink_games (drinking games), tower_status (battery %, mood level) and AudioReactive
+(INMP441 mic on GPIO15/16/17). Since 2026-12-17 tap_pour also sends every sound to a Raspberry Pi Wi-Fi speaker
+(setup: `firmware/pi-speaker/README.md` in the repository). Build settings: [`firmware/platformio_override.ini`](../platformio_override.ini).
 
 | File | Use it for |
 |---|---|
@@ -47,7 +49,9 @@ commands `erase_flash` and `write_flash`. Press **RST** when it finishes.
 
 1. Join the Wi-Fi network **WLED-AP** (password `wled1234`) and set up your home Wi-Fi at `http://4.3.2.1`.
 2. Then follow docs/10-esp32-setup.md from step 4 (LED settings: 127 LEDs on GPIO4 (88 halo + 24 uplight + 15 logos), 700 mA) onwards.
-3. Check the usermods are there: Config → Usermods should list TapPour, BeerLevel, GlassPads and AudioReactive.
+3. Check the usermods are there: Config → Usermods should list TapPour, BeerLevel, GlassPads, DrinkGames, TowerStatus and AudioReactive.
+4. Upload everything in `upload-to-tower/` (the sounds, `stats.htm`, `tower.glb` and `three3d.js.gz`, all flat in `/`) at `http://<tower>/edit`, then open
+   `http://<tower>/stats.htm`.
 
 ## If it doesn't work
 

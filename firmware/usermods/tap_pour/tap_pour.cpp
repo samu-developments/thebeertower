@@ -44,6 +44,13 @@
  * file, nothing if left empty). tapPlaySound() and tapPlayTone() let other usermods use the speaker.
  * With the glass_pads usermod built in, each pour is also booked to the person whose RFID pad
  * is on that glass plate, and the recent pours carry their name ("who").
+ *
+ * Wi-Fi speaker (piSound, on by default): every sound is also sent as a small UDP message (JSON, port
+ * piPort 21330) to a Raspberry Pi running firmware/pi-speaker/tower_sound.py, which plays the same WAV
+ * (fetched from the tower with GET /api/sound?f=/x.wav and cached) on its own speaker, at the same volume, following the
+ * lever live. piHost empty = find the Pi by itself: send to the whole network until a Pi answers, then
+ * to that Pi only. A hello with the list of WAVs goes out every minute so the Pi can keep its copies fresh.
+ * localAmp off skips the MAX98357A in the column (reboot after changing).
  */
 
 // Defined by the beer level usermod, if it is built in: beer left in ml, NAN while unknown.
@@ -56,6 +63,144 @@ extern "C" void padPourAdjust(float deltaMl) __attribute__((weak));
 extern "C" void padStatsReset() __attribute__((weak));
 // Defined by the drink_games usermod, if it is built in: told about each counted pour.
 extern "C" void gamePourCounted(uint8_t pos, float ml, const char* who) __attribute__((weak));
+
+// Sends the sounds to a Raspberry Pi on the Wi-Fi as well (firmware/pi-speaker). Messages are queued from
+// any task and sent from the usermod's loop(), so the web server's task never touches the UDP socket.
+namespace RemoteSound {
+
+  const uint8_t SLOTS = 6;
+  bool on = true;                     // piSound && sound
+  String host = "";                   // empty = find the Pi by itself
+  uint16_t port = 21330;
+  WiFiUDP udp;
+  bool started = false;
+  IPAddress hostIp;                   // piHost resolved
+  bool hostOk = false;
+  unsigned long resolvedAt = 0;
+  IPAddress piIp;                     // the Pi that last answered
+  char piName[24] = "";
+  unsigned long piHeard = 0;          // millis() of its last answer, 0 = never
+  char slot[SLOTS][64];
+  uint8_t head = 0, count = 0;
+  portMUX_TYPE lock = portMUX_INITIALIZER_UNLOCKED;
+  uint8_t lastScale = 100;
+  unsigned long lastScaleSent = 0, lastHello = 0;
+
+  bool piFresh() { return piHeard && millis() - piHeard < 180000UL; }
+
+  void queue(const char* msg) {
+    if (!on) return;
+    portENTER_CRITICAL(&lock);
+    if (count == SLOTS) { head = (head + 1) % SLOTS; count--; }   // full: drop the oldest
+    strlcpy(slot[(head + count) % SLOTS], msg, sizeof(slot[0]));
+    count++;
+    portEXIT_CRITICAL(&lock);
+  }
+
+  // A sound for the Pi: "/x.wav", or a tone "#t880,150" / "#d1320,700" (same specs as the speaker task).
+  void play(const char* item, uint8_t volume, uint8_t scale) {
+    char msg[64];
+    snprintf(msg, sizeof(msg), "{\"play\":\"%s\",\"vol\":%u,\"scale\":%u}", item, volume, scale);
+    lastScale = scale;
+    queue(msg);
+  }
+
+  // While pouring: the Pi turns the sound up and down with the lever.
+  void followScale(uint8_t scale) {
+    if (!on || abs(int(scale) - int(lastScale)) < 3 || millis() - lastScaleSent < 60) return;
+    char msg[24];
+    snprintf(msg, sizeof(msg), "{\"scale\":%u}", scale);
+    lastScale = scale;
+    lastScaleSent = millis();
+    queue(msg);
+  }
+
+  IPAddress target() {
+    if (host.length() && hostOk) return hostIp;
+    if (!host.length() && piFresh()) return piIp;
+    IPAddress me = WiFi.localIP(), mask = WiFi.subnetMask(), b;
+    for (uint8_t i = 0; i < 4; i++) b[i] = me[i] | ~mask[i];
+    return b;                                                  // whole network
+  }
+
+  void sendNow(const char* msg, size_t len) {
+    if (!udp.beginPacket(target(), port)) return;
+    udp.write((const uint8_t*)msg, len);
+    udp.endPacket();
+  }
+
+  // Tells the Pi which WAVs the tower has, so it can fetch new or changed ones before they're played.
+  void hello() {
+    static char msg[1024];
+    int n = snprintf(msg, sizeof(msg), "{\"hello\":\"%s\",\"wavs\":{", serverDescription);
+    bool first = true;
+    File root = WLED_FS.open("/", "r");
+    File f = root ? root.openNextFile() : File();
+    while (f && n < int(sizeof(msg)) - 48) {
+      String name = f.name();
+      if (!name.startsWith("/")) name = "/" + name;
+      if (name.endsWith(".wav") && name.length() < 24) {
+        n += snprintf(msg + n, sizeof(msg) - n, "%s\"%s\":%u", first ? "" : ",", name.c_str(), unsigned(f.size()));
+        first = false;
+      }
+      f = root.openNextFile();
+    }
+    root.close();
+    n += snprintf(msg + n, sizeof(msg) - n, "}}");
+    sendNow(msg, min<int>(n, sizeof(msg) - 1));
+  }
+
+  // From the usermod's loop(): resolve piHost, send what's queued, read the Pi's answers, say hello.
+  void service() {
+    if (!on || !WLED_CONNECTED) { portENTER_CRITICAL(&lock); count = 0; portEXIT_CRITICAL(&lock); return; }
+    if (!started) started = udp.begin(port);
+    if (!started) return;
+    if (host.length() && (!resolvedAt || millis() - resolvedAt > (hostOk ? 600000UL : 60000UL))) {
+      resolvedAt = millis();
+      IPAddress ip;
+      String h = host;
+      if (ip.fromString(h)) hostOk = true;
+      else {
+        if (h.endsWith(".local")) {
+          h.remove(h.length() - 6);
+          ip = MDNS.queryHost(h.c_str(), 300);
+          hostOk = uint32_t(ip) != 0;
+        } else hostOk = WiFi.hostByName(h.c_str(), ip) == 1 && uint32_t(ip) != 0;
+      }
+      if (hostOk) hostIp = ip;
+    }
+    for (;;) {
+      char msg[64];
+      portENTER_CRITICAL(&lock);
+      bool any = count > 0;
+      if (any) { memcpy(msg, slot[head], sizeof(msg)); head = (head + 1) % SLOTS; count--; }
+      portEXIT_CRITICAL(&lock);
+      if (!any) break;
+      sendNow(msg, strlen(msg));
+    }
+    int len;
+    while ((len = udp.parsePacket()) > 0) {   // the Pi answers {"pi":"name"}
+      char in[96];
+      int got = udp.read((uint8_t*)in, min<int>(len, sizeof(in) - 1));
+      if (got <= 0) continue;
+      in[got] = 0;
+      StaticJsonDocument<128> doc;
+      if (deserializeJson(doc, in) || !doc["pi"].is<const char*>()) continue;
+      strlcpy(piName, doc["pi"], sizeof(piName));
+      piIp = udp.remoteIP();
+      piHeard = millis();
+    }
+    if (!lastHello || millis() - lastHello >= 60000UL) { lastHello = millis(); hello(); }
+  }
+
+  void restart() {
+    if (started) udp.stop();
+    started = false;
+    hostOk = false;
+    resolvedAt = 0;
+    lastHello = 0;
+  }
+}
 
 namespace TapSound {
 
@@ -250,9 +395,18 @@ namespace TapSound {
     return n;
   }
 
+  // Plays a file or tone spec on the column speaker and on the Pi. Interrupts a sound that is playing.
+  bool out(const char* item) {
+    if (!queue && !RemoteSound::on) return false;
+    uint8_t sc = testing ? 100 : scale;
+    if (queue) xQueueOverwrite(queue, item);
+    else testing = false;             // no speaker task to clear it
+    RemoteSound::play(item, volume, sc);
+    return true;
+  }
+
   // Queues a random one of the files, never the same one twice in a row. Interrupts a sound that is playing.
   void playRandom(const char* base, uint8_t& last) {
-    if (!queue) return;
     uint8_t n = count(base);
     if (!n) return;
     uint8_t pick = random(1, n + 1);
@@ -260,7 +414,7 @@ namespace TapSound {
     last = pick;
     char path[24];
     snprintf(path, sizeof(path), "/%s%u.wav", base, pick);
-    xQueueOverwrite(queue, path);
+    out(path);
   }
 }
 
@@ -270,20 +424,17 @@ extern "C" bool tapPouring() { return tapBusy; }
 
 // Lets other usermods (drink_games) play a WAV file on the speaker. Interrupts a sound that is playing.
 extern "C" bool tapPlaySound(const char* path) {
-  if (!TapSound::queue || !path || strlen(path) > 23 || !WLED_FS.exists(path)) return false;
+  if (!path || strlen(path) > 23 || !WLED_FS.exists(path)) return false;
   char p[24];
   strlcpy(p, path, sizeof(p));
-  xQueueOverwrite(TapSound::queue, p);
-  return true;
+  return TapSound::out(p);
 }
 
 // A generated tone (no file needed): bell = dies away like a ding, else a plain beep.
 extern "C" bool tapPlayTone(uint16_t hz, uint16_t ms, bool bell) {
-  if (!TapSound::queue) return false;
   char p[24];
   snprintf(p, sizeof(p), "#%c%u,%u", bell ? 'd' : 't', hz, ms);
-  xQueueOverwrite(TapSound::queue, p);
-  return true;
+  return TapSound::out(p);
 }
 
 namespace PourStats {
@@ -442,6 +593,9 @@ class TapPourUsermod : public Usermod {
     unsigned long welcomeStart = 0;   // set on the first frame drawn after boot
     bool welcomeDone = false;
     bool soundReady = false;
+    bool localAmp = true;             // MAX98357A in the column; off = Wi-Fi speaker only
+    bool piSound = true;              // also play on a Raspberry Pi (RemoteSound)
+    bool remoteStartDone = false;     // startup sound sent to the Pi once Wi-Fi is up
     uint8_t lastPull = 0, lastClose = 0;
     unsigned long lastSound = 0;
 
@@ -620,7 +774,7 @@ class TapPourUsermod : public Usermod {
       pouring = true;
       presetBefore = currentPreset;
       if (pourPreset) applyPreset(pourPreset, CALL_MODE_BUTTON_PRESET);
-      if (sound && soundReady && (!lastSound || millis() - lastSound >= soundGap)) {
+      if (sound && canPlay() && (!lastSound || millis() - lastSound >= soundGap)) {
         TapSound::playRandom("pull", lastPull);
         lastSound = millis();
       }
@@ -632,12 +786,15 @@ class TapPourUsermod : public Usermod {
       pourPending = true;
       uint8_t back = idlePreset ? idlePreset : presetBefore;
       if (back) applyPreset(back, CALL_MODE_BUTTON_PRESET);
-      if (sound && soundReady && closeSound) TapSound::playRandom("close", lastClose);
+      TapSound::scale = 100;           // the close sound plays at the normal volume
+      if (sound && canPlay() && closeSound) TapSound::playRandom("close", lastClose);
     }
+
+    bool canPlay() { return soundReady || RemoteSound::on; }
 
     // Pins are taken once at boot; changing them needs a reboot.
     void setupSound() {
-      if (!sound || soundReady || bclkPin < 0 || lrcPin < 0 || doutPin < 0) return;
+      if (!sound || !localAmp || soundReady || bclkPin < 0 || lrcPin < 0 || doutPin < 0) return;
       managed_pin_type pins[] = { { bclkPin, true }, { lrcPin, true }, { doutPin, true } };
       if (!PinManager::allocateMultiplePins(pins, 3, PinOwner::UM_Unspecified)) return;
       if (!TapSound::begin(bclkPin, lrcPin, doutPin)) {
@@ -671,21 +828,43 @@ class TapPourUsermod : public Usermod {
       if (!initDone) {
         setupStats();
         PourStats::load();
-        // Switched on: play the startup sound, or a ding if the file isn't there.
-        if (soundReady && startSound.length() && !tapPlaySound(startSound.c_str())) tapPlayTone(880, 600, true);
+        // Switched on: play the startup sound, or a ding if the file isn't there. The Pi gets it once
+        // Wi-Fi is up (connected()), so here it's the column speaker only.
+        if (soundReady && startSound.length()) {
+          char p[24] = "#d880,600";
+          if (WLED_FS.exists(startSound) && startSound.length() < 24) strlcpy(p, startSound.c_str(), sizeof(p));
+          xQueueOverwrite(TapSound::queue, p);
+        }
       }
       initDone = true;
     }
 
     // WLED's web server is running by now.
     void connected() override {
+      if (sound && RemoteSound::on && !remoteStartDone && startSound.length()) {
+        remoteStartDone = true;
+        bool wav = WLED_FS.exists(startSound) && startSound.length() < 24;
+        RemoteSound::play(wav ? startSound.c_str() : "#d880,600", TapSound::volume, 100);
+      }
       if (routesDone) return;
       routesDone = true;
       server.on(F("/api/pours"), HTTP_GET, [this](AsyncWebServerRequest* r) { sendStats(r); });
       server.on(F("/api/pours"), HTTP_POST, [this](AsyncWebServerRequest* r) { handlePost(r); });
+      // WAV download for the Pi (GET /api/sound?f=/x.wav). Not the plain file URL: WLED takes any
+      // address with "win" in it (like /win.wav) as a light command.
+      server.on(F("/api/sound"), HTTP_GET, [](AsyncWebServerRequest* r) {
+        String f = r->hasParam("f") ? r->getParam("f")->value() : String();
+        if (!f.startsWith("/")) f = "/" + f;
+        if (!f.endsWith(".wav") || f.indexOf("..") >= 0 || f.indexOf('/', 1) >= 0 || !WLED_FS.exists(f)) {
+          r->send(404, "text/plain", "no such sound");
+          return;
+        }
+        r->send(WLED_FS, f, "audio/wav");
+      });
     }
 
     void loop() override {
+      if (sound) RemoteSound::service();
       if (!enabled || millis() - lastRead < 20) return;
       unsigned long dt = lastRead ? millis() - lastRead : 0;
       lastRead = millis();
@@ -706,6 +885,7 @@ class TapPourUsermod : public Usermod {
       level = readLevel();
       bool open = level * 100.0f >= openPercent;
       TapSound::scale = volFollow && (open || pouring) ? uint8_t(volMin + (100 - volMin) * level) : 100;
+      if (sound && (open || pouring)) RemoteSound::followScale(TapSound::scale);
       if (open) {
         closedSince = 0;
         if (!pouring) startPour();
@@ -790,10 +970,20 @@ class TapPourUsermod : public Usermod {
       }
       JsonArray snd = user.createNestedArray(F("Tap sounds (pull / close)"));
       if (!sound) snd.add(F("off"));
-      else if (!soundReady) snd.add(F("no amplifier, check the pins"));
+      else if (!soundReady && !RemoteSound::on) snd.add(localAmp ? F("no amplifier, check the pins") : F("speaker off"));
       else {
         snd.add(TapSound::count("pull"));
         snd.add(String(F(" / ")) + TapSound::count("close") + (TapSound::playing ? F(", playing") : F("")));
+      }
+      if (sound && RemoteSound::on) {
+        JsonArray pi = user.createNestedArray(F("Wi-Fi speaker (Pi)"));
+        if (RemoteSound::piHeard) {
+          pi.add(String(RemoteSound::piName) + F(" (") + RemoteSound::piIp.toString() + F(")"));
+          pi.add(RemoteSound::piFresh() ? String(F(", answering")) : String(F(", not heard for ")) + (millis() - RemoteSound::piHeard) / 60000UL + F(" min"));
+        } else {
+          pi.add(F("not found yet"));
+          pi.add(RemoteSound::host.length() ? String(F(", sending to ")) + RemoteSound::host : String(F(", sending to the whole network")));
+        }
       }
     }
 
@@ -821,6 +1011,10 @@ class TapPourUsermod : public Usermod {
       top["welcomeMs"] = welcomeMs;
       top["volFollow"] = volFollow;
       top["volMin"] = volMin;
+      top["localAmp"] = localAmp;
+      top["piSound"] = piSound;
+      top["piHost"] = RemoteSound::host;
+      top["piPort"] = RemoteSound::port;
       top["bclkPin"] = bclkPin;
       top["lrcPin"] = lrcPin;
       top["doutPin"] = doutPin;
@@ -862,6 +1056,17 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["volFollow"], volFollow, true);
       complete &= getJsonValue(top["volMin"], volMin, 30);
       volMin = min<uint8_t>(volMin, 100);
+      complete &= getJsonValue(top["localAmp"], localAmp, true);
+      bool piWas = RemoteSound::on;
+      String hostWas = RemoteSound::host;
+      uint16_t portWas = RemoteSound::port;
+      complete &= getJsonValue(top["piSound"], piSound, true);
+      complete &= getJsonValue(top["piHost"], RemoteSound::host, "");
+      RemoteSound::host.trim();
+      complete &= getJsonValue(top["piPort"], RemoteSound::port, 21330);
+      RemoteSound::on = sound && piSound;
+      if (initDone && (piWas != RemoteSound::on || hostWas != RemoteSound::host || portWas != RemoteSound::port))
+        RemoteSound::restart();
       complete &= getJsonValue(top["bclkPin"], bclkPin, 5);
       complete &= getJsonValue(top["lrcPin"], lrcPin, 6);
       complete &= getJsonValue(top["doutPin"], doutPin, 7);
@@ -902,6 +1107,10 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:welcomeMs',1,'ms of the welcome light show when switched on');"));
       oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));
       oappend(F("addInfo('TapPour:bclkPin',1,'MAX98357A pins, reboot after changing');"));
+      oappend(F("addInfo('TapPour:localAmp',1,'speaker in the column (reboot after changing)');"));
+      oappend(F("addInfo('TapPour:piSound',1,'also play on a Raspberry Pi (firmware/pi-speaker)');"));
+      oappend(F("addInfo('TapPour:piHost',1,'Pi IP or name.local, empty = find it by itself');"));
+      oappend(F("addInfo('TapPour:piPort',1,'UDP port, same as on the Pi');"));
       oappend(F("addInfo('TapPour:posPins[]',0,'hall switches under glass positions 1, 2, 3');"));
       oappend(F("addInfo('TapPour:posNames',1,'names for positions 1,2,3');"));
       oappend(F("addInfo('TapPour:flowRate',1,'ml/s fully open');"));
