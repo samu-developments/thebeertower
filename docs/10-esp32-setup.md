@@ -106,8 +106,9 @@ Do this with the base assembled, the tower seated and the sensor clamp fitted
 4. Enter it as `fullRaw` under **Config → Usermods → TapPour**, and save.
 5. Check: "Tap open" now goes from 0 % with the tap closed to 100 % at a third open, and stays at 100 % beyond.
 
-If it stays at 0 % whichever way you pull, the magnet is too far away; move the arm closer. If it jumps to "pour" by
-itself, raise `openPercent`.
+If it stays at 0 % whichever way you pull, the magnet is too far away; move the clamp closer. If it jumps to "pour" by
+itself, first raise `openMs` (to 300-500) and `openPercent` (to 15-20); lower `smoothing` (to 8-10) if "Tap open"
+jitters with the tap closed.
 
 ### Usermod settings (Config → Usermods → TapPour)
 
@@ -117,6 +118,10 @@ itself, raise `openPercent`.
 | `restRaw` | −1 | Closed reading. −1 learns it in the first second after boot, so keep the tap closed when you switch on. |
 | `fullRaw` | 1000 | Reading with the tap a third open (~30°), which counts as full. Set this once, see above. |
 | `openPercent` | 10 | How far open counts as pouring. Raise it if the light flickers to "pour" by itself. |
+| `smoothing` | 15 | % of each new reading mixed into the average (each reading is already the median of 5, so single spikes never count). Lower is calmer but slower. |
+| `hysteresis` | 5 | Once open, the tap only counts as closed again when it drops this many % points below `openPercent`, so it can't flicker at the edge. |
+| `openMs` | 200 | The tap must stay open this many ms before a pour starts, so a bump or a knock on the lever doesn't count. |
+| `trackRest` | on | With `restRaw` at −1, the closed reading slowly follows drift (warm-up, temperature) while the tap is closed. |
 | `closeDelay` | 1500 | Milliseconds closed before going back. Stops it flipping between pulls. |
 | `pourPreset` | 2 | Preset applied when the tap opens. |
 | `idlePreset` | 0 | Preset applied when it closes. 0 goes back to whatever ran before the pour. |

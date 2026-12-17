@@ -573,6 +573,11 @@ class TapPourUsermod : public Usermod {
     int restRaw = -1;                 // closed reading, -1 = measure at boot
     int fullRaw = 1000;               // fully open reading (set from the Info page)
     uint8_t openPercent = 10;         // opening that counts as pouring
+    // False-trigger filter (2026-12-17): spikes, slow drift and a bumped lever shouldn't start a pour.
+    uint8_t smoothing = 15;           // % of each new (median-of-5) reading taken into the average; lower = calmer
+    uint8_t hysteresis = 5;           // % points below openPercent before it counts as closed again
+    uint16_t openMs = 200;            // ms the tap must stay open before a pour starts
+    bool trackRest = true;            // with restRaw -1: let the closed reading follow slow drift while closed
     uint16_t closeDelay = 1500;       // ms closed before going back to idle
     uint8_t pourPreset = 2;
     uint8_t idlePreset = 0;
@@ -620,6 +625,9 @@ class TapPourUsermod : public Usermod {
     float filtered = -1.0f;
     float opening = 0.0f;             // 0 closed .. 1 fully open, before the curve
     int bootRest = -1;
+    float restTracked = -1.0f;        // drift-following closed reading (trackRest)
+    bool tapOpen = false;             // filtered open state, with hysteresis and openMs
+    unsigned long aboveSince = 0;     // when the level first went over openPercent
     uint8_t bootSamples = 0;
     float level = 0.0f;               // 0 closed .. 1 fully open
     bool pouring = false;
@@ -629,11 +637,23 @@ class TapPourUsermod : public Usermod {
 
     static const char _name[];
 
-    int closedRaw() { return restRaw >= 0 ? restRaw : bootRest; }
+    int closedRaw() { return restRaw >= 0 ? restRaw : (restTracked >= 0 ? int(lroundf(restTracked)) : bootRest); }
+
+    // Median of 5 quick reads: a single spike from the slip ring or Wi-Fi noise never gets through.
+    int readRawMedian() {
+      int v[5];
+      for (uint8_t i = 0; i < 5; i++) {
+        int x = analogRead(pin), j = i;
+        while (j > 0 && v[j - 1] > x) { v[j] = v[j - 1]; j--; }
+        v[j] = x;
+      }
+      return v[2];
+    }
 
     float readLevel() {
-      int raw = analogRead(pin);
-      filtered = filtered < 0 ? raw : filtered + 0.3f * (raw - filtered);
+      int raw = readRawMedian();
+      float k = constrain(smoothing, 1, 100) / 100.0f;
+      filtered = filtered < 0 ? raw : filtered + k * (raw - filtered);
       int rest = closedRaw();
       if (rest < 0 || fullRaw == rest) return 0.0f;
       float x = (filtered - rest) / float(fullRaw - rest);
@@ -883,7 +903,21 @@ class TapPourUsermod : public Usermod {
       }
 
       level = readLevel();
-      bool open = level * 100.0f >= openPercent;
+      // Open only after openMs above openPercent; closed only once it drops hysteresis points below it.
+      float pct = level * 100.0f;
+      if (pct >= openPercent) {
+        if (!aboveSince) aboveSince = millis();
+        if (!tapOpen && millis() - aboveSince >= openMs) tapOpen = true;
+      } else {
+        aboveSince = 0;
+        if (pct < float(openPercent) - hysteresis) tapOpen = false;
+      }
+      // Closed and settled: let the learned closed reading follow slow drift (about a 20 s time constant).
+      if (trackRest && restRaw < 0 && bootRest >= 0 && !tapOpen && !pouring && !aboveSince) {
+        if (restTracked < 0) restTracked = bootRest;
+        restTracked += 0.001f * (filtered - restTracked);
+      }
+      bool open = tapOpen;
       TapSound::scale = volFollow && (open || pouring) ? uint8_t(volMin + (100 - volMin) * level) : 100;
       if (sound && (open || pouring)) RemoteSound::followScale(TapSound::scale);
       if (open) {
@@ -994,6 +1028,10 @@ class TapPourUsermod : public Usermod {
       top["restRaw"] = restRaw;
       top["fullRaw"] = fullRaw;
       top["openPercent"] = openPercent;
+      top["smoothing"] = smoothing;
+      top["hysteresis"] = hysteresis;
+      top["openMs"] = openMs;
+      top["trackRest"] = trackRest;
       top["closeDelay"] = closeDelay;
       top["pourPreset"] = pourPreset;
       top["idlePreset"] = idlePreset;
@@ -1038,6 +1076,11 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["restRaw"], restRaw, -1);
       complete &= getJsonValue(top["fullRaw"], fullRaw, 1000);
       complete &= getJsonValue(top["openPercent"], openPercent, 10);
+      complete &= getJsonValue(top["smoothing"], smoothing, 15);
+      complete &= getJsonValue(top["hysteresis"], hysteresis, 5);
+      complete &= getJsonValue(top["openMs"], openMs, 200);
+      complete &= getJsonValue(top["trackRest"], trackRest, true);
+      smoothing = constrain(smoothing, 1, 100);
       complete &= getJsonValue(top["closeDelay"], closeDelay, 1500);
       complete &= getJsonValue(top["pourPreset"], pourPreset, 2);
       complete &= getJsonValue(top["idlePreset"], idlePreset, 0);
@@ -1100,6 +1143,10 @@ class TapPourUsermod : public Usermod {
     void appendConfigData() override {
       oappend(F("addInfo('TapPour:restRaw',1,'-1 = learn at boot (tap closed)');"));
       oappend(F("addInfo('TapPour:fullRaw',1,'Info page \"Tap raw\" with the tap fully open');"));
+      oappend(F("addInfo('TapPour:smoothing',1,'% (1-100), lower = calmer, slower');"));
+      oappend(F("addInfo('TapPour:hysteresis',1,'% points under openPercent to count as closed');"));
+      oappend(F("addInfo('TapPour:openMs',1,'ms open before a pour starts');"));
+      oappend(F("addInfo('TapPour:trackRest',1,'closed reading follows slow drift (restRaw -1 only)');"));
       oappend(F("addInfo('TapPour:idlePreset',1,'0 = back to the preset before the pour');"));
       oappend(F("addInfo('TapPour:volume',1,'% (0-100)');"));
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));

@@ -4,7 +4,8 @@ Built 2026-12-17 from WLED `main` (commit a8e6cdf, reports itself as 17.0.0-dev)
 tap_pour (tap sensor, sounds, glass position switches, welcome show), beer_level (HX711 load cells, low/refill/full),
 glass_pads (RC522 readers), drink_games (drinking games), tower_status (battery %, mood level) and AudioReactive
 (INMP441 mic on GPIO15/16/17). Since 2026-12-17 tap_pour also sends every sound to a Raspberry Pi Wi-Fi speaker
-(setup: `firmware/pi-speaker/README.md` in the repository). Build settings: [`firmware/platformio_override.ini`](../platformio_override.ini).
+(setup: `firmware/pi-speaker/README.md` in the repository). Rebuilt 2026-12-17 with a false-trigger filter on the tap
+sensor (median of 5, `smoothing`, `hysteresis`, `openMs`, `trackRest`; see docs/10-esp32-setup.md). Build settings: [`firmware/platformio_override.ini`](../platformio_override.ini).
 
 | File | Use it for |
 |---|---|
