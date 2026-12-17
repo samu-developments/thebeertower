@@ -125,6 +125,7 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 <section class="band"><div class="wrap hero">
   <div class="tower">
     <div id="tower3d" class="hidden"></div>
+    <div id="lvlNote" class="dim hidden" style="text-align:center;margin-top:-6px"></div>
     <svg id="tower" viewBox="-178 -205 356 330" role="img" aria-label="The tower seen from above at an angle, with its lights as they are now"></svg>
     <div class="mood hidden" id="mood"><div class="moodtop"><span>Mood</span><b id="moodWord"></b></div>
       <div class="moodbar"><div id="moodFill"></div><i id="moodNow"></i></div></div>
@@ -325,7 +326,11 @@ function showPads(d) {
 window.towerState = { pos: 1, pouring: false, open: 0, pourMl: 0, plates: [], people: [], names, levelPct: null, leds: null, seg: null };
 function showLevel(d) {
   $('level').classList.remove('hidden');
-  $('levelMl').textContent = d.ml == null ? 'settling…' : litres(d.ml);
+  const noCal = d.tared === false;
+  $('levelMl').textContent = d.ml == null ? (noCal ? 'no reading' : 'settling…') : litres(d.ml);
+  $('lvlNote').textContent = d.ml == null ? (noCal ? 'Beer level: the scale isn\'t calibrated yet (Config → Usermods → BeerLevel), so the tower shows empty.'
+    : 'Beer level: waiting for a steady reading from the scale.') : '';
+  $('lvlNote').classList.toggle('hidden', d.ml != null);
   const pct = d.refilling && d.livePct != null ? d.livePct : d.pct;
   $('levelPct').textContent = pct == null ? '' : d.refilling ? 'Refilling… ' + pct + ' %' : pct + ' %' + (d.low ? ' · running low!' : '');
   towerState.levelPct = pct;
