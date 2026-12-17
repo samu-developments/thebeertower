@@ -18,7 +18,7 @@
  *
  * GET /api/games: games, active game, sounds on flash, recent events, scores, seconds to the next
  * timer. POST /api/games: action=select&id=.. (empty = no game) and action=scores (clear scores)
- * work for anyone; action=save&game=<json> and action=delete&id=.. need WLED's settings PIN.
+ * work for anyone; action=save&game=<json> (also makes it the active game) and action=delete&id=.. need WLED's settings PIN.
  */
 
 // From tap_pour: queues a WAV file on the speaker. False if there is no speaker or no such file.
@@ -46,7 +46,7 @@ namespace Games {
     unsigned long next;               // timer: millis() it goes off
   };
   struct Score { char who[17]; uint16_t hits, tries; int16_t best; };   // best = smallest |diff| in ml
-  struct Event { uint32_t t; char text[64]; };
+  struct Event { uint32_t t; char text[96]; };
 
   DynamicJsonDocument* doc = nullptr; // { "active": id, "games": [ { id, name, rules: [...] } ] }
   Rule rules[MAX_RULES] = {};
@@ -235,7 +235,14 @@ class DrinkGamesUsermod : public Usermod {
             w["color"] = c;
             n++;
           }
-          if (id == Games::activeId()) Games::loadRules();
+          // Saving a game also starts it: before, a new or edited game was only stored, and the
+          // game that was running (e.g. "Perfect 200 ml") kept scoring pours.
+          bool changed = id != Games::activeId();
+          (*Games::doc)["active"] = id;
+          if (changed) Games::scoreCount = 0;
+          Games::loadRules();
+          String t = String(F("Game on: ")) + (old["name"] | "");
+          Games::log(t.c_str());
           Games::save();
         }
       } else if (a == 3) {
@@ -316,7 +323,7 @@ class DrinkGamesUsermod : public Usermod {
     void pourCounted(uint8_t pos, float ml, const char* who) {
       if (!enabled || !initDone) return;
       const char* name = who && *who ? who : "Guest";
-      char text[64];
+      char text[96];
       for (uint8_t i = 0; i < Games::ruleCount; i++) {
         Games::Rule& r = Games::rules[i];
         if (r.type == Games::CHANCE) {
@@ -333,8 +340,9 @@ class DrinkGamesUsermod : public Usermod {
             if (hit) s->hits++;
             if (s->best < 0 || abs(diff) < s->best) s->best = abs(diff);
           }
-          snprintf(text, sizeof(text), "%s poured %d ml (%+d): %s", name, int(roundf(ml)), diff,
-                   hit ? "spot on!" : (r.msg[0] ? r.msg : "miss"));
+          // Name the target so a miss explains itself ("50 ml, target 200 (-150)").
+          snprintf(text, sizeof(text), "%s poured %d ml, target %u\xC2\xB1%u (%+d): %s", name, int(roundf(ml)),
+                   unsigned(r.ml), unsigned(r.tol), diff, hit ? "spot on!" : (r.msg[0] ? r.msg : "miss"));
           Games::Rule shown = r;
           if (!hit) shown.color = 0xFF3B30;
           fire(shown, hit ? r.sound : r.sound2, text);

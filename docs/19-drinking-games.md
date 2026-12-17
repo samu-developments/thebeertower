@@ -13,7 +13,7 @@ A game has a name and up to 6 rules. Mix them as you like.
 |---|---|---|
 | Random chance on a pour | Each counted pour has a chance to set it off: its sound plays, the halo blinks, the message shows with the pourer's name. | `%` chance, only for one person (pad name, empty = anyone, `Guest` = pours without a pad), sound, message, colour |
 | Sound every so often | Goes off on a timer, e.g. "everyone takes a sip" every minute. Give a range (120 to 600 s) for surprise timing, or the same number twice for a fixed time. The page counts down to the next one. | from / to seconds (5 s at least), sound, message, colour |
-| Pour exactly x ml | Every pour is checked against a target. A hit plays the hit sound and blinks the halo in the rule's colour, a miss plays the miss sound and blinks red. Hits, tries and the closest pour are kept per person while the game runs. | ml, ± ml, hit sound, miss sound, message on a miss, colour |
+| Pour exactly x ml | Every pour is checked against a target. A hit plays the hit sound and blinks the halo in the rule's colour, a miss plays the miss sound and blinks red. Hits, tries and the closest pour are kept per person while the game runs. The message names the target, e.g. "Guest poured 50 ml, target 200±15 (-150)". | ml, ± ml, hit sound, miss sound, message on a miss, colour |
 
 The pour amount comes from `tap_pour` (weighed by the scale when it has one, else timed), and the person from the
 [glass pads](17-glass-pads.md). Pour rules go off once the pour is counted, a few seconds after the tap closes.
@@ -25,7 +25,8 @@ Starter games made on first boot: **Sip every minute**, **Surprise sips** (every
 
 - The game buttons pick the game (or **No game**). Anyone can pick one; no PIN needed.
 - Under them: which game is on, a countdown to the next timer, what happened (newest first) and the pour scores.
-- **Make a new game / Edit**: name, then add rules with the three buttons. **Save game**, **Delete game** and
+- **Make a new game / Edit**: name, then add rules with the three buttons. **Save and play** (saving a game also starts it,
+  so the game you just edited is the one that scores), **Delete game** and
   **Upload** need WLED's settings PIN unlocked.
 - **Add a sound** uploads a WAV straight to the tower. Sound fields suggest the WAV files already on it.
 
@@ -52,7 +53,7 @@ game rule (the halo still blinks).
 |---|---|
 | `GET /api/games` | `games` (each `{id, name, rules}`), `active` id, `nextS` (seconds to the next timer), `events` (`{t, text}`, newest first), `scores` (`{who, hits, tries, best}`), `sounds` (WAV files on flash) |
 | `POST /api/games` `action=select&id=..` | Starts a game (empty id = none). Clears the scores. |
-| `POST /api/games` `action=save&game=<json>` | Adds or replaces a game: `{id, name, rules: [{type: chance\|timer\|target, ...}]}`. Empty id = new. PIN. |
+| `POST /api/games` `action=save&game=<json>` | Adds or replaces a game and makes it the active one: `{id, name, rules: [{type: chance\|timer\|target, ...}]}`. Empty id = new. PIN. |
 | `POST /api/games` `action=delete&id=..` | Deletes a game. PIN. |
 | `POST /api/games` `action=scores` | Clears the scores. |
 
