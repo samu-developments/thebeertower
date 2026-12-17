@@ -39,7 +39,7 @@ halo, `/api/level`), [pour stats](docs/14-pour-stats.md) (hall switches in the h
 tap; pours, litres and nights at `http://<tower>/stats.htm`), [glass pads](docs/17-glass-pads.md) (pours per person:
 RFID pads under the glasses, `glass_pads` usermod, `/api/pads`), [drinking games](docs/19-drinking-games.md)
 (pick or make games on the stats page: timed sips, random chances, exact pours), [mood camera](docs/15-mood-camera.md) (plan, head and cover modelled: a
-fisheye camera in the top cover shows the room 360° on the stats page, with the noise level as a mood score), and [AliExpress parts](docs/aliexpress-parts.md)
+fisheye camera in the top cover shows the room 360° on the stats page, with the noise level as a mood score), [spray stencils](docs/20-stencils.md) (CAPRA and GOAT in four non-sans styles, printable plates and SVGs), and [AliExpress parts](docs/aliexpress-parts.md)
 (suggested listings for the buy list).
 
 ## Putting it together
