@@ -14,6 +14,19 @@ Every part is one named node. The page colours them by name, turns the cup parts
 `logo_0..2` from the logo LEDs, and copies `glass` onto each plate. If a macro moves a height the page uses (halo,
 tube floor, rim), update the `I` numbers at the top of the 3D script in `stats.htm` from `meshes/info.json`.
 
+## goat.glb (the goat on top)
+
+The top of the 3D tower is the original cap with the goat statue (disc, GOAT text and pedestal from
+`beer_tower_badge.FCMacro`, front turned to the tap). The goat figure itself is a downloaded model whose licence
+doesn't allow sharing, so it is NOT in the repo: make `goat.glb` from your own copy and upload it next to `stats.htm`.
+
+```
+freecadcmd beer_tower_badge.FCMacro                                     # out/statue_pedestal.stl
+python3 tools/live-view/make_goat_glb.py FIGURE.stl /somewhere/goat.glb  # same placement as the print, ~350 kB
+```
+
+Without `goat.glb` the page shows the statue without the goat.
+
 ## three3d.js.gz
 
 The 3D library for the page, served from the tower so the 3D view works with no internet (the page falls back to

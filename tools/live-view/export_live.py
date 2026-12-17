@@ -57,14 +57,26 @@ for k, a in enumerate(b["logo_angles"]()):
 c = load("beer_tower_cover.FCMacro", "\nmain()")
 cover = c["build"]()
 rim = b["RAISE"] + b["TOWER_H"]
-for name in ("cover_body", "cover_inlay", "goat_head_left", "goat_head_right", "goat_eye_left", "goat_eye_right",
-             "goat_horn_left", "goat_horn_right", "goat_nose", "goat_bezel"):
-    shape = cover[name].copy()
-    shape.translate(Vec(0, 0, rim))
+# the top: the cover's body stands in for the original cap, with the goat statue (beer_tower_badge.FCMacro, disc +
+# GOAT text + pedestal) on it, its front (text, -y in the macro) turned to the tap. The downloaded goat figure is
+# not in the repo: tools/live-view/make_goat_glb.py makes goat.glb for the page from your own copy.
+cap = cover["cover_body"].copy()
+cap.translate(Vec(0, 0, rim))
+parts["cover_body"] = cap
+cap_top = rim + c["COVER_H"]
+sm = load("beer_tower_badge.FCMacro", "\nmain()")
+statue = {"cover_statue_disc": sm["make_statue_disc"](), "cover_statue_text": sm["make_statue_text"](),
+          "cover_statue_pedestal": sm["make_statue_pedestal"]()}
+STATUE_TURN = b["GAP_ANGLES"][0] - 270.0
+STATUE_Z = cap_top - sm["RECESS_DEPTH"]           # macro z 0 = the recess floor, 1 mm under the cap top
+for name, shape in statue.items():
+    shape = shape.copy()
+    shape.rotate(Vec(0, 0, 0), Vec(0, 0, 1), STATUE_TURN)
+    shape.translate(Vec(0, 0, STATUE_Z))
     parts[name] = shape
 
 for k, v in parts.items():
-    save(k, v, fine=k.startswith(("logo_", "goat_", "cover_inlay", "foot_inlay", "lever")))
+    save(k, v, fine=k.startswith(("logo_", "goat_", "cover_inlay", "cover_statue", "foot_inlay", "lever")))
 
 z_halo0 = b["Z_COL_TOP"] - b["HALO_SEAT"]
 info = dict(
@@ -74,6 +86,7 @@ info = dict(
     UPLIGHT_R=(b["UPLIGHT_D"] + b["UPLIGHT_ID"]) / 4, UPLIGHT_Z=b["Z_CUP0"] + b["CUP_FLOOR"],
     RAISE=b["RAISE"], RIM=rim, TUBE_FLOOR=b["RAISE"] + b["TUBE_FLOOR_Z"], TUBE_R=b["tube_r"](b["TOWER_H"]) - b["TUBE_WALL"],
     TUBE_R_LOW=b["tube_r"](b["COLLAR_H"]) - b["TUBE_WALL"], SPOUT_X=b["spout_x"](), GLASS_Z=b["GLASS_Z"],
+    STATUE_TURN=STATUE_TURN, STATUE_Z=STATUE_Z, STATUE_PED_TOP=sm["statue_ped_top"](), STATUE_PED_XY=list(sm["statue_ped_xy"]()),
 )
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)
 print("OK", info)

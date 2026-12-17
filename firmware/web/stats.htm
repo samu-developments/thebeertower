@@ -796,7 +796,8 @@ const MAT = {
   tap: std(0xd4d7dc, { r: 0.18, m: 0.95 }), lever_badges: std(WHITE), cover_body: std(GREEN), cover_inlay: std(WHITE),
   goat_head_left: std(WHITE), goat_head_right: std(WHITE), goat_eye_left: std(0xd9332a), goat_eye_right: std(0xd9332a),
   goat_horn_left: std(0xccbc94), goat_horn_right: std(0xccbc94), goat_nose: std(0x262626), goat_bezel: std(0x262626),
-  glass_plate: std(0x173c29),
+  glass_plate: std(0x173c29), cover_statue_disc: std(0xc9a227, { r: 0.35, m: 0.45 }), cover_statue_text: std(WHITE),
+  cover_statue_pedestal: std(0xc9a227, { r: 0.35, m: 0.45 }), cover_statue_goat: std(0xe9e2d0, { r: 0.6 }),
 };
 const TURNS = /^(cup_|logo_|tower|tube|tap|lever_badges|cover_|goat_)/;   // everything that turns with the cup
 
@@ -818,9 +819,14 @@ const base = location.pathname.replace(/[^/]*$/, '');
 const model = window.MODEL_JSON     // the preview can't serve .glb, so it gets the same bytes as base64 in tower.json
   ? fetch(base + 'tower.json').then(r => r.json()).then(j => Uint8Array.from(atob(j.glb), c => c.charCodeAt(0)).buffer)
   : fetch(base + 'tower.glb').then(r => { if (!r.ok) throw r.status; return r.arrayBuffer(); });
-model.then(buf => new GLTFLoader().parse(buf, '', gltf => {
-  gltf.scene.updateMatrixWorld(true);
-  gltf.scene.traverse(o => {
+// goat.glb: the goat figure on the statue, made from your own downloaded figure (tools/live-view/make_goat_glb.py)
+const goatModel = window.MODEL_JSON ? Promise.resolve(null)
+  : fetch(base + 'goat.glb').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
+const parse = buf => new Promise((ok, no) => new GLTFLoader().parse(buf, '', ok, no));
+model.then(async buf => { const gltf = await parse(buf), gb = await goatModel;
+  const scenes = [gltf.scene];
+  if (gb) try { scenes.push((await parse(gb)).scene); } catch (e) {}
+  for (const sc of scenes) { sc.updateMatrixWorld(true); sc.traverse(o => {
     if (!o.isMesh) return;
     const name = o.name;
     let g = o.geometry.clone().applyMatrix4(o.matrixWorld);
@@ -838,7 +844,7 @@ model.then(buf => new GLTFLoader().parse(buf, '', gltf => {
     if (name === 'tap') { g.computeBoundingBox(); const p = g.attributes.position; let best = -1;
       for (let i = 0; i < p.count; i++) { const z = p.getZ(i), r = Math.hypot(p.getX(i), p.getY(i)); if (r > I.SPOUT_X - 12 && (best < 0 || z < spout.z)) { spout.set(p.getX(i), p.getY(i), z); best = i; } } }
     (TURNS.test(name) ? cup : scene).add(m);
-  });
+  }); }
   // a glass on each plate (the exported one stands at the first), with beer that rises while it pours
   for (let k = 0; k < 3; k++) {
     const g = new THREE.Group(); g.rotation.z = rad(I.GAP_ANGLES[k] - I.CUP_ROT); scene.add(g);
@@ -853,7 +859,7 @@ model.then(buf => new GLTFLoader().parse(buf, '', gltf => {
   }
   box.classList.remove('hidden'); document.getElementById('tower').classList.add('hidden'); fit();
   requestAnimationFrame(frame);
-})).catch(() => {});          // no model or no three.js: keep the flat drawing
+}).catch(() => {});          // no model or no three.js: keep the flat drawing
 
 function sprite() {
   const cv = document.createElement('canvas'); cv.width = 512; cv.height = 96;
@@ -875,7 +881,9 @@ renderer.domElement.setAttribute('aria-label', 'The tower in 3D, live: lights, b
 box.appendChild(renderer.domElement);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enablePan = false; controls.enableDamping = true; controls.minPolarAngle = rad(20); controls.maxPolarAngle = rad(95);
-controls.minDistance = 500; controls.maxDistance = 2600;
+controls.minDistance = 700; controls.maxDistance = 2200;
+// The mouse wheel scrolls the page; it only zooms with Ctrl/Cmd held (a trackpad pinch counts as Ctrl).
+box.addEventListener('wheel', e => { controls.enableZoom = e.ctrlKey || e.metaKey; }, { capture: true, passive: true });
 function fit() {
   const w = box.clientWidth, h = box.clientHeight;
   if (!w || !h) return;

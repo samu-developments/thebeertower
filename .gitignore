@@ -5,3 +5,4 @@ __pycache__/
 /.idea/
 tools/live-view/meshes/
 tools/manual-renders/meshes/
+goat.glb

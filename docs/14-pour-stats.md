@@ -76,6 +76,9 @@ top to bottom:
   each plate that has a pad, ringed in the person's colour. Drag to look around. It loads three.js from
   `three3d.js.gz` on the tower (upload it next to `stats.htm`; works on the hotspot with no internet), else from
   cdn.jsdelivr.net; without either, or without `tower.glb`, the flat drawing below is shown instead.
+  The goat on the top cap comes from `goat.glb` (your own downloaded figure, not in the repo, see
+  `tools/live-view/README.md`); without it the statue shows without the goat. The mouse wheel scrolls the page;
+  hold Ctrl (or pinch) to zoom the tower.
   `tower.glb` is made from the FreeCAD macros by `tools/live-view` (`export_live.py`, then `make_glb.py`); run
   them again after changing the parts.
 - **The flat drawing (fallback), seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (read twice a

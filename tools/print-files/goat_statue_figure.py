@@ -48,7 +48,8 @@ def cyl(r, z0, z1, xy):
     return c
 
 
-def main(figure_path, out, figure_scale=1.5):
+def place_figure(figure_path, figure_scale=1.5, out_dir="out"):
+    """The figure (with its hoof pins) and the drilled pedestal, in the badge macro's coordinates."""
     fig = trimesh.load(figure_path)
     fig = max(fig.split(only_watertight=False), key=lambda p: len(p.faces))   # drop stray specks
     fig.apply_scale(figure_scale)
@@ -65,7 +66,7 @@ def main(figure_path, out, figure_scale=1.5):
     ang = np.arctan2(*(mid - c)[::-1])
     fig.apply_transform(trimesh.transformations.rotation_matrix(np.pi - ang, [0, 0, 1]))
 
-    ped = trimesh.load(os.path.join("out", "statue_pedestal.stl"))
+    ped = trimesh.load(os.path.join(out_dir, "statue_pedestal.stl"))
     px, py = ped.bounds[:, :2].mean(axis=0)
     top = ped.vertices[ped.vertices[:, 2] > ped.bounds[1][2] - 0.01]
     ped_top_r = np.hypot(top[:, 0] - px, top[:, 1] - py).max()     # flat top radius, inside the chamfer
@@ -85,6 +86,11 @@ def main(figure_path, out, figure_scale=1.5):
     except Exception:   # downloaded resin meshes are often not closed: let the slicer merge the shells instead
         goat = trimesh.util.concatenate([fig] + pins)
     ped = to_trimesh(to_manifold(ped) - to_manifold(holes[0]) - to_manifold(holes[1]))
+    return fig, goat, ped, h
+
+
+def main(figure_path, out, figure_scale=1.5):
+    fig, goat, ped, h = place_figure(figure_path, figure_scale)
 
     disc = trimesh.load(os.path.join("out", "statue_disc.stl"))
     text = trimesh.load(os.path.join("out", "statue_text.stl"))
