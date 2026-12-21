@@ -81,8 +81,9 @@ top to bottom:
   hold Ctrl (or pinch) to zoom the tower.
   `tower.glb` is made from the FreeCAD macros by `tools/live-view` (`export_live.py`, then `make_glb.py`); run
   them again after changing the parts.
-- **The flat drawing (fallback), seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (read twice a
-  second from WLED's own `/json/live`, split by the segments named Halo, Uplight and Logos from `/json/state`), the cup
+- **The flat drawing (fallback), seen from above**: the halo, uplight and logo LEDs in the colours they glow right now (from
+  WLED's live feed on its websocket, up to 25 times a second; WLED serves that to one page at a time, so other phones
+  read `/json/live` 3 times a second, which needs `WLED_ENABLE_JSONLIVE` in the build; split by the segments named Halo, Uplight and Logos from `/json/state`), the cup
   turned so the tap points at the glass position it is at, a gold spout while it pours, and each plate ringed in the
   colour of the pad on it with the person's name. `HALO_START_DEG` and `PLATE_DEG` at the top of the drawing code set
   where halo LED 0 and the three plates are drawn; check them against the real tower once it is wired.

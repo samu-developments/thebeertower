@@ -364,7 +364,7 @@ function showLevel(d) {
 
 // ---- Live tower view, from above at an angle ----
 // Plates (glass positions 1-3) are fixed on the foot; the cup turns, so the tap points at the glass it pours into.
-// LED colours come from WLED's /json/live, split by the segments named Halo, Uplight and Logos.
+// LED colours come from WLED's live feed (see live() below), split by the segments named Halo, Uplight and Logos.
 const NS = 'http://www.w3.org/2000/svg';
 const PLATE_DEG = [0, 90, 210, 330];        // angle of each position (90 = front, towards you)
 const HALO_START_DEG = 90;                  // where halo LED 0 sits (clockwise seen from above)
@@ -456,6 +456,7 @@ function buildTower() { render(); }
 function showLeds(d) {
   lastLeds = d;
   towerState.leds = d; towerState.seg = seg;
+  if ($('tower').classList.contains('hidden')) return;     // the 3D view colours itself from towerState
   const leds = d.leds || [], stepN = d.n || 1;
   for (const k of ['halo', 'up', 'logo']) dots[k].forEach((c, i) => {
     const h = leds[Math.floor((seg[k][0] + i) / stepN)];
@@ -734,9 +735,41 @@ const SECTIONS = [
 ];
 let tick = 0;
 
-async function live() {   // LED colours, twice a second
-  try { showLeds(DEMO ? demo('/json/live') : await (await fetch('/json/live', { cache: 'no-store' })).json()); } catch (e) {}
-  setTimeout(live, 500);
+// LED colours: WLED's live feed over its websocket, up to 25 frames a second. WLED sends that to one page at a time (the
+// newest), so a page that gets no frames reads /json/live 3 times a second instead (needs WLED_ENABLE_JSONLIVE).
+let ledWs = null, ledAt = 0, ledBri = 255, ledTry = 0;
+const rgbHex = (r, g, b) => (1 << 24 | r << 16 | g << 8 | b).toString(16).slice(1).toUpperCase();
+function ledSocket() {
+  ledTry = Date.now();
+  let ws;
+  try { ws = ledWs = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); } catch (e) { return; }
+  ws.binaryType = 'arraybuffer';
+  ws.onopen = () => ws.send('{"lv":true}');
+  ws.onclose = () => { if (ledWs === ws) ledWs = null; };
+  ws.onmessage = e => {
+    if (typeof e.data === 'string') {          // state changes: this feed leaves the brightness out
+      try { const s = JSON.parse(e.data).state; if (s && s.bri != null) ledBri = s.on === false ? 0 : s.bri; } catch (x) {}
+      return;
+    }
+    const b = new Uint8Array(e.data);
+    if (b[0] !== 76 || b[1] !== 1) return;     // 'L', version 1 = a strip
+    const k = Math.sqrt(ledBri / 255), leds = [];   // sqrt: a dimmed LED still looks bright to the eye
+    for (let i = 2; i + 2 < b.length; i += 3) leds.push(rgbHex(b[i] * k, b[i + 1] * k, b[i + 2] * k));
+    ledAt = Date.now();
+    showLeds({ leds, n: 1 });
+  };
+}
+async function live() {
+  if (DEMO) showLeds(demo('/json/live'));
+  else if (document.hidden) { if (ledWs) { ledWs.close(); ledWs = null; } }   // leave the feed to pages being looked at
+  else {
+    if (!ledWs && Date.now() - ledTry > 5000) ledSocket();
+    if (Date.now() - ledAt > 1500) try {
+      const r = await fetch('/json/live', { cache: 'no-store' });
+      if (r.ok) { const d = await r.json(); if (d.leds && Date.now() - ledAt > 1500) showLeds(d); }
+    } catch (e) {}
+  }
+  setTimeout(live, DEMO ? 100 : 330);
 }
 
 // The lever, 4 times a second, from the small /api/tap (older firmware: only every 2 s from /api/pours)
