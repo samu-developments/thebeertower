@@ -999,6 +999,10 @@ model.then(async buf => { const gltf = await parse(buf), gb = await goatModel;
     if (name === 'halo_ring') halo = m;
     if (name.startsWith('logo_')) logos[+name.slice(5)] = m;
     if (name === 'glass') { glass0 = m; return; }
+    // The clear tube's outside is exactly the shell's inside, so the two flickered through each other in jagged
+    // patches: draw the tube 0.8 mm slimmer.
+    if (name === 'tube') { const p = g.attributes.position;
+      for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y); if (r > 66.2) p.setXY(i, x * (1 - 0.8 / r), y * (1 - 0.8 / r)); } }
     if (name === 'tap') { g.computeBoundingBox(); const p = g.attributes.position; let best = -1;
       for (let i = 0; i < p.count; i++) { const z = p.getZ(i), r = Math.hypot(p.getX(i), p.getY(i)); if (r > I.SPOUT_X - 12 && (best < 0 || z < spout.z)) { spout.set(p.getX(i), p.getY(i), z); best = i; } } }
     if (name === 'tap_lever' || name === 'lever_badges') { g.translate(-leverAt.x, -leverAt.y, -leverAt.z); lever.add(m); return; }
@@ -1080,7 +1084,7 @@ function paint() {
   logos.forEach((m, k) => {                  // each logo glows in the mix of its LEDs
     let r = 0, g = 0, b = 0, n = 0;
     for (let i = k * per; i < Math.min(l.length, (k + 1) * per); i++) if (hex(l[i])) { r += col.r; g += col.g; b += col.b; n++; }
-    m.material.color.setRGB(n ? Math.max(0.35, r / n) : 0.6, n ? Math.max(0.35, g / n) : 0.59, n ? Math.max(0.35, b / n) : 0.56);
+    m.material.color.setRGB(n ? 0.06 + 0.94 * r / n : 0.6, n ? 0.06 + 0.94 * g / n : 0.59, n ? 0.06 + 0.94 * b / n : 0.56);
   });
   let r = 0, g = 0, b = 0, n = 0;
   for (const x of u) if (hex(x)) { r += col.r; g += col.g; b += col.b; n++; }
@@ -1104,7 +1108,7 @@ function frame(t) {
   lever.quaternion.setFromAxisAngle(leverAxis, rad(leverDeg));
   // beer left in the tower
   const pct = S.levelPct == null ? 0 : S.levelPct, top = z0 + FILL_H * pct / 100;
-  setCyl(beer, I.TUBE_R - 0.6, z0, top); setCyl(foam, I.TUBE_R - 0.6, top, pct ? top + 4 : top);
+  setCyl(beer, I.TUBE_R_LOW - 0.6, z0, top); setCyl(foam, I.TUBE_R_LOW - 0.6, top, pct ? top + 4 : top);
   // glasses: shown with a pad on the plate or while pouring into them; beer rises with the pour
   glasses.forEach((G, k) => {
     const p = k + 1, on = S.plates && S.plates[p], person = on && (S.people || []).find(x => x.uid === on.uid);
