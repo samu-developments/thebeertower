@@ -29,8 +29,9 @@ import FreeCAD as App
 import MeshPart
 
 def save(name, shape, fine=False):
-    mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=0.25 if fine else 0.6,
-                                  AngularDeflection=0.35 if fine else 0.6, Relative=False)
+    # the column's swirl needs a close mesh: at the coarse one the twisted flutes broke up into flat shards
+    lin, ang = (0.08, 0.15) if name == "column_body" else (0.25, 0.35) if fine else (0.6, 0.6)
+    mesh = MeshPart.meshFromShape(Shape=shape, LinearDeflection=lin, AngularDeflection=ang, Relative=False)
     mesh.write(os.path.join(OUT, name + ".stl"))
 
 b = load("beer_tower_base.FCMacro", "\nmain()")
@@ -59,6 +60,17 @@ tap_lever = tap_lever.cut(across(b["LEVER_BADGE_D"] / 2 + 0.45, hw + 2)).fuse(
 tap_lever = tap_lever.fuse(across(b["LEVER_BADGE_D"] / 2 + 0.6, hw - b["LEVER_BADGE_T"] - 0.1).cut(across(9.5, hw)))
 tap_lever = b["rotated"](tap_lever, b["GAP_ANGLES"][0])
 parts.update({"tower": tower, "tube": tube, "tap": tap, "tap_lever": tap_lever, "glass": glass, "lever_badges": badges})
+# The column as seen from outside: the macro's own twisted skin with its real openings (grille, USB, switch, mic), but
+# solid inside, so every triangle goes to the swirl and none to the bore and bosses.
+skin = b["column_outer"]()
+usb = b["rotated"](P.makeBox(30.0, b["USB_W"], b["USB_H"], V(48.0, -b["USB_W"] / 2, b["USB_Z"] - b["USB_H"] / 2)), b["PORT_ANGLE"])
+switch = b["rotated"](P.makeCylinder(b["SWITCH_D"] / 2, 30.0, V(48.0, 0, b["SWITCH_Z"]), V(1, 0, 0)), b["PORT_ANGLE"] + b["SWITCH_ANGLE"])
+holes = [usb, switch] + list(b["speaker_mount"](skin)[1]) + list(b["mic_cuts"]())
+holes.append(b["ring"](b["COLUMN_R_END"] + 1.0, b["HALO_RI"] - 0.2, b["HALO_SEAT"], b["Z_COL_TOP"] - b["HALO_SEAT"]))   # halo seat
+core = P.makeCylinder(43.0, b["Z_COL_TOP"] - b["Z_COL_BOT"] - 1.0, V(0, 0, b["Z_COL_BOT"] + 0.5))
+column = b["cut_all"](skin, holes).fuse(core)
+assert column.isValid() and len(column.Solids) == 1
+parts["column_body"] = column
 # the lit logo faces (the part of the white inlay in front of each light box)
 Part, Vec = b["Part"], b["Vec"]
 logo_span = b["cup_logo"]()[1]
@@ -93,7 +105,7 @@ for name, shape in statue.items():
     parts[name] = shape
 
 for k, v in parts.items():
-    save(k, v, fine=k.startswith(("logo_", "goat_", "tap_lever", "cover_inlay", "cover_statue", "foot_inlay", "lever", "tower", "cover_body")))
+    save(k, v, fine=k.startswith(("logo_", "goat_", "tap_lever", "cover_inlay", "cover_statue", "foot_inlay", "lever", "tower", "cover_body", "foot_body", "cup_body")))
 
 z_halo0 = b["Z_COL_TOP"] - b["HALO_SEAT"]
 info = dict(

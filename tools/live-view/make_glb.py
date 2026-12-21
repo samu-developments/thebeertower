@@ -15,7 +15,7 @@ from tower_text import word_mesh
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, "meshes")
 OUT = os.path.join(HERE, "..", "..", "firmware", "web", "tower.glb")
-KEEP = {"column_body": 0.25, "cup_body": 0.3, "foot_body": 0.4, "cover_body": 0.5}   # fraction of faces kept
+KEEP = {"column_body": 0.7, "cup_body": 0.6, "foot_body": 0.7, "cover_body": 0.5}   # fraction of faces kept
 
 scene = trimesh.Scene()
 total = 0
