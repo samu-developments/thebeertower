@@ -13,7 +13,7 @@ A game has a name and up to 6 rules. Mix them as you like.
 |---|---|---|
 | Random chance on a pour | Each counted pour has a chance to set it off: its sound plays, the halo blinks, the message shows with the pourer's name. | `%` chance, only for one person (pad name, empty = anyone, `Guest` = pours without a pad), sound, message, colour |
 | Sound every so often | Goes off on a timer, e.g. "everyone takes a sip" every minute. Give a range (120 to 600 s) for surprise timing, or the same number twice for a fixed time. The page counts down to the next one. | from / to seconds (5 s at least), sound, message, colour |
-| Pour exactly x ml | Every pour is checked against a target. A hit plays the hit sound and blinks the halo in the rule's colour, a miss plays the miss sound and blinks red. Hits, tries and the closest pour are kept per person while the game runs. The message names the target, e.g. "Guest poured 50 ml, target 200±15 (-150)". | ml, ± ml, hit sound, miss sound, message on a miss, colour |
+| Pour exactly x ml | Every pour is checked against a target. The leeway is the ± ml you set, but never less than 10% of the target either way (200 ml: 180 to 220 counts as a hit). A hit plays the hit sound and blinks the halo in the rule's colour, a miss plays the miss sound and blinks red. Hits, tries and the closest pour are kept per person while the game runs. The message names the target, e.g. "Guest poured 50 ml, target 200±20 (-150)". | ml, ± ml, hit sound, miss sound, message on a miss, colour |
 
 The pour amount comes from `tap_pour` (weighed by the scale when it has one, else timed), and the person from the
 [glass pads](17-glass-pads.md). Pour rules go off once the pour is counted, a few seconds after the tap closes.

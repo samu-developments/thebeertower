@@ -9,7 +9,7 @@
  *   its colour and its message shows on the stats page. "who" limits it to one person's pad
  *   (by name, empty = anyone, "Guest" = pours with no pad).
  * - timer: goes off every minS..maxS seconds (equal = fixed, e.g. "everyone sips every minute").
- * - target: every pour should be ml +- tol. A hit plays "sound", a miss plays "sound2"; hits and
+ * - target: every pour should be ml +- tol, and never tighter than +-10 % of ml. A hit plays "sound", a miss plays "sound2"; hits and
  *   tries are kept per person while the game runs.
  *
  * Sounds are WAV files in WLED's file system (upload at http://<tower>/edit or on the stats page),
@@ -333,7 +333,8 @@ class DrinkGamesUsermod : public Usermod {
           fire(r, r.sound, text);
         } else if (r.type == Games::TARGET) {
           int diff = int(roundf(ml)) - r.ml;
-          bool hit = abs(diff) <= r.tol;
+          int tol = max(int(r.tol), int(roundf(r.ml * 0.1f)));   // always at least 10 % leeway
+          bool hit = abs(diff) <= tol;
           Games::Score* s = Games::score(name);
           if (s) {
             s->tries++;
@@ -342,7 +343,7 @@ class DrinkGamesUsermod : public Usermod {
           }
           // Name the target so a miss explains itself ("50 ml, target 200 (-150)").
           snprintf(text, sizeof(text), "%s poured %d ml, target %u\xC2\xB1%u (%+d): %s", name, int(roundf(ml)),
-                   unsigned(r.ml), unsigned(r.tol), diff, hit ? "spot on!" : (r.msg[0] ? r.msg : "miss"));
+                   unsigned(r.ml), unsigned(tol), diff, hit ? "spot on!" : (r.msg[0] ? r.msg : "miss"));
           Games::Rule shown = r;
           if (!hit) shown.color = 0xFF3B30;
           fire(shown, hit ? r.sound : r.sound2, text);

@@ -492,7 +492,7 @@ const RULES = {
     ['sound', 'Sound', 'sound', '/boom.wav'], ['msg', 'Message', 'wide', 'Bang! Down your glass.'], ['color', 'Halo colour', 'color', '#ff3b30']] },
   timer: { title: 'Sound every so often', fields: [['minS', 'Every (s) from', 'number', 60], ['maxS', 'to (s, same = fixed)', 'number', 60],
     ['sound', 'Sound', 'sound', '/sip.wav'], ['msg', 'Message', 'wide', 'Everyone takes a sip!'], ['color', 'Halo colour', 'color', '#f2b134']] },
-  target: { title: 'Pour exactly x ml', fields: [['ml', 'Every pour (ml)', 'number', 200], ['tol', '± ml', 'number', 15],
+  target: { title: 'Pour exactly x ml', fields: [['ml', 'Every pour (ml)', 'number', 200], ['tol', '± ml (at least 10%)', 'number', 15],
     ['sound', 'Hit sound', 'sound', '/win.wav'], ['sound2', 'Miss sound', 'sound', '/fail.wav'], ['msg', 'On a miss', 'wide', 'Miss: drink a penalty sip'], ['color', 'Halo colour', 'color', '#7be08a']] },
 };
 let games = { games: [], active: '' }, editId = '', nextAt = 0, gameEditing = false;
