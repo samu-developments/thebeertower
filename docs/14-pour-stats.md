@@ -29,6 +29,18 @@ A3144s need 4.5 V or more, so they run on the 5 V rail. Their output is open col
 ESP32's own pull-ups hold the pins at 3.3 V, so nothing above 3.3 V reaches a pin. Buy the bare 3-leg parts, not
 the KY-003 modules: those have a pull-up to the 5 V supply on the board.
 
+### If it always says "between"
+
+Open **Sensors: check and calibrate** on the stats page and turn the cup slowly one whole round. It lists each switch as
+"on", "works" (seen since switching on) or "not seen yet":
+
+- **None is ever seen:** they share a cause. Check 5 V and GND to the switches, then the cup's marker magnet: it has to
+  be there, south face down. Hold a loose magnet's south face to a switch to tell which of the two it is.
+- **One or two are missing:** that switch's signal wire, or it sits the wrong way up.
+- **Two at once:** their signal wires touch each other or GND. This also counts as "between".
+
+Until it works, a pour with the position unknown goes to the person on the plate if only one plate is taken.
+
 ## How it measures a pour
 
 - A pour starts when the tap opens and ends when it has been closed for `closeDelay` (1.5 s), the same as the light.
@@ -40,7 +52,8 @@ the KY-003 modules: those have a pull-up to the 5 V supply on the board.
   weight instead, read `weighDelay` (4 s) after the tap closes so the scale has settled. Each weighed pour also
   nudges `flowRate` 20 % of the way towards what it measured, so the timer estimate stays honest for the moments the
   weight isn't readable. A drop that makes no sense (negative, or way over the estimate, say someone lifted the tower)
-  is ignored and the estimate is used.
+  is ignored and the estimate is used. If the weight didn't change (under 10 ml), no beer came out, so playing with the
+  lever for the engine sound isn't counted. A scale that is still wobbling gets up to 8 s more to settle.
 - Pours under `minPourMl` (15 ml) aren't counted, so bumping the lever does nothing.
 - The flow slows as the tower empties, since less beer is pushing. The timer estimate can't see that, so expect it
   to read a little high on the last litre unless the weight sensor is in.
@@ -109,7 +122,7 @@ nothing is sent to the tower in demo mode.
 | `GET /api/pours` | Everything as JSON: the tap's position `pos` (0 = between, 1-3), `names`, `pouring`, `open` (%), `pourMl` so far, `flowRate`, `tonight`, `total`, `nights` and `recent`. Arrays of 4 are indexed by position, with 0 for "between". |
 | `POST /api/pours` `action=calibrate&ml=330` | Calibrates on the last pour, as above. |
 | `POST /api/pours` `action=reset` | Clears every count. |
-| `GET /api/tap` | Small, for the live lever (the page polls it 4 times a second): `open`, `level`, `raw`, `rest`, `full`, `map`, `pouring`, `pos`, `pourMl`, `vol`. |
+| `GET /api/tap` | Small, for the live lever (the page polls it 4 times a second): `open`, `level`, `raw`, `rest`, `full`, `map`, `pouring`, `pos`, `pourMl`, `vol`, and the position switches as bits (1, 2, 4): `switches` on now (-1 = none set up), `switchesSeen` since boot. |
 | `POST /api/pours` `action=lever&map=r0,r25,r50,r75,r100` | Saves the lever map (empty clears it). The page's Sensors panel does it. |
 | `POST /api/pours` `action=play&file=/sip.wav` | Plays a sound now to test the speaker (no file: a beep). No PIN. The stats page has it under Drinking games → Test the speaker. |
 | `GET /api/level` | From the beer level usermod, if built in. The page shows it when it answers. |

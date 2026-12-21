@@ -220,10 +220,16 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
     <p class="dim">A hall sensor doesn't read in a straight line: without this map the tap can count as fully open
       when it's only a little open. Hold the lever at each point, press its button, then save.</p>
     <div class="addrow" id="mapBtns"></div>
-    <div class="addrow"><button type="button" id="mapSave">Save lever map</button><button type="button" class="ghost" id="mapClear">Clear map</button>
+    <div class="addrow" style="margin-top:8px"><button type="button" id="mapSave">Save lever map</button><button type="button" class="ghost" id="mapClear">Clear map</button>
       <span id="mapMsg" class="dim"></span></div>
     <h3>Scale (beer level)</h3>
     <p id="scaleNow" class="dim">No reading yet.</p>
+    <p class="dim">First with the tower on and empty, then with a weighed amount of water in it (1000 g = 1 litre):</p>
+    <div class="addrow"><button type="button" class="ghost" id="scaleTare">Empty now</button>
+      <input id="scaleG" type="number" min="100" max="10000" value="1000" style="width:6em" aria-label="Grams of water">
+      <span>g</span><button type="button" class="ghost" id="scaleCal">This much water now</button><span id="scaleMsg" class="dim"></span></div>
+    <h3>Glass position</h3>
+    <p id="posNow" class="dim">No reading yet.</p>
   </details>
   <details><summary>Calibrate and reset</summary>
     <form id="calForm">
@@ -343,15 +349,17 @@ function showPads(d) {
 window.towerState = { pos: 1, pouring: false, open: 0, pourMl: 0, plates: [], people: [], names, levelPct: null, leds: null, seg: null };
 function showLevel(d) {
   $('level').classList.remove('hidden');
-  const noCal = d.tared === false;
-  $('levelMl').textContent = d.ml == null ? (noCal ? 'no reading' : 'settling…') : litres(d.ml);
-  $('lvlNote').textContent = d.ml == null ? (noCal ? 'Beer level: the scale isn\'t calibrated yet (Config → Usermods → BeerLevel), so the tower shows empty.'
+  const noCal = d.tared === false, fault = d.fault === 'no signal' ? 'the scale isn\'t answering. Check the wires between the HX711 and the ESP32 (DT, SCK, 3V3, GND).'
+    : d.fault ? 'the scale\'s reading is stuck at its limit. Check the load cell wires at the HX711 (E+, E−, A+, A−).' : '';
+  $('levelMl').textContent = d.ml == null ? (noCal || fault ? 'no reading' : 'settling…') : litres(d.ml);
+  $('lvlNote').textContent = d.ml == null ? (fault ? 'Beer level: ' + fault : noCal ? 'Beer level: the scale isn\'t calibrated yet. Do it under Sensors, at the bottom of the page.'
     : 'Beer level: waiting for a steady reading from the scale.') : '';
   $('lvlNote').classList.toggle('hidden', d.ml != null);
   const pct = d.refilling && d.livePct != null ? d.livePct : d.pct;
   $('levelPct').textContent = pct == null ? '' : d.refilling ? 'Refilling… ' + pct + ' %' : pct + ' %' + (d.low ? ' · running low!' : '');
   towerState.levelPct = pct;
-  $('scaleNow').innerHTML = d.tared === false ? 'Not calibrated yet: Config → Usermods → BeerLevel, tare empty, then calGrams with 1 l of water.' :
+  if (d.setup != null && scaleAsked) $('scaleMsg').textContent = d.setup ? d.setup[0].toUpperCase() + d.setup.slice(1) + '.' : '';
+  $('scaleNow').innerHTML = fault ? 'Fault: ' + fault : d.tared === false ? `Not calibrated yet · raw ${d.raw ?? '–'}` :
     `Level: <b>${d.ml == null ? '–' : litres(d.ml)}</b> (${d.pct ?? '–'} %)` +
     (d.trend != null ? ` · trend ${d.trend > 0 ? '+' : ''}${d.trend} ml/s · jitter ${d.scatter} g` : '') +
     ` · median ${d.liveMl == null ? '–' : litres(d.liveMl)} · raw ${d.raw ?? '–'}` +
@@ -365,6 +373,7 @@ function showLevel(d) {
 // ---- Live tower view, from above at an angle ----
 // Plates (glass positions 1-3) are fixed on the foot; the cup turns, so the tap points at the glass it pours into.
 // LED colours come from WLED's live feed (see live() below), split by the segments named Halo, Uplight and Logos.
+let scaleAsked = false;
 const NS = 'http://www.w3.org/2000/svg';
 const PLATE_DEG = [0, 90, 210, 330];        // angle of each position (90 = front, towards you)
 const HALO_START_DEG = 90;                  // where halo LED 0 sits (clockwise seen from above)
@@ -703,7 +712,7 @@ function demo(url) {
   if (url === '/api/level') { const ml = 1850 - (pouring ? Math.round((Date.now() / 1000 % 40) * 30) : 180);
     return { ml, pct: Math.round(ml / 33), capacityMl: 3300, low: false, tared: true, liveMl: ml, grams: ml * 1.01, raw: 612345, stable: !pouring, trend: pouring ? -29.7 : 0.1, scatter: 1.2 }; }
   if (url === '/api/tap') { const o = pouring ? Math.round(50 + 50 * Math.sin(Date.now() / 700)) : 0;
-    return { open: o, level: o, raw: 1900 - o * 9, rest: 1900, full: 1000, map: '', pouring, pos: 1, pourMl: pouring ? now * 55 : 0, vol: 30 + Math.round(o * 0.7) }; }
+    return { open: o, level: o, raw: 1900 - o * 9, rest: 1900, full: 1000, map: '', pouring, pos: 1, switches: 1, switchesSeen: 5, pourMl: pouring ? now * 55 : 0, vol: 30 + Math.round(o * 0.7) }; }
   if (!demoPads) demoPads = { plates: [null, { uid: 'M:KARI', name: 'Kari', manual: true }, null, { uid: 'M:OLA', name: 'Ola', manual: true }], readers: [null, false, false, false],
     people: [['M:KARI', 'Kari', '#ff6b9a', 6, 2050, 12, 4100], ['M:OLA', 'Ola', '#5cc8ff', 5, 1680, 20, 6900],
       ['M:MATS', 'Mats', '#b48cff', 3, 980, 9, 3000], ['M:INGRID', 'Ingrid', '#7be08a', 0, 0, 15, 5200]]
@@ -727,13 +736,15 @@ function demoPadPost(b) {             // claim / leave in the preview, kept in t
 // url, what to do with the answer, and whether it's optional (hidden if the tower doesn't serve it)
 const SECTIONS = [
   { url: '/api/pours', show: showPours },
-  { url: '/api/level', show: showLevel, optional: true, hide: 'level' },
   { url: '/api/pads', show: showPads, optional: true },
   { url: '/api/games', show: showGames, optional: true },
   { url: '/api/status', show: showStatus, optional: true },
   { url: '/json/state', show: showSegments, optional: true, every: 5 },
 ];
 let tick = 0;
+// Several phones can have the page open at once, and the tower answers them all from one small chip: a page nobody is
+// looking at asks for nothing, one round is finished before the next starts, and a lost answer is given up on.
+const get = url => fetch(url, { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(5000) : undefined });
 
 // LED colours: WLED's live feed over its websocket, up to 25 frames a second. WLED sends that to one page at a time (the
 // newest), so a page that gets no frames reads /json/live 3 times a second instead (needs WLED_ENABLE_JSONLIVE).
@@ -765,7 +776,7 @@ async function live() {
   else {
     if (!ledWs && Date.now() - ledTry > 5000) ledSocket();
     if (Date.now() - ledAt > 1500) try {
-      const r = await fetch('/json/live', { cache: 'no-store' });
+      const r = await get('/json/live');
       if (r.ok) { const d = await r.json(); if (d.leds && Date.now() - ledAt > 1500) showLeds(d); }
     } catch (e) {}
   }
@@ -785,17 +796,26 @@ function showTap(d) {
   $('tapNow').innerHTML = `Open <b>${d.open} %</b> · sound volume ${d.pouring || d.open ? d.vol + ' %' : '–'} · raw ${d.raw} ` +
     `(closed ${d.rest}${d.map ? ', lever map ' + d.map : ', fully open ' + d.full + ', no lever map yet'})`;
   $('tapBar').style.width = d.open + '%';
+  showSwitches(d);
 }
 async function tapLoop() {
+  if (document.hidden) { setTimeout(tapLoop, 500); return; }
   if (!tapMissing) try {
     if (DEMO) showTap(demo('/api/tap'));
-    else { const r = await fetch('/api/tap', { cache: 'no-store' }); if (r.status === 404) tapMissing = true; else showTap(await r.json()); }
+    else { const r = await get('/api/tap'); if (r.status === 404) tapMissing = true; else showTap(await r.json()); }
   } catch (e) {}
   if (!levelMissing && ++tapTick % 2 === 0) try {   // the level twice a second
     if (DEMO) showLevel(demo('/api/level'));
-    else { const r = await fetch('/api/level', { cache: 'no-store' }); if (r.status === 404) levelMissing = true; else showLevel(await r.json()); }
+    else { const r = await get('/api/level'); if (r.status === 404) { levelMissing = true; $('level').classList.add('hidden'); } else showLevel(await r.json()); }
   } catch (e) {}
   setTimeout(tapLoop, tapMissing ? 5000 : 250);
+}
+// Quarters of the swing the sensor can tell apart, 0 = unusable (same rule as mapReach() in tap_pour.cpp)
+function mapReach(m) {
+  const dir = m[1] > m[0] ? 1 : -1;
+  let last = 0;
+  while (last < 4 && (m[last + 1] - m[last]) * dir >= 8) last++;
+  return m.slice(last + 1).some(v => (v - m[last]) * dir < -15) ? 0 : last;
 }
 const MAP_NAMES = ['Closed', '¼ open', '½ open', '¾ open', 'Fully open'];
 function showMap() {
@@ -807,37 +827,64 @@ function showMap() {
 showMap();
 $('mapSave').onclick = () => {
   if (lmap.some(v => v == null)) { $('mapMsg').textContent = 'Press all 5 points first.'; return; }
-  const up = lmap[4] > lmap[0];
-  if (lmap.some((v, i) => i && (up ? v - lmap[i - 1] : lmap[i - 1] - v) < 8)) { $('mapMsg').textContent = 'The readings must keep ' + (up ? 'rising' : 'falling') + ' from closed to open. Try again.'; return; }
-  post({ action: 'lever', map: lmap.join(',') }); $('mapMsg').textContent = 'Saved.';
+  const last = mapReach(lmap);
+  if (!last) { $('mapMsg').textContent = 'The reading must change from closed to ¼ open and never turn back. Try again.'; return; }
+  said('mapMsg', post({ action: 'lever', map: lmap.join(',') }), last === 4 ? 'Saved.' : `Saved. The sensor sees no difference past ${MAP_NAMES[last]}, so that counts as fully open. Moving the sensor clamp or magnet closer gives it more reach.`);
 };
-$('mapClear').onclick = () => { post({ action: 'lever', map: '' }); lmap.fill(null); showMap(); $('mapMsg').textContent = 'Cleared.'; };
+$('mapClear').onclick = () => { said('mapMsg', post({ action: 'lever', map: '' }), 'Cleared.'); lmap.fill(null); showMap(); };
+// The answer next to the button that was pressed
+async function said(id, posted, ok) { $(id).textContent = 'Sending…'; const done = await posted; $(id).textContent = done ? ok : $('err').textContent; return !!done; }
+$('scaleTare').onclick = async () => { scaleAsked = false; scaleAsked = await said('scaleMsg', post({ action: 'tare' }, '/api/level'), 'Waiting for a steady reading…'); };
+$('scaleCal').onclick = async () => { scaleAsked = false; scaleAsked = await said('scaleMsg', post({ action: 'calibrate', grams: $('scaleG').value }, '/api/level'), 'Waiting for a steady reading…'); };
 
+// Which hall switches see the cup's marker magnet, so a wrong wire or magnet can be told from a cup that's between stops
+function showSwitches(d) {
+  if (d.switches == null) { $('posNow').textContent = 'Needs the new firmware.'; return; }
+  if (d.switches < 0) { $('posNow').textContent = 'The position switches are turned off (posPins).'; return; }
+  const on = [1, 2, 3].filter(i => d.switches >> (i - 1) & 1), seen = [1, 2, 3].filter(i => d.switchesSeen >> (i - 1) & 1);
+  $('posNow').innerHTML = `Now: <b>${on.length > 1 ? 'switches ' + on.join(' and ') + ' at once' : on.length ? esc(names[on[0]]) : 'between'}</b><br>` +
+    [1, 2, 3].map(i => `${esc(names[i])}: ${on.includes(i) ? 'on' : seen.includes(i) ? 'works' : 'not seen yet'}`).join(' · ') + '<br>' +
+    (on.length > 1 ? 'Two at once means a short: check that the switches\' signal wires don\'t touch each other or GND.'
+      : seen.length === 3 ? 'All three switches work.'
+      : seen.length ? 'Turn the cup slowly past every glass. One that stays "not seen yet" has a loose wire or sits the wrong way up.'
+      : 'Turn the cup slowly one whole round. If none of them ever turns on, they share a cause: no 5 V or GND to the switches, or the cup\'s marker magnet is missing or upside down (its south side must face down).');
+}
+
+let refreshing = false;
 async function refresh() {
+  if (refreshing || document.hidden) return;
+  refreshing = true;
+  try { await refreshAll(); } finally { refreshing = false; }
+}
+document.addEventListener('visibilitychange', refresh);
+async function refreshAll() {
   tick++;
   for (const s of SECTIONS) {
     if (s.missing || (s.every && (tick - 1) % s.every)) continue;
     try {
       if (DEMO) { s.show(demo(s.url)); continue; }
-      const r = await fetch(s.url, { cache: 'no-store' });
-      if (r.status === 404 && s.optional) { s.missing = true; if (s.hide) $(s.hide).classList.add('hidden'); continue; }
+      const r = await get(s.url);
+      if (r.status === 404 && s.optional) { s.missing = true; continue; }
       s.show(await r.json());
-      $('err').textContent = '';
     } catch (e) {
       if (!s.optional) $('status').textContent = 'Tower not answering';
     }
   }
 }
 
+// True when the tower took it. What went wrong stays in #err until the next one that works.
 async function post(body, url = '/api/pours') {
   if (DEMO && url === '/api/pads' && (body.action === 'claim' || body.action === 'leave')) { demoPadPost(body); return; }
   if (DEMO && url === '/api/games') { if (body.action === 'save' || body.action === 'delete') $('err').textContent = 'Sample data: kept in this page only.'; demoPost(body); return; }
-  if (DEMO) { $('err').textContent = 'Sample data: nothing is saved.'; return; }
-  const r = await fetch(url, { method: 'POST', body: new URLSearchParams(body) });
-  const d = await r.json();
-  if (!r.ok) { $('err').textContent = d.error === 'locked' ? 'Unlock the settings PIN in WLED first' : d.error; return; }
+  if (DEMO) { $('err').textContent = 'Sample data: nothing is saved.'; return false; }
+  const fail = msg => { $('err').textContent = msg; return false; };
+  let r, d;
+  try { r = await fetch(url, { method: 'POST', body: new URLSearchParams(body) }); d = await r.json(); }
+  catch (e) { return fail('The tower didn\'t answer. Try again.'); }
+  if (!r.ok) return fail(d.error === 'locked' ? 'Unlock the settings PIN in WLED first' : d.error);
   $('err').textContent = '';
   setTimeout(refresh, 300);   // the tower applies it on its next loop
+  return true;
 }
 
 $('testForm').onsubmit = async e => {

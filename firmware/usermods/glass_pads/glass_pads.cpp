@@ -172,6 +172,10 @@ extern "C" void padPourStarted(uint8_t pos) {
   Pads::pourOpen = true;
   Pads::pourPlate = pos <= Pads::PLATES ? pos : 0;
   Pads::pourUid[0] = 0;
+  if (!Pads::pourPlate) {                       // position unknown: if only one plate is taken, it's theirs
+    for (uint8_t i = 0, n = 0; i < Pads::PLATES; i++)
+      if (Pads::platePresent[i]) Pads::pourPlate = ++n == 1 ? i + 1 : 0;
+  }
   if (Pads::pourPlate && Pads::platePresent[Pads::pourPlate - 1])
     strlcpy(Pads::pourUid, Pads::plateUid[Pads::pourPlate - 1], sizeof(Pads::pourUid));
 }

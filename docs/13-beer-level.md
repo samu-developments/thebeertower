@@ -138,12 +138,16 @@ next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-get-the-firmware)).
 
 ### Setup
 
-Under **Config → Usermods → BeerLevel**, with the base assembled:
+Easiest from the stats page, under **Sensors: check and calibrate**: with the tower assembled and empty press **Empty
+now**, then pour in a weighed amount of water, type the grams and press **This much water now**. Each waits for a
+steady reading by itself and says when it's done. It needs WLED's settings PIN unlocked, if you've set one.
+
+Or under **Config → Usermods → BeerLevel**, with the base assembled:
 
 1. Seat the tower **empty**, with the top cover on if you use it. Wait until the Info page shows "settled". Tick
    `tare` and save.
 2. Pour a known amount of water into the tower, for example 1000 g (1 litre) weighed on a kitchen scale. Wait until it
-   settles, enter `1000` as `calGrams` and save. That sets `rawPerGram`.
+   settles, enter `1000` as `calGrams` and save. That sets `rawPerGram`, and its sign: cells wired the other way round work too.
 3. Empty it again. Set `capacityMl` to what the tower holds when full (3300: the tower holds 3.3 l).
 
 Both `tare` and `calGrams` clear themselves after saving. Tare again if you change anything on the weighed part,
@@ -184,8 +188,17 @@ is gone), and the stats page fetches it twice a second:
 - **Jitter doesn't.** A level that isn't trending (under 2 g/s) only moves by `deadbandMl` (3 ml) or more.
 - **Jumps are skipped.** A knock, a hand on the tower or the lever's push throws the readings off the line. Those
   moments don't move the level; when the readings are back on a line, the time in between is bridged at the
-  line's rate (the beer kept draining meanwhile). Once nothing drains, or the tap has been closed 3 s, the level
-  snaps to the real weight again.
+  line's rate (the beer kept draining meanwhile). While the lever is open, its push on the tower is worked out and
+  taken off, so holding it down never looks like more beer. With the lever closed, the level goes back to the real
+  weight as soon as the readings are on a line.
+- **A noisy scale still works.** If the readings never get under `jitterGrams` for 3 s with the lever closed, the
+  2-second average is used instead, so the level gets slower rather than missing.
+- **Unknown is not empty.** Until there is a trustworthy reading the level is unknown (`null`), so there's no false low-beer alarm
+  when the tower is switched on. No samples for 3 s (`"fault": "no signal"`) or a reading stuck at its limit
+  (`"out of range"`) does the same, and the page says which wires to check.
 
 `/api/level` adds `trend` (ml/s, negative while draining) and `scatter` (g). If the level freezes while pouring,
 raise `jitterGrams` (to 5-6); if it wanders by itself, lower it or raise `deadbandMl`.
+
+`POST /api/level` with `action=tare` or `action=calibrate&grams=1000` does the setup (PIN), and `setup` in the JSON says
+how it went. `firmware/test` runs this filter on a PC against a simulated scale.

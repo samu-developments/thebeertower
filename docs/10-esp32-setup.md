@@ -110,8 +110,9 @@ Do this with the base assembled, the tower seated and the sensor clamp fitted
 closed, ¼, ½, ¾ and fully open in turn, press the matching button each time, then **Save lever map**. The opening is
 then read along those 5 points, so it (and the pull sound's volume and the 3D lever) follows the whole lever travel
 instead of reaching 100 % early. The panel shows the raw reading live: if it stops changing past some point (the
-magnet moves out of the sensor's range), the map can't see beyond it either; move the magnet or sensor so the
-reading keeps changing all the way, or accept full at that point. `leverMap` is kept in the TapPour settings.
+magnet moves out of the sensor's range), the last point where it still moved counts as fully open, and the page says
+which one that was. To cover the rest, move the magnet or sensor closer and make the map again. With a map, it also
+doesn't matter if the tower is switched on with the tap open. `leverMap` is kept in the TapPour settings.
 
 If it stays at 0 % whichever way you pull, the magnet is too far away; move the clamp closer. If it jumps to "pour" by
 itself, first raise `openMs` (to 300-500) and `openPercent` (to 15-20); lower `smoothing` (to 8-10) if "Tap open"
@@ -125,7 +126,7 @@ jitters with the tap closed.
 | `restRaw` | −1 | Closed reading. −1 learns it in the first second after boot, so keep the tap closed when you switch on. |
 | `fullRaw` | 1000 | Reading with the tap a third open (~30°), which counts as full. Set this once, see above. |
 | `openPercent` | 10 | How far open counts as pouring. Raise it if the light flickers to "pour" by itself. |
-| `smoothing` | 15 | % of each new reading mixed into the average (each reading is already the median of 5, so single spikes never count). Lower is calmer but slower. |
+| `smoothing` | 15 | % of each new reading mixed into the average (each reading is already the median of 5, so single spikes never count). Lower is calmer. A real pull or release is followed faster than this (about 0.1 s), so it only affects the jitter. |
 | `hysteresis` | 5 | Once open, the tap only counts as closed again when it drops this many % points below `openPercent`, so it can't flicker at the edge. |
 | `openMs` | 200 | The tap must stay open this many ms before a pour starts, so a bump or a knock on the lever doesn't count. |
 | `trackRest` | on | With `restRaw` at −1, the closed reading slowly follows drift (warm-up, temperature) while the tap is closed. |

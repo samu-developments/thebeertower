@@ -35,7 +35,8 @@
  * Each pour (open until closeDelay) is counted for that position, for the night and in
  * total. Volume is flowRate (ml/s, fully open) x opening x time; enter a measured pour as
  * calMl to correct flowRate. If a beer level (weight) usermod defines beerLevelMl(), the
- * weight drop is used instead and flowRate follows it. A night runs from nightStart o'clock
+ * weight drop is used instead and flowRate follows it; if no beer left the tower (just playing with the lever), the
+ * pour isn't counted. A night runs from nightStart o'clock
  * to the same hour next day (needs WLED's time, NTP). Saved to /pours.json after each pour.
  * GET /api/pours returns it all as JSON; POST /api/pours with action=reset or
  * action=calibrate&ml=<measured> changes it; action=play&file=/x.wav
@@ -62,6 +63,8 @@
 
 // Defined by the beer level usermod, if it is built in: beer left in ml, NAN while unknown.
 extern "C" float beerLevelMl() __attribute__((weak));
+// Also from there: the scale has stood still on one reading since the lever closed, so the level can be trusted.
+extern "C" bool beerLevelSettled() __attribute__((weak));
 // Defined by the glass pads usermod, if it is built in: books each pour to the person whose pad
 // (RFID) is on that glass plate. padPourCounted returns their name, or nullptr without a pad.
 extern "C" void padPourStarted(uint8_t pos) __attribute__((weak));
@@ -570,6 +573,9 @@ namespace TapSound {
 // True while the tap is open or a pour is still being weighed, so the scale can ignore the lever's push.
 volatile bool tapBusy = false;
 extern "C" bool tapPouring() { return tapBusy; }
+// The lever itself, for the scale: only while it's open does the hand on it push the tower down.
+volatile bool leverIsOpen = false;
+extern "C" bool tapLeverOpen() { return leverIsOpen; }
 
 // Lets other usermods (drink_games) play a WAV file on the speaker. Interrupts a sound that is playing.
 extern "C" bool tapPlaySound(const char* path) {
@@ -723,7 +729,8 @@ class TapPourUsermod : public Usermod {
     int fullRaw = 1000;               // fully open reading (set from the Info page)
     uint8_t openPercent = 10;         // opening that counts as pouring
     // False-trigger filter (2026-12-17): spikes, slow drift and a bumped lever shouldn't start a pour.
-    uint8_t smoothing = 15;           // % of each new (median-of-5) reading taken into the average; lower = calmer
+    uint8_t smoothing = 15;           // % of each new (median-of-5) reading taken into the average; lower = calmer.
+                                      // A real pull or release is followed faster than this, see readLevel()
     uint8_t hysteresis = 5;           // % points below openPercent before it counts as closed again
     uint16_t openMs = 200;            // ms the tap must stay open before a pour starts
     bool trackRest = true;            // with restRaw -1: let the closed reading follow slow drift while closed
@@ -738,6 +745,7 @@ class TapPourUsermod : public Usermod {
     // with fullRaw alone the tap could read 100 % at 20 % open. With the map, opening is linear in the lever travel.
     String leverMap = "";             // "r0,r25,r50,r75,r100", empty = straight line restRaw..fullRaw
     int lm[5] = {};
+    uint8_t lmLast = 4;               // last point the sensor can still tell from the one before; counts as fully open
     bool lmOk = false;
 
     bool sound = true;
@@ -773,16 +781,21 @@ class TapPourUsermod : public Usermod {
     uint8_t posSeen = 0, posStable = 0;
     uint8_t pourPos = 0;
     float pourMl = 0.0f;              // timer estimate of the pour so far
+    float levelBefore = NAN;          // beer level when the lever started to move, openMs before the pour is certain
     float levelAtStart = NAN;
     unsigned long pourStart = 0, pourEnd = 0;
     bool pourPending = false;         // pour ended, waiting for the weight to settle
     bool posPinsOk = false, routesDone = false;
-    volatile uint8_t postAction = 0;  // from POST /api/pours: 1 reset, 2 calibrate with postMl
+    volatile uint8_t postAction = 0;  // from POST /api/pours: 1 reset, 2 calibrate with postMl, 3 lever map postMap
     float postMl = 0.0f;
+    int postMap[5] = {};              // all 0 = clear the map
+    uint8_t switchNow = 0, switchSeen = 0;   // position switches on now / at some time since boot, bit 0 = position 1
 
     float filtered = -1.0f;
     float opening = 0.0f;             // 0 closed .. 1 fully open, before the curve
+    int8_t lastSide = 0;              // the last reading was well above (1) or below (-1) the average, else 0
     int bootRest = -1;
+    float bootSum = 0.0f;
     float restTracked = -1.0f;        // drift-following closed reading (trackRest)
     bool tapOpen = false;             // filtered open state, with hysteresis and openMs
     unsigned long aboveSince = 0;     // when the level first went over openPercent
@@ -795,7 +808,18 @@ class TapPourUsermod : public Usermod {
 
     static const char _name[];
 
-    // "r0,r25,r50,r75,r100" -> lm[], valid only if the 5 readings rise (or fall) all the way
+    // How many quarters of the lever's swing the readings can tell apart, 0 = the map can't be used. The magnet can be
+    // out of the sensor's range for the last part of the swing: the reading then stands still, and the last point where
+    // it still moved counts as fully open. Readings that turn back are a mistake.
+    static uint8_t mapReach(const int* m) {
+      int s = m[1] > m[0] ? 1 : -1;
+      uint8_t last = 0;
+      while (last < 4 && (m[last + 1] - m[last]) * s >= 8) last++;                      // 8 raw = noise
+      for (uint8_t i = last + 1; i < 5; i++) if ((m[i] - m[last]) * s < -15) return 0;
+      return last;
+    }
+
+    // "r0,r25,r50,r75,r100" -> five readings
     bool parseMap(const String& m, int* out) {
       int from = 0;
       for (uint8_t i = 0; i < 5; i++) {
@@ -807,12 +831,20 @@ class TapPourUsermod : public Usermod {
         out[i] = n.toInt();
         from = c + 1;
       }
-      int s = out[4] > out[0] ? 1 : -1;
-      for (uint8_t i = 0; i < 4; i++) if ((out[i + 1] - out[i]) * s < 8) return false;   // 8 raw = noise
+      if (!mapReach(out)) return false;
       return true;
     }
 
-    int closedRaw() { return restRaw >= 0 ? restRaw : (restTracked >= 0 ? int(lroundf(restTracked)) : bootRest); }
+    float closedNow() { return restRaw >= 0 ? restRaw : (restTracked >= 0 ? restTracked : bootRest); }
+    int closedRaw() { return int(lroundf(closedNow())); }
+
+    // The map was made with the tap closed at lm[0]. The closed reading drifts a little since (restRaw -1), and the
+    // map moves along with it. A big difference is no drift: the tap was open at boot, so the map is right as it is.
+    float mapShift() {
+      if (restRaw >= 0 || closedNow() < 0) return 0.0f;
+      float d = closedNow() - lm[0];
+      return fabsf(d) <= max(10.0f, 0.25f * abs(lm[1] - lm[0])) ? d : 0.0f;
+    }
 
     // Median of 5 quick reads: a single spike from the slip ring or Wi-Fi noise never gets through.
     int readRawMedian() {
@@ -827,18 +859,24 @@ class TapPourUsermod : public Usermod {
 
     float readLevel() {
       int raw = readRawMedian();
+      // Smoothed when it only jitters. Two readings in a row well off to the same side are the lever really moving:
+      // catch up quickly then, so the sound and light don't trail the hand. One stray reading isn't followed.
+      float diff = raw - (filtered < 0 ? raw : filtered);
+      float span = lmOk ? abs(lm[lmLast] - lm[0]) : fabsf(fullRaw - closedNow());
+      int8_t side = fabsf(diff) < max(15.0f, 0.04f * span) ? 0 : (diff > 0 ? 1 : -1);
       float k = constrain(smoothing, 1, 100) / 100.0f;
+      if (side && side == lastSide) k = max(k, 0.6f);
+      lastSide = side;
       filtered = filtered < 0 ? raw : filtered + k * (raw - filtered);
-      int rest = closedRaw();
+      float rest = closedNow();
       float x;
       if (lmOk) {
-        // the map was made with the tap closed at lm[0]: follow the closed reading's drift by shifting it
-        float f = filtered - (restRaw < 0 && rest >= 0 ? rest - lm[0] : 0);
-        float s = lm[4] > lm[0] ? 1.0f : -1.0f;
+        float f = filtered - mapShift();
+        float s = lm[1] > lm[0] ? 1.0f : -1.0f;
         x = (f - lm[0]) * s <= 0 ? 0.0f : 1.0f;
-        for (uint8_t i = 0; i < 4; i++) {
+        for (uint8_t i = 0; i < lmLast; i++) {
           float a = lm[i] * s, b = lm[i + 1] * s, v = f * s;
-          if (v >= a && v <= b) { x = (i + (v - a) / (b - a)) / 4.0f; break; }
+          if (v >= a && v <= b) { x = (i + (v - a) / (b - a)) / lmLast; break; }
         }
       } else {
         if (rest < 0 || fullRaw == rest) return 0.0f;
@@ -850,27 +888,32 @@ class TapPourUsermod : public Usermod {
     }
 
     static float levelNow() { return beerLevelMl ? beerLevelMl() : NAN; }
+    static bool weightReady() { return !beerLevelSettled || beerLevelSettled(); }
 
     // Which hall switch sees the cup's marker magnet: 1..3, or 0 between positions.
     // Must read the same for 5 samples (100 ms) to count.
     void readPosition() {
       if (!posPinsOk) return;
       uint8_t p = 0;
-      for (uint8_t i = 0; i < 3; i++) if (posPins[i] >= 0 && digitalRead(posPins[i]) == LOW) p = p ? 0xFF : i + 1;
+      switchNow = 0;
+      for (uint8_t i = 0; i < 3; i++) if (posPins[i] >= 0 && digitalRead(posPins[i]) == LOW) { switchNow |= 1 << i; p = p ? 0xFF : i + 1; }
       if (p == 0xFF) p = 0;           // two at once: a wiring fault, count as unknown
       if (p != posSeen) { posSeen = p; posStable = 0; }
-      else if (posStable < 5 && ++posStable == 5) position = p;
+      else if (posStable < 5 && ++posStable == 5) { position = p; switchSeen |= switchNow; }
     }
 
     void finishPour() {
       pourPending = false;
       float ml = pourMl;
       bool weighed = false;
-      float after = levelNow();
+      float after = weightReady() ? levelNow() : NAN;           // still wobbling: go by the time the tap was open
       if (!isnan(levelAtStart) && !isnan(after)) {
         float drop = levelAtStart - after;
-        if (drop > 0.0f && drop < 3.0f * pourMl + 100.0f) {     // ignore a nudged or refilled tower
-          if (pourMl > 20.0f) flowRate = constrain(flowRate * (0.8f + 0.2f * drop / pourMl), 2.0f, 200.0f);
+        if (fabsf(drop) < 10.0f) {                               // nothing left the tower: an empty tower, or someone
+          ml = 0.0f;                                             // playing with the lever for the engine sound
+          weighed = true;
+        } else if (drop > 0.0f && drop < 3.0f * pourMl + 100.0f) {   // ignore a nudged or refilled tower
+          if (pourMl > 20.0f && drop > pourMl / 3.0f) flowRate = constrain(flowRate * (0.8f + 0.2f * drop / pourMl), 2.0f, 200.0f);
           ml = drop;
           weighed = true;
         }
@@ -897,11 +940,13 @@ class TapPourUsermod : public Usermod {
 
     // Small and quick, for the page's live lever (polled 4 times a second): the raw sensor too, for calibrating.
     void sendTap(AsyncWebServerRequest* request) {
-      char out[220];
+      char out[280], map[40] = "";
+      if (lmOk) snprintf(map, sizeof(map), "%d,%d,%d,%d,%d", lm[0], lm[1], lm[2], lm[3], lm[4]);
       snprintf(out, sizeof(out), "{\"open\":%d,\"level\":%d,\"raw\":%d,\"rest\":%d,\"full\":%d,\"map\":\"%s\","
-               "\"pouring\":%s,\"pos\":%u,\"pourMl\":%d,\"vol\":%u}",
+               "\"pouring\":%s,\"pos\":%u,\"pourMl\":%d,\"vol\":%u,\"switches\":%d,\"switchesSeen\":%u}",
                int(opening * 100.0f + 0.5f), int(level * 100.0f + 0.5f), int(lroundf(filtered)), closedRaw(), fullRaw,
-               lmOk ? leverMap.c_str() : "", pouring ? "true" : "false", position, int(pourMl + 0.5f), TapSound::scale);
+               map, pouring ? "true" : "false", position, int(pourMl + 0.5f), TapSound::scale,
+               posPinsOk ? int(switchNow) : -1, switchSeen);
       AsyncWebServerResponse* r = request->beginResponse(200, "application/json", out);
       r->addHeader(F("Cache-Control"), F("no-store"));
       request->send(r);
@@ -953,13 +998,11 @@ class TapPourUsermod : public Usermod {
         String m = request->hasParam("map", true) ? request->getParam("map", true)->value() : String();
         int tmp[5];
         if (m.length() && !parseMap(m, tmp)) {
-          request->send(400, json, "{\"error\":\"the 5 readings must keep rising (or falling) from closed to open\"}");
+          request->send(400, json, "{\"error\":\"the readings must change from closed to a quarter open and never turn back\"}");
           return;
         }
-        leverMap = m;
-        lmOk = m.length() > 0;
-        if (lmOk) memcpy(lm, tmp, sizeof(lm));
-        configNeedsWrite = true;
+        if (m.length()) memcpy(postMap, tmp, sizeof(postMap)); else memset(postMap, 0, sizeof(postMap));
+        postAction = 3;
         request->send(200, json, "{\"ok\":true}");
         return;
       }
@@ -974,10 +1017,25 @@ class TapPourUsermod : public Usermod {
         postMl = ml;
         postAction = 2;
       } else {
-        request->send(400, json, "{\"error\":\"action must be reset or calibrate\"}");
+        request->send(400, json, "{\"error\":\"action must be play, lever, reset or calibrate\"}");
         return;
       }
       request->send(200, json, "{\"ok\":true}");
+    }
+
+    // Lever map from the stats page (all 0 = back to the straight line). Its first point is the closed reading now.
+    void applyMap() {
+      lmOk = postMap[0] != postMap[1];
+      leverMap = "";
+      if (lmOk) {
+        memcpy(lm, postMap, sizeof(lm));
+        lmLast = mapReach(lm);
+        char m[40];
+        snprintf(m, sizeof(m), "%d,%d,%d,%d,%d", lm[0], lm[1], lm[2], lm[3], lm[4]);
+        leverMap = m;
+        restTracked = lm[0];
+      }
+      configNeedsWrite = true;
     }
 
     // Scales flowRate so the last pour's estimate matches what was measured in the glass.
@@ -1002,7 +1060,7 @@ class TapPourUsermod : public Usermod {
       pourPos = position;
       pourMl = 0.0f;
       pourStart = millis();
-      levelAtStart = levelNow();
+      levelAtStart = levelBefore;
       if (padPourStarted) padPourStarted(pourPos);
       pouring = true;
       presetBefore = currentPreset;
@@ -1116,16 +1174,20 @@ class TapPourUsermod : public Usermod {
       unsigned long dt = lastRead ? millis() - lastRead : 0;
       lastRead = millis();
       readPosition();
-      if (pourPending && millis() - pourEnd - closeDelay >= (beerLevelMl ? weighDelay : 0UL)) finishPour();
+      if (pourPending) {
+        unsigned long since = millis() - pourEnd - closeDelay;   // no use waiting for a scale that isn't there
+        bool scale = beerLevelMl && !isnan(levelAtStart) && !isnan(levelNow());
+        if (since >= (scale ? weighDelay : 0UL) && (!scale || weightReady() || since >= weighDelay + 8000UL)) finishPour();
+      }
       if (postAction == 1) { PourStats::clear(); PourStats::save(); if (padStatsReset) padStatsReset(); }
       if (postAction == 2) calibrate(postMl);
+      if (postAction == 3) applyMap();
       postAction = 0;
       if (pin < 0) return;
 
       if (bootSamples < 50) {           // first second: learn the closed value
-        int raw = analogRead(pin);
-        bootRest = bootRest < 0 ? raw : (bootRest * bootSamples + raw) / (bootSamples + 1);
-        bootSamples++;
+        bootSum += readRawMedian();     // summed as a float: a rounded running average sinks below the real value
+        if (++bootSamples == 50) bootRest = int(lroundf(bootSum / 50.0f));
         return;
       }
 
@@ -1133,7 +1195,7 @@ class TapPourUsermod : public Usermod {
       // Open only after openMs above openPercent; closed only once it drops hysteresis points below it.
       float pct = level * 100.0f;
       if (pct >= openPercent) {
-        if (!aboveSince) aboveSince = millis();
+        if (!aboveSince) { aboveSince = millis(); levelBefore = levelNow(); }
         if (!tapOpen && millis() - aboveSince >= openMs) tapOpen = true;
       } else {
         aboveSince = 0;
@@ -1141,10 +1203,10 @@ class TapPourUsermod : public Usermod {
       }
       // Closed and settled: let the learned closed reading follow slow drift (about a 20 s time constant).
       if (trackRest && restRaw < 0 && bootRest >= 0 && !tapOpen && !pouring && !aboveSince) {
-        if (restTracked < 0) restTracked = bootRest;
+        if (restTracked < 0) restTracked = lmOk && !mapShift() ? lm[0] : bootRest;   // open at boot: start from the map
         restTracked += 0.001f * (filtered - restTracked);
       }
-      bool open = tapOpen;
+      bool open = leverIsOpen = tapOpen;
       TapSound::scale = volFollow && (open || (pouring && !TapSound::enginePreset)) ? uint8_t(volMin + (100 - volMin) * level) : 100;
       if (sound && (open || pouring)) RemoteSound::followScale(TapSound::scale);
       followEngine(open);
@@ -1323,6 +1385,7 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["curve"], curve, 1.0f);
       complete &= getJsonValue(top["leverMap"], leverMap, String(""));
       lmOk = leverMap.length() && parseMap(leverMap, lm);
+      if (lmOk) lmLast = mapReach(lm);
       complete &= getJsonValue(top["sound"], sound, true);
       complete &= getJsonValue(top["volume"], volume, 70);
       complete &= getJsonValue(top["soundGap"], soundGap, 3000);

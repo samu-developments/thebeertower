@@ -1,4 +1,5 @@
 #include "wled.h"
+#include <mutex>
 
 /*
  * Drinking games usermod for the beer tower.
@@ -48,6 +49,7 @@ namespace Games {
   struct Score { char who[17]; uint16_t hits, tries; int16_t best; };   // best = smallest |diff| in ml
   struct Event { uint32_t t; char text[96]; };
 
+  std::mutex docLock;                 // the web server reads doc from its own task while loop() changes it
   DynamicJsonDocument* doc = nullptr; // { "active": id, "games": [ { id, name, rules: [...] } ] }
   Rule rules[MAX_RULES] = {};
   uint8_t ruleCount = 0;
@@ -197,9 +199,11 @@ class DrinkGamesUsermod : public Usermod {
     }
 
     void applyPost() {
+      std::lock_guard<std::mutex> hold(Games::docLock);
       uint8_t a = postAction;
       if (a == 1) {
-        (*Games::doc)["active"] = Games::findGame(postId.c_str()).isNull() ? "" : postId.c_str();
+        // As a String, so ArduinoJson copies it: a const char* would only be pointed at, and the next POST changes postId
+        (*Games::doc)["active"] = Games::findGame(postId.c_str()).isNull() ? String() : postId;
         Games::scoreCount = 0;
         Games::loadRules();
         JsonObject g = Games::findGame(Games::activeId());
@@ -224,7 +228,7 @@ class DrinkGamesUsermod : public Usermod {
             Games::Rule r;
             if (n >= Games::MAX_RULES || !Games::parseRule(o, r)) continue;
             JsonObject w = rules.createNestedObject();
-            w["type"] = o["type"].as<const char*>();
+            w["type"] = r.type == Games::CHANCE ? "chance" : r.type == Games::TIMER ? "timer" : "target";   // literals: `in` is gone after this
             if (r.type == Games::CHANCE) { w["pct"] = r.pct; w["who"] = r.who; }
             if (r.type == Games::TIMER) { w["minS"] = r.minS; w["maxS"] = r.maxS; }
             if (r.type == Games::TARGET) { w["ml"] = r.ml; w["tol"] = r.tol; w["sound2"] = r.sound2; }
@@ -253,11 +257,13 @@ class DrinkGamesUsermod : public Usermod {
       } else if (a == 4) {
         Games::scoreCount = 0;
       }
+      Games::doc->garbageCollect();   // replaced texts keep their space until this, and a full doc would lose rules
       postGame = String();
       postAction = 0;
     }
 
     void sendGames(AsyncWebServerRequest* request) {
+      std::lock_guard<std::mutex> hold(Games::docLock);
       AsyncJsonResponse* response = new AsyncJsonResponse(24576);
       JsonObject root = response->getRoot().as<JsonObject>();
       root["active"] = Games::activeId();
