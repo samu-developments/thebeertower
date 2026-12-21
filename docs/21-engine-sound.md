@@ -1,15 +1,14 @@
 # Engine sound on the tap
 
-Pull the tap lever and the tower revs like a car. The lever is the throttle: pull a little and it idles up, pull
-hard and it screams to the rev limiter, let go and it falls back to idle with a few exhaust crackles. A few
-seconds after the tap closes, the engine switches off.
+Pull the tap lever and the tower revs like a car. The lever is the throttle: pull a little and it idles up, pull it
+all the way and it hits the rev limiter, let go and the revs fall with a few exhaust crackles. When the tap closes, the
+engine cuts out at once and the closing sound (`close1.wav`, `close2.wav` ...) plays.
 
-Nothing is a recording. The sound is made live from a model of the engine, so it follows the lever smoothly at
-any position and never sounds like a loop. It plays on the column speaker (made on the ESP32) and on the
-Raspberry Pi Wi-Fi speaker (made on the Pi), with the same model on both.
+Nothing is a recording. The sound is made live on the ESP32 from a model of the engine, so it follows the lever at any
+position. It plays on the column speaker.
 
-Sample clips (made by the same code, `python3 firmware/pi-speaker/engine.py --demo out.wav`): the project's
-`engine-sound/` folder holds a rev demo and an ordinary pour for each engine.
+Sample clips are in the project's `engine-sound/` folder: `revs_*` is blips, a held half pull and a full pull;
+`pour_*` is one ordinary pour with the closing sound at the end.
 
 ## Engines
 
@@ -42,69 +41,60 @@ What the model does, step by step:
 
 1. **Crankshaft.** It turns at the current rpm. In a 4-stroke engine each cylinder fires once every two turns.
 2. **Exhaust pulses.** Each cylinder lets out a sharp pressure pulse when its exhaust valve opens, in the engine's
-   real firing order. The pulse is stronger with more load (throttle), and varies a little from cycle to cycle
-   and cylinder to cylinder. That variation is what makes an idle lumpy and alive instead of a buzz.
-3. **Exhaust pipes.** Each pulse runs down a pipe and part of it bounces back off the open end, inverted and
-   duller (a delay line with a filter in the loop). The pipe's length sets the notes it rings at. A V8's two banks
-   each get uneven pulses into their own pipe, which is where the burble comes from.
-4. **Muffler and tailpipe.** A low-pass filter that opens up with load (muffled when cruising, raw when pulling
-   hard), then one more pipe resonance.
-5. **Intake roar.** Noise shaped by the intake strokes, louder with throttle.
-6. **Valve train.** A little high ticking noise that rises with rpm.
-7. **Engine behaviour.** The rpm climbs like an engine with a flywheel (fast at first, slower near the target,
-   less torque near the top) and falls back more slowly. The idle hunts slightly. Pulled all the way, it bounces
-   on the rev limiter (the fuel is cut and comes back), then after a moment eases off just below it, so a long
-   pour doesn't buzz on the limiter the whole time. Let go at high revs and the overrun pops and crackles. Starting
-   from off, a starter motor cranks for 0.3 s first.
-8. **Loudness.** Soft saturation, louder with load and rpm: idle is about a third as loud as full revs.
+   real firing order, a little different from cylinder to cylinder and from cycle to cycle.
+3. **Breath noise.** Noise that rides on the pulses, so it's part of the note and not a hiss on top.
+4. **Exhaust pipes.** Part of each pulse bounces back off the pipe's open end, inverted and duller (a delay line with a
+   filter in the loop). The length sets the notes it rings at. A V8's two banks each get uneven pulses into their
+   own pipe, which is where the burble comes from.
+5. **Muffler, rasp and tailpipe.** A low-pass filter and a resonance that open with the throttle, then one more pipe.
+6. **Engine behaviour.** The rpm climbs and falls like an engine with a flywheel and is never perfectly steady. Pulled
+   all the way, it bounces on the rev limiter about 8 times a second for a second or so, then holds just below it, so a
+   long pour doesn't stutter the whole time. Let go at high revs and it crackles.
+7. **Small speaker.** A 40 mm speaker gives almost nothing below about 250 Hz. The sound is saturated first and the
+   lows are cut after, so the overtones of the low notes stay and it still sounds deep.
 
 ## Where it runs
 
-- **Column speaker:** `firmware/usermods/tap_pour/engine_synth.h`, run in the speaker task at 22050 Hz. On a PC
-  it makes sound about 300 times faster than real time, so it uses only a small part of the ESP32-S3. Other sounds
-  (drinking games, low-beer, beeps) are mixed on top while it runs.
-- **Raspberry Pi:** `firmware/pi-speaker/engine.py` (numpy + scipy), at 32000 Hz. About 20 times faster than real
-  time on a PC. A Pi 3, 4 or 5 or a Zero 2 W should keep up; on an old single-core Pi Zero, use
-  `--engine-rate 22050`. Without numpy and scipy the Pi plays the WAVs as before.
-- The tower sends the lever to the Pi up to 25 times a second, as `{"lever":57,"e":"v8"}`. The `e` is the tower's
-  `engine` setting, so the Pi plays the same engine as the column.
+`firmware/usermods/tap_pour/engine_synth.h`, in the speaker task at 22050 Hz. Other sounds (games, beeps) are mixed on top
+while the tap is open.
+
+The Raspberry Pi speaker isn't used any more. Its engine (`firmware/pi-speaker/engine.py`) is the first version of this
+model and hasn't had the changes above.
 
 ## Settings (Config → Usermods → TapPour)
 
 | Setting | Default | What it does |
 |---|---|---|
-| `engine` | `v8` | `v8`, `i4`, `i6`, `flat6`, or `off` for the pull/close WAVs. |
-| `engineIdle` | 4 | Seconds it idles after the tap closes, before it switches off. |
-| `engineCrank` | on | Starter-motor crank when it starts from off. |
-| `engineGain` | 100 | Engine loudness in % next to the other sounds (up to 200). `volume` still sets the overall level. |
+| `engine` | `v8` | `v8`, `i4`, `i6`, `flat6`, or `off` for the pull and close WAVs. |
+| `engineGain` | 100 | Engine loudness in % next to the other sounds (up to 200). `volume` sets the overall level. |
+| `closeSound` | on | Play a closing sound when the tap closes. |
 
-`volFollow`/`volMin` don't apply to the engine: its loudness already follows the lever. The lever must be
-calibrated (stats page → Sensors) so that fully open reads 100 %, or the engine won't reach the top revs.
+`volFollow`/`volMin` don't apply to the engine: its loudness already follows the lever. Calibrate the lever (stats page →
+Sensors) so that fully open reads 100 %, or the engine won't reach the top revs.
 
-On the Pi, `--engine-gain`, `--engine-idle`, `--no-crank` and `--engine-rate` do the same for the Pi's engine.
-`--engine off` on the Pi plays the WAVs whatever the tower says.
-
-## Try it without the tower
+## Try it on a PC
 
 ```
-cd firmware/pi-speaker
-python3 engine.py                                   # lists the engines
-python3 engine.py --demo revs.wav --preset v8       # start, blips, a held pull, limiter, crackles, idle, off
-python3 engine.py --demo pour.wav --pour            # an ordinary pour: pull fully, hold, close
-python3 tower_sound.py --test engine                # on the Pi: the rev demo, live, out of its speaker
+g++ -O2 -o /tmp/engine tools/engine-sound/render.cpp
+/tmp/engine v8 revs revs.wav
+/tmp/engine v8 pour pour.wav
 ```
+
+This uses the same code as the tower.
 
 ## Tuning
 
-Each engine is one entry in `PRESETS` (Python) and `PRESETS[]` (C++); keep the two the same. The useful knobs:
+Each engine is one entry in `PRESETS[]` in `engine_synth.h`:
 
 | Field | Effect |
 |---|---|
 | `idle`, `limiter` | Idle rpm and where the limiter cuts in. |
-| `pipes_m` / `pipe` | Exhaust pipe lengths (m): longer = deeper notes. Two different lengths give more character. |
-| `muffler_hz` / `mufDark`, `mufBright` | Muffler low-pass when cruising and when pulling hard: lower = more muffled. |
-| `lope` | Cycle-to-cycle variation at idle: higher = lumpier, like a big cam. |
-| `intake`, `mech` | Intake roar and valve ticking levels. |
-| `rise`, `fall`, `max_accel`, `max_decel` | How fast the revs climb and fall. |
-| `crackle` | Overrun pops when the lever is let go (0 = none). |
+| `pipe`, `tail` | Pipe lengths (m): longer = deeper notes. Two different `pipe` lengths give more character. |
+| `mufDark`, `mufBright` | Muffler low-pass with the throttle closed and open: lower = more muffled. |
+| `biteHz`, `bite` | Where the rasp sits and how strong it is. |
+| `pulse` | How fast each pulse dies away: shorter = sharper and brighter. |
+| `lope`, `cylSpread` | Variation from cycle to cycle and between cylinders: higher = lumpier. |
+| `breath` | Noise in the exhaust. Too much sounds like hiss. |
+| `rise`, `fall`, `maxAccel`, `maxDecel` | How fast the revs climb and fall. |
+| `crackle` | Pops when the lever is let go (0 = none). |
 | `drive`, `gain` | Saturation and overall level. |

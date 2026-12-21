@@ -55,9 +55,9 @@
  *
  * Engine sound (engine = v8, the default; i4, i6, flat6, or off for the pull/close WAVs): pulling the tap starts
  * a car engine made live in the speaker task (engine_synth.h). Its revs follow the lever like a throttle, with a
- * flywheel's lag, a rev limiter, crackles when let go at high revs and a starter crank. It idles engineIdle s
- * after the tap closes, then switches off. Other sounds are mixed on top while it runs. The Pi gets the lever
- * as {"lever":N,"e":"v8"} and runs the same engine (firmware/pi-speaker/engine.py).
+ * flywheel's lag, a rev limiter, and crackles when let go at high revs. Other sounds are mixed on top while it
+ * runs. When the tap closes the engine cuts out and the close sound plays at once, without waiting for closeDelay.
+ * The Pi gets the lever as {"lever":N,"e":"v8"} and has its own, older version (firmware/pi-speaker/engine.py).
  */
 
 // Defined by the beer level usermod, if it is built in: beer left in ml, NAN while unknown.
@@ -237,10 +237,7 @@ namespace TapSound {
   // Engine sound
   volatile float lever = 0.0f;        // 0..1 while the tap is open, else 0
   volatile uint8_t enginePreset = 1;  // EngineSynth::PRESETS index + 1, 0 = off
-  volatile uint32_t engineIdleMs = 4000;
-  volatile bool engineCrank = true;
   volatile uint8_t engineGain = 100;  // percent
-  volatile bool engineRunning = false;
 
   bool begin(int8_t bclk, int8_t lrc, int8_t dout) {
 #if ESP_IDF_VERSION_MAJOR >= 5
@@ -478,8 +475,8 @@ namespace TapSound {
     }
   };
 
-  // The engine: runs until it has idled engineIdleMs after the tap closed and wound down. Sounds queued
-  // meanwhile are mixed on top; "#e" again (tap opened) just keeps it going.
+  // The engine: runs while the tap is open. Sounds queued meanwhile are mixed on top. When the tap closes it
+  // cuts out at once and leaves the queue alone, so the close sound plays straight after it.
   void engine() {
     static EngineSynth::Engine eng;
     static Overlay ov;
@@ -487,28 +484,18 @@ namespace TapSound {
     static int16_t out[256 * 2];
     const float R = 22050.0f;
     eng.setup(enginePreset, R);
-    eng.lever = lever;
-    eng.start(engineCrank);
+    eng.start();
     setRate(22050);
     playing = true;
-    engineRunning = true;
-    bool wanted = true;
-    unsigned long closedAt = 0;
     char item[24];
     for (;;) {
-      if (xQueueReceive(queue, item, 0) == pdTRUE) {
-        if (!strcmp(item, "#e")) { wanted = true; closedAt = 0; eng.start(engineCrank); }
-        else ov.open(item, R);
-      }
       float lv = lever;
-      eng.lever = lv;
-      if (lv > 0.005f) { closedAt = 0; wanted = true; eng.start(engineCrank); }
-      else if (wanted && !closedAt) closedAt = millis() | 1;
-      if (!enginePreset || (closedAt && millis() - closedAt > engineIdleMs)) {
-        eng.stop();
-        closedAt = 0;
-        wanted = false;
-      }
+      bool on = lv > 0.0f && enginePreset;
+      if (on) {
+        eng.lever = lv;
+        eng.start();
+        if (xQueueReceive(queue, item, 0) == pdTRUE && strcmp(item, "#e")) ov.open(item, R);
+      } else eng.stop();
       eng.block(buf, 256);
       float v = volume / 100.0f, g = v * v * engineGain / 100.0f;
       float ovv = volume * (testing ? 100 : scale) / 10000.0f, og = ovv * ovv;
@@ -519,10 +506,9 @@ namespace TapSound {
       }
       write(out, sizeof(out));
       if (!ov.active) testing = false;
-      if (!wanted && eng.silent() && !ov.active) break;
+      if (eng.silent() && (!ov.active || uxQueueMessagesWaiting(queue))) break;
     }
     ov.close();
-    engineRunning = false;
     playing = false;
     testing = false;
   }
@@ -540,7 +526,7 @@ namespace TapSound {
 
   // Tap opened with the engine sound on: start it on the column speaker (it follows `lever` by itself).
   void engineStart() {
-    if (queue && enginePreset && !engineRunning) {
+    if (queue && enginePreset) {
       char e[24] = "#e";
       xQueueOverwrite(queue, e);
     }
@@ -762,8 +748,7 @@ class TapPourUsermod : public Usermod {
     uint8_t volMin = 30;              // percent of volume with the tap barely open
     bool closeSound = true;
     String engine = "v8";             // engine sound on the tap: v8, i4, i6, flat6, off = pull/close WAVs
-    uint16_t engineIdle = 4;          // s the engine idles after the tap closes
-    bool engineCrank = true;          // starter-motor crank when it starts
+    bool engineOpen = false;          // tap state the engine sound last acted on
     uint8_t engineGain = 100;         // % engine loudness next to the other sounds
     String startSound = "/startup.wav"; // played once when the tower is switched on; empty = none
     bool welcome = true;              // light show when switched on, over the normal effect
@@ -1022,11 +1007,7 @@ class TapPourUsermod : public Usermod {
       pouring = true;
       presetBefore = currentPreset;
       if (pourPreset) applyPreset(pourPreset, CALL_MODE_BUTTON_PRESET);
-      if (sound && canPlay() && TapSound::enginePreset) {
-        TapSound::lever = level;
-        TapSound::engineStart();         // revs follow the lever from here on
-        RemoteSound::play("/pull1.wav", TapSound::volume, TapSound::scale);   // the Pi starts its engine too
-      } else if (sound && canPlay() && (!lastSound || millis() - lastSound >= soundGap)) {
+      if (sound && canPlay() && !TapSound::enginePreset && (!lastSound || millis() - lastSound >= soundGap)) {
         TapSound::playRandom("pull", lastPull);
         lastSound = millis();
       }
@@ -1039,9 +1020,20 @@ class TapPourUsermod : public Usermod {
       uint8_t back = idlePreset ? idlePreset : presetBefore;
       if (back) applyPreset(back, CALL_MODE_BUTTON_PRESET);
       TapSound::scale = 100;           // the close sound plays at the normal volume
-      if (sound && canPlay() && TapSound::enginePreset) {
-        if (closeSound) RemoteSound::play("/close1.wav", TapSound::volume, 100);  // the engine itself just idles down
-      } else if (sound && canPlay() && closeSound) TapSound::playRandom("close", lastClose);
+      if (sound && canPlay() && closeSound && !TapSound::enginePreset) TapSound::playRandom("close", lastClose);
+    }
+
+    // Engine sound: on as soon as the tap opens, off as soon as it closes. Not tied to startPour/stopPour, which
+    // treat a tap closed for less than closeDelay as the same pour.
+    void followEngine(bool open) {
+      TapSound::lever = open ? constrain(level, 0.001f, 1.0f) : 0.0f;
+      if (open == engineOpen) return;
+      engineOpen = open;
+      if (!sound || !canPlay() || !TapSound::enginePreset) return;
+      if (open) {
+        TapSound::engineStart();
+        RemoteSound::play("/pull1.wav", TapSound::volume, TapSound::scale);   // the Pi starts its engine too
+      } else if (closeSound) TapSound::playRandom("close", lastClose);
     }
 
     bool canPlay() { return soundReady || RemoteSound::on; }
@@ -1153,9 +1145,9 @@ class TapPourUsermod : public Usermod {
         restTracked += 0.001f * (filtered - restTracked);
       }
       bool open = tapOpen;
-      TapSound::scale = volFollow && (open || pouring) ? uint8_t(volMin + (100 - volMin) * level) : 100;
+      TapSound::scale = volFollow && (open || (pouring && !TapSound::enginePreset)) ? uint8_t(volMin + (100 - volMin) * level) : 100;
       if (sound && (open || pouring)) RemoteSound::followScale(TapSound::scale);
-      TapSound::lever = open ? constrain(level, 0.0f, 1.0f) : 0.0f;
+      followEngine(open);
       if (sound) RemoteSound::followLever(uint8_t(TapSound::lever * 100.0f + 0.5f), engine.c_str());
       if (open) {
         closedSince = 0;
@@ -1283,8 +1275,6 @@ class TapPourUsermod : public Usermod {
       top["soundGap"] = soundGap;
       top["closeSound"] = closeSound;
       top["engine"] = engine;
-      top["engineIdle"] = engineIdle;
-      top["engineCrank"] = engineCrank;
       top["engineGain"] = engineGain;
       top["startSound"] = startSound;
       top["welcome"] = welcome;
@@ -1340,12 +1330,8 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["engine"], engine, "v8");
       engine.trim();
       engine.toLowerCase();
-      complete &= getJsonValue(top["engineIdle"], engineIdle, 4);
-      complete &= getJsonValue(top["engineCrank"], engineCrank, true);
       complete &= getJsonValue(top["engineGain"], engineGain, 100);
       TapSound::enginePreset = EngineSynth::presetIndex(engine.c_str());   // "off" or unknown = 0
-      TapSound::engineIdleMs = uint32_t(min<uint16_t>(engineIdle, 120)) * 1000UL;
-      TapSound::engineCrank = engineCrank;
       TapSound::engineGain = min<uint8_t>(engineGain, 200);
       complete &= getJsonValue(top["startSound"], startSound, "/startup.wav");
       complete &= getJsonValue(top["welcome"], welcome, true);
@@ -1406,7 +1392,6 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:volume',1,'% (0-100)');"));
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
       oappend(F("addInfo('TapPour:engine',1,'engine sound on the tap: v8, i4, i6, flat6, off = pull WAVs');"));
-      oappend(F("addInfo('TapPour:engineIdle',1,'s it idles after the tap closes');"));
       oappend(F("addInfo('TapPour:engineGain',1,'% engine loudness (100)');"));
       oappend(F("addInfo('TapPour:startSound',1,'WAV played when switched on, empty = none');"));
       oappend(F("addInfo('TapPour:welcomeMs',1,'ms of the welcome light show when switched on');"));

@@ -1,7 +1,8 @@
 // Car engine sound whose revs follow the tap lever, made live on the ESP32 for the column speaker.
-// The same model as firmware/pi-speaker/engine.py (see the notes there): exhaust pulses in firing order ->
-// exhaust pipes (comb filters) -> muffler that opens with load -> tailpipe; intake roar, valve ticks,
-// a flywheel-like rpm, rev limiter, overrun crackles and a starter crank. Keep the two in step.
+// Exhaust pulses in firing order -> exhaust pipes (comb filters) -> muffler that opens with the throttle -> tailpipe,
+// plus breath noise that rides on the pulses, a flywheel-like rpm, a rev limiter and overrun crackles.
+// Made for a 40 mm speaker, which gives almost nothing below ~250 Hz: the pulses are sharp, so the engine's note
+// sits in the harmonics at 200-4000 Hz. Render it on a PC with tools/engine-sound. See docs/21-engine-sound.md.
 #pragma once
 #include <math.h>
 #include <stdint.h>
@@ -13,22 +14,25 @@ struct Preset {
   const char* name;
   uint8_t cyl;
   uint8_t bank[8];                  // exhaust bank of each cylinder, in firing order
-  float idle, limiter;
-  float pipe[2], pipeG, tail, tailG;
-  float mufDark, mufBright;
-  float pulse, lope, cylSpread, intake, mech;
+  float idle, limiter;              // rpm
+  float pipe[2], pipeG, tail, tailG;  // lengths in m, reflection at the open end
+  float mufDark, mufBright;         // muffler low-pass, throttle closed and fully open (Hz)
+  float biteHz, bite;               // rasp: resonance added as the throttle opens
+  float pulse;                      // how fast a pulse dies away, as a part of the engine cycle
+  float lope, cylSpread;            // variation from cycle to cycle, and between cylinders
+  float breath;                     // noise riding on the exhaust pulses
   float rise, fall, maxAccel, maxDecel, crackle, drive, gain;
 };
 
 static const Preset PRESETS[] = {
-  { "v8", 8, {0,1,1,0,1,0,0,1}, 720, 6400, {0.95f,1.12f}, -0.6f, 2.6f, -0.35f, 380, 1700,
-    0.20f, 0.30f, 0.07f, 0.18f, 0.035f, 6.5f, 2.6f, 11000, 6000, 1.0f, 1.8f, 0.9f },
-  { "i4", 4, {0,1,0,1}, 880, 7300, {0.75f,0.80f}, -0.55f, 2.2f, -0.4f, 650, 2800,
-    0.16f, 0.12f, 0.05f, 0.32f, 0.05f, 8.0f, 3.2f, 15000, 7000, 0.8f, 2.2f, 0.85f },
-  { "i6", 6, {0,1,0,1,0,1}, 800, 7000, {0.85f,0.85f}, -0.5f, 2.4f, -0.35f, 550, 2600,
-    0.17f, 0.10f, 0.04f, 0.25f, 0.04f, 7.0f, 2.9f, 13000, 6500, 0.6f, 2.0f, 0.85f },
-  { "flat6", 6, {0,1,0,1,0,1}, 900, 8400, {0.55f,0.62f}, -0.6f, 1.6f, -0.45f, 800, 3600,
-    0.15f, 0.10f, 0.05f, 0.38f, 0.06f, 8.5f, 3.4f, 16000, 7500, 0.7f, 2.4f, 0.8f },
+  { "v8", 8, {0,1,1,0,1,0,0,1}, 720, 6400, {0.62f,0.81f}, -0.55f, 1.9f, -0.35f, 1100, 5500, 1250, 2.0f,
+    0.028f, 0.25f, 0.13f, 0.06f, 6.5f, 2.6f, 11000, 6000, 1.0f, 3.2f, 0.85f },
+  { "i4", 4, {0,1,0,1}, 880, 7300, {0.52f,0.55f}, -0.55f, 1.6f, -0.40f, 1300, 6000, 1700, 2.0f,
+    0.026f, 0.12f, 0.08f, 0.07f, 8.0f, 3.2f, 15000, 7000, 0.8f, 3.2f, 0.85f },
+  { "i6", 6, {0,1,0,1,0,1}, 800, 7000, {0.60f,0.63f}, -0.50f, 1.7f, -0.35f, 1200, 5500, 1450, 1.8f,
+    0.026f, 0.10f, 0.07f, 0.05f, 7.0f, 2.9f, 13000, 6500, 0.6f, 3.2f, 0.85f },
+  { "flat6", 6, {0,1,0,1,0,1}, 900, 8400, {0.42f,0.48f}, -0.60f, 1.2f, -0.45f, 1400, 6500, 2000, 2.0f,
+    0.028f, 0.10f, 0.10f, 0.07f, 8.5f, 3.4f, 16000, 7500, 0.7f, 3.2f, 0.85f },
 };
 static const uint8_t PRESET_COUNT = sizeof(PRESETS) / sizeof(PRESETS[0]);
 
@@ -79,7 +83,7 @@ struct Pipe {                       // open-ended pipe: the pulse comes back aft
 
 class Engine {
  public:
-  enum State : uint8_t { OFF, CRANK, RUN, STOP };
+  enum State : uint8_t { OFF, RUN, STOP };
   volatile float lever = 0;         // 0..1, set from outside
   State state = OFF;
 
@@ -96,101 +100,82 @@ class Engine {
     pipes[0].set(p->pipe[0], p->pipeG, rate);
     pipes[1].set(p->pipe[1], p->pipeG, rate);
     tail.set(p->tail, p->tailG, rate, 0.5f);
-    // a 2nd-order Butterworth band-pass is two biquads; one high + one low-pass is close enough here
     mufDark.set('l', p->mufDark, rate);
     mufBright.set('l', p->mufBright, rate);
-    hp.set('h', 35, rate);
-    inHp.set('h', 300, rate);
-    inLp.set('l', 1900, rate);
-    mechHp.set('h', 3200, rate);
-    stHp.set('h', 120, rate);
-    stLp.set('l', 900, rate);
-    envA = expf(-2.0f * (float)M_PI * 40.0f / rate);
-    lever = leverS = rpm = theta = load = master = t = 0;
+    bite.set('b', p->biteHz, rate, 1.2f);
+    hp.set('h', 90, rate);
+    breathHp.set('h', 700, rate);
+    lever = leverS = rpm = theta = load = open = master = t = 0;
+    cycle = 0;
     prevThrottle = flare = onLimiter = popsLeft = 0;
-    fire = 0; cut = false; state = OFF; stateT = 0; ienv = 0; whinePh = 0;
+    fire = 1; fireS = 1; cut = false; state = OFF; popLeft = 0;
   }
 
-  void start(bool crank) {
-    if (state == CRANK || state == RUN) return;
-    state = crank ? CRANK : RUN;
-    stateT = 0;
-    if (!crank && rpm < p->idle) rpm = p->idle;
+  // Catches at once with a short rev, so the sound comes with the pull.
+  void start() {
+    if (state == RUN) return;
+    state = RUN;
+    if (rpm < 350) rpm = 350;
+    flare = 1.0f;
   }
-  void stop() { if (state == CRANK || state == RUN) { state = STOP; stateT = 0; } }
-  bool silent() const { return state == OFF && master < 1e-4f; }
+  void stop() { if (state == RUN) state = STOP; }
+  bool silent() const { return state == OFF; }
 
   // Fills out[0..count) with -1..1 samples.
   void block(float* out, uint16_t count) {
     float dt = count / rate;
-    float rpm0 = rpm, load0 = load, master0 = master;
-    float throttle = step(dt);
-    float drpm = (rpm - rpm0) / count, dload = (load - load0) / count, dmaster = (master - master0) / count;
-    float rnorm = (rpm - p->idle) / (p->limiter - p->idle);
-    rnorm = rnorm < 0 ? 0 : (rnorm > 1 ? 1 : rnorm);
-    float lope = p->lope * (1.0f - 0.8f * rnorm) * (0.4f + 0.6f * (1.0f - load));
-    float rpmTop = rpm / p->limiter; if (rpmTop > 1) rpmTop = 1;
-    float popRate = (popsLeft > 0 && p->crackle > 0) ? p->crackle * 18.0f * (popsLeft * 2 > 1 ? 1 : popsLeft * 2) / rate : 0;
-    bool running = state == RUN, cranking = state == CRANK;
-    float r = rpm0, l = load0, m = master0;
+    float rpm0 = rpm, load0 = load, open0 = open, master0 = master, fire0 = fireS;
+    step(dt);
+    float drpm = (rpm - rpm0) / count, dload = (load - load0) / count, dopen = (open - open0) / count;
+    float dmaster = (master - master0) / count, dfire = (fireS - fire0) / count;
+    float rnorm = clamp01((rpm - p->idle) / (p->limiter - p->idle));
+    float lope = p->lope * (1.0f - 0.7f * rnorm) * (1.0f - 0.5f * load);
+    float popRate = popsLeft > 0 ? p->crackle * 18.0f * clamp01(popsLeft * 2) / rate : 0;
+    float r = rpm0, l = load0, o = open0, m = master0, f = fire0;
     for (uint16_t s = 0; s < count; s++) {
-      r += drpm; l += dload; m += dmaster;
-      float cyc = (r > 1e-3f ? r : 1e-3f) / 120.0f;        // engine cycles per second (two turns)
-      theta += cyc / rate;
-      if (theta >= 997.0f) theta -= 997.0f;
-      float period = 1.0f / cyc;
-      float dur = p->pulse * period;
-      dur = dur < 0.0014f ? 0.0014f : (dur > 0.009f ? 0.009f : dur);
-      float level = (0.1f + 0.9f * l) * (0.4f + 0.6f * rpmTop);
+      r += drpm; l += dload; o += dopen; m += dmaster; f += dfire;
+      float cps = (r > 60 ? r : 60) / 120.0f;               // engine cycles per second (two turns)
+      // Phase and cycle count are kept apart: one big float would be too coarse and blur the note
+      theta += cps / rate;
+      if (theta >= 1.0f) { theta -= 1.0f; if (++cycle >= 97) cycle = 0; }
+      float period = 1.0f / cps;
+      float tau = p->pulse * period;
+      tau = tau < 0.0003f ? 0.0003f : (tau > 0.0012f ? 0.0012f : tau);
+      float perTau = period / tau;
       float bank[2] = {0, 0};
       for (uint8_t i = 0; i < n; i++) {
         float ph = theta - offs[i];
-        float k = floorf(ph);
-        float u = (ph - k) * period / dur;
-        if (u >= 2.2f) continue;
-        float env;
-        if (u < 0.15f) { float x = u / 0.15f; env = x * x * (3.0f - 2.0f * x); }   // sharp rise
-        else {
-          float v = (u - 0.6f) / 1.6f; v = v < 0 ? 0 : (v > 1 ? 1 : v);
-          env = expf(-(u - 0.15f) * 2.6f) - 0.18f * sinf((float)M_PI * v);          // decay, small suck-back
-        }
-        int ki = ((int)k % 97 + 97) % 97;
-        float j = 1.0f + lope * jit[i][ki];
-        float a = level * cylGain[i] * (j > 0.2f ? j : 0.2f);
-        if (fire < 1.0f && jit[i][(ki + 31) % 97] > -0.6f + 1.6f * fire) a *= 0.08f;  // misfires
-        bank[p->bank[i] & 1] += env * a;
+        uint8_t k = cycle;
+        if (ph < 0) { ph += 1.0f; k = k ? k - 1 : 96; }
+        float u = ph * perTau;                              // time since the valve opened, in decay times
+        if (u >= 9.0f) continue;
+        float env = expf(-u) - 0.3f * expf(-0.4f * u);      // sharp blow-down, then a softer suck-back
+        if (u < 0.35f) { float x = u / 0.35f; env *= x * x * (3.0f - 2.0f * x); }
+        float j = 1.0f + lope * jit[i][k];
+        bank[p->bank[i] & 1] += env * cylGain[i] * (j > 0.3f ? j : 0.3f);
       }
+      float level = (0.22f + 0.78f * l) * f;
+      // gas noise follows the pulses, so it's heard as part of the note and not as hiss on top
+      float puff = fabsf(bank[0]) + fabsf(bank[1]);
+      float hiss = breathHp.run(gauss()) * puff * p->breath * (0.3f + 0.7f * o);
+      bank[0] = (bank[0] + hiss) * level;
+      bank[1] = (bank[1] - hiss) * level;
       // overrun crackles: short noise bursts into the exhaust
       if (popRate > 0 && popLeft == 0 && uniform() < popRate) {
         popLeft = popLen = uint16_t(rate * (0.002f + 0.004f * uniform()));
-        popAmp = 0.6f + uniform();
+        popAmp = 0.5f + 0.7f * uniform();
         popBank = uniform() < 0.5f ? 0 : 1;
       }
       if (popLeft) {
-        float e = expf(-float(popLen - popLeft) / (popLen / 4.0f));
-        bank[popBank] += gauss() * e * popAmp;
+        bank[popBank] += gauss() * popAmp * expf(-4.0f * float(popLen - popLeft) / popLen);
         popLeft--;
       }
       float ex = pipes[0].run(bank[0]) + pipes[1].run(bank[1]);
-      float bright = 0.15f + 0.85f * l; if (bright > 1) bright = 1;
-      ex = mufDark.run(ex) * (1.0f - bright) + mufBright.run(ex) * bright;
-      ex = tail.run(ex) * 2.2f;
-      // intake roar: noise shaped by the intake strokes
-      float ip = sinf(2.0f * (float)M_PI * (theta * n + 0.5f));
-      ip = ip > 0 ? ip * ip : 0;
-      ienv = ienv * envA + (1.0f - envA) * ip;
-      float noise = gauss();
-      float intake = inLp.run(inHp.run(noise)) * ienv * p->intake * (0.05f + throttle) * (0.15f + rnorm);
-      float mech = running ? mechHp.run(gauss()) * p->mech * (0.15f + rnorm) : 0;
-      float o = ex + 2.0f * intake + mech;
-      if (cranking) {                                          // starter motor whine
-        float tt = t - dt + s / rate;
-        whinePh += (160.0f + 25.0f * sinf(2.0f * (float)M_PI * 4.0f * tt)) / rate;
-        if (whinePh >= 1.0f) whinePh -= 1.0f;
-        o += stLp.run(stHp.run((whinePh < 0.5f ? 0.06f : -0.06f) + 0.02f * noise)) * 1.5f;
-      }
-      o = hp.run(o);
-      out[s] = tanhf(o * p->drive) / tanhf(p->drive) * p->gain * m;
+      float bright = 0.25f + 0.75f * o;
+      ex = mufDark.run(ex) * (1.0f - bright) + mufBright.run(ex) * bright + bite.run(ex) * p->bite * bright;
+      ex = tail.run(ex);
+      // Saturate first, then cut the lows: their overtones stay, so a small speaker still sounds deep
+      out[s] = clamp1(hp.run(soft(ex * p->drive)) * p->gain) * m;
     }
   }
 
@@ -200,10 +185,10 @@ class Engine {
   uint8_t n = 8;
   float offs[8], cylGain[8], jit[8][97];
   Pipe pipes[2], tail;
-  Biquad mufDark, mufBright, hp, inHp, inLp, mechHp, stHp, stLp;
-  float envA = 0, ienv = 0, whinePh = 0;
-  float leverS = 0, rpm = 0, theta = 0, load = 0, master = 0, t = 0, stateT = 0;
-  float prevThrottle = 0, flare = 0, onLimiter = 0, popsLeft = 0, fire = 0;
+  Biquad mufDark, mufBright, bite, hp, breathHp;
+  uint8_t cycle = 0;                // engine cycles, 0..96, picks the variation
+  float leverS = 0, rpm = 0, theta = 0, load = 0, open = 0, master = 0, t = 0;
+  float prevThrottle = 0, flare = 0, onLimiter = 0, popsLeft = 0, fire = 1, fireS = 1;
   bool cut = false;
   uint16_t popLeft = 0, popLen = 1;
   float popAmp = 1;
@@ -216,70 +201,68 @@ class Engine {
   }
   inline float gauss() { return (uniform() + uniform() + uniform() - 1.5f) * 2.0f; }  // ~N(0,1)
 
-  // Engine mechanics, once per block. Returns the throttle.
-  float step(float dt) {
-    stateT += dt;
+  static inline float clamp01(float x) { return x < 0 ? 0 : (x > 1 ? 1 : x); }
+  static inline float clamp1(float x) { return x < -1 ? -1 : (x > 1 ? 1 : x); }
+  static inline float soft(float x) {                       // close to tanh, much cheaper
+    if (x > 3) return 1;
+    if (x < -3) return -1;
+    return x * (27 + x * x) / (27 + 9 * x * x);
+  }
+
+  // Engine mechanics, once per block.
+  void step(float dt) {
     t += dt;
-    float lv = lever; lv = lv < 0 ? 0 : (lv > 1 ? 1 : lv);
-    float k = dt * 30; leverS += (lv - leverS) * (k > 1 ? 1 : k);
-    float throttle = powf(leverS, 0.85f);
-    float idle = p->idle * (1 + 0.02f * sinf(2 * (float)M_PI * 0.6f * t) + 0.012f * sinf(2 * (float)M_PI * 1.7f * t));
-    float f = 1.0f, target = 0;
-    float k12 = dt * 12 > 1 ? 1 : dt * 12, k18 = dt * 18 > 1 ? 1 : dt * 18, k10 = dt * 10 > 1 ? 1 : dt * 10;
-    if (state == CRANK) {
-      throttle = 0; f = 0;
-      rpm += (230.0f - rpm) * k12;
-      if (stateT >= 0.3f) { state = RUN; stateT = 0; flare = 1.0f; }
-    } else if (state == STOP) {
-      throttle = 0; f = 0;
-      rpm -= (900.0f + rpm * 1.6f) * dt;
-      if (rpm < 60) { rpm = 0; state = OFF; stateT = 0; }
-    } else if (state == OFF) {
-      rpm = 0; throttle = 0; f = 0;
-    }
+    leverS += (clamp01(lever) - leverS) * clamp01(dt * 30);
+    float throttle = state == RUN ? powf(leverS, 0.85f) : 0;
+    fire = 1;
     if (state == RUN) {
-      if (flare > 0) {                                          // catch: a short rev flare after the start
-        if (throttle < 0.35f * flare) throttle = 0.35f * flare;
-        flare -= dt / 0.6f; if (flare < 0) flare = 0;
+      float idle = p->idle * (1 + 0.02f * sinf(3.77f * t) + 0.012f * sinf(10.7f * t));
+      if (flare > 0) {                                        // the catch: a short rev when it starts
+        if (throttle < 0.4f * flare) throttle = 0.4f * flare;
+        flare -= dt / 0.5f;
       }
       float top = p->limiter + 600;
-      target = idle + throttle * (top - idle);
-      // held flat out: bounce off the limiter for a moment, then ease off just below it
-      if (onLimiter > 1.3f) {
-        if (target > p->limiter - 350) target = p->limiter - 350;
+      float target = idle + throttle * (top - idle);
+      // Held flat out: a few bounces off the limiter, then hold just below it, wandering a little
+      if (onLimiter > 0.5f) {
+        float hold = p->limiter * (0.93f + 0.012f * sinf(4.4f * t) + 0.008f * sinf(11.3f * t));
+        if (target > hold) target = hold;
         if (throttle < 0.8f) onLimiter = 0;
-      } else if (target > p->limiter) onLimiter += dt;
-      else onLimiter = 0;
-      if (target > rpm) {
-        float torque = 0.65f + 0.35f * sinf((float)M_PI * (rpm / top < 1 ? rpm / top : 1));
+      } else if (cut || rpm >= p->limiter) onLimiter += dt;
+      if (cut) {
+        rpm -= p->maxDecel * dt;                               // no fuel: nothing pulls it back up
+      } else if (target > rpm) {
+        float torque = 0.65f + 0.35f * sinf((float)M_PI * clamp01(rpm / top));
         float a = (target - rpm) * p->rise, mx = p->maxAccel * torque;
         rpm += (a < mx ? a : mx) * dt;
       } else {
         float a = (target - rpm) * p->fall;
         rpm += (a > -p->maxDecel ? a : -p->maxDecel) * dt;
       }
+      // The limiter cuts the fuel until the revs have dropped. Only the pulses get weaker: the throttle is still
+      // open, so the exhaust stays as bright and it stutters instead of going dull.
       if (rpm >= p->limiter) cut = true;
-      else if (cut && rpm < p->limiter - 220) cut = false;
-      if (cut) { rpm -= p->maxDecel * 0.9f * dt; f = 0.1f; }
-      if (prevThrottle - throttle > 0.25f * dt * 8 && rpm > 2800 && prevThrottle > 0.4f) {
+      else if (cut && rpm < p->limiter - 300) cut = false;
+      if (cut) fire = 0.3f;
+      if (prevThrottle - throttle > 2.0f * dt && rpm > 2800 && prevThrottle > 0.4f) {   // let go at high revs
         float pl = 0.5f + 0.8f * uniform();
         if (pl > popsLeft) popsLeft = pl;
       }
       popsLeft -= dt; if (popsLeft < 0) popsLeft = 0;
-      float pulling = (target - rpm) / 2500.0f; pulling = pulling < 0 ? 0 : (pulling > 1 ? 1 : pulling);
-      float ld = 0.12f + 0.6f * throttle + 0.5f * pulling;
-      if (throttle < 0.05f && rpm > idle * 1.3f) ld = 0.08f;   // engine braking: thin, popping overrun
-      if (ld > 1) ld = 1;
-      load += (ld * f - load) * k18;
-    } else {
-      load += ((state == CRANK ? 0.04f : 0.0f) - load) * k18;
+      float want = 0.12f + 0.6f * throttle + 0.5f * clamp01((target - rpm) / 2500.0f);
+      if (throttle < 0.05f && rpm > idle * 1.3f) want = 0.08f;   // engine braking
+      load += (clamp01(want) - load) * clamp01(dt * 18);
+      rpm *= 1.0f + 0.0025f * gauss();                          // never perfectly steady, or it sounds like an organ
     }
+    if (state != RUN) load += (0 - load) * clamp01(dt * 18);
+    open += (throttle - open) * clamp01(dt * 18);
+    fireS += (fire - fireS) * clamp01(dt * 60);
     prevThrottle = throttle;
-    fire = f;
-    float want = state == OFF ? 0.0f : 1.0f;
-    if (state == STOP) want = rpm / 400.0f < 1 ? rpm / 400.0f : 1;
-    master += (want - master) * k10;
-    return throttle;
+    if (state == RUN) master = clamp01(master + dt / 0.04f);
+    else {                                                    // tap closed: gone in 0.05 s, just no click
+      master = clamp01(master - dt / 0.05f);
+      if (master <= 0) state = OFF;
+    }
   }
 };
 
