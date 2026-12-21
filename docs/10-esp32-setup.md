@@ -106,6 +106,13 @@ Do this with the base assembled, the tower seated and the sensor clamp fitted
 4. Enter it as `fullRaw` under **Config → Usermods → TapPour**, and save.
 5. Check: "Tap open" now goes from 0 % with the tap closed to 100 % at a third open, and stays at 100 % beyond.
 
+**Better: the lever map (2026-12-21).** On the stats page, open **Sensors: check and calibrate**. Hold the lever
+closed, ¼, ½, ¾ and fully open in turn, press the matching button each time, then **Save lever map**. The opening is
+then read along those 5 points, so it (and the pull sound's volume and the 3D lever) follows the whole lever travel
+instead of reaching 100 % early. The panel shows the raw reading live: if it stops changing past some point (the
+magnet moves out of the sensor's range), the map can't see beyond it either; move the magnet or sensor so the
+reading keeps changing all the way, or accept full at that point. `leverMap` is kept in the TapPour settings.
+
 If it stays at 0 % whichever way you pull, the magnet is too far away; move the clamp closer. If it jumps to "pour" by
 itself, first raise `openMs` (to 300-500) and `openPercent` (to 15-20); lower `smoothing` (to 8-10) if "Tap open"
 jitters with the tap closed.

@@ -41,7 +41,8 @@ plate = b["make_glass_plate"]()
 for n, i in enumerate(b["GLASS_PLATE_GAPS"]):
     parts["glass_plate_%d" % n] = b["rotated"](plate, b["GAP_ANGLES"][i] - b["GAP_ANGLES"][0])
 tower, tube, tap, glass, badges = b["make_ghosts"]()
-parts.update({"tower": tower, "tube": tube, "tap": tap, "glass": glass, "lever_badges": badges})
+tap, tap_lever = b["make_tap"](True)      # the lever apart, so the page can tip it as the tap opens
+parts.update({"tower": tower, "tube": tube, "tap": tap, "tap_lever": tap_lever, "glass": glass, "lever_badges": badges})
 # the lit logo faces (the part of the white inlay in front of each light box)
 Part, Vec = b["Part"], b["Vec"]
 logo_span = b["cup_logo"]()[1]
@@ -76,7 +77,7 @@ for name, shape in statue.items():
     parts[name] = shape
 
 for k, v in parts.items():
-    save(k, v, fine=k.startswith(("logo_", "goat_", "cover_inlay", "cover_statue", "foot_inlay", "lever")))
+    save(k, v, fine=k.startswith(("logo_", "goat_", "tap_lever", "cover_inlay", "cover_statue", "foot_inlay", "lever")))
 
 z_halo0 = b["Z_COL_TOP"] - b["HALO_SEAT"]
 info = dict(
@@ -86,6 +87,7 @@ info = dict(
     UPLIGHT_R=(b["UPLIGHT_D"] + b["UPLIGHT_ID"]) / 4, UPLIGHT_Z=b["Z_CUP0"] + b["CUP_FLOOR"],
     RAISE=b["RAISE"], RIM=rim, TUBE_FLOOR=b["RAISE"] + b["TUBE_FLOOR_Z"], TUBE_R=b["tube_r"](b["TOWER_H"]) - b["TUBE_WALL"],
     TUBE_R_LOW=b["tube_r"](b["COLLAR_H"]) - b["TUBE_WALL"], SPOUT_X=b["spout_x"](), GLASS_Z=b["GLASS_Z"],
+    LEVER_PIVOT_R=b["LEVER_PIVOT_R"], LEVER_PIVOT_Z=b["RAISE"] + b["TAP_SHANK_Z"],
     STATUE_TURN=STATUE_TURN, STATUE_Z=STATUE_Z, STATUE_PED_TOP=sm["statue_ped_top"](), STATUE_PED_XY=list(sm["statue_ped_xy"]()),
 )
 json.dump(info, open(os.path.join(OUT, "info.json"), "w"), indent=1)

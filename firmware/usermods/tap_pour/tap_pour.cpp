@@ -584,6 +584,12 @@ class TapPourUsermod : public Usermod {
     uint8_t briMin = 60, briMax = 255;
     uint8_t fxMin = 60, fxMax = 255;
     float curve = 1.0f;               // >1 keeps it calm until the tap is well open
+    // Lever map (2026-12-21): raw readings at closed, 1/4, 1/2, 3/4 and fully open, set from the stats page.
+    // A hall sensor's reading isn't linear in the lever angle (the field grows fast as the magnet comes close), so
+    // with fullRaw alone the tap could read 100 % at 20 % open. With the map, opening is linear in the lever travel.
+    String leverMap = "";             // "r0,r25,r50,r75,r100", empty = straight line restRaw..fullRaw
+    int lm[5] = {};
+    bool lmOk = false;
 
     bool sound = true;
     int8_t bclkPin = 5, lrcPin = 6, doutPin = 7;  // MAX98357A BCLK, LRC, DIN
@@ -637,6 +643,23 @@ class TapPourUsermod : public Usermod {
 
     static const char _name[];
 
+    // "r0,r25,r50,r75,r100" -> lm[], valid only if the 5 readings rise (or fall) all the way
+    bool parseMap(const String& m, int* out) {
+      int from = 0;
+      for (uint8_t i = 0; i < 5; i++) {
+        int c = m.indexOf(',', from);
+        if (i < 4 && c < 0) return false;
+        String n = m.substring(from, i < 4 ? c : m.length());
+        n.trim();
+        if (!n.length()) return false;
+        out[i] = n.toInt();
+        from = c + 1;
+      }
+      int s = out[4] > out[0] ? 1 : -1;
+      for (uint8_t i = 0; i < 4; i++) if ((out[i + 1] - out[i]) * s < 8) return false;   // 8 raw = noise
+      return true;
+    }
+
     int closedRaw() { return restRaw >= 0 ? restRaw : (restTracked >= 0 ? int(lroundf(restTracked)) : bootRest); }
 
     // Median of 5 quick reads: a single spike from the slip ring or Wi-Fi noise never gets through.
@@ -655,8 +678,20 @@ class TapPourUsermod : public Usermod {
       float k = constrain(smoothing, 1, 100) / 100.0f;
       filtered = filtered < 0 ? raw : filtered + k * (raw - filtered);
       int rest = closedRaw();
-      if (rest < 0 || fullRaw == rest) return 0.0f;
-      float x = (filtered - rest) / float(fullRaw - rest);
+      float x;
+      if (lmOk) {
+        // the map was made with the tap closed at lm[0]: follow the closed reading's drift by shifting it
+        float f = filtered - (restRaw < 0 && rest >= 0 ? rest - lm[0] : 0);
+        float s = lm[4] > lm[0] ? 1.0f : -1.0f;
+        x = (f - lm[0]) * s <= 0 ? 0.0f : 1.0f;
+        for (uint8_t i = 0; i < 4; i++) {
+          float a = lm[i] * s, b = lm[i + 1] * s, v = f * s;
+          if (v >= a && v <= b) { x = (i + (v - a) / (b - a)) / 4.0f; break; }
+        }
+      } else {
+        if (rest < 0 || fullRaw == rest) return 0.0f;
+        x = (filtered - rest) / float(fullRaw - rest);
+      }
       x = constrain(x, 0.0f, 1.0f);
       opening = x;
       return powf(x, curve);
@@ -708,6 +743,18 @@ class TapPourUsermod : public Usermod {
       }
     }
 
+    // Small and quick, for the page's live lever (polled 4 times a second): the raw sensor too, for calibrating.
+    void sendTap(AsyncWebServerRequest* request) {
+      char out[220];
+      snprintf(out, sizeof(out), "{\"open\":%d,\"level\":%d,\"raw\":%d,\"rest\":%d,\"full\":%d,\"map\":\"%s\","
+               "\"pouring\":%s,\"pos\":%u,\"pourMl\":%d,\"vol\":%u}",
+               int(opening * 100.0f + 0.5f), int(level * 100.0f + 0.5f), int(lroundf(filtered)), closedRaw(), fullRaw,
+               lmOk ? leverMap.c_str() : "", pouring ? "true" : "false", position, int(pourMl + 0.5f), TapSound::scale);
+      AsyncWebServerResponse* r = request->beginResponse(200, "application/json", out);
+      r->addHeader(F("Cache-Control"), F("no-store"));
+      request->send(r);
+    }
+
     void sendStats(AsyncWebServerRequest* request) {
       AsyncJsonResponse* response = new AsyncJsonResponse(32768);
       JsonObject root = response->getRoot().as<JsonObject>();
@@ -750,6 +797,20 @@ class TapPourUsermod : public Usermod {
         return;
       }
       if (!correctPIN) { request->send(401, json, "{\"error\":\"locked\"}"); return; }
+      if (action == "lever") {         // lever map from the stats page: map=r0,r25,r50,r75,r100 (empty clears it)
+        String m = request->hasParam("map", true) ? request->getParam("map", true)->value() : String();
+        int tmp[5];
+        if (m.length() && !parseMap(m, tmp)) {
+          request->send(400, json, "{\"error\":\"the 5 readings must keep rising (or falling) from closed to open\"}");
+          return;
+        }
+        leverMap = m;
+        lmOk = m.length() > 0;
+        if (lmOk) memcpy(lm, tmp, sizeof(lm));
+        configNeedsWrite = true;
+        request->send(200, json, "{\"ok\":true}");
+        return;
+      }
       if (action == "reset") {
         postAction = 1;
       } else if (action == "calibrate" && request->hasParam("ml", true)) {
@@ -869,6 +930,7 @@ class TapPourUsermod : public Usermod {
       if (routesDone) return;
       routesDone = true;
       server.on(F("/api/pours"), HTTP_GET, [this](AsyncWebServerRequest* r) { sendStats(r); });
+      server.on(F("/api/tap"), HTTP_GET, [this](AsyncWebServerRequest* r) { sendTap(r); });
       server.on(F("/api/pours"), HTTP_POST, [this](AsyncWebServerRequest* r) { handlePost(r); });
       // WAV download for the Pi (GET /api/sound?f=/x.wav). Not the plain file URL: WLED takes any
       // address with "win" in it (like /win.wav) as a light command.
@@ -1040,6 +1102,7 @@ class TapPourUsermod : public Usermod {
       top["fxMin"] = fxMin;
       top["fxMax"] = fxMax;
       top["curve"] = curve;
+      top["leverMap"] = leverMap;
       top["sound"] = sound;
       top["volume"] = volume;
       top["soundGap"] = soundGap;
@@ -1089,6 +1152,8 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["fxMin"], fxMin, 60);
       complete &= getJsonValue(top["fxMax"], fxMax, 255);
       complete &= getJsonValue(top["curve"], curve, 1.0f);
+      complete &= getJsonValue(top["leverMap"], leverMap, String(""));
+      lmOk = leverMap.length() && parseMap(leverMap, lm);
       complete &= getJsonValue(top["sound"], sound, true);
       complete &= getJsonValue(top["volume"], volume, 70);
       complete &= getJsonValue(top["soundGap"], soundGap, 3000);
@@ -1142,7 +1207,8 @@ class TapPourUsermod : public Usermod {
 
     void appendConfigData() override {
       oappend(F("addInfo('TapPour:restRaw',1,'-1 = learn at boot (tap closed)');"));
-      oappend(F("addInfo('TapPour:fullRaw',1,'Info page \"Tap raw\" with the tap fully open');"));
+      oappend(F("addInfo('TapPour:fullRaw',1,'Info page \"Tap raw\" with the tap fully open (not used with leverMap)');"));
+      oappend(F("addInfo('TapPour:leverMap',1,'raw at closed,1/4,1/2,3/4,open: set it on the stats page (Sensors)');"));
       oappend(F("addInfo('TapPour:smoothing',1,'% (1-100), lower = calmer, slower');"));
       oappend(F("addInfo('TapPour:hysteresis',1,'% points under openPercent to count as closed');"));
       oappend(F("addInfo('TapPour:openMs',1,'ms open before a pour starts');"));

@@ -213,6 +213,7 @@ class BeerLevelUsermod : public Usermod {
         root["low"] = !isnan(BeerLevel::ml) && percent() < lowPercent;
         root["refilling"] = refilling;
         if (refilling) root["livePct"] = pctOf(liveMl);
+        if (calibrated() && !isnan(liveMl)) root["liveMl"] = int(liveMl + 0.5f);   // unsettled, for the Sensors panel
         response->setLength();
         request->send(response);
       });

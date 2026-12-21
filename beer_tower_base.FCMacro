@@ -1884,7 +1884,7 @@ def lever_half_width(dz):
     return pts[-1][1] / 2.0
 
 
-def make_tap():
+def make_tap(split=False):
     """
     The Carlsberg tap as scanned, built along +X and rotated to the first lobe gap: valve body out
     through the window to a chrome knob, a housing under the lever, the spout sloping down and out
@@ -1910,6 +1910,9 @@ def make_tap():
     lever = cut_all(lever.fuse(head).removeSplitter(), badge_placements(badge_outline(0.0, LEVER_BADGE_T), hw))
     magnet = Part.makeBox(MAGNET_H, MAGNET_D, MAGNET_D,
                           Vec(lever_back_r(SENSOR_Z) - MAGNET_H, -MAGNET_D / 2.0, shank_z + SENSOR_Z - MAGNET_D / 2.0))
+    if split:   # (the fixed tap, the lever that tips about the pivot) for the stats page's live view
+        return (rotated(fuse_all([body, knob, housing, seal, spout]), GAP_ANGLES[0]),
+                rotated(fuse_all([lever, magnet]), GAP_ANGLES[0]))
     return rotated(fuse_all([body, knob, housing, seal, spout, lever, magnet]), GAP_ANGLES[0])
 
 

@@ -115,6 +115,9 @@ input[type=color]{padding:2px;width:48px}
 .pad .who{min-width:7em;font-weight:600}
 .err{color:var(--red);font-weight:600}
 .hidden{display:none!important}
+.meter.sens{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 10px}
+.meter.sens div{height:100%;background:#f2b134;width:0}
+#mapBtns button small{display:block;opacity:.75;font-weight:400}
 footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -210,6 +213,18 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
     <div id="padList"></div>
     <p class="dim">Everyone who picked a spot is listed here. Fix a name or colour, or forget someone (and their counts). Needs the WLED settings PIN.</p>
   </details>
+  <details id="sensBox"><summary>Sensors: check and calibrate</summary>
+    <h3>Tap lever</h3>
+    <p id="tapNow" class="dim">No reading yet.</p>
+    <div class="meter sens"><div id="tapBar"></div></div>
+    <p class="dim">A hall sensor doesn't read in a straight line: without this map the tap can count as fully open
+      when it's only a little open. Hold the lever at each point, press its button, then save.</p>
+    <div class="addrow" id="mapBtns"></div>
+    <div class="addrow"><button type="button" id="mapSave">Save lever map</button><button type="button" class="ghost" id="mapClear">Clear map</button>
+      <span id="mapMsg" class="dim"></span></div>
+    <h3>Scale (beer level)</h3>
+    <p id="scaleNow" class="dim">No reading yet.</p>
+  </details>
   <details><summary>Calibrate and reset</summary>
     <form id="calForm">
       <span>Last pour really was</span>
@@ -242,8 +257,10 @@ function showPours(d) {
   $('tonightTitle').textContent = 'Tonight · ' + sum(n.pours) + ' pours';
   $('tonightL').innerHTML = sum(n.ml) >= 1000 ? (sum(n.ml) / 1000).toFixed(1) + ' <small>litres</small>' : Math.round(sum(n.ml)) + ' <small>ml</small>';
   const live = $('live');
-  live.classList.toggle('hidden', !d.pouring);
-  if (d.pouring) live.innerHTML = `Pouring at ${name(d.pos)} · ${Math.round(d.pourMl)} ml<div class="meter"><div style="width:${+d.open || 0}%"></div></div>`;
+  if (!lastTap || tapMissing) {     // older firmware without /api/tap: the lever from here, every 2 s
+    live.classList.toggle('hidden', !d.pouring);
+    if (d.pouring) live.innerHTML = `Pouring at ${name(d.pos)} · ${Math.round(d.pourMl)} ml<div class="meter"><div style="width:${+d.open || 0}%"></div></div>`;
+  }
   const cards = [1, 2, 3].map(p =>
     `<div class="card${d.pos === p ? ' here' : ''}"><div class="dim">${esc(names[p])}${d.pos === p ? ' · tap here' : ''}</div>` +
     `<div class="big">${n.pours[p]}</div><div class="ml">${litres(n.ml[p])}</div></div>`);
@@ -334,6 +351,10 @@ function showLevel(d) {
   const pct = d.refilling && d.livePct != null ? d.livePct : d.pct;
   $('levelPct').textContent = pct == null ? '' : d.refilling ? 'Refilling… ' + pct + ' %' : pct + ' %' + (d.low ? ' · running low!' : '');
   towerState.levelPct = pct;
+  $('scaleNow').innerHTML = d.tared === false ? 'Not calibrated yet: Config → Usermods → BeerLevel, tare empty, then calGrams with 1 l of water.' :
+    `Settled: <b>${d.ml == null ? '–' : litres(d.ml)}</b> (${d.pct ?? '–'} %) · right now: ${d.liveMl == null ? '–' : litres(d.liveMl)}` +
+    ` · ${d.grams != null ? Math.round(d.grams) + ' g' : ''} · raw ${d.raw ?? '–'} · ${d.stable ? 'steady' : 'moving'}` +
+    `<br>The settled level only updates once the weight has been steady for a moment, and not while the tap is open (or 3 s after).`;
   const h = pct == null ? 0 : 144 * pct / 100;
   $('beer').setAttribute('y', 152 - h); $('beer').setAttribute('height', h);
   $('foam').setAttribute('y', 152 - h - 10); $('foam').setAttribute('height', h ? 10 : 0);
@@ -450,7 +471,8 @@ function showSegments(d) {
 function showTower(d) {
   const before = JSON.stringify([view.pouring, view.open, view.pos]);
   Object.assign(view, { pouring: !!d.pouring, open: +d.open || 0, pos: d.pos });
-  Object.assign(towerState, { pouring: !!d.pouring, open: +d.open || 0, pourMl: +d.pourMl || 0, names });
+  if (lastTap && !tapMissing) towerState.names = names;   // the fast /api/tap loop keeps the lever up to date
+  else Object.assign(towerState, { pouring: !!d.pouring, open: +d.open || 0, pourMl: +d.pourMl || 0, names });
   if (d.pos) towerState.pos = d.pos;
   if (d.pos && PLATE_DEG[d.pos] !== cupDeg) { cupDeg = PLATE_DEG[d.pos]; turnTo(cupDeg); }
   else if (before !== JSON.stringify([view.pouring, view.open, view.pos])) render();
@@ -676,7 +698,9 @@ function demo(url) {
     });
     return { leds, n: 1 };
   }
-  if (url === '/api/level') return { ml: 1850, pct: 56, capacityMl: 3300, low: false };
+  if (url === '/api/level') return { ml: 1850, pct: 56, capacityMl: 3300, low: false, tared: true, liveMl: 1850, grams: 1869, raw: 612345, stable: !pouring };
+  if (url === '/api/tap') { const o = pouring ? Math.round(50 + 50 * Math.sin(Date.now() / 700)) : 0;
+    return { open: o, level: o, raw: 1900 - o * 9, rest: 1900, full: 1000, map: '', pouring, pos: 1, pourMl: pouring ? now * 55 : 0, vol: 30 + Math.round(o * 0.7) }; }
   if (!demoPads) demoPads = { plates: [null, { uid: 'M:KARI', name: 'Kari', manual: true }, null, { uid: 'M:OLA', name: 'Ola', manual: true }], readers: [null, false, false, false],
     people: [['M:KARI', 'Kari', '#ff6b9a', 6, 2050, 12, 4100], ['M:OLA', 'Ola', '#5cc8ff', 5, 1680, 20, 6900],
       ['M:MATS', 'Mats', '#b48cff', 3, 980, 9, 3000], ['M:INGRID', 'Ingrid', '#7be08a', 0, 0, 15, 5200]]
@@ -712,6 +736,43 @@ async function live() {   // LED colours, twice a second
   try { showLeds(DEMO ? demo('/json/live') : await (await fetch('/json/live', { cache: 'no-store' })).json()); } catch (e) {}
   setTimeout(live, 500);
 }
+
+// The lever, 4 times a second, from the small /api/tap (older firmware: only every 2 s from /api/pours)
+const lmap = [null, null, null, null, null];
+let tapMissing = false, lastTap = null;
+function showTap(d) {
+  lastTap = d;
+  Object.assign(towerState, { open: +d.open || 0, pouring: !!d.pouring, pourMl: +d.pourMl || 0 });
+  if (d.pos) towerState.pos = d.pos;
+  const live = $('live');
+  live.classList.toggle('hidden', !d.pouring);
+  if (d.pouring) live.innerHTML = `Pouring at ${name(d.pos)} · ${Math.round(d.pourMl)} ml<div class="meter"><div style="width:${+d.open || 0}%"></div></div>`;
+  $('tapNow').innerHTML = `Open <b>${d.open} %</b> · sound volume ${d.pouring || d.open ? d.vol + ' %' : '–'} · raw ${d.raw} ` +
+    `(closed ${d.rest}${d.map ? ', lever map ' + d.map : ', fully open ' + d.full + ', no lever map yet'})`;
+  $('tapBar').style.width = d.open + '%';
+}
+async function tapLoop() {
+  if (!tapMissing) try {
+    if (DEMO) showTap(demo('/api/tap'));
+    else { const r = await fetch('/api/tap', { cache: 'no-store' }); if (r.status === 404) tapMissing = true; else showTap(await r.json()); }
+  } catch (e) {}
+  setTimeout(tapLoop, tapMissing ? 5000 : 250);
+}
+const MAP_NAMES = ['Closed', '¼ open', '½ open', '¾ open', 'Fully open'];
+function showMap() {
+  $('mapBtns').innerHTML = MAP_NAMES.map((n, i) => `<button type="button" class="ghost" data-i="${i}">${n}<small>${lmap[i] ?? 'press here'}</small></button>`).join('');
+  for (const b of $('mapBtns').querySelectorAll('button')) b.onclick = () => {
+    if (!lastTap) { $('mapMsg').textContent = 'No lever reading (the tower needs the new firmware).'; return; }
+    lmap[+b.dataset.i] = lastTap.raw; showMap(); };
+}
+showMap();
+$('mapSave').onclick = () => {
+  if (lmap.some(v => v == null)) { $('mapMsg').textContent = 'Press all 5 points first.'; return; }
+  const up = lmap[4] > lmap[0];
+  if (lmap.some((v, i) => i && (up ? v - lmap[i - 1] : lmap[i - 1] - v) < 8)) { $('mapMsg').textContent = 'The readings must keep ' + (up ? 'rising' : 'falling') + ' from closed to open. Try again.'; return; }
+  post({ action: 'lever', map: lmap.join(',') }); $('mapMsg').textContent = 'Saved.';
+};
+$('mapClear').onclick = () => { post({ action: 'lever', map: '' }); lmap.fill(null); showMap(); $('mapMsg').textContent = 'Cleared.'; };
 
 async function refresh() {
   tick++;
@@ -759,6 +820,7 @@ buildTower();
 refresh();
 setInterval(refresh, 2000);
 live();
+tapLoop();
 }
 </script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
@@ -774,7 +836,7 @@ const L = await import(location.pathname.replace(/[^/]*$/, '') + 'three3d.js').c
 });
 const THREE = L, { GLTFLoader, OrbitControls, toCreasedNormals } = L;
 
-const I = { CUP_ROT: 60, GAP_ANGLES: [60, 180, 300], LOGO_ANGLES: [240, 360, 480], HALO_LED_FEED: 90, UPLIGHT_R: 31.5,
+const I = { LEVER_R: 99.5, LEVER_Z: 232, LEVER_TRAVEL: 80, CUP_ROT: 60, GAP_ANGLES: [60, 180, 300], LOGO_ANGLES: [240, 360, 480], HALO_LED_FEED: 90, UPLIGHT_R: 31.5,
   UPLIGHT_Z: 156, RIM: 536, TUBE_FLOOR: 241.5, TUBE_R: 66, TUBE_R_LOW: 63.75, SPOUT_X: 130.3, CAPACITY_ML: 3300 };
 const HALO_DIR = 1;                         // 1 = halo LEDs count anticlockwise seen from above, -1 = clockwise
 const box = document.getElementById('tower3d');
@@ -798,7 +860,7 @@ const GREEN = 0x1d4a30, WHITE = 0xf2efe6;
 const MAT = {
   foot_body: std(0xc9a227, { r: 0.35, m: 0.45 }), foot_inlay: std(WHITE), column_body: std(GREEN), cup_body: std(GREEN),
   cup_inlay: std(WHITE), tower: std(0x1b4a2e, { r: 0.45 }), tube: std(0xdfeff0, { r: 0.05, op: 0.22, side: THREE.DoubleSide }),
-  tap: std(0xd4d7dc, { r: 0.18, m: 0.95 }), lever_badges: std(WHITE), cover_body: std(GREEN), cover_inlay: std(WHITE),
+  tap: std(0xd4d7dc, { r: 0.18, m: 0.95 }), tap_lever: std(0x222222, { r: 0.4 }), lever_badges: std(WHITE), cover_body: std(GREEN), cover_inlay: std(WHITE),
   goat_head_left: std(WHITE), goat_head_right: std(WHITE), goat_eye_left: std(0xd9332a), goat_eye_right: std(0xd9332a),
   goat_horn_left: std(0xccbc94), goat_horn_right: std(0xccbc94), goat_nose: std(0x262626), goat_bezel: std(0x262626),
   glass_plate: std(0x173c29), cover_statue_disc: std(0xc9a227, { r: 0.35, m: 0.45 }), cover_statue_text: std(WHITE),
@@ -810,6 +872,11 @@ const cup = new THREE.Group(); scene.add(cup);
 const haloMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92 });
 let halo = null, logos = [], glass0 = null, spout = new THREE.Vector3(I.SPOUT_X, 0, 160);
 const glasses = [], beerIn = [];
+// the tap lever tips outwards about its pivot as the tap opens (LEVER_TRAVEL degrees fully open)
+const leverAt = new THREE.Vector3(Math.cos(rad(I.CUP_ROT)) * I.LEVER_R, Math.sin(rad(I.CUP_ROT)) * I.LEVER_R, I.LEVER_Z);
+const leverAxis = new THREE.Vector3(-Math.sin(rad(I.CUP_ROT)), Math.cos(rad(I.CUP_ROT)), 0);
+const lever = new THREE.Group(); lever.position.copy(leverAt); cup.add(lever);
+let leverDeg = 0;
 
 // beer in the tower: a cylinder in the clear tube from the container floor up to the level, with foam on top
 const beerMat = new THREE.MeshStandardMaterial({ color: 0xd98a00, emissive: 0x7a3a00, emissiveIntensity: 0.6, roughness: 0.15, transparent: true, opacity: 0.9 });
@@ -848,6 +915,7 @@ model.then(async buf => { const gltf = await parse(buf), gb = await goatModel;
     if (name === 'glass') { glass0 = m; return; }
     if (name === 'tap') { g.computeBoundingBox(); const p = g.attributes.position; let best = -1;
       for (let i = 0; i < p.count; i++) { const z = p.getZ(i), r = Math.hypot(p.getX(i), p.getY(i)); if (r > I.SPOUT_X - 12 && (best < 0 || z < spout.z)) { spout.set(p.getX(i), p.getY(i), z); best = i; } } }
+    if (name === 'tap_lever' || name === 'lever_badges') { g.translate(-leverAt.x, -leverAt.y, -leverAt.z); lever.add(m); return; }
     (TURNS.test(name) ? cup : scene).add(m);
   }); }
   // a glass on each plate (the exported one stands at the first), with beer that rises while it pours
@@ -945,6 +1013,9 @@ function frame(t) {
   const d = ((want - shownDeg) % 360 + 540) % 360 - 180;
   shownDeg += Math.abs(d) < 0.3 ? d : d * Math.min(1, dt * 4);
   cup.rotation.z = rad(shownDeg);
+  const wantLever = I.LEVER_TRAVEL * Math.min(100, S.open || 0) / 100;
+  leverDeg += (wantLever - leverDeg) * Math.min(1, dt * 12);
+  lever.quaternion.setFromAxisAngle(leverAxis, rad(leverDeg));
   // beer left in the tower
   const pct = S.levelPct == null ? 0 : S.levelPct, top = z0 + FILL_H * pct / 100;
   setCyl(beer, I.TUBE_R - 0.6, z0, top); setCyl(foam, I.TUBE_R - 0.6, top, pct ? top + 4 : top);

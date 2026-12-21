@@ -108,6 +108,8 @@ nothing is sent to the tower in demo mode.
 | `GET /api/pours` | Everything as JSON: the tap's position `pos` (0 = between, 1-3), `names`, `pouring`, `open` (%), `pourMl` so far, `flowRate`, `tonight`, `total`, `nights` and `recent`. Arrays of 4 are indexed by position, with 0 for "between". |
 | `POST /api/pours` `action=calibrate&ml=330` | Calibrates on the last pour, as above. |
 | `POST /api/pours` `action=reset` | Clears every count. |
+| `GET /api/tap` | Small, for the live lever (the page polls it 4 times a second): `open`, `level`, `raw`, `rest`, `full`, `map`, `pouring`, `pos`, `pourMl`, `vol`. |
+| `POST /api/pours` `action=lever&map=r0,r25,r50,r75,r100` | Saves the lever map (empty clears it). The page's Sensors panel does it. |
 | `POST /api/pours` `action=play&file=/sip.wav` | Plays a sound now to test the speaker (no file: a beep). No PIN. The stats page has it under Drinking games → Test the speaker. |
 | `GET /api/level` | From the beer level usermod, if built in. The page shows it when it answers. |
 
