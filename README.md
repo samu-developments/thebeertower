@@ -1,5 +1,7 @@
 # Beer tower – THE GOAT
 
+<p align="center"><img src="docs/img/beer-tower-party.jpg" alt="The finished beer tower glowing at a Christmas party" width="500"></p>
+
 A rotating, LED-lit, battery-powered base for a 3.5 L beer tower ("Trefoil Pedestal"), plus a goat-logo top cover.
 A hall sensor behind the tap lever makes the light follow the pour: the further the tap is open, the stronger the effect.
 Pulling the lever also plays a sound from a small speaker in the column. The three goat + CAPRA logos on the cup
