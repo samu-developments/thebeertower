@@ -228,6 +228,8 @@ footer{padding:18px 0 30px;color:var(--dim);font-size:13px}
     <div class="addrow"><button type="button" class="ghost" id="scaleTare">Empty now</button>
       <input id="scaleG" type="number" min="100" max="10000" value="1000" style="width:6em" aria-label="Grams of water">
       <span>g</span><button type="button" class="ghost" id="scaleCal">This much water now</button><span id="scaleMsg" class="dim"></span></div>
+    <h3>Microphone</h3>
+    <p id="micNow" class="dim">No reading yet.</p>
     <h3>Glass position</h3>
     <p id="posNow" class="dim">No reading yet.</p>
   </details>
@@ -621,6 +623,7 @@ function showStatus(d) {
   const b = d.battery;
   $('bat').classList.toggle('hidden', !b);
   if (b) { $('bat').textContent = 'Battery ' + b.pct + ' %'; $('bat').title = b.volts + ' V'; $('bat').classList.toggle('low', b.pct < 20); }
+  if (d.mic) $('micNow').innerHTML = `Heard: <b>${d.mic.heard} %</b> (lately ${d.mic.low} to ${d.mic.high} %) · sent to the lights: <b>${d.mic.light} %</b>`;
   const m = d.mood;
   $('mood').classList.toggle('hidden', !m);
   if (!m) return;
@@ -698,7 +701,7 @@ function demo(url) {
     if (r) g.nextS = r.minS - Math.floor(Date.now() / 1000) % r.minS; else delete g.nextS;
     return g;
   }
-  if (url === '/api/status') { const s = Date.now() / 1000; return { battery: { pct: 72, volts: 3.98 }, mood: { level: 58, now: Math.round(58 + 30 * Math.sin(s * 1.7) * Math.sin(s * .37)) } }; }
+  if (url === '/api/status') { const s = Date.now() / 1000; return { battery: { pct: 72, volts: 3.98 }, mood: { level: 58, now: Math.round(58 + 30 * Math.sin(s * 1.7) * Math.sin(s * .37)) }, mic: { heard: 78, light: 41, low: 66, high: 90 } }; }
   if (url === '/json/state') return { seg: [{ n: 'Halo', start: 0, stop: 88 }, { n: 'Uplight', start: 88, stop: 112 }, { n: 'Logos', start: 112, stop: 127 }] };
   if (url === '/json/live') {
     const ms = Date.now() / 1000, hex = (r, g, b) => [r, g, b].map(v => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, '0')).join('').toUpperCase();

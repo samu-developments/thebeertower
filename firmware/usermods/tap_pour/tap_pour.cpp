@@ -576,6 +576,8 @@ extern "C" bool tapPouring() { return tapBusy; }
 // The lever itself, for the scale: only while it's open does the hand on it push the tower down.
 volatile bool leverIsOpen = false;
 extern "C" bool tapLeverOpen() { return leverIsOpen; }
+// The column speaker is playing: the microphone next to it hears little else, so tower_status looks away meanwhile.
+extern "C" bool tapSoundPlaying() { return TapSound::playing; }
 
 // Lets other usermods (drink_games) play a WAV file on the speaker. Interrupts a sound that is playing.
 extern "C" bool tapPlaySound(const char* path) {

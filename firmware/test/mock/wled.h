@@ -161,6 +161,12 @@ struct PinManager {
 };
 
 struct Segment { unsigned start, stop; uint8_t speed = 0, intensity = 0; bool isActive() { return true; } bool isSelected() { return true; } };
+struct um_data_t { size_t u_size; void** u_data; };
+namespace sim { inline um_data_t* audio = nullptr; }
+struct UsermodManager { static bool getUMData(um_data_t** d, uint8_t) { *d = sim::audio; return sim::audio; } };
+inline uint32_t analogReadMilliVolts(int) { return 2000; }
+enum { ADC_11db };
+inline void analogSetPinAttenuation(int, int) {}
 struct Strip {
   Segment seg[3] = { { 0, 88 }, { 88, 112 }, { 112, 127 } };
   Segment& getSegment(int i) { return seg[i]; }

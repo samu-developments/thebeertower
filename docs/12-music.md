@@ -59,6 +59,18 @@ away. Check under **Config → Usermods → AudioReactive**:
 
 The **Info** page shows the sound level live, which is the quickest check that the mic works.
 
+### Steady noise in the column (2026-12-21)
+
+AGC turns the sound up until the loudest is near the top. In the column there is always a loud, even hum of voices and
+music, so the effects used to sit at almost 100 % all the time. `tower_status` now sits between the microphone and the effects: it follows the
+lowest and highest level of the last seconds, for the volume and for each of the 16 frequency bands, and spreads what
+lies between over the whole 0-100 %. Steady noise goes dark and beats stand out. It doesn't learn from the tower's
+own speaker. Leave AGC on **Normal**: with it off, this microphone goes over the top of the scale at the default gain.
+
+Under **Config → Usermods → TowerStatus**: `micRange` turns it on or off, and `micSpan` (40) sets how much the sound must
+vary to fill the scale. Lower is livelier, higher is calmer. The Info page ("Mic to the lights") and **Sensors** on
+the stats page show what is heard and what the lights get.
+
 ## Presets
 
 Make a **Preset 3, "Music"** on the main page: pick an audio-reactive effect that suits 24 LEDs in a ring for the
@@ -73,5 +85,6 @@ music starts. To have the tower always follow the music when nobody is pouring, 
 |---|---|
 | Info page shows no sound level | SD and WS swapped, L/R not on GND, or the mic on 5 V instead of 3V3. |
 | Reacts only to very loud sound | The sound hole isn't lined up with the wall hole, or the foam ring is blocking it. Raise Gain. |
-| Light twitches in silence | Raise Squelch. |
+| Light twitches in silence | Raise Squelch, or `micSpan` under TowerStatus. |
+| Light is almost full all the time | Check that `micRange` is on. If "heard" hardly changes with the music, the foam ring doesn't seal the mic to its hole. |
 | Pull sounds stop working | Both I2S ports are taken. Don't add a second I2S device. |
