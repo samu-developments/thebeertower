@@ -935,24 +935,32 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(30, 1, 10, 5000);
 camera.up.set(0, 0, 1);
-scene.add(new THREE.HemisphereLight(0xfff4e0, 0x10261a, 1.6));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(300, -500, 900); scene.add(sun);
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x10261a, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8); sun.position.set(300, -500, 900); scene.add(sun);
 const fill = new THREE.DirectionalLight(0xbfd8ff, 0.8); fill.position.set(-500, 300, 300); scene.add(fill);
 const upLight = new THREE.PointLight(0xffaa30, 0, 500, 1.4); upLight.position.set(0, 0, I.TUBE_FLOOR + 10); scene.add(upLight);
 
 const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: o.r ?? 0.55, metalness: o.m ?? 0.05,
   transparent: o.op != null, opacity: o.op ?? 1, depthWrite: o.op == null, side: o.side ?? THREE.FrontSide });
-const GREEN = 0x1d4a30, WHITE = 0xf2efe6;
+// Colours as on the real tower (docs/img/beer-tower-party.jpg): printed parts in silk gold, the beer container, its cap
+// and the tap sprayed in a darker chrome gold, white words and goats.
+const WHITE = 0xf2efe6, SILK = std(0xbf8f52, { r: 0.42, m: 0.85 }), CHROME = std(0x8c6a40, { r: 0.27, m: 1 }), PAINT = std(0xeae4d6, { r: 0.8 });
+PAINT.emissive.set(0x4a4640);
 const MAT = {
-  foot_body: std(0xc9a227, { r: 0.35, m: 0.45 }), foot_inlay: std(WHITE), column_body: std(GREEN), cup_body: std(GREEN),
-  cup_inlay: std(WHITE), tower: std(0x1b4a2e, { r: 0.45 }), tube: std(0xdfeff0, { r: 0.05, op: 0.22, side: THREE.DoubleSide }),
-  tap: std(0xd4d7dc, { r: 0.18, m: 0.95 }), tap_lever: std(0x222222, { r: 0.4 }), lever_badges: std(WHITE), cover_body: std(GREEN), cover_inlay: std(WHITE),
-  goat_head_left: std(WHITE), goat_head_right: std(WHITE), goat_eye_left: std(0xd9332a), goat_eye_right: std(0xd9332a),
-  goat_horn_left: std(0xccbc94), goat_horn_right: std(0xccbc94), goat_nose: std(0x262626), goat_bezel: std(0x262626),
-  glass_plate: std(0x173c29), cover_statue_disc: std(0xc9a227, { r: 0.35, m: 0.45 }), cover_statue_text: std(WHITE),
-  cover_statue_pedestal: std(0xc9a227, { r: 0.35, m: 0.45 }), cover_statue_goat: std(0xe9e2d0, { r: 0.6 }),
+  foot_body: SILK, column_body: SILK, cup_body: SILK, glass_plate: SILK, foot_inlay: std(WHITE), cup_inlay: std(WHITE),
+  tower: CHROME, cover_body: CHROME, tap: CHROME, tap_lever: CHROME, tower_text: PAINT, lever_badges: std(WHITE),
+  tube: std(0xdfeff0, { r: 0.05, op: 0.22, side: THREE.DoubleSide }),
+  cover_statue_disc: SILK, cover_statue_pedestal: SILK, cover_statue_text: std(WHITE), cover_statue_goat: std(0xe9e2d0, { r: 0.6 }),
 };
 const TURNS = /^(cup_|logo_|tower|tube|tap|lever_badges|cover_|goat_)/;   // everything that turns with the cup
+
+// Metal only looks like metal with something to reflect: a small room with a few lamps, baked once.
+{ const room = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer);
+  const slab = (c, k, x, y, z, sx, sy, sz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.DoubleSide })); m.position.set(x, y, z); room.add(m); };
+  slab(0x4a4038, 0.8, 0, 0, 0, 20, 20, 12);                               // walls
+  slab(0xfff0d8, 4, 0, 0, 5.8, 6, 6, 0.1);                                // ceiling lamp
+  for (const d of [15, 100, 190, 285]) slab(0xffe2b8, 7, 9 * Math.cos(rad(d)), 9 * Math.sin(rad(d)), 1.5, 1.6, 1.6, 6);   // tall lamps round it: long highlights
+  scene.environment = pm.fromScene(room, 0.03).texture; pm.dispose(); }
 
 const cup = new THREE.Group(); scene.add(cup);
 const haloMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.92 });
@@ -988,7 +996,7 @@ model.then(async buf => { const gltf = await parse(buf), gb = await goatModel;
     if (!o.isMesh) return;
     const name = o.name;
     let g = o.geometry.clone().applyMatrix4(o.matrixWorld);
-    g = toCreasedNormals(g, rad(35));
+    g = toCreasedNormals(g, rad(name === 'column_body' ? 60 : 35));   // the column's flutes are smooth curves
     let mat = MAT[name] || MAT[name.replace(/_\d+$/, '')] || std(0x888888);
     if (name === 'halo_ring') {
       g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
@@ -1053,8 +1061,8 @@ function fit() {
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   const d = 680 / 2 / Math.tan(rad(camera.fov / 2)) * Math.max(1, 0.62 / camera.aspect) * 1.15;
-  if (!fit.done) {                           // looking at the first glass position, a little from the side and above
-    const a = rad(I.GAP_ANGLES[0] - 28);
+  if (!fit.done) {                           // looking at the first glass position, from the side of the word GOAT and a little above
+    const a = rad(I.GAP_ANGLES[0] - 48);
     camera.position.set(Math.cos(a) * d * 0.94, Math.sin(a) * d * 0.94, 320 + d * 0.34);
     controls.target.set(0, 0, 300); fit.done = true;
   }

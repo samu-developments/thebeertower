@@ -5,7 +5,7 @@ from the FreeCAD macros in their assembled positions, with the tap over the firs
 
 ```
 freecadcmd tools/live-view/export_live.py     # coarse STLs + info.json in tools/live-view/meshes/
-pip install trimesh fast-simplification numpy
+pip install trimesh fast-simplification numpy shapely mapbox_earcut
 python3 tools/live-view/make_glb.py           # packs and thins them into firmware/web/tower.glb (~620 kB)
 ```
 
@@ -13,6 +13,10 @@ Every part is one named node. The page colours them by name, turns the cup parts
 `tap`, `lever_badges`, `cover_*`, `goat_*`) to the tap position, colours `halo_ring` per vertex from the halo LEDs and
 `logo_0..2` from the logo LEDs, and copies `glass` onto each plate. If a macro moves a height the page uses (halo,
 tube floor, rim), update the `I` numbers at the top of the 3D script in `stats.htm` from `meshes/info.json`.
+
+The GOAT and CAPRA sprayed on the container come from `tower_text.py` (letters traced from
+`docs/img/beer-tower-party.jpg`; the CAPRA side isn't in the photo, so its place and direction are a guess). The
+colours are in `MAT` in `stats.htm`.
 
 ## goat.glb (the goat on top)
 

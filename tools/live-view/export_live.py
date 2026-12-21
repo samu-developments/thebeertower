@@ -2,7 +2,7 @@
 Exports the parts the live view on the stats page shows (tools/live-view, firmware/web/tower.glb), in their
 assembled positions with the tap over the first glass plate, at a coarse resolution. Run with
   freecadcmd tools/live-view/export_live.py
-then  python3 tools/live-view/make_glb.py  (needs: pip install trimesh fast-simplification numpy).
+then  python3 tools/live-view/make_glb.py  (needs: pip install trimesh fast-simplification numpy shapely mapbox_earcut).
 """
 import json
 import math
@@ -41,7 +41,23 @@ plate = b["make_glass_plate"]()
 for n, i in enumerate(b["GLASS_PLATE_GAPS"]):
     parts["glass_plate_%d" % n] = b["rotated"](plate, b["GAP_ANGLES"][i] - b["GAP_ANGLES"][0])
 tower, tube, tap, glass, badges = b["make_ghosts"]()
-tap, tap_lever = b["make_tap"](True)      # the lever apart, so the page can tip it as the tap opens
+tap, _ = b["make_tap"](True)      # the lever apart, so the page can tip it as the tap opens
+# The lever anew, with its real open ring head: the macro's head is flush with the lever's sides, and those coincident
+# faces meshed as a lid over the goat inserts. Here the ring stands 0.6 proud and is bored through behind the inserts.
+P, V = b["Part"], b["Vec"]
+hw, zc = b["lever_half_width"](b["LEVER_BADGE_Z"]), b["RAISE"] + b["TAP_SHANK_Z"] + b["LEVER_BADGE_Z"]
+xc = b["LEVER_PIVOT_R"] + b["LEVER_BADGE_X"]
+
+
+def across(r, half):
+    return P.makeCylinder(r, 2 * half, V(xc, -half, zc), V(0, 1, 0))
+
+
+tap_lever = P.makeLoft([b["lever_section"](*p) for p in b["LEVER_PROFILE"]], True, False)
+tap_lever = tap_lever.cut(across(b["LEVER_BADGE_D"] / 2 + 0.45, hw + 2)).fuse(
+    across(b["LEVER_HEAD_R"] + 0.5, hw + 0.6).cut(across(b["LEVER_BADGE_D"] / 2 + 0.45, hw + 2)))
+tap_lever = tap_lever.fuse(across(b["LEVER_BADGE_D"] / 2 + 0.6, hw - b["LEVER_BADGE_T"] - 0.1).cut(across(9.5, hw)))
+tap_lever = b["rotated"](tap_lever, b["GAP_ANGLES"][0])
 parts.update({"tower": tower, "tube": tube, "tap": tap, "tap_lever": tap_lever, "glass": glass, "lever_badges": badges})
 # the lit logo faces (the part of the white inlay in front of each light box)
 Part, Vec = b["Part"], b["Vec"]
@@ -77,7 +93,7 @@ for name, shape in statue.items():
     parts[name] = shape
 
 for k, v in parts.items():
-    save(k, v, fine=k.startswith(("logo_", "goat_", "tap_lever", "cover_inlay", "cover_statue", "foot_inlay", "lever")))
+    save(k, v, fine=k.startswith(("logo_", "goat_", "tap_lever", "cover_inlay", "cover_statue", "foot_inlay", "lever", "tower", "cover_body")))
 
 z_halo0 = b["Z_COL_TOP"] - b["HALO_SEAT"]
 info = dict(
