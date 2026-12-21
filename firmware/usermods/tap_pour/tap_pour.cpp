@@ -5,6 +5,7 @@
 #else
 #include <driver/i2s.h>
 #endif
+#include "engine_synth.h"
 
 /*
  * Tap pour usermod for the beer tower.
@@ -51,6 +52,12 @@
  * lever live. piHost empty = find the Pi by itself: send to the whole network until a Pi answers, then
  * to that Pi only. A hello with the list of WAVs goes out every minute so the Pi can keep its copies fresh.
  * localAmp off skips the MAX98357A in the column (reboot after changing).
+ *
+ * Engine sound (engine = v8, the default; i4, i6, flat6, or off for the pull/close WAVs): pulling the tap starts
+ * a car engine made live in the speaker task (engine_synth.h). Its revs follow the lever like a throttle, with a
+ * flywheel's lag, a rev limiter, crackles when let go at high revs and a starter crank. It idles engineIdle s
+ * after the tap closes, then switches off. Other sounds are mixed on top while it runs. The Pi gets the lever
+ * as {"lever":N,"e":"v8"} and runs the same engine (firmware/pi-speaker/engine.py).
  */
 
 // Defined by the beer level usermod, if it is built in: beer left in ml, NAN while unknown.
@@ -112,6 +119,20 @@ namespace RemoteSound {
     snprintf(msg, sizeof(msg), "{\"scale\":%u}", scale);
     lastScale = scale;
     lastScaleSent = millis();
+    queue(msg);
+  }
+
+  // The lever itself (0..100 %, 0 = closed), for the Pi's engine sound (firmware/pi-speaker/engine.py):
+  // sent while the tap is open, up to 25 times a second, and a 0 once when it closes.
+  uint8_t lastLever = 0;
+  unsigned long lastLeverSent = 0;
+  void followLever(uint8_t lever, const char* engine) {
+    if (!on || lever == lastLever) return;
+    if (lever && (abs(int(lever) - int(lastLever)) < 2 || millis() - lastLeverSent < 40)) return;
+    char msg[48];
+    snprintf(msg, sizeof(msg), "{\"lever\":%u,\"e\":\"%.8s\"}", lever, engine);
+    lastLever = lever;
+    lastLeverSent = millis();
     queue(msg);
   }
 
@@ -213,6 +234,13 @@ namespace TapSound {
 #if ESP_IDF_VERSION_MAJOR >= 5
   i2s_chan_handle_t tx = nullptr;
 #endif
+  // Engine sound
+  volatile float lever = 0.0f;        // 0..1 while the tap is open, else 0
+  volatile uint8_t enginePreset = 1;  // EngineSynth::PRESETS index + 1, 0 = off
+  volatile uint32_t engineIdleMs = 4000;
+  volatile bool engineCrank = true;
+  volatile uint8_t engineGain = 100;  // percent
+  volatile bool engineRunning = false;
 
   bool begin(int8_t bclk, int8_t lrc, int8_t dout) {
 #if ESP_IDF_VERSION_MAJOR >= 5
@@ -285,14 +313,12 @@ namespace TapSound {
   uint32_t le32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
   uint16_t le16(const uint8_t* p) { return p[0] | p[1] << 8; }
 
-  // Streams one WAV file to the amplifier. Stops early if another sound is queued.
-  void play(const char* path) {
-    File f = WLED_FS.open(path, "r");
-    if (!f) return;
+  // Reads a WAV header and leaves the file at the start of the samples. False if it can't be played.
+  bool openWav(File& f, uint32_t& rate, uint16_t& channels, uint16_t& bits, uint32_t& left) {
     uint8_t hdr[16];
-    uint16_t channels = 0, bits = 0;
-    uint32_t rate = 0, left = 0;
-    if (f.read(hdr, 12) != 12 || memcmp(hdr, "RIFF", 4) || memcmp(hdr + 8, "WAVE", 4)) { f.close(); return; }
+    channels = bits = 0;
+    rate = left = 0;
+    if (f.read(hdr, 12) != 12 || memcmp(hdr, "RIFF", 4) || memcmp(hdr + 8, "WAVE", 4)) return false;
     while (f.read(hdr, 8) == 8) {     // walk the chunks to "fmt " and "data"
       uint32_t len = le32(hdr + 4);
       if (!memcmp(hdr, "fmt ", 4) && len >= 16) {
@@ -308,10 +334,16 @@ namespace TapSound {
         f.seek(len + (len & 1), SeekCur);
       }
     }
-    if (!left || rate < 8000 || rate > 48000 || channels < 1 || channels > 2 || (bits != 8 && bits != 16)) {
-      f.close();
-      return;
-    }
+    return left && rate >= 8000 && rate <= 48000 && channels >= 1 && channels <= 2 && (bits == 8 || bits == 16);
+  }
+
+  // Streams one WAV file to the amplifier. Stops early if another sound is queued.
+  void play(const char* path) {
+    File f = WLED_FS.open(path, "r");
+    if (!f) return;
+    uint16_t channels, bits;
+    uint32_t rate, left;
+    if (!openWav(f, rate, channels, bits, left)) { f.close(); return; }
 
     static int16_t in[256 * 2];
     static int16_t out[256 * 2];        // stereo frames, same sample on both sides
@@ -373,13 +405,144 @@ namespace TapSound {
     testing = false;
   }
 
+  // A WAV or tone mixed on top of the engine, resampled to the engine's rate.
+  struct Overlay {
+    File f;
+    bool active = false, isTone = false;
+    char kind = 't';
+    uint16_t channels = 1, bits = 16;
+    uint32_t left = 0, done = 0, total = 0, fade = 1;
+    float step = 1.0f, frac = 0.0f, cur = 0.0f, nxt = 0.0f, phase = 0.0f, phStep = 0.0f;
+    int16_t buf[256];
+    uint16_t have = 0, at = 0;
+
+    void close() { if (f) f.close(); active = false; }
+
+    bool open(const char* item, float outRate) {
+      close();
+      if (item[0] == '#') {
+        int hz = 0, ms = 0;
+        if (sscanf(item + 2, "%d,%d", &hz, &ms) != 2 || hz < 50 || hz > 8000 || ms < 10 || ms > 3000) return false;
+        isTone = true; kind = item[1];
+        total = uint32_t(outRate * ms / 1000); fade = uint32_t(outRate / 200); done = 0;
+        phase = 0; phStep = 2.0f * PI * hz / outRate;
+        return active = true;
+      }
+      isTone = false;
+      f = WLED_FS.open(item, "r");
+      if (!f) return false;
+      uint32_t rate;
+      if (!openWav(f, rate, channels, bits, left)) { f.close(); return false; }
+      step = rate / outRate; frac = 0; have = at = 0; cur = nxt = 0;
+      return active = true;
+    }
+
+    bool frame(float& s) {
+      if (at >= have) {
+        static uint8_t raw[1024];
+        unsigned fb = channels * bits / 8;
+        size_t got = left ? f.read(raw, min<uint32_t>(left, 256 * fb)) : 0;
+        if (!got) return false;
+        left -= got;
+        have = got / fb; at = 0;
+        const int16_t* w = (const int16_t*)raw;
+        for (unsigned i = 0; i < have; i++)
+          buf[i] = bits == 16 ? (channels == 2 ? (w[2 * i] + w[2 * i + 1]) / 2 : w[i])
+                              : ((channels == 2 ? (raw[2 * i] + raw[2 * i + 1]) / 2 : raw[i]) - 128) << 8;
+        if (!have) return false;
+      }
+      s = buf[at++] / 32768.0f;
+      return true;
+    }
+
+    float next() {
+      if (!active) return 0.0f;
+      if (isTone) {
+        if (done >= total) { active = false; return 0.0f; }
+        float env = kind == 'd' ? expf(-5.0f * done / total) : 1.0f;
+        if (done < fade) env *= float(done) / fade;
+        if (total - done < fade) env *= float(total - done) / fade;
+        float s = sinf(phase) + (kind == 'd' ? 0.3f * sinf(2.76f * phase) : 0.0f);
+        phase += phStep;
+        if (phase > 2.0f * PI) phase -= 2.0f * PI;
+        done++;
+        return s * env * 0.5f;
+      }
+      frac += step;
+      while (frac >= 1.0f) {
+        frac -= 1.0f;
+        cur = nxt;
+        if (!frame(nxt)) { close(); return cur; }
+      }
+      return cur + (nxt - cur) * frac;
+    }
+  };
+
+  // The engine: runs until it has idled engineIdleMs after the tap closed and wound down. Sounds queued
+  // meanwhile are mixed on top; "#e" again (tap opened) just keeps it going.
+  void engine() {
+    static EngineSynth::Engine eng;
+    static Overlay ov;
+    static float buf[256];
+    static int16_t out[256 * 2];
+    const float R = 22050.0f;
+    eng.setup(enginePreset, R);
+    eng.lever = lever;
+    eng.start(engineCrank);
+    setRate(22050);
+    playing = true;
+    engineRunning = true;
+    bool wanted = true;
+    unsigned long closedAt = 0;
+    char item[24];
+    for (;;) {
+      if (xQueueReceive(queue, item, 0) == pdTRUE) {
+        if (!strcmp(item, "#e")) { wanted = true; closedAt = 0; eng.start(engineCrank); }
+        else ov.open(item, R);
+      }
+      float lv = lever;
+      eng.lever = lv;
+      if (lv > 0.005f) { closedAt = 0; wanted = true; eng.start(engineCrank); }
+      else if (wanted && !closedAt) closedAt = millis() | 1;
+      if (!enginePreset || (closedAt && millis() - closedAt > engineIdleMs)) {
+        eng.stop();
+        closedAt = 0;
+        wanted = false;
+      }
+      eng.block(buf, 256);
+      float v = volume / 100.0f, g = v * v * engineGain / 100.0f;
+      float ovv = volume * (testing ? 100 : scale) / 10000.0f, og = ovv * ovv;
+      for (unsigned i = 0; i < 256; i++) {
+        float s = buf[i] * g + (ov.active ? ov.next() * og : 0.0f);
+        s = s > 1.0f ? 1.0f : (s < -1.0f ? -1.0f : s);
+        out[2 * i] = out[2 * i + 1] = int16_t(s * 32767.0f);
+      }
+      write(out, sizeof(out));
+      if (!ov.active) testing = false;
+      if (!wanted && eng.silent() && !ov.active) break;
+    }
+    ov.close();
+    engineRunning = false;
+    playing = false;
+    testing = false;
+  }
+
   void task(void*) {
     char path[24];
     for (;;) {
       if (xQueueReceive(queue, path, portMAX_DELAY) != pdTRUE) continue;
-      if (path[0] == '#') tone(path);
+      if (!strcmp(path, "#e")) { if (enginePreset) engine(); }
+      else if (path[0] == '#') tone(path);
       else play(path);
       testing = false;
+    }
+  }
+
+  // Tap opened with the engine sound on: start it on the column speaker (it follows `lever` by itself).
+  void engineStart() {
+    if (queue && enginePreset && !engineRunning) {
+      char e[24] = "#e";
+      xQueueOverwrite(queue, e);
     }
   }
 
@@ -598,6 +761,10 @@ class TapPourUsermod : public Usermod {
     bool volFollow = true;            // pull sound gets louder the further the tap is open
     uint8_t volMin = 30;              // percent of volume with the tap barely open
     bool closeSound = true;
+    String engine = "v8";             // engine sound on the tap: v8, i4, i6, flat6, off = pull/close WAVs
+    uint16_t engineIdle = 4;          // s the engine idles after the tap closes
+    bool engineCrank = true;          // starter-motor crank when it starts
+    uint8_t engineGain = 100;         // % engine loudness next to the other sounds
     String startSound = "/startup.wav"; // played once when the tower is switched on; empty = none
     bool welcome = true;              // light show when switched on, over the normal effect
     uint16_t welcomeMs = 5000;
@@ -855,7 +1022,11 @@ class TapPourUsermod : public Usermod {
       pouring = true;
       presetBefore = currentPreset;
       if (pourPreset) applyPreset(pourPreset, CALL_MODE_BUTTON_PRESET);
-      if (sound && canPlay() && (!lastSound || millis() - lastSound >= soundGap)) {
+      if (sound && canPlay() && TapSound::enginePreset) {
+        TapSound::lever = level;
+        TapSound::engineStart();         // revs follow the lever from here on
+        RemoteSound::play("/pull1.wav", TapSound::volume, TapSound::scale);   // the Pi starts its engine too
+      } else if (sound && canPlay() && (!lastSound || millis() - lastSound >= soundGap)) {
         TapSound::playRandom("pull", lastPull);
         lastSound = millis();
       }
@@ -868,7 +1039,9 @@ class TapPourUsermod : public Usermod {
       uint8_t back = idlePreset ? idlePreset : presetBefore;
       if (back) applyPreset(back, CALL_MODE_BUTTON_PRESET);
       TapSound::scale = 100;           // the close sound plays at the normal volume
-      if (sound && canPlay() && closeSound) TapSound::playRandom("close", lastClose);
+      if (sound && canPlay() && TapSound::enginePreset) {
+        if (closeSound) RemoteSound::play("/close1.wav", TapSound::volume, 100);  // the engine itself just idles down
+      } else if (sound && canPlay() && closeSound) TapSound::playRandom("close", lastClose);
     }
 
     bool canPlay() { return soundReady || RemoteSound::on; }
@@ -982,6 +1155,8 @@ class TapPourUsermod : public Usermod {
       bool open = tapOpen;
       TapSound::scale = volFollow && (open || pouring) ? uint8_t(volMin + (100 - volMin) * level) : 100;
       if (sound && (open || pouring)) RemoteSound::followScale(TapSound::scale);
+      TapSound::lever = open ? constrain(level, 0.0f, 1.0f) : 0.0f;
+      if (sound) RemoteSound::followLever(uint8_t(TapSound::lever * 100.0f + 0.5f), engine.c_str());
       if (open) {
         closedSince = 0;
         if (!pouring) startPour();
@@ -1107,6 +1282,10 @@ class TapPourUsermod : public Usermod {
       top["volume"] = volume;
       top["soundGap"] = soundGap;
       top["closeSound"] = closeSound;
+      top["engine"] = engine;
+      top["engineIdle"] = engineIdle;
+      top["engineCrank"] = engineCrank;
+      top["engineGain"] = engineGain;
       top["startSound"] = startSound;
       top["welcome"] = welcome;
       top["welcomeMs"] = welcomeMs;
@@ -1158,6 +1337,16 @@ class TapPourUsermod : public Usermod {
       complete &= getJsonValue(top["volume"], volume, 70);
       complete &= getJsonValue(top["soundGap"], soundGap, 3000);
       complete &= getJsonValue(top["closeSound"], closeSound, true);
+      complete &= getJsonValue(top["engine"], engine, "v8");
+      engine.trim();
+      engine.toLowerCase();
+      complete &= getJsonValue(top["engineIdle"], engineIdle, 4);
+      complete &= getJsonValue(top["engineCrank"], engineCrank, true);
+      complete &= getJsonValue(top["engineGain"], engineGain, 100);
+      TapSound::enginePreset = EngineSynth::presetIndex(engine.c_str());   // "off" or unknown = 0
+      TapSound::engineIdleMs = uint32_t(min<uint16_t>(engineIdle, 120)) * 1000UL;
+      TapSound::engineCrank = engineCrank;
+      TapSound::engineGain = min<uint8_t>(engineGain, 200);
       complete &= getJsonValue(top["startSound"], startSound, "/startup.wav");
       complete &= getJsonValue(top["welcome"], welcome, true);
       complete &= getJsonValue(top["welcomeMs"], welcomeMs, 5000);
@@ -1216,6 +1405,9 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:idlePreset',1,'0 = back to the preset before the pour');"));
       oappend(F("addInfo('TapPour:volume',1,'% (0-100)');"));
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
+      oappend(F("addInfo('TapPour:engine',1,'engine sound on the tap: v8, i4, i6, flat6, off = pull WAVs');"));
+      oappend(F("addInfo('TapPour:engineIdle',1,'s it idles after the tap closes');"));
+      oappend(F("addInfo('TapPour:engineGain',1,'% engine loudness (100)');"));
       oappend(F("addInfo('TapPour:startSound',1,'WAV played when switched on, empty = none');"));
       oappend(F("addInfo('TapPour:welcomeMs',1,'ms of the welcome light show when switched on');"));
       oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));

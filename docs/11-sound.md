@@ -17,6 +17,8 @@ by `beer_tower_base.FCMacro` (the speaker seat and grille in the column) and the
 - The sounds are WAV files in WLED's own file system, uploaded over Wi-Fi from a browser. The S3 Pro's microSD
   slot isn't used for them: it can't be reached once the column is on, and WLED's upload page only writes to the
   internal flash.
+- Since 2026-12-21 the tap revs a car engine by default instead (`engine` = `v8`, see
+  [21-engine-sound.md](21-engine-sound.md)); set `engine` to `off` for the WAVs below.
 - When the tap opens, the usermod plays one of `pull1.wav`, `pull2.wav` ... at random, never the same one twice in a
   row. When the pour ends (the light goes back after `closeDelay`), it plays one of `close1.wav`, `close2.wav` ...
 - The pull sound gets louder the further the lever is pulled: at `volMin` (30 %) of the volume when the tap is just

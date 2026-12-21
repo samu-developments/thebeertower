@@ -6,6 +6,7 @@ The tower's tap_pour usermod sends every sound it plays as a small UDP message (
   {"play": "/pull1.wav", "vol": 70, "scale": 45}   play a WAV (fetched from the tower and cached)
   {"play": "#d880,600", "vol": 70, "scale": 100}    a generated tone: #t = beep, #d = ding (Hz, ms)
   {"scale": 80}                                     volume follows the tap lever while pouring
+  {"lever": 57}                                     the lever's opening in % (0 = closed), for the engine sound
   {"hello": "WLED", "wavs": {"/pull1.wav": 45100}}  sent every minute: the WAVs on the tower
 
 This script plays them through ALSA's `aplay`, so any speaker the Pi can play to works: the 3.5 mm jack,
@@ -15,7 +16,12 @@ HDMI, a USB speaker, or a Bluetooth speaker (through PipeWire or bluez-alsa). It
 A new sound cuts off the one playing, like on the tower. Volume works like the tower's speaker: vol % of
 full, times scale % while pouring, squared so it feels even. --gain turns everything up or down on the Pi.
 
-Needs only Python 3 and alsa-utils (aplay). Setup: firmware/pi-speaker/README.md.
+Engine mode (--engine v8, the default; --engine off for the plain WAVs): pulling the tap starts a car engine
+made live on the Pi (engine.py) whose revs follow the lever, instead of the pull and close WAVs. Other sounds
+(games, low beer, beeps) are mixed on top while it runs. Engine mode needs numpy and scipy; without them the
+script says so and plays the WAVs as before.
+
+Needs Python 3 and alsa-utils (aplay). Setup: firmware/pi-speaker/README.md.
 """
 
 import argparse
@@ -215,12 +221,46 @@ def main():
     ap.add_argument("--sounds", default=os.path.join(HERE, "my-sounds"),
                     help="your own WAVs here win over the tower's (same file names)")
     ap.add_argument("--cache", default=os.path.expanduser("~/.cache/tower-sound"))
-    ap.add_argument("--test", metavar="SOUND", help="play one sound (e.g. pull1.wav or '#d880,600') and quit")
+    ap.add_argument("--test", metavar="SOUND", help="play one sound (e.g. pull1.wav or '#d880,600') and quit; 'engine' revs the engine like a demo pull")
+    ap.add_argument("--engine", default=os.environ.get("TOWER_ENGINE", "v8"),
+                    help="engine sound on the tap: v8 (default), i4, i6, flat6, or off for the pull/close WAVs")
+    ap.add_argument("--engine-idle", type=float, default=4.0,
+                    help="seconds the engine idles after the tap closes before it switches off (4)")
+    ap.add_argument("--engine-gain", type=float, default=1.0, help="engine loudness next to the other sounds (1)")
+    ap.add_argument("--no-crank", action="store_true", help="no starter-motor crank when the engine starts")
+    ap.add_argument("--engine-rate", type=int, default=32000, help="engine sample rate; 22050 for a Pi Zero")
     args = ap.parse_args()
 
     sounds = Sounds(args.sounds, args.cache, [os.path.join(HERE, "sounds"), os.path.join(HERE, "..", "sounds")])
     player = Player(args.device, args.gain)
     name = socket.gethostname()
+    engines = {}
+
+    def get_engine(preset):
+        """The live engine for a preset, None for off or without numpy/scipy."""
+        if not preset or preset == "off":
+            return None
+        if preset in engines:
+            return engines[preset]
+        engines[preset] = None
+        try:
+            sys.path.insert(0, HERE)
+            import engine as engine_mod
+            if preset not in engine_mod.PRESETS:
+                raise ValueError(f"unknown engine '{preset}', pick one of {', '.join(engine_mod.PRESETS)}")
+            engines[preset] = engine_mod.LiveEngine(preset, args.engine_rate, args.device,
+                                                    args.gain * args.engine_gain, args.engine_idle,
+                                                    not args.no_crank, log)
+            log(f"engine sound: {engine_mod.PRESETS[preset]['label']}")
+        except ImportError as e:
+            log(f"engine sound off, {e}: sudo apt install python3-numpy python3-scipy")
+        except ValueError as e:
+            log(f"engine sound off: {e}")
+        return engines[preset]
+
+    choice = args.engine               # the tower's `engine` setting wins once it sends one
+    live = get_engine(choice)
+    have_lever = False                 # the tower sends {"lever"} (firmware 2026-12-21 or later)
 
     def load(item, tower):
         if item.startswith("#"):
@@ -230,6 +270,17 @@ def main():
             raise FileNotFoundError(item)
         return read_wav(path)
 
+    if args.test == "engine":
+        if not live:
+            sys.exit("engine sound is off (see above)")
+        import engine as engine_mod
+        began = time.monotonic()
+        while time.monotonic() - began < engine_mod.DEMO[-1][0]:
+            live.lever(engine_mod.lever_at(time.monotonic() - began))
+            time.sleep(0.04)
+        live.close()
+        live.thread.join()
+        return
     if args.test:
         item = args.test if args.test.startswith("#") else "/" + args.test.strip("/")
         rate, s = load(item, args.tower or None)
@@ -261,19 +312,49 @@ def main():
             pass
         if "hello" in msg and isinstance(msg.get("wavs"), dict):
             threading.Thread(target=sounds.sync, args=(tower, msg["wavs"]), daemon=True).start()
+        if isinstance(msg.get("e"), str) and msg["e"] != choice:
+            if not (live and live.running):            # switch engines only while quiet
+                choice = msg["e"]
+                live = get_engine(choice)
+                log(f"tower engine setting: {choice}")
+        if "lever" in msg:
+            have_lever = True
+            if live:
+                live.lever(int(msg["lever"]) / 100.0)
         if "play" in msg:
             item = str(msg["play"])
             vol = int(msg.get("vol", 70))
             scale = int(msg.get("scale", 100))
+            base = os.path.basename(item).lower()
+            if live and base.startswith("pull") and base.endswith(".wav"):
+                live.vol = vol
+                live.wake()                                    # the engine replaces the pull sound
+                if not have_lever:
+                    live.lever(lever_from_scale(scale))
+                log(f"tap open: engine, vol {vol}")
+                continue
+            if live and base.startswith("close") and base.endswith(".wav"):
+                live.close()                                   # revs fall back to idle, then it switches off
+                continue
             try:
                 rate, s = load(item, tower)
             except Exception as e:
                 log(f"can't play {item}: {e}")
                 continue
             log(f"play {item} vol {vol} scale {scale}")
+            v = vol * scale / 10000.0
+            if live and live.mix(rate, s, v * v * args.gain):
+                continue                                       # mixed into the engine's stream
             player.play(rate, s, vol, scale)
         elif "scale" in msg:
             player.scale = int(msg["scale"])
+            if live and not have_lever and live.wanted:
+                live.lever(lever_from_scale(player.scale))
+
+
+def lever_from_scale(scale):
+    """Older tower firmware sends only the volume scale: volMin (30) + 70 * lever."""
+    return max(0.01, min(1.0, (scale - 30) / 70.0))
 
 
 if __name__ == "__main__":

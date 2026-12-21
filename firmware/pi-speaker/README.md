@@ -23,6 +23,15 @@ Any Pi with Raspberry Pi OS works (Pi 3, 4, 5, Zero 2 W, Zero W). Bluetooth need
 - To use other sounds on the Pi only, put WAVs with the same names in `~/tower-sound/my-sounds/`. They win over the
   tower's copies.
 
+## Engine sound
+
+Pulling the tap starts a car engine whose revs follow the lever, made live on the Pi by `engine.py` (and on the
+column speaker by the tower itself). It replaces the pull and close WAVs; other sounds are mixed on top. The tower's
+`engine` setting picks the engine (`v8`, `i4`, `i6`, `flat6`, `off`) for both. It needs numpy and scipy, which
+`install.sh` installs. Details, tuning and sources: [docs/21-engine-sound.md](../../docs/21-engine-sound.md).
+
+Try it on the Pi: `python3 ~/tower-sound/tower_sound.py --test engine`
+
 ## 1. Update the tower
 
 Flash `beer_tower_s3_update.bin` from the project's firmware folder over Wi-Fi: Config → Security & Updates →
@@ -33,7 +42,7 @@ Manual OTA update. The settings and sounds stay. `piSound` is on by default, so 
 On the Pi (in a terminal or over SSH):
 
 ```
-sudo apt update && sudo apt install -y git alsa-utils
+sudo apt update && sudo apt install -y git alsa-utils python3-numpy python3-scipy
 git clone https://github.com/samu-developments/thebeertower
 cd thebeertower/firmware/pi-speaker
 sh install.sh
