@@ -291,7 +291,7 @@ function showPours(d) {
   $('status').textContent = d.pouring ? 'Pouring at ' + names[d.pos] : d.pos ? 'Tap at ' + names[d.pos] : 'Tap between glasses';
   $('status').classList.toggle('pour', !!d.pouring);
   showTower(d);
-  $('foot').textContent = 'All time: ' + sum(d.total.pours) + ' pours, ' + litres(sum(d.total.ml)) + '. Updates every 2 seconds.' + (DEMO ? ' Showing sample data.' : '');
+  $('foot').textContent = 'All time: ' + sum(d.total.pours) + ' pours, ' + litres(sum(d.total.ml)) + '. The tap updates 4 times a second, the beer level twice.' + (DEMO ? ' Showing sample data.' : '');
 }
 
 function showPads(d) {
@@ -352,9 +352,10 @@ function showLevel(d) {
   $('levelPct').textContent = pct == null ? '' : d.refilling ? 'Refilling… ' + pct + ' %' : pct + ' %' + (d.low ? ' · running low!' : '');
   towerState.levelPct = pct;
   $('scaleNow').innerHTML = d.tared === false ? 'Not calibrated yet: Config → Usermods → BeerLevel, tare empty, then calGrams with 1 l of water.' :
-    `Settled: <b>${d.ml == null ? '–' : litres(d.ml)}</b> (${d.pct ?? '–'} %) · right now: ${d.liveMl == null ? '–' : litres(d.liveMl)}` +
-    ` · ${d.grams != null ? Math.round(d.grams) + ' g' : ''} · raw ${d.raw ?? '–'} · ${d.stable ? 'steady' : 'moving'}` +
-    `<br>The settled level only updates once the weight has been steady for a moment, and not while the tap is open (or 3 s after).`;
+    `Level: <b>${d.ml == null ? '–' : litres(d.ml)}</b> (${d.pct ?? '–'} %)` +
+    (d.trend != null ? ` · trend ${d.trend > 0 ? '+' : ''}${d.trend} ml/s · jitter ${d.scatter} g` : '') +
+    ` · median ${d.liveMl == null ? '–' : litres(d.liveMl)} · raw ${d.raw ?? '–'}` +
+    `<br>The level follows a steady rise or fall at once (a pour), ignores jitter of a few grams and skips jumps (a knock, a hand, the lever's push).`;
   const h = pct == null ? 0 : 144 * pct / 100;
   $('beer').setAttribute('y', 152 - h); $('beer').setAttribute('height', h);
   $('foam').setAttribute('y', 152 - h - 10); $('foam').setAttribute('height', h ? 10 : 0);
@@ -698,7 +699,8 @@ function demo(url) {
     });
     return { leds, n: 1 };
   }
-  if (url === '/api/level') return { ml: 1850, pct: 56, capacityMl: 3300, low: false, tared: true, liveMl: 1850, grams: 1869, raw: 612345, stable: !pouring };
+  if (url === '/api/level') { const ml = 1850 - (pouring ? Math.round((Date.now() / 1000 % 40) * 30) : 180);
+    return { ml, pct: Math.round(ml / 33), capacityMl: 3300, low: false, tared: true, liveMl: ml, grams: ml * 1.01, raw: 612345, stable: !pouring, trend: pouring ? -29.7 : 0.1, scatter: 1.2 }; }
   if (url === '/api/tap') { const o = pouring ? Math.round(50 + 50 * Math.sin(Date.now() / 700)) : 0;
     return { open: o, level: o, raw: 1900 - o * 9, rest: 1900, full: 1000, map: '', pouring, pos: 1, pourMl: pouring ? now * 55 : 0, vol: 30 + Math.round(o * 0.7) }; }
   if (!demoPads) demoPads = { plates: [null, { uid: 'M:KARI', name: 'Kari', manual: true }, null, { uid: 'M:OLA', name: 'Ola', manual: true }], readers: [null, false, false, false],
@@ -739,7 +741,7 @@ async function live() {   // LED colours, twice a second
 
 // The lever, 4 times a second, from the small /api/tap (older firmware: only every 2 s from /api/pours)
 const lmap = [null, null, null, null, null];
-let tapMissing = false, lastTap = null;
+let tapMissing = false, lastTap = null, tapTick = 0, levelMissing = false;
 function showTap(d) {
   lastTap = d;
   Object.assign(towerState, { open: +d.open || 0, pouring: !!d.pouring, pourMl: +d.pourMl || 0 });
@@ -755,6 +757,10 @@ async function tapLoop() {
   if (!tapMissing) try {
     if (DEMO) showTap(demo('/api/tap'));
     else { const r = await fetch('/api/tap', { cache: 'no-store' }); if (r.status === 404) tapMissing = true; else showTap(await r.json()); }
+  } catch (e) {}
+  if (!levelMissing && ++tapTick % 2 === 0) try {   // the level twice a second
+    if (DEMO) showLevel(demo('/api/level'));
+    else { const r = await fetch('/api/level', { cache: 'no-store' }); if (r.status === 404) levelMissing = true; else showLevel(await r.json()); }
   } catch (e) {}
   setTimeout(tapLoop, tapMissing ? 5000 : 250);
 }

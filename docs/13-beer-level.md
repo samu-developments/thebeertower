@@ -173,3 +173,19 @@ beer. Tare now and then if the empty tower doesn't read 0.
 
 - The ring's pegs (Ø3.4) should drop loosely into the M4 threads. If they bind, sand them; they only locate the ring.
 - The real mass of the empty tower: if the whole weighed part ever goes above about 12 kg, use 10 kg cells.
+
+## Trend filter (2026-12-21)
+
+The level follows a straight line fitted to the last 2 seconds of readings (each the median of 3, so a single spike
+is gone), and the stats page fetches it twice a second:
+
+- **Steady change shows at once.** While the readings sit on the line (scatter under `jitterGrams`, 3 g), the level
+  follows it, so a pour draining 30 ml/s shows as a smooth fall.
+- **Jitter doesn't.** A level that isn't trending (under 2 g/s) only moves by `deadbandMl` (3 ml) or more.
+- **Jumps are skipped.** A knock, a hand on the tower or the lever's push throws the readings off the line. Those
+  moments don't move the level; when the readings are back on a line, the time in between is bridged at the
+  line's rate (the beer kept draining meanwhile). Once nothing drains, or the tap has been closed 3 s, the level
+  snaps to the real weight again.
+
+`/api/level` adds `trend` (ml/s, negative while draining) and `scatter` (g). If the level freezes while pouring,
+raise `jitterGrams` (to 5-6); if it wanders by itself, lower it or raise `deadbandMl`.
