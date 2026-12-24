@@ -72,6 +72,22 @@ model and hasn't had the changes above.
 `volFollow`/`volMin` don't apply to the engine: its loudness already follows the lever. Calibrate the lever (stats page →
 Sensors) so that fully open reads 100 %, or the engine won't reach the top revs.
 
+## Lights
+
+While the engine runs, the whole tower (halo, uplight and logos) flashes with it. The colour follows the lever: green
+barely open, yellow half open, red fully open. The light gets stronger with the revs and flashes about 2 times a second
+at idle and 5-6 times at full revs. A real engine fires 50-400 times a second, which would look like steady light.
+On the rev limiter the light stutters with the sound. When the tap closes, the normal lights come back at once.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `engineLight` | on | The lights rev along. Off = the pour preset, as before. |
+| `engineFlash` | 80 | How much the light drops between flashes, in %. 0 = steady colour without flashing. |
+
+Flashing light, red above all, can trigger seizures in people with photosensitive epilepsy. Set `engineFlash` to 0 if
+a guest is sensitive to it. The flashes are kept just under WLED's current limit (700 mA), because the limiter would
+otherwise even them out. The lights only rev when `engine` is on and the column's amplifier is running.
+
 ## Try it on a PC
 
 ```

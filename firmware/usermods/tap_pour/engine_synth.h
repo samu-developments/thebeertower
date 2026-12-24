@@ -108,6 +108,7 @@ class Engine {
     lever = leverS = rpm = theta = load = open = master = t = 0;
     cycle = 0;
     prevThrottle = flare = onLimiter = popsLeft = 0;
+    flashPh = 0; sinceCut = 1;
     fire = 1; fireS = 1; cut = false; state = OFF; popLeft = 0;
   }
 
@@ -120,6 +121,11 @@ class Engine {
   }
   void stop() { if (state == RUN) state = STOP; }
   bool silent() const { return state == OFF; }
+
+  // For the lights: how hard it revs, and flashes that quicken with the revs. The real firing rate (48-560 a second)
+  // would look like steady light, so it's slowed down to 2-6 a second. On the limiter it's the limiter's own stutter.
+  float revs() const { return clamp01((rpm - p->idle) / (p->limiter - p->idle)); }
+  float flash() const { return sinceCut < 0.15f ? clamp01((fireS - 0.3f) / 0.7f) : expf(-3.0f * flashPh); }
 
   // Fills out[0..count) with -1..1 samples.
   void block(float* out, uint16_t count) {
@@ -189,6 +195,7 @@ class Engine {
   uint8_t cycle = 0;                // engine cycles, 0..96, picks the variation
   float leverS = 0, rpm = 0, theta = 0, load = 0, open = 0, master = 0, t = 0;
   float prevThrottle = 0, flare = 0, onLimiter = 0, popsLeft = 0, fire = 1, fireS = 1;
+  float flashPh = 0, sinceCut = 1;
   bool cut = false;
   uint16_t popLeft = 0, popLen = 1;
   float popAmp = 1;
@@ -257,6 +264,9 @@ class Engine {
     if (state != RUN) load += (0 - load) * clamp01(dt * 18);
     open += (throttle - open) * clamp01(dt * 18);
     fireS += (fire - fireS) * clamp01(dt * 60);
+    sinceCut = cut ? 0 : sinceCut + dt;
+    flashPh += (2.0f + 4.0f * revs()) * dt;
+    if (flashPh >= 1.0f || sinceCut < 0.15f) flashPh = 0;
     prevThrottle = throttle;
     if (state == RUN) master = clamp01(master + dt / 0.04f);
     else {                                                    // tap closed: gone in 0.05 s, just no click

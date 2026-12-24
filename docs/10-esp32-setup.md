@@ -137,6 +137,9 @@ jitters with the tap closed.
 | `fxMin` / `fxMax` | 60 / 255 | Effect speed and intensity, barely open and fully open. |
 | `curve` | 1.0 | Above 1 keeps it calm until the tap is well open. Below 1 makes it jump up sooner. |
 
+With the engine sound on, the lights flash green to yellow to red with the lever instead of showing the pour preset
+(`engineLight`, see [21-engine-sound.md](21-engine-sound.md)).
+
 The brightness limit from step 4 (700 mA) still applies at full pour.
 
 The sound settings (`sound`, `volume`, `soundGap`, `closeSound` and the amp pins) are on the same page, described in

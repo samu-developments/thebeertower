@@ -58,6 +58,7 @@
  * a car engine made live in the speaker task (engine_synth.h). Its revs follow the lever like a throttle, with a
  * flywheel's lag, a rev limiter, and crackles when let go at high revs. Other sounds are mixed on top while it
  * runs. When the tap closes the engine cuts out and the close sound plays at once, without waiting for closeDelay.
+ * The lights rev along (engineLight): the whole tower flashes with the engine, green to yellow to red with the lever.
  * The Pi gets the lever as {"lever":N,"e":"v8"} and has its own, older version (firmware/pi-speaker/engine.py).
  */
 
@@ -241,6 +242,9 @@ namespace TapSound {
   volatile float lever = 0.0f;        // 0..1 while the tap is open, else 0
   volatile uint8_t enginePreset = 1;  // EngineSynth::PRESETS index + 1, 0 = off
   volatile uint8_t engineGain = 100;  // percent
+  // For the lights, as heard right now: revs and flash, 0..255 each. engineLit = the engine is running.
+  volatile bool engineLit = false;
+  volatile uint8_t engineRevs = 0, engineFlash = 0;
 
   bool begin(int8_t bclk, int8_t lrc, int8_t dout) {
 #if ESP_IDF_VERSION_MAJOR >= 5
@@ -491,6 +495,9 @@ namespace TapSound {
     setRate(22050);
     playing = true;
     char item[24];
+    // The amplifier's buffer (8 x 256 samples) plays about 0.08 s after it's filled, so the lights wait as long
+    const uint8_t LAG = 7;
+    uint8_t revs[LAG] = {}, flash[LAG] = {}, at = 0;
     for (;;) {
       float lv = lever;
       bool on = lv > 0.0f && enginePreset;
@@ -508,10 +515,17 @@ namespace TapSound {
         out[2 * i] = out[2 * i + 1] = int16_t(s * 32767.0f);
       }
       write(out, sizeof(out));
+      engineRevs = revs[at];
+      engineFlash = flash[at];
+      engineLit = on;
+      revs[at] = eng.revs() * 255.0f;
+      flash[at] = eng.flash() * 255.0f;
+      at = (at + 1) % LAG;
       if (!ov.active) testing = false;
       if (eng.silent() && (!ov.active || uxQueueMessagesWaiting(queue))) break;
     }
     ov.close();
+    engineLit = false;
     playing = false;
     testing = false;
   }
@@ -760,6 +774,8 @@ class TapPourUsermod : public Usermod {
     String engine = "v8";             // engine sound on the tap: v8, i4, i6, flat6, off = pull/close WAVs
     bool engineOpen = false;          // tap state the engine sound last acted on
     uint8_t engineGain = 100;         // % engine loudness next to the other sounds
+    bool engineLight = true;          // all lights rev along: green to yellow to red with the lever
+    uint8_t engineFlash = 80;         // % the light drops between flashes, 0 = steady light
     String startSound = "/startup.wav"; // played once when the tower is switched on; empty = none
     bool welcome = true;              // light show when switched on, over the normal effect
     uint16_t welcomeMs = 5000;
@@ -1222,13 +1238,47 @@ class TapPourUsermod : public Usermod {
       }
       tapBusy = pouring || pourPending || open;
       if (pouring && open) followTap();
+      if (revLights()) strip.trigger();   // draw every frame, also when the effect underneath stands still
       if (pouring && open) pourMl += flowRate * opening * dt / 1000.0f;
+    }
+
+    bool revLights() { return engineLight && engineOpen && TapSound::engineLit; }
+
+    // The whole tower in one colour, flashing with the engine: green barely open, yellow half open, red fully open.
+    void drawRevs() {
+      float r = min(1.0f, 2.0f * level), g = min(1.0f, 2.0f - 2.0f * level);
+      g = 0.8f * g * sqrtf(g);          // 0.8: full green makes yellow look lime. The curve makes red come a bit before the end
+      unsigned n = 0;
+      for (unsigned i = 0; i < strip.getSegmentsNum(); i++) {
+        Segment& s = strip.getSegment(i);
+        if (s.stop > s.start) n += s.stop - s.start;
+      }
+      if (!n) return;
+      // WLED's current limit would dim the flashes and leave the dark parts as they are, which evens the flashing out.
+      // So the flashes are kept just under the limit here.
+      Bus* bus = BusManager::getBus(0);
+      float limit = float(BusManager::ablMilliampsMax() ? BusManager::ablMilliampsMax() : (bus ? bus->getMaxCurrent() : 0));
+      float perLed = bus && bus->getLEDCurrent() ? bus->getLEDCurrent() : 55.0f;
+      float peak = 1.0f;
+      if (limit > 0.0f) {
+        float full = n * perLed / 3.0f * (r + g) * max<uint8_t>(bri, 1) / 255.0f;
+        peak = constrain(0.95f * (limit - MA_FOR_ESP - n) / full, 0.02f, 1.0f);
+      }
+      float dip = engineFlash / 100.0f;
+      float k = 255.0f * peak * (0.4f + 0.6f * TapSound::engineRevs / 255.0f) * (1.0f - dip + dip * TapSound::engineFlash / 255.0f);
+      uint32_t c = RGBW32(uint8_t(r * k + 0.5f), uint8_t(g * k + 0.5f), 0, 0);
+      if (gammaCorrectCol) c = gamma32inv(c);   // k is real light; WLED applies its gamma curve after this
+      for (unsigned i = 0; i < strip.getSegmentsNum(); i++) {
+        Segment& s = strip.getSegment(i);
+        for (unsigned j = s.start; j < s.stop; j++) strip.setPixelColor(j, c);
+      }
     }
 
     // Welcome show when switched on: a gold comet spins round the halo faster and faster, the
     // uplight glows up, the three logos light one by one, then the halo fills and flashes white
     // and everything fades back to the normal effect. Segments: 0 halo, 1 uplight, 2 logos.
     void handleOverlayDraw() override {
+      if (revLights()) { drawRevs(); return; }
       if (!welcome || welcomeDone || !welcomeMs) return;
       if (!welcomeStart) welcomeStart = millis();
       float t = float(millis() - welcomeStart) / welcomeMs;
@@ -1340,6 +1390,8 @@ class TapPourUsermod : public Usermod {
       top["closeSound"] = closeSound;
       top["engine"] = engine;
       top["engineGain"] = engineGain;
+      top["engineLight"] = engineLight;
+      top["engineFlash"] = engineFlash;
       top["startSound"] = startSound;
       top["welcome"] = welcome;
       top["welcomeMs"] = welcomeMs;
@@ -1396,6 +1448,9 @@ class TapPourUsermod : public Usermod {
       engine.trim();
       engine.toLowerCase();
       complete &= getJsonValue(top["engineGain"], engineGain, 100);
+      complete &= getJsonValue(top["engineLight"], engineLight, true);
+      complete &= getJsonValue(top["engineFlash"], engineFlash, 80);
+      engineFlash = min<uint8_t>(engineFlash, 100);
       TapSound::enginePreset = EngineSynth::presetIndex(engine.c_str());   // "off" or unknown = 0
       TapSound::engineGain = min<uint8_t>(engineGain, 200);
       complete &= getJsonValue(top["startSound"], startSound, "/startup.wav");
@@ -1458,6 +1513,8 @@ class TapPourUsermod : public Usermod {
       oappend(F("addInfo('TapPour:soundGap',1,'ms between pull sounds');"));
       oappend(F("addInfo('TapPour:engine',1,'engine sound on the tap: v8, i4, i6, flat6, off = pull WAVs');"));
       oappend(F("addInfo('TapPour:engineGain',1,'% engine loudness (100)');"));
+      oappend(F("addInfo('TapPour:engineLight',1,'lights rev along: green, yellow, red');"));
+      oappend(F("addInfo('TapPour:engineFlash',1,'% the light drops between flashes, 0 = steady');"));
       oappend(F("addInfo('TapPour:startSound',1,'WAV played when switched on, empty = none');"));
       oappend(F("addInfo('TapPour:welcomeMs',1,'ms of the welcome light show when switched on');"));
       oappend(F("addInfo('TapPour:volMin',1,'% of volume with the tap barely open');"));

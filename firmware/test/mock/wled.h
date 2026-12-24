@@ -172,7 +172,17 @@ struct Strip {
   Segment& getSegment(int i) { return seg[i]; }
   unsigned getSegmentsNum() { return 3; }
   void setPixelColor(unsigned i, uint32_t c) { sim::leds[i] = c; }
+  void trigger() {}
 };
+#define MA_FOR_ESP 120
+struct Bus { uint16_t getMaxCurrent() { return 700; } uint16_t getLEDCurrent() { return 55; } };
+struct BusManager { static uint16_t ablMilliampsMax() { return 700; } static Bus* getBus(int) { static Bus b; return &b; } };
+inline bool gammaCorrectCol = true;
+inline uint32_t gamma32inv(uint32_t c) {
+  uint32_t out = 0;
+  for (int i = 0; i < 32; i += 8) out |= uint32_t(lround(255 * pow((c >> i & 255) / 255.0, 1 / 2.2))) << i;
+  return out;
+}
 inline Strip strip;
 inline uint32_t RGBW32(uint8_t r, uint8_t g, uint8_t b, uint8_t w) { return uint32_t(w) << 24 | r << 16 | g << 8 | b; }
 inline uint8_t bri = 128, currentPreset = 1;
