@@ -54,6 +54,23 @@ static void pour(double ml, double rate, double push) {   // lever pushes on the
   tapNow = false; pushG = 0; busyUntil = millis() + 5500;
 }
 
+// What the whole tower shows: the colours seen over some seconds, in order, "?" = LEDs that differ. '.' = nothing drawn.
+static const uint32_t PROGRAM = 0x123456;   // the running light program
+static std::string show(double secs, std::function<void(double)> each = nullptr) {
+  std::string seen; int k = 0;
+  run(secs, [&](double t) {
+    if (each) each(t);
+    if (k++ % 5) return;                    // 40 frames a second
+    std::fill(sim::leds.begin(), sim::leds.end(), PROGRAM);
+    usermod_beer_level.handleOverlayDraw();
+    uint32_t c = sim::leds[0]; int r = c >> 16 & 255, g = c >> 8 & 255, b = c & 255;
+    char s = c == PROGRAM ? '.' : !c ? 'R' : r == 255 && !g && !b ? 'R' : g == 255 && !r ? 'G' : r > g && g > r / 2 && !b ? 'Y' : '?';
+    for (uint32_t l : sim::leds) if (l != c) s = '?';
+    if (seen.empty() || seen.back() != s) seen += s;
+  });
+  return seen;
+}
+
 int main() {
   srand(4); sim::ms = 1000; hx711();
   config("{\"tareRaw\":84210,\"rawPerGram\":143}");
@@ -89,9 +106,33 @@ int main() {
   { float lo = 1e9, hi = 0; run(30, [&](double) { lo = min(lo, beerLevelMl()); hi = max(hi, beerLevelMl()); }); CHECK(hi - lo < 4, "idle for 30 s moves %.1f ml", hi - lo); }
 
   // down past the low mark in one pour: warned once the tap is closed
-  beerMl = 600; run(8); played.clear();
+  beerMl = 300; run(8); played.clear();
   pour(200, 30, 150); run(12);
-  CHECK(count("/low.wav") == 1, "low warning after the pour that crossed 15 %% (%d)", count("/low.wav"));
+  CHECK(count("/low.wav") == 1, "low warning after the pour that crossed 5 %% (%d)", count("/low.wav"));
+
+  // red, yellow, green, back to the light program
+  { std::string s;
+    CHECK((s = show(20)) == "R", "under 5 %% the whole tower keeps flashing red (%s)", s.c_str());
+    int flips = 0; uint32_t last = 0; run(4, [&](double) { usermod_beer_level.handleOverlayDraw(); flips += sim::leds[100] != last; last = sim::leds[100]; });
+    CHECK(flips >= 18 && flips <= 22, "it flashes, not solid (%d changes in 4 s)", flips);
+    tapNow = true; s = show(3); tapNow = false; busyUntil = millis() + 5500; run(9);
+    CHECK(s == ".", "lever open: tap_pour's lights are left alone (%s)", s.c_str());
+    double from = beerMl; s = show(40, [&](double t) { beerMl = min(1500.0, from + 60 * t); });
+    CHECK(s == "RYG.", "refilled to 45 %%: red, yellow, green, program (%s)", s.c_str());
+    played.clear(); beerMl = 200; run(8); beerMl = 160; s = show(8);
+    CHECK(s == ".R" && count("/low.wav") == 1, "160 ml (4.8 %%, rounds to 5) is low (%s)", s.c_str());
+    beerMl = 0; run(6); beerMl = 3300; s = show(20);
+    CHECK(s == "RYG.", "empty container swapped for a full one (%s)", s.c_str());
+    beerMl = 100; run(8); from = beerMl; s = show(40, [&](double t) { beerMl = min(from + 250, from + 15 * t); });
+    CHECK(s == "RYG.", "slow small top-up to 10 %% (%s)", s.c_str());
+    beerMl = 100; run(8); s = show(14, [&](double t) { pushG = t > 1 && t < 8 ? 400 : 0; });
+    CHECK(s == "RYR", "a weight taken off again gives no green (%s)", s.c_str());
+    beerMl = 1500; run(20); s = show(14, [&](double t) { pushG = t > 1 && t < 8 ? 300 : 0; });
+    CHECK(s.find_first_of("RYG") == std::string::npos, "something resting on a half full tower isn't a refill, at most the gauge after (%s)", s.c_str());
+    beerMl = 0; run(8); beerMl = 100; run(4); played.clear();
+    config("{\"tareRaw\":84210,\"rawPerGram\":143,\"lowPercent\":15}"); beerMl = 400; run(20); s = show(5);
+    CHECK(s == ".", "an old saved lowPercent of 15 is ignored: 12 %% isn't red (%s)", s.c_str());
+    beerMl = 100; run(8); }
 
   // refill
   { bool r = false; double from = beerMl; run(60, [&](double t) { beerMl = min(3300.0, from + 60 * t); r |= bool(level()["refilling"]); }); run(6);

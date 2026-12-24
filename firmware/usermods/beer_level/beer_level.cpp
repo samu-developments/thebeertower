@@ -15,11 +15,13 @@
  *   the page says which. It comes back by itself.
  * - After a pour (the level drops by more than gaugeMinMl and settles) the ring shows a fuel
  *   gauge for gaugeMs: one LED per twelfth of the tower, green when full, red when nearly empty.
- * - Dropping under lowPercent: the halo flashes red for a few seconds and lowSound plays (a low
- *   beep without the file). After that the whole halo blinks red briefly every 3 seconds.
- * - Refilling (the weight rises steadily by refillStartMl for 3 s, with the tap closed for 3 s): the halo shows the % full and a beep
- *   rises in pitch every 5 %. At fullPercent the halo goes green for fullMs and fullSound plays
- *   (a ding without the file). Sounds go through tap_pour's speaker.
+ * - Under warnPercent the whole tower flashes red until it's refilled, and lowSound plays once (a low beep without
+ *   the file). Waits for a pour to be weighed; stops while the lever is open, so tap_pour's lights show.
+ * - Refilling (refillStartMl more beer for 3 s, with the tap closed for 3 s; also a full container put back on): the
+ *   whole tower pulses yellow and a beep rises in pitch every 5 %. When it's full (fullPercent), or nothing more has
+ *   gone in for 8 s, it's solid green for fullMs. fullSound plays when full (a ding without the file).
+ *   These are drawn over the running effect and never change it, so the light program is back as soon as they end.
+ *   Sounds go through tap_pour's speaker.
  * - GET /api/level returns the level as JSON, for the pour stats page. POST /api/level action=tare or
  *   action=calibrate&grams=1000 does the setup below from the page's Sensors panel (needs the settings PIN).
  * - beerLevelMl() gives tap_pour the level, so it can measure each pour as the weight drop.
@@ -58,7 +60,7 @@ class BeerLevelUsermod : public Usermod {
     float rawPerGram = 143.0f;          // about right for 3 TAL220B 5 kg cells at 3.3 V; calibrate
     float density = 1.01f;              // g per ml, beer
     uint16_t capacityMl = 3300;         // a full tower (3.3 l)
-    uint8_t lowPercent = 15;
+    uint8_t warnPercent = 5;            // was lowPercent (15) until 2026-12-24; renamed so a saved 15 doesn't stick
     uint16_t stableGrams = 8;           // max spread over one second for a settled reading (tare / calibrate)
     // Trend filter (2026-12-21): the level follows small steady changes (a pour draining it) at once, but not jitter.
     // A straight line is fitted to the last 2 s; while the readings sit close to that line the level follows it.
@@ -70,18 +72,20 @@ class BeerLevelUsermod : public Usermod {
     bool gauge = true;
     uint16_t gaugeMs = 4000;
     uint16_t gaugeMinMl = 30;
-    bool lowBlink = true;
+    bool lowBlink = true;               // the red flashing under warnPercent
     String lowSound = "/low.wav";
-    bool refillShow = true;             // % on the halo and rising beeps while refilling
+    bool refillShow = true;             // yellow, green and rising beeps while refilling
     uint16_t refillStartMl = 150;       // rise that counts as a refill (more than a hand on the tower)
     uint8_t fullPercent = 97;
     uint16_t fullMs = 3000;
     String fullSound = "/full.wav";
 
     float liveMl = NAN;                 // unsettled level, follows a refill as it happens
-    bool refilling = false, lowArmed = true, fullArmed = true;
-    unsigned long riseSince = 0, lastRise = 0, fullUntil = 0, lowFlashUntil = 0, quietSince = 0, fullSince = 0;
+    bool refilling = false, low = false, fullArmed = true;
+    unsigned long riseSince = 0, lastRise = 0, greenUntil = 0, quietSince = 0, fullSince = 0;
     float riseLow = NAN;                // lowest level seen while the rise was being confirmed
+    float riseFrom = NAN;               // level before the refill
+    float riseTop = NAN;                // highest level of the refill so far
     uint8_t tonePct = 0;
 
     int32_t samples[WINDOW] = {0};
@@ -145,7 +149,7 @@ class BeerLevelUsermod : public Usermod {
       count = head = fitCount = fitHead = 0;
       trackG = shownMl = refMl = liveMl = NAN;
       pushG = 0.0f;
-      stable = onLine = steady = refilling = BeerLevel::settled = false;
+      stable = onLine = steady = refilling = low = BeerLevel::settled = false;
       riseSince = gaugeUntil = 0;
     }
 
@@ -158,6 +162,7 @@ class BeerLevelUsermod : public Usermod {
       return constrain(int(ml * 100.0f / capacityMl + 0.5f), 0, 100);
     }
     uint8_t percent() { return pctOf(BeerLevel::ml); }
+    float warnMl() { return capacityMl * warnPercent / 100.0f; }   // not from the rounded %, 4.6 % is under 5 %
 
     void sound(const String& file, uint16_t hz, uint16_t ms, bool bell) {
       if (tapPlaySound && file.length() && tapPlaySound(file.c_str())) return;
@@ -177,36 +182,45 @@ class BeerLevelUsermod : public Usermod {
       bool quiet = quietSince && now - quietSince > 3000;
       bool believable = live <= capacityMl * 1.15f;            // more than a full tower: someone's leaning on it
       if (!refilling) {
-        if (!refillShow || isnan(refMl) || !quiet || !believable || live < refMl + refillStartMl) {
+        // Measured from the level before the rise: refMl itself moves up once the beer stands still.
+        float from = riseSince ? riseFrom : refMl;
+        if (!refillShow || isnan(from) || !quiet || !believable || live < from + refillStartMl) {
           riseSince = 0;
           return;
         }
-        if (!riseSince) { riseSince = now; riseLow = live; }
+        if (!riseSince) { riseSince = now; riseLow = live; riseFrom = from; }
         if (live < riseLow - 20.0f) { riseSince = 0; return; }  // went back down: not beer going in
+        // Added at once and now standing still: a container put back on, or a jug emptied in. A little weight that
+        // does this is more likely something resting on the tower, unless it was out of beer.
+        if (steady && !low && live < from + 500.0f) { riseSince = 0; refMl = live; return; }
         riseLow = max(riseLow, live - 40.0f);                    // must keep climbing (pouring wobbles ~40 ml)
         if (now - riseSince < 3000) return;
         refilling = true;
         lastRise = now;
+        riseTop = live;
         fullSince = 0;
-        tonePct = pctOf(refMl) / 5 * 5;
+        tonePct = pctOf(riseFrom) / 5 * 5;
       }
-      if (tap || !believable) { refilling = false; riseSince = 0; return; }   // lever pulled or a lean: stop showing
+      // Lever pulled, a lean, or the weight taken off again: not refilled, so no green
+      if (tap || !believable || live < riseFrom + refillStartMl / 2.0f) { refilling = false; riseSince = 0; return; }
+      if (live > riseTop + 30.0f) { riseTop = live; lastRise = now; }
       uint8_t p = pctOf(live);
       if (p >= tonePct + 5) {                   // every 5 % up: a beep, higher the fuller it is
         tonePct = p / 5 * 5;
-        lastRise = now;
         if (tapPlayTone) tapPlayTone(300 + 9 * p, 120, false);
       }
       if (p >= fullPercent && !fullSince) fullSince = now;
       if (p < fullPercent) fullSince = 0;
-      if (fullSince && now - fullSince >= 1500 && fullArmed) {   // full for 1.5 s, not a slosh
-        fullArmed = false;
-        refilling = false;
-        fullUntil = now + fullMs;
-        sound(fullSound, 1320, 900, true);
-      } else if (now - lastRise > 8000) {
-        refilling = false;                       // stopped filling before full
-      }
+      bool full = fullSince && now - fullSince >= 1500;          // full for 1.5 s, not a slosh
+      if (!full && now - lastRise <= 8000) return;
+      refilling = false;                         // full, or nothing more is going in
+      riseSince = 0;
+      quietSince = now;                          // sloshing afterwards isn't the next refill
+      refMl = live;
+      if (live < warnMl()) return;               // still nearly empty: back to red
+      low = false;
+      greenUntil = now + fullMs;
+      if (full && fullArmed) { fullArmed = false; sound(fullSound, 1320, 900, true); }
     }
 
     // The trend filter, once per sample: moves trackG.
@@ -323,12 +337,12 @@ class BeerLevelUsermod : public Usermod {
     // of them wait for the lever to be closed, and by then the level already stands still.
     void events(float now) {
       uint8_t p = percent();
-      if (p < lowPercent && lowArmed && !(tapPouring && tapPouring())) {          // just went low: flash and warn once
-        lowArmed = false;
-        lowFlashUntil = millis() + 4000;
+      // Red until it settles 2 % above the mark, so it doesn't flicker there. While a refill is being recognised or shown it stays
+      // low: red goes straight over to yellow. The first 8 s belong to tap_pour's welcome show.
+      if (!low && now < warnMl() && millis() > 8000 && !greenUntil && !(tapPouring && tapPouring())) {
+        low = true;
         sound(lowSound, 330, 700, false);
-      }
-      if (p >= lowPercent + 5) lowArmed = true;
+      } else if (low && !refilling && !riseSince && BeerLevel::settled && now >= warnMl() + capacityMl * 0.02f) low = false;
       if (p < fullPercent - 5) fullArmed = true;
       if (isnan(refMl) || steady || now < refMl) refMl = now;   // held while it's rising
       bool closed = closedAt && millis() - closedAt > 2500;
@@ -379,7 +393,7 @@ class BeerLevelUsermod : public Usermod {
         root["trend"] = roundf(slopeG / density * 10.0f) / 10.0f;   // ml/s, negative while it drains
         root["scatter"] = roundf(scatterG * 10.0f) / 10.0f;         // g around the line, jitter
         root["tared"] = calibrated();
-        root["low"] = !isnan(BeerLevel::ml) && percent() < lowPercent;
+        root["low"] = !isnan(BeerLevel::ml) && BeerLevel::ml < warnMl();
         root["refilling"] = refilling;
         if (fault) root["fault"] = fault;
         root["setup"] = wantTare || wantGrams > 0.0f ? "waiting for a steady reading" : calMsg;
@@ -427,30 +441,32 @@ class BeerLevelUsermod : public Usermod {
       else if (!fault && millis() - lastGood > 3000) { fault = "no signal"; resetFilter(); }
     }
 
+    // One colour on every segment: halo, uplight and logos.
+    static void fillAll(uint32_t c) {
+      for (unsigned s = 0; s < strip.getSegmentsNum(); s++) {
+        Segment& seg = strip.getSegment(s);
+        if (seg.isActive()) for (unsigned i = seg.start; i < seg.stop; i++) strip.setPixelColor(i, c);
+      }
+    }
+
     void handleOverlayDraw() override {
-      if (!enabled) return;
-      // Everything here goes round segment 0, the halo, so the cup LEDs keep their effect.
+      unsigned long now = millis();
+      if (greenUntil && long(greenUntil - now) <= 0) greenUntil = 0;
+      if (!enabled || leverOpen()) return;                       // tap_pour's lights while the lever is open
+      if (greenUntil) { fillAll(RGBW32(0, 255, 40, 0)); return; }                  // refilled: solid green
+      if (refilling) {                                           // refilling: yellow, one pulse every 1.5 s
+        float k = 0.55f - 0.45f * cosf((now % 1500) / 1500.0f * 2.0f * PI);
+        fillAll(RGBW32(uint8_t(255 * k), uint8_t(180 * k), 0, 0));
+        return;
+      }
+      if (low && lowBlink) {                                     // nearly empty: red, 2.5 flashes a second
+        fillAll((now / 200) % 2 ? RGBW32(255, 0, 0, 0) : 0);
+        return;
+      }
+      // The gauge goes round segment 0, the halo, so the cup LEDs keep their effect.
       Segment& seg = strip.getSegment(0);
       unsigned first = seg.start, n = seg.stop > seg.start ? seg.stop - seg.start : 0;
       if (!n) return;
-      unsigned long now = millis();
-      if (fullUntil && long(fullUntil - now) > 0) {             // full: all green
-        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, RGBW32(0, 255, 40, 0));
-        return;
-      }
-      fullUntil = 0;
-      if (refilling) {                                           // refilling: % full, gold on dim
-        uint8_t p = pctOf(liveMl);
-        unsigned lit = (p * n + 99) / 100;
-        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, i < lit ? RGBW32(255, 170, 20, 0) : RGBW32(12, 8, 2, 0));
-        return;
-      }
-      if (lowFlashUntil && long(lowFlashUntil - now) > 0) {     // just went low: fast red flashing
-        uint32_t c = (now / 200) % 2 ? RGBW32(255, 0, 0, 0) : 0;
-        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, c);
-        return;
-      }
-      lowFlashUntil = 0;
       if (isnan(BeerLevel::ml) || !stable) return;
       uint8_t pct = percent();
       if (gaugeUntil && millis() < gaugeUntil) {
@@ -460,8 +476,6 @@ class BeerLevelUsermod : public Usermod {
         return;
       }
       gaugeUntil = 0;
-      if (lowBlink && pct < lowPercent && now % 3000 < 250)
-        for (unsigned i = 0; i < n; i++) strip.setPixelColor(first + i, RGBW32(255, 0, 0, 0));
     }
 
     void addToJsonInfo(JsonObject& root) override {
@@ -492,7 +506,7 @@ class BeerLevelUsermod : public Usermod {
       top["rawPerGram"] = rawPerGram;
       top["density"] = density;
       top["capacityMl"] = capacityMl;
-      top["lowPercent"] = lowPercent;
+      top["warnPercent"] = warnPercent;
       top["stableGrams"] = stableGrams;
       top["jitterGrams"] = jitterGrams;
       top["deadbandMl"] = deadbandMl;
@@ -525,7 +539,7 @@ class BeerLevelUsermod : public Usermod {
       complete &= getJsonValue(top["rawPerGram"], rawPerGram, 143.0f);
       complete &= getJsonValue(top["density"], density, 1.01f);
       complete &= getJsonValue(top["capacityMl"], capacityMl, 3300);
-      complete &= getJsonValue(top["lowPercent"], lowPercent, 15);
+      complete &= getJsonValue(top["warnPercent"], warnPercent, 5);
       complete &= getJsonValue(top["stableGrams"], stableGrams, 8);
       complete &= getJsonValue(top["jitterGrams"], jitterGrams, 3);
       complete &= getJsonValue(top["deadbandMl"], deadbandMl, 3);
@@ -558,13 +572,13 @@ class BeerLevelUsermod : public Usermod {
       oappend(F("addInfo('BeerLevel:tare',1,'tower seated and empty, then save');"));
       oappend(F("addInfo('BeerLevel:calGrams',1,'g of water in the tower, then save');"));
       oappend(F("addInfo('BeerLevel:density',1,'g/ml (beer 1.01)');"));
-      oappend(F("addInfo('BeerLevel:lowPercent',1,'% left that blinks the low warning');"));
+      oappend(F("addInfo('BeerLevel:warnPercent',1,'% left: under this the tower flashes red until refilled');"));
       oappend(F("addInfo('BeerLevel:stableGrams',1,'g of wobble that still counts as settled (tare, calibrate)');"));
       oappend(F("addInfo('BeerLevel:jitterGrams',1,'g of scatter around the 2 s trend still trusted (raise if the level freezes)');"));
       oappend(F("addInfo('BeerLevel:deadbandMl',1,'ml a steady level must move before it shows');"));
       oappend(F("addInfo('BeerLevel:gaugeMs',1,'ms the level shows on the ring after a pour');"));
       oappend(F("addInfo('BeerLevel:lowSound',1,'WAV when it goes low (beeps without it)');"));
-      oappend(F("addInfo('BeerLevel:refillStartMl',1,'ml rise that starts the refill display');"));
+      oappend(F("addInfo('BeerLevel:refillStartMl',1,'ml rise that starts the refill lights (yellow, then green)');"));
       oappend(F("addInfo('BeerLevel:fullPercent',1,'% that counts as full: green + fullSound');"));
       oappend(F("addInfo('BeerLevel:fullSound',1,'WAV when full (a ding without it)');"));
     }

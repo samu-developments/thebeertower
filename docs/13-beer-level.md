@@ -103,19 +103,24 @@ ESP32's 3.3 V.
 
 ## Low, refill and full
 
-- When the level drops under `lowPercent` (15 %), the whole halo flashes red for 4 seconds and `lowSound`
-  (`/low.wav`, a low beep without it) plays once. After that the halo blinks red briefly every 3 seconds
-  (`lowBlink`). It warns again only after a refill past `lowPercent` + 5 %.
-- Refilling: when the weight rises steadily by `refillStartMl` (150 ml) for 3 seconds, the halo becomes a progress bar of
-  how full the tower is, gold on dim, and a short beep plays every 5 %, higher in pitch the fuller it gets
+The whole tower (halo, uplight and logos) shows these. They are drawn over the running light program without changing it,
+so the program is back as soon as they end. They only show while WLED is switched on, and pause while the lever is open.
+
+- **Flashing red:** less than `warnPercent` (5 %, 165 ml) is left. It flashes until the tower is refilled, and `lowSound`
+  (`/low.wav`, a low beep without it) plays once. It starts when the pour that emptied it has been weighed, about 5 seconds
+  after the tap closes. Without a refill it stops at 2 % above the mark. `lowBlink` off turns the flashing off.
+- **Pulsing yellow:** beer is going in. It starts when `refillStartMl` (150 ml) more has been there for 3 seconds, also when
+  the container is lifted off and put back full. A short beep plays every 5 %, higher in pitch the fuller it gets
   (300 Hz empty up to 1200 Hz full). The stats page shows "Refilling… x %".
+- **Solid green for `fullMs` (3 s):** the tower is full (`fullPercent`, 97 %), or nothing more has gone in for 8 seconds.
+  When full, `fullSound` (`/full.wav`, a ding without it) plays too, and again only after the level has been under
+  `fullPercent` - 5 %. If it's still under `warnPercent`, or the weight went away again, there's no green.
 - Filters, so pouring or leaning doesn't look like a refill: the level used is the median of the last second (one
   bump doesn't move it); nothing counts while the tap is open, while a pour is being weighed or for 3 s after; the
-  rise must keep climbing for 3 s and never fall back more than 20 ml; a reading above 115 % of a full tower is
+  rise must hold for 3 s and never fall back more than 20 ml; under 500 ml that lands at once and then stands still is
+  ignored unless the tower was flashing red; a reading above 115 % of a full tower is
   taken as someone leaning on it; pulling the lever stops the refill display. Full must hold for 1.5 s, so a
   slosh doesn't ding. The low warning also waits until the tap is closed.
-- At `fullPercent` (97 %) the halo goes green for `fullMs` (3 s) and `fullSound` (`/full.wav`, a ding without
-  it) plays. It can go off again once the level has been under `fullPercent` - 5 %.
 - Sounds go through the `tap_pour` speaker ([sound](11-sound.md)). The starter WAVs are in `firmware/sounds`.
 
 ## Firmware
@@ -128,7 +133,7 @@ next to `tap_pour` (see [ESP32 setup](10-esp32-setup.md#1-get-the-firmware)).
 - **Fuel gauge:** when the level has dropped by more than `gaugeMinMl` and settled, the halo shows how full the tower
   is for `gaugeMs`: it lights round from LED 0, one LED per step of the halo's length, green when full, turning red as it empties. It
   draws on WLED segment 0, which is the halo; the uplight and logos keep their effect.
-- **Low beer:** under `lowPercent`, the first halo LED gives a short red blink every 3 seconds.
+- **Low beer and refill:** red, yellow and green on the whole tower, see above.
 - **Info page:** "Beer left" in ml and %, and the raw scale reading.
 - **JSON:** `GET /api/level` returns
   `{"ml": 2140, "pct": 61, "capacityMl": 3300, "raw": 512345, "grams": 2161.4, "stable": true, "tared": true, "low": false}`.
@@ -162,10 +167,10 @@ like fitting the top cover.
 | `rawPerGram` | 143 | Set by `calGrams`. 143 is a rough figure for three 5 kg cells at 3.3 V. |
 | `density` | 1.01 | g per ml. Beer is about 1.01; water 1.00. |
 | `capacityMl` | 3300 | A full tower, for the percentage. |
-| `lowPercent` | 15 | Below this the low-beer blink starts. |
+| `warnPercent` | 5 | Below this the tower flashes red. Replaces `lowPercent` (15); a saved `lowPercent` is ignored. |
 | `stableGrams` | 8 | How much the reading may wobble over one second and still count as settled. |
 | `gauge` / `gaugeMs` / `gaugeMinMl` | on / 4000 / 30 | The fuel gauge after a pour: on or off, how long, and the smallest pour that shows it. |
-| `lowBlink` | on | The low-beer blink. |
+| `lowBlink` | on | The red flashing. |
 
 ## How accurate
 
