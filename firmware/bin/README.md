@@ -5,7 +5,7 @@ tap_pour (tap sensor, sounds, glass position switches, welcome show), beer_level
 glass_pads (RC522 readers), drink_games (drinking games), tower_status (battery %, mood level) and AudioReactive
 (INMP441 mic on GPIO15/16/17). Since 2026-12-17 tap_pour also sends every sound to a Raspberry Pi Wi-Fi speaker
 (setup: `firmware/pi-speaker/README.md` in the repository). Rebuilt 2026-12-17 with a false-trigger filter on the tap
-sensor (median of 5, `smoothing`, `hysteresis`, `openMs`, `trackRest`; see docs/10-esp32-setup.md). Rebuilt 2026-12-21 (a04e9e6, all fixes of that evening) with the engine sound: the tap lever revs a car engine on the column speaker (`engine` setting, default `v8`; docs/21-engine-sound.md). Build settings: [`firmware/platformio_override.ini`](../platformio_override.ini).
+sensor (median of 5, `smoothing`, `hysteresis`, `openMs`, `trackRest`; see docs/10-esp32-setup.md). Rebuilt 2026-12-24 (852e8a3, lights that rev with the engine) with the engine sound: the tap lever revs a car engine on the column speaker (`engine` setting, default `v8`; docs/21-engine-sound.md). Build settings: [`firmware/platformio_override.ini`](../platformio_override.ini).
 
 | File | Use it for |
 |---|---|
